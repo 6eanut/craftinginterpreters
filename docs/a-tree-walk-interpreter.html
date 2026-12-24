@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8" />
+<title>树遍历解释器 &middot; Crafting Interpreters</title>
+
+<!-- Tell mobile browsers we're optimized for them and they don't need to crop
+     the viewport. -->
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" type="text/css" href="style.css" />
+
+<!-- Oh, God, Source Code Pro is so beautiful it makes me want to cry. -->
+<link href='https://fonts.googleapis.com/css?family=Source+Code+Pro:400|Source+Sans+Pro:300,400,600' rel='stylesheet' type='text/css'>
+
+<link rel="icon" type="image/png" href="image/favicon.png" />
+<script src="jquery-3.4.1.min.js"></script>
+<script src="script.js"></script>
+
+<link rel="stylesheet" type="text/css" href="ci-lang.css" />
+<script>
+(function () {
+  var mode = 'zh-only';
+  try {
+    if (localStorage.getItem('ci-lang-mode') === 'en-zh') mode = 'en-zh';
+  } catch (e) {}
+  document.documentElement.className += ' ci-' + mode;
+})();
+</script>
+<script src="ci-lang.js" defer></script>
+</head>
+<body id="top">
+
+<!-- <div class="scrim"></div> -->
+<nav class="wide">
+  <a href="contents.html"><img src="image/logotype.png" title="Crafting Interpreters"></a>
+  <div class="contents">
+        <h2><small>II</small>树遍历解释器</h2>
+    
+    <ul>
+        <li><a href="scanning.html"><small>4</small>扫描</a></li>
+        <li><a href="representing-code.html"><small>5</small>代码表示</a></li>
+        <li><a href="parsing-expressions.html"><small>6</small>解析表达式</a></li>
+        <li><a href="evaluating-expressions.html"><small>7</small>求值表达式</a></li>
+        <li><a href="statements-and-state.html"><small>8</small>语句和状态</a></li>
+        <li><a href="control-flow.html"><small>9</small>控制流</a></li>
+        <li><a href="functions.html"><small>10</small>函数</a></li>
+        <li><a href="resolving-and-binding.html"><small>11</small>解析和绑定</a></li>
+        <li><a href="classes.html"><small>12</small>类</a></li>
+        <li><a href="inheritance.html"><small>13</small>继承</a></li>
+    </ul>
+    
+    
+        <div class="prev-next">
+        <a href="the-lox-language.html" title="Lox语言" class="left">&larr;&nbsp;Previous</a>
+        <a href="contents.html" title="Table of Contents">&uarr;&nbsp;Up</a>
+        <a href="scanning.html" title="扫描" class="right">Next&nbsp;&rarr;</a>
+    </div> </div>
+</nav>
+
+<nav class="narrow">
+  <a href="contents.html"><img src="image/logotype.png" title="Crafting Interpreters"></a>
+  <a href="the-lox-language.html" title="Lox语言" class="prev">←</a>
+  <a href="scanning.html" title="扫描" class="next">→</a>
+</nav>
+
+<div class="page">
+  <div class="nav-wrapper">
+    <nav class="floating">
+      <a href="contents.html"><img src="image/logotype.png" title="Crafting Interpreters"></a>
+      <div class="expandable">
+        <h2><small>II</small>树遍历解释器</h2>
+        
+        <ul>
+            <li><a href="scanning.html"><small>4</small>扫描</a></li>
+            <li><a href="representing-code.html"><small>5</small>代码表示</a></li>
+            <li><a href="parsing-expressions.html"><small>6</small>解析表达式</a></li>
+            <li><a href="evaluating-expressions.html"><small>7</small>求值表达式</a></li>
+            <li><a href="statements-and-state.html"><small>8</small>语句和状态</a></li>
+            <li><a href="control-flow.html"><small>9</small>控制流</a></li>
+            <li><a href="functions.html"><small>10</small>函数</a></li>
+            <li><a href="resolving-and-binding.html"><small>11</small>解析和绑定</a></li>
+            <li><a href="classes.html"><small>12</small>类</a></li>
+            <li><a href="inheritance.html"><small>13</small>继承</a></li>
+        </ul>
+        
+        
+                <div class="prev-next">
+            <a href="the-lox-language.html" title="Lox语言" class="left">&larr;&nbsp;Previous</a>
+            <a href="contents.html" title="Table of Contents">&uarr;&nbsp;Up</a>
+            <a href="scanning.html" title="扫描" class="right">Next&nbsp;&rarr;</a>
+        </div>      </div>
+      <a id="expand-nav">≡</a>
+    </nav>
+  </div>
+
+  <article class="chapter">
+
+    <div class="number">II</div>
+    <h1 class="part">树遍历解释器</h1>
+
+    <p><span class="ci-en">With this part, we begin jlox, the first of our two interpreters. Programming
+languages are a huge topic with piles of concepts and terminology to cram into
+your brain all at once. Programming language theory requires a level of mental
+rigor that you probably haven&rsquo;t had to summon since your last calculus final.
+(Fortunately there isn&rsquo;t too much theory in this book.)
+</span><span class="ci-zh">在这部分中，我们开始学习jlox，这是我们两个解释器中的第一个。编程语言是一个巨大的话题，其中有大量的概念和术语需要一下子塞进你的大脑。编程语言理论需要一定程度的脑力投入，你可能自上次微积分期末考试后就没这么投入过了。(幸运的是，这本书没有太多的理论。)</span></p>
+<p><span class="ci-en">Implementing an interpreter uses a few architectural tricks and design
+patterns uncommon in other kinds of applications, so we&rsquo;ll be getting used to
+the engineering side of things too. Given all of that, we&rsquo;ll keep the code we
+have to write as simple and plain as possible.
+</span><span class="ci-zh">实现一个解释器需要一些架构技巧和设计模式，这在其他类型的应用程序中是不常见的，所以我们也要习惯于工程方面的东西。考虑到这些，我们会尽可能地让代码简单明了。</span></p>
+<p><span class="ci-en">In less than two thousand lines of clean Java code, we&rsquo;ll build a complete
+interpreter for Lox that implements every single feature of the language,
+exactly as we&rsquo;ve specified. The first few chapters work front-to-back through
+the phases of the interpreter<span class="em">&mdash;</span><a href="scanning.html">scanning</a>, <a href="parsing-expressions.html">parsing</a>, and
+<a href="evaluating-expressions.html">evaluating code</a>. After that, we add language features one at a time,
+growing a simple calculator into a full-fledged scripting language.
+</span><span class="ci-zh">在不到两千行简洁的 Java 代码中，我们将为 Lox 构建一个完整的解释器，完全按照我们的要求实现该语言的所有功能。前几章将前后贯穿解释器的各个阶段--<a href="scanning.html">扫描</a>、<a href="parsing-expressions.html">解析</a>和<a href="evaluating-expressions.html">评估代码</a>。之后，我们将逐次添加语言特性，将一个简单的计算器发展成为一个成熟的脚本语言。</span></p>
+
+    <footer>
+      <a href="scanning.html" class="next">
+        下一节: &ldquo;扫描&rdquo; &rarr;
+      </a>
+      Handcrafted by Robert Nystrom&ensp;&mdash;&ensp;<a
+        href="https://github.com/munificent/craftinginterpreters/blob/master/LICENSE" target="_blank">&copy;
+        2015&hairsp;&ndash;&hairsp;2021</a>
+    </footer>
+  </article>
+
+  </div>
+  </body>
+  </html>

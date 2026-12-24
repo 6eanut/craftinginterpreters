@@ -1,0 +1,65 @@
+/* Language switch layered on top of the upstream site.
+   split_lang.py marks the English half of every bilingual block with
+   .ci-en; the Chinese half with .ci-zh. "中英对照" shows both, "仅中文"
+   hides the English half. Untranslated English blocks carry no marker and
+   stay visible in both modes. */
+
+.ci-zh-only .ci-en {
+  display: none;
+}
+
+#ci-lang {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
+  border: solid 1px #dee9ed;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  font: 600 13px/1 "Source Sans Pro", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+#ci-lang button {
+  appearance: none;
+  margin: 0;
+  padding: 8px 14px;
+  border: none;
+  background: none;
+  color: #4b6781;
+  font: inherit;
+  cursor: pointer;
+}
+
+#ci-lang button + button {
+  border-left: solid 1px #dee9ed;
+}
+
+#ci-lang button:hover {
+  color: #1481b8;
+}
+
+#ci-lang button[aria-pressed="true"] {
+  background: #1481b8;
+  color: #fff;
+}
+
+#ci-lang button:focus-visible {
+  outline: solid 2px #1481b8;
+  outline-offset: -2px;
+}
+
+@media only screen and (max-width: 960px) {
+  /* clear of the previous/next arrows of the narrow navigation bar */
+  #ci-lang {
+    top: 56px;
+    right: 8px;
+  }
+}
+
+@media print {
+  #ci-lang {
+    display: none;
+  }
+}
