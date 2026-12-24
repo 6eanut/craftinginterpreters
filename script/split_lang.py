@@ -33,6 +33,7 @@ CJK = re.compile(
 LATIN_WORD = re.compile(r"[A-Za-z]{2,}")
 LATIN_RUN = re.compile(r"[A-Za-z][A-Za-z ,.;:'\"()\-]{60,}")
 ID = re.compile(r"\sid\s*=", re.I)
+ID_ATTR = re.compile(r"\s+id\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", re.I)
 
 VOID = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
@@ -143,8 +144,8 @@ def visible(fragment):
 
 
 def open_elements(fragment):
-    """(name, raw open tag) of every element still open at the end of the
-    fragment, outermost first; None when a stray end tag shows up."""
+    """(name, raw open tag, offset) of every element still open at the end of
+    the fragment, outermost first; None when a stray end tag shows up."""
     stack = []
     for m in TOKEN.finditer(fragment):
         tok = m.group(0)
@@ -156,7 +157,7 @@ def open_elements(fragment):
                 return None
             stack.pop()
         elif name not in VOID and not tok.endswith("/>"):
-            stack.append((name, tok))
+            stack.append((name, tok, m.start()))
     return stack
 
 
@@ -198,15 +199,17 @@ def epigraph_edits(root, text):
     return edits
 
 
-def split_page(path, report):
+def split_page(path, report, patch=False):
     text = path.read_text(encoding="utf-8")
-    if MARK_EN in text or "ci-en" in text:
+    if not patch and (MARK_EN in text or "ci-en" in text):
         return "skipped"
 
     parser = Parser(text)
     root = parser.parse()
     edits = []  # (start, end, replacement); start == end means an insertion
     for node in blocks(root):
+        if patch and "ci-en" in text[node.inner_start:node.inner_end]:
+            continue  # this block is already split
         owner = first = None
         for tnode in text_nodes(node):
             m = CJK.search(text[tnode.start:tnode.end])
@@ -221,10 +224,17 @@ def split_page(path, report):
             # No line break before the Chinese: a Chinese-only block (table of
             # contents, chapter title) unless the English is real.
             before = visible(text[node.inner_start:first])
-            if len(LATIN_WORD.findall(before)) < 3:
+            words = LATIN_WORD.findall(before)
+            sentence = re.search(r"[A-Za-z][.!?][\"'”’)]*\s*$", before)
+            if len(words) < 3 and not (len(words) >= 2 and sentence):
                 continue
             space = text.rfind(" ", node.inner_start, first)
-            if (space < node.inner_start or text[space + 1:first].strip()
+            between = text[space + 1:first].strip() if space >= 0 else ""
+            # The Chinese half may open with a Latin word ("this 的无效使用"),
+            # but only when the English half is long enough to be sure.
+            leading = re.fullmatch(r"[A-Za-z][A-Za-z0-9_().\-]{0,15}", between)
+            if (space < node.inner_start
+                    or (between and not (len(words) >= 3 and leading))
                     or any(s <= space < e for s, e in parser.tags)):
                 report["no_line_break"].append(
                     {"page": path.name,
@@ -251,18 +261,19 @@ def split_page(path, report):
             report["stray_end_tag"].append(
                 {"page": path.name, "text": english[-200:]})
             continue
-        if any(ID.search(raw) for _, raw in opened):
-            # Reopening the element would duplicate the anchor target.
-            report["id_straddle"].append(
-                {"page": path.name,
-                 "text": text[node.inner_start:node.inner_end][:200]})
-            continue
+        # An element that carries the anchor target of a heading is closed and
+        # reopened at the boundary. The id goes to the Chinese half: that half
+        # stays visible in "仅中文", and a hidden target cannot be scrolled to.
+        for name, raw, offset in opened:
+            if ID.search(raw):
+                start = node.inner_start + offset
+                edits.append((start, start + len(raw), ID_ATTR.sub("", raw)))
         if LATIN_RUN.search(visible(chinese)):
             report["chinese_with_english"].append(
                 {"page": path.name, "text": chinese.strip()[:200]})
 
-        closing = "".join(f"</{name}>" for name, _ in reversed(opened))
-        reopening = "".join(raw for _, raw in opened)
+        closing = "".join(f"</{name}>" for name, _, _ in reversed(opened))
+        reopening = "".join(raw for _, raw, _ in opened)
         edits.append((node.inner_start, node.inner_start, MARK_EN))
         edits.append((boundary, boundary,
                       closing + "</span>" + MARK_ZH + reopening))
@@ -288,14 +299,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("docs", type=Path)
     ap.add_argument("--report", type=Path)
+    ap.add_argument("--patch", action="store_true",
+                    help="also visit pages that are already split, and split "
+                         "the blocks that were left alone earlier")
     args = ap.parse_args()
 
     report = {key: [] for key in (
-        "no_line_break", "english_with_cjk", "stray_end_tag", "id_straddle",
+        "no_line_break", "english_with_cjk", "stray_end_tag",
         "chinese_with_english")}
     counts = {}
     for page in sorted(args.docs.glob("*.html")):
-        result = split_page(page, report)
+        result = split_page(page, report, args.patch)
         counts[result] = counts.get(result, 0) + 1
     print(counts)
     for key, items in report.items():

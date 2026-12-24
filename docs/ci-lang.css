@@ -8,6 +8,28 @@
   display: none;
 }
 
+/* 中英对照: the Chinese half starts on its own line, a little closer to the
+   English it translates than two paragraphs are to each other (article p uses
+   24px, aside p 20px). The English half is set in a softer grey, so the
+   translation keeps the full contrast of the page and the original stays
+   readable without competing with it. Both rules are scoped to this mode:
+   "仅中文" is left exactly as it was. */
+.ci-en-zh .ci-zh {
+  display: block;
+  margin-top: 8px;
+}
+
+.ci-en-zh .ci-en {
+  color: #666;
+}
+
+/* Table-of-contents entries stay on one line: a second line there reads as a
+   separate entry rather than as the translation of the one above. */
+.ci-en-zh nav .ci-zh {
+  display: inline;
+  margin-top: 0;
+}
+
 #ci-lang {
   position: fixed;
   top: 12px;

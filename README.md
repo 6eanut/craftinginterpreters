@@ -5,13 +5,15 @@
 本站基于 [zaslee/craftinginterpreters][upstream zh]（它又来自 [munificent/craftinginterpreters][crafting interpreters github]），只加了一件事：页面右上角的语言开关。
 
 - **仅中文**（默认）：隐藏每一段的英文，只留中文。
-- **中英对照**：每段先英文后中文，和上游站点完全一样。
+- **中英对照**：每段英文在上一行、中文另起一行接在后面，两行之间的间距比段与段的间距小；英文用稍浅的灰色，中文保持正文原本的深色，两种语言一眼能分开又不刺眼。
 
 选择记在浏览器的 localStorage 里，翻页和刷新都保持。站点里本来就没有翻译的英文段落（致谢、Challenges 标题、代码块上方的文件名标注等）不受开关影响，始终显示。
 
 ### 实现方式
 
-上游的翻译把中文直接接在英文后面、放在同一个段落里，生成的 HTML 中没有任何标记能区分两种语言。`script/split_lang.py` 在每个双语块的两种语言之间插入 `<span class="ci-en">` / `<span class="ci-zh">`；`asset/ci-lang.css` 在“仅中文”模式下隐藏 `.ci-en`；`asset/ci-lang.js` 负责按钮、记住选择，并把旁注的锚点从被隐藏的英文里挪到中文段的开头（否则旁注会跑到页面顶部）。
+上游的翻译把中文直接接在英文后面、放在同一个段落里，生成的 HTML 中没有任何标记能区分两种语言。`script/split_lang.py` 在每个双语块的两种语言之间插入 `<span class="ci-en">` / `<span class="ci-zh">`；`asset/ci-lang.css` 在“仅中文”模式下隐藏 `.ci-en`，在“中英对照”模式下让 `.ci-zh` 另起一行并把 `.ci-en` 调成灰色；`asset/ci-lang.js` 负责按钮、记住选择，并把旁注的锚点从被隐藏的英文里挪到中文段的开头（否则旁注会跑到页面顶部）。
+
+少数标题的锚点 id 落在英文那一半上。切分时 id 会移到中文那一半：它在两种模式下都可见，而隐藏的元素没法被目录链接滚动定位。
 
 ### 重新生成网站之后
 
@@ -22,7 +24,7 @@ python3 script/split_lang.py docs
 python3 script/add_lang_switch.py docs asset
 ```
 
-两个脚本都是幂等的，可以重复执行。`add_lang_switch.py` 还会去掉上游页面里的 Google Analytics 代码（那是上游作者的统计账号）。
+两个脚本都是幂等的，可以重复执行。如果只想补切上次漏掉的块（页面上已经有标记），给第一条命令加 `--patch`。`add_lang_switch.py` 还会去掉上游页面里的 Google Analytics 代码（那是上游作者的统计账号）。
 
 ### 许可
 
