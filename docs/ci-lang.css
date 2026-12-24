@@ -29,14 +29,6 @@
   display: block;
 }
 
-.ci-en-zh .ci-toggle {
-  cursor: pointer;
-}
-
-.ci-en-zh .ci-toggle:hover {
-  background-color: rgba(20, 129, 184, 0.05);
-}
-
 #ci-lang {
   position: fixed;
   top: 12px;
