@@ -1,0 +1,101 @@
+{
+ "page": "statements-and-state.html",
+ "part": 2,
+ "units": [
+  {
+   "id": 204,
+   "kind": "plain",
+   "en": "Lox has distinct syntax for declaring a new variable and assigning to an\nexisting one. Some languages collapse those to only assignment syntax. Assigning\nto a non-existent variable automatically brings it into being. This is called\n**implicit variable declaration** and exists in Python, Ruby, and CoffeeScript,\namong others. JavaScript has an explicit syntax to declare variables, but can\nalso create new variables on assignment. Visual Basic has [an option to enable\nor disable implicit variables](https://msdn.microsoft.com/en-us/library/xe53dz5w(v=vs.100).aspx)."
+  },
+  {
+   "id": 205,
+   "kind": "plain",
+   "en": "When the same syntax can assign or create a variable, each language must decide\nwhat happens when it isn’t clear about which behavior the user intends. In\nparticular, each language must choose how implicit declaration interacts with\nshadowing, and which scope an implicitly declared variable goes into."
+  },
+  {
+   "id": 206,
+   "kind": "plain",
+   "en": "In Python, assignment always creates a variable in the current function’s\nscope, even if there is a variable with the same name declared outside of\nthe function."
+  },
+  {
+   "id": 207,
+   "kind": "plain",
+   "en": "Ruby avoids some ambiguity by having different naming rules for local and\nglobal variables. However, blocks in Ruby (which are more like closures than\nlike “blocks” in C) have their own scope, so it still has the problem.\nAssignment in Ruby assigns to an existing variable outside of the current\nblock if there is one with the same name. Otherwise, it creates a new\nvariable in the current block’s scope."
+  },
+  {
+   "id": 208,
+   "kind": "plain",
+   "en": "CoffeeScript, which takes after Ruby in many ways, is similar. It explicitly\ndisallows shadowing by saying that assignment always assigns to a variable\nin an outer scope if there is one, all the way up to the outermost global\nscope. Otherwise, it creates the variable in the current function scope."
+  },
+  {
+   "id": 209,
+   "kind": "plain",
+   "en": "In JavaScript, assignment modifies an existing variable in any enclosing\nscope, if found. If not, it implicitly creates a new variable in the\n*global* scope."
+  },
+  {
+   "id": 210,
+   "kind": "plain",
+   "en": "The main advantage to implicit declaration is simplicity. There’s less syntax\nand no “declaration” concept to learn. Users can just start assigning stuff and\nthe language figures it out."
+  },
+  {
+   "id": 211,
+   "kind": "plain",
+   "en": "Older, statically typed languages like C benefit from explicit declaration\nbecause they give the user a place to tell the compiler what type each variable\nhas and how much storage to allocate for it. In a dynamically typed,\ngarbage-collected language, that isn’t really necessary, so you can get away\nwith making declarations implicit. It feels a little more “scripty”, more “you\nknow what I mean”."
+  },
+  {
+   "id": 212,
+   "kind": "plain",
+   "en": "But is that a good idea? Implicit declaration has some problems."
+  },
+  {
+   "id": 213,
+   "kind": "plain",
+   "en": "A user may intend to assign to an existing variable, but may have misspelled\nit. The interpreter doesn’t know that, so it goes ahead and silently creates\nsome new variable and the variable the user wanted to assign to still has\nits old value. This is particularly heinous in JavaScript where a typo will\ncreate a *global* variable, which may in turn interfere with other code."
+  },
+  {
+   "id": 214,
+   "kind": "plain",
+   "en": "JS, Ruby, and CoffeeScript use the presence of an existing variable with the\nsame name—even in an outer scope—to determine whether or not an\nassignment creates a new variable or assigns to an existing one. That means\nadding a new variable in a surrounding scope can change the meaning of\nexisting code. What was once a local variable may silently turn into an\nassignment to that new outer variable."
+  },
+  {
+   "id": 215,
+   "kind": "plain",
+   "en": "In Python, you may *want* to assign to some variable outside of the current\nfunction instead of creating a new variable in the current one, but you\ncan’t."
+  },
+  {
+   "id": 216,
+   "kind": "plain",
+   "en": "Over time, the languages I know with implicit variable declaration ended up\nadding more features and complexity to deal with these problems."
+  },
+  {
+   "id": 217,
+   "kind": "plain",
+   "en": "Implicit declaration of global variables in JavaScript is universally\nconsidered a mistake today. “Strict mode” disables it and makes it a compile\nerror."
+  },
+  {
+   "id": 218,
+   "kind": "plain",
+   "en": "Python added a `global` statement to let you explicitly assign to a global\nvariable from within a function. Later, as functional programming and nested\nfunctions became more popular, they added a similar `nonlocal` statement to\nassign to variables in enclosing functions."
+  },
+  {
+   "id": 219,
+   "kind": "plain",
+   "en": "Ruby extended its block syntax to allow declaring certain variables to be\nexplicitly local to the block even if the same name exists in an outer\nscope."
+  },
+  {
+   "id": 220,
+   "kind": "plain",
+   "en": "Given those, I think the simplicity argument is mostly lost. There is an\nargument that implicit declaration is the right *default* but I personally find\nthat less compelling."
+  },
+  {
+   "id": 221,
+   "kind": "plain",
+   "en": "My opinion is that implicit declaration made sense in years past when most\nscripting languages were heavily imperative and code was pretty flat. As\nprogrammers have gotten more comfortable with deep nesting, functional\nprogramming, and closures, it’s become much more common to want access to\nvariables in outer scopes. That makes it more likely that users will run into\nthe tricky cases where it’s not clear whether they intend their assignment to\ncreate a new variable or reuse a surrounding one."
+  },
+  {
+   "id": 222,
+   "kind": "plain",
+   "en": "So I prefer explicitly declaring variables, which is why Lox requires it."
+  }
+ ]
+}

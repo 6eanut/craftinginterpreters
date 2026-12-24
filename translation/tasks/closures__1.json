@@ -1,0 +1,886 @@
+{
+ "page": "closures.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "As the man said, for every complex problem there’s a simple solution, and it’s\nwrong."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "Thanks to our diligent labor in [the last chapter](calls-and-functions.html), we have a virtual\nmachine with working functions. What it lacks is closures. Aside from global\nvariables, which are their own breed of animal, a function has no way to\nreference a variable declared outside of its own body."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Run this example now and it prints “global”. It’s supposed to print “outer”. To\nfix this, we need to include the entire lexical scope of all surrounding\nfunctions when resolving a variable."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "This problem is harder in clox than it was in jlox because our bytecode VM\nstores locals on a stack. We used a stack because I claimed locals have stack\nsemantics—variables are discarded in the reverse order that they are created.\nBut with closures, that’s only *mostly* true."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "The outer function `makeClosure()` declares a variable, `local`. It also creates\nan inner function, `closure()` that captures that variable. Then `makeClosure()`\nreturns a reference to that function. Since the closure escapes while holding on to the local variable, `local` must\noutlive the function call where it was created."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Oh no, it’s escaping!"
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "We could solve this problem by dynamically allocating memory for all local\nvariables. That’s what jlox does by putting everything in those Environment\nobjects that float around in Java’s heap. But we don’t want to. Using a stack is *really* fast. Most local variables are *not*\ncaptured by closures and do have stack semantics. It would suck to make all of\nthose slower for the benefit of the rare local that is captured."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "There is a reason that C and Java use the stack for their local variables, after\nall."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "This means a more complex approach than we used in our Java interpreter. Because\nsome locals have very different lifetimes, we will have two implementation\nstrategies. For locals that aren’t used in closures, we’ll keep them just as\nthey are on the stack. When a local is captured by a closure, we’ll adopt\nanother solution that lifts them onto the heap where they can live as long as\nneeded."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Closures have been around since the early Lisp days when bytes of memory and CPU\ncycles were more precious than emeralds. Over the intervening decades, hackers\ndevised all manner of ways to compile closures to\noptimized runtime representations. Some are more efficient but require a more\ncomplex compilation process than we could easily retrofit into clox."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "Search for “closure conversion” or “lambda lifting” to start exploring."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "The technique I explain here comes from the design of the Lua VM. It is fast,\nparsimonious with memory, and implemented with relatively little code. Even more\nimpressive, it fits naturally into the single-pass compilers clox and Lua both\nuse. It is somewhat intricate, though. It might take a while before all the\npieces click together in your mind. We’ll build them one step at a time, and\nI’ll try to introduce the concepts in stages."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Our VM represents functions at runtime using ObjFunction. These objects are\ncreated by the front end during compilation. At runtime, all the VM does is load\nthe function object from a constant table and bind it to a name. There is no\noperation to “create” a function at runtime. Much like string and number literals, they are constants instantiated purely at\ncompile time."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "In other words, a function declaration in Lox *is* a kind of literal—a piece\nof syntax that defines a constant value of a built-in type."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "That made sense because all of the data that composes a function is known at\ncompile time: the chunk of bytecode compiled from the function’s body, and the\nconstants used in the body. Once we introduce closures, though, that\nrepresentation is no longer sufficient. Take a gander at:"
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "The `makeClosure()` function defines and returns a function. We call it twice\nand get two closures back. They are created by the same nested function\ndeclaration, `closure`, but close over different values. When we call the two\nclosures, each prints a different string. That implies we need some runtime\nrepresentation for a closure that captures the local variables surrounding the\nfunction as they exist when the function declaration is *executed*, not just\nwhen it is compiled.\n`makeClosure()`"
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "We’ll work our way up to capturing variables, but a good first step is defining\nthat object representation. Our existing ObjFunction type represents the “raw” compile-time state of a function declaration, since all\nclosures created from a single declaration share the same code and constants. At\nruntime, when we execute a function declaration, we wrap the ObjFunction in a\nnew ObjClosure structure. The latter has a reference to the underlying bare\nfunction along with runtime state for the variables the function closes over."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "The Lua implementation refers to the raw function object containing the bytecode\nas a “prototype”, which is a great word to describe this, except that word also\ngets overloaded to refer to [prototypal inheritance](https://en.wikipedia.org/wiki/Prototype-based_programming)."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "We’ll wrap every function in an ObjClosure, even if the function doesn’t\nactually close over and capture any surrounding local variables. This is a\nlittle wasteful, but it simplifies the VM because we can always assume that the\nfunction we’re calling is an ObjClosure. That new struct starts out like this:"
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "Right now, it simply points to an ObjFunction and adds the necessary object\nheader stuff. Grinding through the usual ceremony for adding a new object type\nto clox, we declare a C function to create a new closure."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "Then we implement it here:"
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "It takes a pointer to the ObjFunction it wraps. It also initializes the type\nfield to a new type."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "And when we’re done with a closure, we release its memory."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "We free only the ObjClosure itself, not the ObjFunction. That’s because the\nclosure doesn’t *own* the function. There may be multiple closures that all\nreference the same function, and none of them claims any special privilege over\nit. We can’t free the ObjFunction until *all* objects referencing it are gone—including even the surrounding function whose constant table contains it.\nTracking that sounds tricky, and it is! That’s why we’ll write a garbage\ncollector soon to manage it for us."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "We also have the usual macros for checking a value’s\ntype."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Perhaps I should have defined a macro to make it easier to generate these\nmacros. Maybe that would be a little too meta."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "And to cast a value:"
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Closures are first-class objects, so you can print them."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "They display exactly as ObjFunction does. From the user’s perspective, the\ndifference between ObjFunction and ObjClosure is purely a hidden implementation\ndetail. With that out of the way, we have a working but empty representation for\nclosures."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "We have closure objects, but our VM never creates them. The next step is getting\nthe compiler to emit instructions to tell the runtime when to create a new\nObjClosure to wrap a given ObjFunction. This happens right at the end of a\nfunction declaration."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Before, the final bytecode for a function declaration was a single `OP_CONSTANT`\ninstruction to load the compiled function from the surrounding function’s\nconstant table and push it onto the stack. Now we have a new instruction."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "Like `OP_CONSTANT`, it takes a single operand that represents a constant table\nindex for the function. But when we get over to the runtime implementation, we\ndo something more interesting."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "First, let’s be diligent VM hackers and slot in disassembler support for the\ninstruction."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "There’s more going on here than we usually have in the disassembler. By the end\nof the chapter, you’ll discover that `OP_CLOSURE` is quite an unusual\ninstruction. It’s straightforward right now—just a single byte operand—but\nwe’ll be adding to it. This code here anticipates that future."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "Most of the work we need to do is in the runtime. We have to handle the new\ninstruction, naturally. But we also need to touch every piece of code in the VM\nthat works with ObjFunction and change it to use ObjClosure instead—function\ncalls, call frames, etc. We’ll start with the instruction, though."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "Like the `OP_CONSTANT` instruction we used before, first we load the compiled\nfunction from the constant table. The difference now is that we wrap that\nfunction in a new ObjClosure and push the result onto the stack."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "Once you have a closure, you’ll eventually want to call it."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "We remove the code for calling objects whose type is `OBJ_FUNCTION`. Since we\nwrap all functions in ObjClosures, the runtime will never try to invoke a bare\nObjFunction anymore. Those objects live only in constant tables and get\nimmediately wrapped in closures before anything else\nsees them."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "We don’t want any naked functions wandering around the VM! What would the\nneighbors say?"
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "We replace the old code with very similar code for calling a closure instead.\nThe only difference is the type of object we pass to `call()`. The real changes\nare over in that function. First, we update its signature."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "Then, in the body, we need to fix everything that referenced the function to\nhandle the fact that we’ve introduced a layer of indirection. We start with the\narity checking:"
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "The only change is that we unwrap the closure to get to the underlying function.\nThe next thing `call()` does is create a new CallFrame. We change that code to\nstore the closure in the CallFrame and get the bytecode pointer from the\nclosure’s function."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "This necessitates changing the declaration of CallFrame too."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "That change triggers a few other cascading changes. Every place in the VM that\naccessed CallFrame’s function needs to use a closure instead. First, the macro\nfor reading a constant from the current function’s constant table:"
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "When `DEBUG_TRACE_EXECUTION` is enabled, it needs to get to the chunk from the\nclosure."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "Likewise when reporting a runtime error:"
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "Almost there. The last piece is the blob of code that sets up the very first\nCallFrame to begin executing the top-level code for a Lox script."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "The compiler still returns a raw ObjFunction when\ncompiling a script. That’s fine, but it means we need to wrap it in an\nObjClosure here, before the VM can execute it."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "The code looks a little silly because we still push the original ObjFunction\nonto the stack. Then we pop it after creating the closure, only to then push the\nclosure. Why put the ObjFunction on there at all? As usual, when you see weird\nstack stuff going on, it’s to keep the [forthcoming garbage collector](garbage-collection.html) aware\nof some heap-allocated objects."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "We are back to a working interpreter. The *user* can’t tell any difference, but\nthe compiler now generates code telling the VM to create a closure for each\nfunction declaration. Every time the VM executes a function declaration, it\nwraps the ObjFunction in a new ObjClosure. The rest of the VM now handles those\nObjClosures floating around. That’s the boring stuff out of the way. Now we’re\nready to make these closures actually *do* something."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Our existing instructions for reading and writing local variables are limited to\na single function’s stack window. Locals from a surrounding function are outside\nof the inner function’s window. We’re going to need some new instructions."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "The easiest approach might be an instruction that takes a relative stack slot\noffset that can reach *before* the current function’s window. That would work if\nclosed-over variables were always on the stack. But as we saw earlier, these\nvariables sometimes outlive the function where they are declared. That means\nthey won’t always be on the stack."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "The next easiest approach, then, would be to take any local variable that gets\nclosed over and have it always live on the heap. When the local variable\ndeclaration in the surrounding function is executed, the VM would allocate\nmemory for it dynamically. That way it could live as long as needed."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "This would be a fine approach if clox didn’t have a single-pass compiler. But\nthat restriction we chose in our implementation makes things harder. Take a look\nat this example:"
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Here, the compiler compiles the declaration of `x` at `(1)` and emits code for\nthe assignment at `(2)`. It does that before reaching the declaration of\n`inner()` at `(3)` and discovering that `x` is in fact closed over. We don’t\nhave an easy way to go back and fix that already-emitted code to treat `x`\nspecially. Instead, we want a solution that allows a closed-over variable to\nlive on the stack exactly like a normal local variable *until the point that it\nis closed over*."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Fortunately, thanks to the Lua dev team, we have a solution. We use a level of\nindirection that they call an **upvalue**. An upvalue refers to a local variable\nin an enclosing function. Every closure maintains an array of upvalues, one for\neach surrounding local variable that the closure uses."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "The upvalue points back into the stack to where the variable it captured lives.\nWhen the closure needs to access a closed-over variable, it goes through the\ncorresponding upvalue to reach it. When a function declaration is first executed\nand we create a closure for it, the VM creates the array of upvalues and wires\nthem up to “capture” the surrounding local variables that the closure needs."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "For example, if we throw this program at clox,"
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "the compiler and runtime will conspire together to build up a set of objects in\nmemory like this:"
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "That might look overwhelming, but fear not. We’ll work our way through it. The\nimportant part is that upvalues serve as the layer of indirection needed to\ncontinue to find a captured local variable even after it moves off the stack.\nBut before we get to all that, let’s focus on compiling captured variables."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "As usual, we want to do as much work as possible during compilation to keep\nexecution simple and fast. Since local variables are lexically scoped in Lox, we\nhave enough knowledge at compile time to resolve which surrounding local\nvariables a function accesses and where those locals are declared. That, in\nturn, means we know *how many* upvalues a closure needs, *which* variables they\ncapture, and *which stack slots* contain those variables in the declaring\nfunction’s stack window."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Currently, when the compiler resolves an identifier, it walks the block scopes\nfor the current function from innermost to outermost. If we don’t find the\nvariable in that function, we assume the variable must be a global. We don’t\nconsider the local scopes of enclosing functions—they get skipped right over.\nThe first change, then, is inserting a resolution step for those outer local\nscopes."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "This new `resolveUpvalue()` function looks for a local variable declared in any\nof the surrounding functions. If it finds one, it returns an “upvalue index” for\nthat variable. (We’ll get into what that means later.) Otherwise, it returns -1\nto indicate the variable wasn’t found. If it was found, we use these two new\ninstructions for reading or writing to the variable through its upvalue:"
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "We’re implementing this sort of top-down, so I’ll show you how these work at\nruntime soon. The part to focus on now is how the compiler actually resolves the\nidentifier."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "We call this after failing to resolve a local variable in the current function’s\nscope, so we know the variable isn’t in the current compiler. Recall that\nCompiler stores a pointer to the Compiler for the enclosing function, and these\npointers form a linked chain that goes all the way to the root Compiler for the\ntop-level code. Thus, if the enclosing Compiler is `NULL`, we know we’ve reached\nthe outermost function without finding a local variable. The variable must be\nglobal, so we return -1."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "It might end up being an entirely undefined variable and not even global. But in\nLox, we don’t detect that error until runtime, so from the compiler’s\nperspective, it’s “hopefully global”."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "Otherwise, we try to resolve the identifier as a *local* variable in the\n*enclosing* compiler. In other words, we look for it right outside the current\nfunction. For example:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "When compiling the identifier expression at `(1)`, `resolveUpvalue()` looks for\na local variable `x` declared in `outer()`. If found—like it is in this\nexample—then we’ve successfully resolved the variable. We create an upvalue\nso that the inner function can access the variable through that. The upvalue is\ncreated here:"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "The compiler keeps an array of upvalue structures to track the closed-over\nidentifiers that it has resolved in the body of each function. Remember how the\ncompiler’s Local array mirrors the stack slot indexes where locals live at\nruntime? This new upvalue array works the same way. The indexes in the\ncompiler’s array match the indexes where upvalues will live in the ObjClosure at\nruntime."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "This function adds a new upvalue to that array. It also keeps track of the\nnumber of upvalues the function uses. It stores that count directly in the\nObjFunction itself because we’ll also need that\nnumber for use at runtime."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "Like constants and function arity, the upvalue count is another one of those\nlittle pieces of data that form the bridge between the compiler and runtime."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "The `index` field tracks the closed-over local variable’s slot index. That way\nthe compiler knows *which* variable in the enclosing function needs to be\ncaptured. We’ll circle back to what that `isLocal` field is for before too long.\nFinally, `addUpvalue()` returns the index of the created upvalue in the\nfunction’s upvalue list. That index becomes the operand to the `OP_GET_UPVALUE`\nand `OP_SET_UPVALUE` instructions.\n`index`"
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "That’s the basic idea for resolving upvalues, but the function isn’t fully\nbaked. A closure may reference the same variable in a surrounding function\nmultiple times. In that case, we don’t want to waste time and memory creating a\nseparate upvalue for each identifier expression. To fix that, before we add a\nnew upvalue, we first check to see if the function already has an upvalue that\ncloses over that variable."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "If we find an upvalue in the array whose slot index matches the one we’re\nadding, we just return that *upvalue* index and reuse it. Otherwise, we fall\nthrough and add the new upvalue."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "These two functions access and modify a bunch of new state, so let’s define\nthat. First, we add the upvalue count to ObjFunction."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "We’re conscientious C programmers, so we zero-initialize that when an\nObjFunction is first allocated."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "In the compiler, we add a field for the upvalue array."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "For simplicity, I gave it a fixed size. The `OP_GET_UPVALUE` and\n`OP_SET_UPVALUE` instructions encode an upvalue index using a single byte\noperand, so there’s a restriction on how many upvalues a function can have—how many unique variables it can close over. Given that, we can afford a static\narray that large. We also need to make sure the compiler doesn’t overflow that\nlimit."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "Finally, the Upvalue struct type itself."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "The `index` field stores which local slot the upvalue is capturing. The\n`isLocal` field deserves its own section, which we’ll get to next.\n`index`"
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "In the example I showed before, the closure is accessing a variable declared in\nthe immediately enclosing function. Lox also supports accessing local variables\ndeclared in *any* enclosing scope, as in:"
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "Here, we’re accessing `x` in `inner()`. That variable is defined not in\n`middle()`, but all the way out in `outer()`. We need to handle cases like this\ntoo. You *might* think that this isn’t much harder since the variable will\nsimply be somewhere farther down on the stack. But consider this devious example:"
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "If you work on programming languages long enough, you will develop a\nfinely honed skill at creating bizarre programs like this that are technically\nvalid but likely to trip up an implementation written by someone with a less\nperverse imagination than you."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "When you run this, it should print:"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "I know, it’s convoluted. The important part is that `outer()`—where `x` is\ndeclared—returns and pops all of its variables off the stack before the\n*declaration* of `inner()` executes. So, at the point in time that we create the\nclosure for `inner()`, `x` is already off the stack."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "Here, I traced out the execution flow for you:"
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "See how `x` is popped ① before it is captured ② and then later\naccessed ③? We really have two problems:"
+  },
+  {
+   "id": 88,
+   "kind": "plain",
+   "en": "We need to resolve local variables that are declared in surrounding\nfunctions beyond the immediately enclosing one."
+  },
+  {
+   "id": 89,
+   "kind": "plain",
+   "en": "We need to be able to capture variables that have already left the stack."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "Fortunately, we’re in the middle of adding upvalues to the VM, and upvalues are\nexplicitly designed for tracking variables that have escaped the stack. So, in a\nclever bit of self-reference, we can use upvalues to allow upvalues to capture\nvariables declared outside of the immediately surrounding function."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "The solution is to allow a closure to capture either a local variable or *an\nexisting upvalue* in the immediately enclosing function. If a deeply nested\nfunction references a local variable declared several hops away, we’ll thread it\nthrough all of the intermediate functions by having each function capture an\nupvalue for the next function to grab."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "In the above example, `middle()` captures the local variable `x` in the\nimmediately enclosing function `outer()` and stores it in its own upvalue. It\ndoes this even though `middle()` itself doesn’t reference `x`. Then, when the\ndeclaration of `inner()` executes, its closure grabs the *upvalue* from the\nObjClosure for `middle()` that captured `x`. A function captures—either a\nlocal or upvalue—*only* from the immediately surrounding function, which is\nguaranteed to still be around at the point that the inner function declaration\nexecutes."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "In order to implement this, `resolveUpvalue()` becomes recursive."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "It’s only another three lines of code, but I found this function really\nchallenging to get right the first time. This in spite of the fact that I wasn’t\ninventing anything new, just porting the concept over from Lua. Most recursive\nfunctions either do all their work before the recursive call (a **pre-order\ntraversal**, or “on the way down”), or they do all the work after the recursive\ncall (a **post-order traversal**, or “on the way back up”). This function does\nboth. The recursive call is right in the middle."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "We’ll walk through it slowly. First, we look for a matching local variable in\nthe enclosing function. If we find one, we capture that local and return. That’s\nthe base case."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "The other base case, of course, is if there is no enclosing function. In that\ncase, the variable can’t be resolved lexically and is treated as global."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Otherwise, we look for a local variable beyond the immediately enclosing\nfunction. We do that by recursively calling `resolveUpvalue()` on the\n*enclosing* compiler, not the current one. This series of `resolveUpvalue()`\ncalls works its way along the chain of nested compilers until it hits one of\nthe base cases—either it finds an actual local variable to capture or it\nruns out of compilers."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "When a local variable is found, the most deeply nested\ncall to `resolveUpvalue()` captures it and returns the upvalue index. That\nreturns to the next call for the inner function declaration. That call captures\nthe *upvalue* from the surrounding function, and so on. As each nested call to\n`resolveUpvalue()` returns, we drill back down into the innermost function\ndeclaration where the identifier we are resolving appears. At each step along\nthe way, we add an upvalue to the intervening function and pass the resulting\nupvalue index down to the next call."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Each recursive call to `resolveUpvalue()` walks *out* one level of function\nnesting. So an inner *recursive call* refers to an *outer* nested declaration.\nThe innermost recursive call to `resolveUpvalue()` that finds the local variable\nwill be for the *outermost* function, just inside the enclosing function where\nthat variable is actually declared."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "It might help to walk through the original example when resolving `x`:"
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "Note that the new call to `addUpvalue()` passes `false` for the `isLocal`\nparameter. Now you see that that flag controls whether the closure captures a\nlocal variable or an upvalue from the surrounding function."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "By the time the compiler reaches the end of a function declaration, every\nvariable reference has been resolved as either a local, an upvalue, or a global.\nEach upvalue may in turn capture a local variable from the surrounding function,\nor an upvalue in the case of transitive closures. We finally have enough data to\nemit bytecode which creates a closure at runtime that captures all of the\ncorrect variables."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "The `OP_CLOSURE` instruction is unique in that it has a variably sized encoding.\nFor each upvalue the closure captures, there are two single-byte operands. Each\npair of operands specifies what that upvalue captures. If the first byte is one,\nit captures a local variable in the enclosing function. If zero, it captures one\nof the function’s upvalues. The next byte is the local slot or upvalue index to\ncapture.\n`OP_CLOSURE`"
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "This odd encoding means we need some bespoke support in the disassembly code\nfor `OP_CLOSURE`."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "For example, take this script:"
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "If we disassemble the instruction that creates the closure for `inner()`, it\nprints this:"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "We have two other, simpler instructions to add disassembler support for."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "These both have a single-byte operand, so there’s nothing exciting going on. We\ndo need to add an include so the debug module can get to `AS_FUNCTION()`."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "With that, our compiler is where we want it. For each function declaration, it\noutputs an `OP_CLOSURE` instruction followed by a series of operand byte pairs\nfor each upvalue it needs to capture at runtime. It’s time to hop over to that\nside of the VM and get things running."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "Each `OP_CLOSURE` instruction is now followed by the series of bytes that\nspecify the upvalues the ObjClosure should own. Before we process those\noperands, we need a runtime representation for upvalues."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "We know upvalues must manage closed-over variables that no longer live on the\nstack, which implies some amount of dynamic allocation. The easiest way to do\nthat in our VM is by building on the object system we already have. That way,\nwhen we implement a garbage collector in [the next chapter](garbage-collection.html), the GC can\nmanage memory for upvalues too."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "Thus, our runtime upvalue structure is an ObjUpvalue with the typical Obj header\nfield. Following that is a `location` field that points to the closed-over\nvariable. Note that this is a *pointer* to a Value, not a Value itself. It’s a\nreference to a *variable*, not a *value*. This is important because it means\nthat when we assign to the variable the upvalue captures, we’re assigning to the\nactual variable, not a copy. For example:"
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "This program should print “assigned” even though the closure assigns to `x` and\nthe surrounding function accesses it."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "Because upvalues are objects, we’ve got all the usual object machinery, starting\nwith a constructor-like function:"
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "It takes the address of the slot where the closed-over variable lives. Here is\nthe implementation:"
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "We simply initialize the object and store the pointer. That requires a new\nobject type."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "And on the back side, a destructor-like function:"
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "Multiple closures can close over the same variable, so ObjUpvalue does not own\nthe variable it references. Thus, the only thing to free is the ObjUpvalue\nitself."
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "And, finally, to print:"
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Printing isn’t useful to end users. Upvalues are objects only so that we can\ntake advantage of the VM’s memory management. They aren’t first-class values\nthat a Lox user can directly access in a program. So this code will never\nactually execute . . . but it keeps the compiler from yelling at us about an\nunhandled switch case, so here we are."
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "When I first introduced upvalues, I said each closure has an array of them.\nWe’ve finally worked our way back to implementing that."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "Different closures may have different numbers of\nupvalues, so we need a dynamic array. The upvalues themselves are dynamically\nallocated too, so we end up with a double pointer—a pointer to a dynamically\nallocated array of pointers to upvalues. We also store the number of elements in\nthe array."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "Storing the upvalue count in the closure is redundant because the ObjFunction\nthat the ObjClosure references also keeps that count. As usual, this weird code\nis to appease the GC. The collector may need to know an ObjClosure’s upvalue\narray size after the closure’s corresponding ObjFunction has already been freed."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "When we create an ObjClosure, we allocate an upvalue array of the proper size,\nwhich we determined at compile time and stored in the ObjFunction."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "Before creating the closure object itself, we allocate the array of upvalues and\ninitialize them all to `NULL`. This weird ceremony around memory is a careful\ndance to please the (forthcoming) garbage collection deities. It ensures the\nmemory manager never sees uninitialized memory."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "Then we store the array in the new closure, as well as copy the count over from\nthe ObjFunction."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "When we free an ObjClosure, we also free the upvalue array."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "ObjClosure does not own the ObjUpvalue objects themselves, but it does own *the\narray* containing pointers to those upvalues."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "We fill the upvalue array over in the interpreter when it creates a closure.\nThis is where we walk through all of the operands after `OP_CLOSURE` to see what\nkind of upvalue each slot captures."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "This code is the magic moment when a closure comes to life. We iterate over each\nupvalue the closure expects. For each one, we read a pair of operand bytes. If\nthe upvalue closes over a local variable in the enclosing function, we let\n`captureUpvalue()` do the work."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "Otherwise, we capture an upvalue from the surrounding function. An `OP_CLOSURE`\ninstruction is emitted at the end of a function declaration. At the moment that\nwe are executing that declaration, the *current* function is the surrounding\none. That means the current function’s closure is stored in the CallFrame at the\ntop of the callstack. So, to grab an upvalue from the enclosing function, we can\nread it right from the `frame` local variable, which caches a reference to that\nCallFrame."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "Closing over a local variable is more interesting. Most of the work happens in a\nseparate function, but first we calculate the argument to pass to it. We need to\ngrab a pointer to the captured local’s slot in the surrounding function’s stack\nwindow. That window begins at `frame->slots`, which points to slot zero. Adding\n`index` offsets that to the local slot we want to capture. We pass that pointer\nhere:"
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "This seems a little silly. All it does is create a new ObjUpvalue that captures\nthe given stack slot and returns it. Did we need a separate function for this?\nWell, no, not *yet*. But you know we are going to end up sticking more code in\nhere."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "First, let’s wrap up what we’re working on. Back in the interpreter code for\nhandling `OP_CLOSURE`, we eventually finish iterating through the upvalue\narray and initialize each one. When that completes, we have a new closure with\nan array full of upvalues pointing to variables."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "With that in hand, we can implement the instructions that work with those\nupvalues."
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "The operand is the index into the current function’s upvalue array. So we simply\nlook up the corresponding upvalue and dereference its location pointer to read\nthe value in that slot. Setting a variable is similar."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "We take the value on top of the stack and store it\ninto the slot pointed to by the chosen upvalue. Just as with the instructions\nfor local variables, it’s important that these instructions are fast. User\nprograms are constantly reading and writing variables, so if that’s slow,\neverything is slow. And, as usual, the way we make them fast is by keeping them\nsimple. These two new instructions are pretty good: no control flow, no complex\narithmetic, just a couple of pointer indirections and a `push()`."
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "The set instruction doesn’t *pop* the value from the stack because, remember,\nassignment is an expression in Lox. So the result of the assignment—the\nassigned value—needs to remain on the stack for the surrounding expression."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "This is a milestone. As long as all of the variables remain on the stack, we\nhave working closures. Try this:"
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "Run this, and it correctly prints “outside”."
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "Of course, a key feature of closures is that they hold on to the variable as\nlong as needed, even after the function that declares the variable has returned.\nHere’s another example that *should* work:"
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "But if you run it right now . . . who knows what it does? At runtime, it will end\nup reading from a stack slot that no longer contains the closed-over variable.\nLike I’ve mentioned a few times, the crux of the issue is that variables in\nclosures don’t have stack semantics. That means we’ve got to hoist them off the\nstack when the function where they were declared returns. This final section of\nthe chapter does that."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Before we get to writing code, I want to dig into an important semantic point.\nDoes a closure close over a *value* or a *variable?* This isn’t purely an academic question. I’m not just splitting hairs.\nConsider:"
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "If Lox didn’t allow assignment, it *would* be an academic question."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "The outer `main()` function creates two closures and stores them in global variables so that they outlive the execution of\n`main()` itself. Both of those closures capture the same variable. The first\nclosure assigns a new value to it and the second closure reads the variable."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "The fact that I’m using a couple of global variables isn’t significant. I needed\nsome way to return two values from a function, and without any kind of\ncollection type in Lox, my options were limited."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "What does the call to `globalGet()` print? If closures capture *values* then\neach closure gets its own copy of `a` with the value that `a` had at the point\nin time that the closure’s function declaration executed. The call to\n`globalSet()` will modify `set()`’s copy of `a`, but `get()`’s copy will be\nunaffected. Thus, the call to `globalGet()` will print “initial”."
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "If closures close over variables, then `get()` and `set()` will both capture—reference—the *same mutable variable*. When `set()` changes `a`, it changes\nthe same `a` that `get()` reads from. There is only one `a`. That, in turn,\nimplies the call to `globalGet()` will print “updated”."
+  },
+  {
+   "id": 149,
+   "kind": "split",
+   "en": "Which is it? The answer for Lox and most other languages I know with closures is\nthe latter. Closures capture variables. You can think of them as capturing *the\nplace the value lives*. This is important to keep in mind as we deal with\nclosed-over variables that are no longer on the stack. When a variable moves to\nthe heap, we need to ensure that all closures capturing that variable retain a\nreference to its *one* new location. That way, when the variable is mutated, all\nclosures see the change."
+  },
+  {
+   "id": 150,
+   "kind": "split",
+   "en": "We know that local variables always start out on the stack. This is faster, and\nlets our single-pass compiler emit code before it discovers the variable has\nbeen captured. We also know that closed-over variables need to move to the heap\nif the closure outlives the function where the captured variable is declared."
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "Following Lua, we’ll use **open upvalue** to refer to an upvalue that points to\na local variable still on the stack. When a variable moves to the heap, we are\n*closing* the upvalue and the result is, naturally, a **closed upvalue**. The\ntwo questions we need to answer are:"
+  },
+  {
+   "id": 152,
+   "kind": "plain",
+   "en": "Where on the heap does the closed-over variable go?"
+  },
+  {
+   "id": 153,
+   "kind": "plain",
+   "en": "When do we close the upvalue?"
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "The answer to the first question is easy. We already have a convenient object on\nthe heap that represents a reference to a variable—ObjUpvalue itself. The\nclosed-over variable will move into a new field right inside the ObjUpvalue\nstruct. That way we don’t need to do any additional heap allocation to close an\nupvalue."
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "The second question is straightforward too. As long as the variable is on the\nstack, there may be code that refers to it there, and that code must work\ncorrectly. So the logical time to hoist the variable to the heap is as late as\npossible. If we move the local variable right when it goes out of scope, we are\ncertain that no code after that point will try to access it from the stack.\nAfter the variable is out of scope, the compiler will\nhave reported an error if any code tried to use it."
+  },
+  {
+   "id": 156,
+   "kind": "split",
+   "en": "By “after” here, I mean in the lexical or textual sense—code past the `}`\nfor the block containing the declaration of the closed-over variable."
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "The compiler already emits an `OP_POP` instruction when a local variable goes\nout of scope. If a variable is captured by a closure, we will instead emit a\ndifferent instruction to hoist that variable out of the stack and into its\ncorresponding upvalue. To do that, the compiler needs to know which locals are closed over."
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "The compiler doesn’t pop parameters and locals declared immediately inside the\nbody of a function. We’ll handle those too, in the runtime."
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "The compiler already maintains an array of Upvalue structs for each local\nvariable in the function to track exactly that state. That array is good for\nanswering “Which variables does this closure use?” But it’s poorly suited for\nanswering, “Does *any* function capture this local variable?” In particular,\nonce the Compiler for some closure has finished, the Compiler for the enclosing\nfunction whose variable has been captured no longer has access to any of the\nupvalue state."
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "In other words, the compiler maintains pointers from upvalues to the locals they\ncapture, but not in the other direction. So we first need to add some extra\ntracking inside the existing Local struct so that we can tell if a given local\nis captured by a closure."
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "This field is `true` if the local is captured by any later nested function\ndeclaration. Initially, all locals are not captured."
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "Likewise, the special “slot zero local” that the\ncompiler implicitly declares is not captured."
+  },
+  {
+   "id": 163,
+   "kind": "split",
+   "en": "Later in the book, it *will* become possible for a user to capture this\nvariable. Just building some anticipation here."
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "When resolving an identifier, if we end up creating an upvalue for a local\nvariable, we mark it as captured."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "Now, at the end of a block scope when the compiler emits code to free the stack\nslots for the locals, we can tell which ones need to get hoisted onto the heap.\nWe’ll use a new instruction for that."
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "The instruction requires no operand. We know that the variable will always be\nright on top of the stack at the point that this instruction executes. We\ndeclare the instruction."
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "And add trivial disassembler support for it:"
+  },
+  {
+   "id": 168,
+   "kind": "split",
+   "en": "Excellent. Now the generated bytecode tells the runtime exactly when each\ncaptured local variable must move to the heap. Better, it does so only for the\nlocals that *are* used by a closure and need this special treatment. This aligns\nwith our general performance goal that we want users to pay only for\nfunctionality that they use. Variables that aren’t used by closures live and die\nentirely on the stack just as they did before."
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "Let’s move over to the runtime side. Before we can interpret `OP_CLOSE_UPVALUE`\ninstructions, we have an issue to resolve. Earlier, when I talked about whether\nclosures capture variables or values, I said it was important that if multiple\nclosures access the same variable that they end up with a reference to the\nexact same storage location in memory. That way if one closure writes to the\nvariable, the other closure sees the change."
+  },
+  {
+   "id": 170,
+   "kind": "split",
+   "en": "Right now, if two closures capture the same local\nvariable, the VM creates a separate Upvalue for each one. The necessary sharing\nis missing. When we move the variable off the stack, if we move it into only one\nof the upvalues, the other upvalue will have an orphaned value."
+  },
+  {
+   "id": 171,
+   "kind": "split",
+   "en": "The VM *does* share upvalues if one closure captures an *upvalue* from a\nsurrounding function. The nested case works correctly. But if two *sibling*\nclosures capture the same local variable, they each create a separate\nObjUpvalue."
+  },
+  {
+   "id": 172,
+   "kind": "split",
+   "en": "To fix that, whenever the VM needs an upvalue that captures a particular local\nvariable slot, we will first search for an existing upvalue pointing to that\nslot. If found, we reuse that. The challenge is that all of the previously\ncreated upvalues are squirreled away inside the upvalue arrays of the various\nclosures. Those closures could be anywhere in the VM’s memory."
+  },
+  {
+   "id": 173,
+   "kind": "split",
+   "en": "The first step is to give the VM its own list of all open upvalues that point to\nvariables still on the stack. Searching a list each time the VM needs an upvalue\nsounds like it might be slow, but in practice, it’s not bad. The number of\nvariables on the stack that actually get closed over tends to be small. And\nfunction declarations that create closures are rarely\non performance critical execution paths in the user’s program."
+  },
+  {
+   "id": 174,
+   "kind": "split",
+   "en": "Closures are frequently *invoked* inside hot loops. Think about the closures\npassed to typical higher-order functions on collections like [`map()`](https://en.wikipedia.org/wiki/Map_(higher-order_function)) and\n[`filter()`](https://en.wikipedia.org/wiki/Filter_(higher-order_function)). That should be fast. But the function declaration that\n*creates* the closure happens only once and is usually outside of the loop."
+  },
+  {
+   "id": 175,
+   "kind": "split",
+   "en": "Even better, we can order the list of open upvalues by the stack slot index they\npoint to. The common case is that a slot has *not* already been captured—sharing variables between closures is uncommon—and closures tend to capture\nlocals near the top of the stack. If we store the open upvalue array in stack\nslot order, as soon as we step past the slot where the local we’re capturing\nlives, we know it won’t be found. When that local is near the top of the stack,\nwe can exit the loop pretty early."
+  },
+  {
+   "id": 176,
+   "kind": "split",
+   "en": "Maintaining a sorted list requires inserting elements in the middle efficiently.\nThat suggests using a linked list instead of a dynamic array. Since we defined\nthe ObjUpvalue struct ourselves, the easiest implementation is an intrusive list\nthat puts the next pointer right inside the ObjUpvalue struct itself."
+  }
+ ]
+}

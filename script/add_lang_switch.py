@@ -23,7 +23,8 @@ HEAD = """<link rel="stylesheet" type="text/css" href="ci-lang.css" />
 (function () {
   var mode = 'zh-only';
   try {
-    if (localStorage.getItem('ci-lang-mode') === 'en-zh') mode = 'en-zh';
+    var saved = localStorage.getItem('ci-lang-mode');
+    if (saved === 'en-zh' || saved === 'new') mode = saved;
   } catch (e) {}
   document.documentElement.className += ' ci-' + mode;
 })();

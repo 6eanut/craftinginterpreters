@@ -1,0 +1,60 @@
+{
+ "page": "appendix-i.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "split",
+   "en": "Here is a complete grammar for Lox. The chapters that introduce each part of the\nlanguage include the grammar rules there, but this collects them all into one\nplace."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "The syntactic grammar is used to parse the linear sequence of tokens into the\nnested syntax tree structure. It starts with the first rule that matches an\nentire Lox program (or a single REPL entry)."
+  },
+  {
+   "id": 3,
+   "kind": "plain",
+   "en": "[A1 . 1 . 1Declarations](#declarations)"
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "A program is a series of declarations, which are the statements that bind new\nidentifiers or any of the other statement types."
+  },
+  {
+   "id": 5,
+   "kind": "plain",
+   "en": "[A1 . 1 . 2Statements](#statements)"
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "The remaining statement rules produce side effects, but do not introduce\nbindings."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "Note that `block` is a statement rule, but is also used as a nonterminal in a\ncouple of other rules for things like function bodies."
+  },
+  {
+   "id": 8,
+   "kind": "plain",
+   "en": "[A1 . 1 . 3Expressions](#expressions)"
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "Expressions produce values. Lox has a number of unary and binary operators with\ndifferent levels of precedence. Some grammars for languages do not directly\nencode the precedence relationships and specify that elsewhere. Here, we use a\nseparate rule for each precedence level to make it explicit."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "In order to keep the above rules a little cleaner, some of the grammar is\nsplit out into a few reused helper rules."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "The lexical grammar is used by the scanner to group characters into tokens.\nWhere the syntax is [context free](https://en.wikipedia.org/wiki/Context-free_grammar), the lexical grammar is [regular](https://en.wikipedia.org/wiki/Regular_grammar)—note\nthat there are no recursive rules."
+  }
+ ]
+}

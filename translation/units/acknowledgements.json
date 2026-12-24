@@ -1,0 +1,30 @@
+{
+ "page": "acknowledgements.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "plain",
+   "en": "When the first copy of “[Game Programming Patterns](https://gameprogrammingpatterns.com/)” sold, I guess I had\nthe right to call myself an author. But it took time to feel comfortable with\nthat label. Thank you to everyone who bought copies of my first book, and to the\npublishers and translators who brought it to other languages. You gave me the\nconfidence to believe I could tackle a project of this scope. Well, that, and\nmassively underestimating what I was getting myself into, but that’s on me."
+  },
+  {
+   "id": 2,
+   "kind": "plain",
+   "en": "A fear particular to technical writing is *getting stuff wrong*. Tests and\nstatic analysis only get you so far. Once the code and prose is in ink on paper,\nthere’s no fixing it. I am deeply grateful to the many people who filed issues\nand pull requests on the [open source repo](https://github.com/munificent/craftinginterpreters) for the book. Special thanks\ngo to cm1776, who filed 145 tactfully worded issues pointing out hundreds of\ncode errors, typos, and unclear sentences. The book is more accurate and\nreadable because of you all."
+  },
+  {
+   "id": 3,
+   "kind": "plain",
+   "en": "I’m grateful to my copy editor Kari Somerton who braved a heap of computer\nscience jargon and an unfamilar workflow in order to fix my many grammar errors\nand stylistic inconsistencies."
+  },
+  {
+   "id": 4,
+   "kind": "plain",
+   "en": "When the pandemic turned everyone’s life upside down, a number of people reached\nout to tell me that my book provided a helpful distraction. This book that I\nspent six years writing forms a chapter in my own life’s story and I’m grateful\nto the readers who contacted me and made that chapter more meaningful."
+  },
+  {
+   "id": 5,
+   "kind": "plain",
+   "en": "Finally, the deepest thanks go to my wife Megan and my daughters Lily and\nGretchen. You patiently endured the time I had to sink into the book, and my\nstress while writing it. There’s no one I’d rather be stuck at home with."
+  }
+ ]
+}

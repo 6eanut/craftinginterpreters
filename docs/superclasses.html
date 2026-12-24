@@ -94,7 +94,7 @@
 <p class="ci-en">You can choose your friends but you sho&rsquo; can&rsquo;t choose your family, an&rsquo; they&rsquo;re
 still kin to you no matter whether you acknowledge &rsquo;em or not, and it
 makes you look right silly when you don&rsquo;t.</p>
-<p>你可以选择你的朋友，但无法选择你的家庭，所以不管你承认与否，他们都是你的亲属，而且不承认会让你显得很蠢。</p>
+<p class="ci-zh">你可以选择你的朋友，但无法选择你的家庭，所以不管你承认与否，他们都是你的亲属，而且不承认会让你显得很蠢。</p><p class="ci-zh2">你可以选择朋友，可你没法选择家人；不管你认不认他们，他们都还是你的亲人，而你不认的话，只会显得你自己很傻。</p>
 <p><cite>Harper Lee, <em>To Kill a Mockingbird</em></cite>
 <cite>哈珀 · 李, <em>杀死一只知更鸟</em></cite></p>
 </blockquote>
@@ -104,23 +104,23 @@ inheriting methods and calling superclass methods. We have <a href="optimization
 chapter</a> after this one, but it introduces no new behavior. It
 <span name="faster">only</span> makes existing stuff faster. Make it to the end
 of this one, and you&rsquo;ll have a complete Lox implementation.
-</span><span class="ci-zh">这是我们向虚拟机添加新功能的最后一章。我们已经把几乎所有的Lox语言都装进虚拟机中了。剩下的就是继承方法和调用超类方法。在本章之后<a href="optimization.html">还有一章</a>，但是没有引入新的行为。它只是让现有的东西更快。坚持到本章结束，你将拥有一个完整的Lox实现。</span></p>
+</span><span class="ci-zh">这是我们向虚拟机添加新功能的最后一章。我们已经把几乎所有的Lox语言都装进虚拟机中了。剩下的就是继承方法和调用超类方法。在本章之后<a href="optimization.html">还有一章</a>，但是没有引入新的行为。它只是让现有的东西更快。坚持到本章结束，你将拥有一个完整的Lox实现。</span><span class="ci-zh2">这是我们给虚拟机添加新功能的最后一章。我们已经几乎把整个 Lox 语言都塞进去了。剩下的只有继承方法和调用超类方法。这一章之后还有<a href="optimization.html">另一章</a>，但它不引入任何新行为，只是让已有的东西跑得更快。读完这一章，你就拥有了一个完整的 Lox 实现。</span></p>
 <aside name="faster">
 <p><span class="ci-en">That &ldquo;only&rdquo; should not imply that making stuff faster isn&rsquo;t important! After
 all, the whole purpose of our entire second virtual machine is better
 performance over jlox. You could argue that <em>all</em> of the past fifteen chapters
 are &ldquo;optimization&rdquo;.
-</span><span class="ci-zh">这个“只是”并不意味着加速不重要！毕竟，我们的第二个虚拟机的全部目的就是比jlox有更好的性能。你可以认为，前面的15章都是“优化”。</span></p>
+</span><span class="ci-zh">这个“只是”并不意味着加速不重要！毕竟，我们的第二个虚拟机的全部目的就是比jlox有更好的性能。你可以认为，前面的15章都是“优化”。</span><span class="ci-zh2">这个“只是”并不意味着让东西变快不重要！毕竟，我们整个第二个虚拟机的全部目的，就是比 jlox 性能更好。你甚至可以说，过去这十五章<em>全都</em>是“优化”。</span></p>
 </aside>
 <p><span class="ci-en">Some of the material in this chapter will remind you of jlox. The way we resolve
 super calls is pretty much the same, though viewed through clox&rsquo;s more complex
 mechanism for storing state on the stack. But we have an entirely different,
 much faster, way of handling inherited method calls this time around.
-</span><span class="ci-zh">本章中的一些内容会让你想起jlox。我们解决超类调用的方式几乎是一样的，即便是从clox这种在栈中存储状态的更复杂的机制来看。但这次我们会用一种完全不同的、更快的方式来处理继承方法的调用。</span></p>
+</span><span class="ci-zh">本章中的一些内容会让你想起jlox。我们解决超类调用的方式几乎是一样的，即便是从clox这种在栈中存储状态的更复杂的机制来看。但这次我们会用一种完全不同的、更快的方式来处理继承方法的调用。</span><span class="ci-zh2">本章有些内容会让你想起 jlox。我们解析 super 调用的方式基本相同，只不过要透过 clox 那套更复杂的、在栈上保存状态的机制来看。但这一次，我们处理继承方法调用的方式完全不同，而且快得多。</span></p>
 <h2><a href="#继承方法" id="继承方法"><small>29&#8202;.&#8202;1</small>继承方法</a></h2>
 <p><span class="ci-en">We&rsquo;ll kick things off with method inheritance since it&rsquo;s the simpler piece. To
 refresh your memory, Lox inheritance syntax looks like this:
-</span><span class="ci-zh">我们会从方法继承开始，因为它是比较简单的部分。为了恢复你的记忆，Lox的继承语法如下所示：</span></p>
+</span><span class="ci-zh">我们会从方法继承开始，因为它是比较简单的部分。为了恢复你的记忆，Lox的继承语法如下所示：</span><span class="ci-zh2">我们先从方法继承开始，因为它比较简单。帮你回忆一下，Lox 的继承语法是这样的：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Doughnut</span> {
   <span class="i">cook</span>() {
     <span class="k">print</span> <span class="s">&quot;Dunk in the fryer.&quot;</span>;
@@ -136,7 +136,7 @@ refresh your memory, Lox inheritance syntax looks like this:
 <p><span class="ci-en">Here, the Cruller class inherits from Doughnut and thus, instances of Cruller
 inherit the <code>cook()</code> method. I don&rsquo;t know why I&rsquo;m belaboring this. You know how
 inheritance works. Let&rsquo;s start compiling the new syntax.
-</span><span class="ci-zh">这里，Culler类继承自Doughnut，因此，Cruller的实例继承了<code>cook()</code>方法。我不明白我为什么要反复强调这个，你知道继承是怎么回事。让我们开始编译新语法。</span></p>
+</span><span class="ci-zh">这里，Culler类继承自Doughnut，因此，Cruller的实例继承了<code>cook()</code>方法。我不明白我为什么要反复强调这个，你知道继承是怎么回事。让我们开始编译新语法。</span><span class="ci-zh2">这里，Cruller 类继承自 Doughnut，因此 Cruller 的实例继承了 <code>cook()</code> 方法。我不知道我为什么要在这上面啰嗦。你知道继承是怎么回事。我们开始编译这套新语法吧。</span></p>
 <div class="codehilite"><pre class="insert-before">  currentClass = &amp;classCompiler;
 
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -157,23 +157,23 @@ superclass clause. We consume the superclass&rsquo;s identifier token, then call
 <code>variable()</code>. That function takes the previously consumed token, treats it as a
 variable reference, and emits code to load the variable&rsquo;s value. In other words,
 it looks up the superclass by name and pushes it onto the stack.
-</span><span class="ci-zh">在编译类名之后，如果下一个标识是<code>&lt;</code>，那我们就找到了一个超类子句。我们消耗超类的标识符，然后调用<code>variable()</code>。该函数接受前面消耗的标识，将其视为变量引用，并发出代码来加载变量的值。换句话说，它通过名称查找超类并将其压入栈中。</span></p>
+</span><span class="ci-zh">在编译类名之后，如果下一个标识是<code>&lt;</code>，那我们就找到了一个超类子句。我们消耗超类的标识符，然后调用<code>variable()</code>。该函数接受前面消耗的标识，将其视为变量引用，并发出代码来加载变量的值。换句话说，它通过名称查找超类并将其压入栈中。</span><span class="ci-zh2">编译完类名之后，如果下一个标记是 <code>&lt;</code>，就说明我们找到了一个超类子句。我们消费掉超类的标识符标记，然后调用 <code>variable()</code>。这个函数接收刚才消费掉的那个标记，把它当作一次变量引用，并生成代码来加载该变量的值。换句话说，它按名字查找超类，并把它压到栈上。</span></p>
 <p><span class="ci-en">After that, we call <code>namedVariable()</code> to load the subclass doing the inheriting
 onto the stack, followed by an <code>OP_INHERIT</code> instruction. That instruction
 wires up the superclass to the new subclass. In the last chapter, we defined an
 <code>OP_METHOD</code> instruction to mutate an existing class object by adding a method to
 its method table. This is similar<span class="em">&mdash;</span>the <code>OP_INHERIT</code> instruction takes an
 existing class and applies the effect of inheritance to it.
-</span><span class="ci-zh">之后，我们调用<code>namedVariable()</code>将进行继承的子类加载到栈中，接着是<code>OP_INHERIT</code>指令。该指令将超类与新的子类连接起来。在上一章中，我们定义了一条<code>OP_METHOD</code>指令，通过向已有类对象的方法表中添加方法来改变它。这里是类似的<span class="em">&mdash;</span><code>OP_INHERIT</code>指令接受一个现有的类，并对其应用继承的效果。</span></p>
+</span><span class="ci-zh">之后，我们调用<code>namedVariable()</code>将进行继承的子类加载到栈中，接着是<code>OP_INHERIT</code>指令。该指令将超类与新的子类连接起来。在上一章中，我们定义了一条<code>OP_METHOD</code>指令，通过向已有类对象的方法表中添加方法来改变它。这里是类似的<span class="em">&mdash;</span><code>OP_INHERIT</code>指令接受一个现有的类，并对其应用继承的效果。</span><span class="ci-zh2">之后，我们调用 <code>namedVariable()</code> 把执行继承的子类加载到栈上，接着生成一条 <code>OP_INHERIT</code> 指令。这条指令把超类和新的子类接起来。上一章我们定义了 <code>OP_METHOD</code> 指令，通过给方法表添加一个方法来修改一个已有的类对象。这里很类似——<code>OP_INHERIT</code> 指令接收一个已有的类，并对它施加继承的效果。</span></p>
 <p><span class="ci-en">In the previous example, when the compiler works through this bit of syntax:
-</span><span class="ci-zh">在前面的例子中，当编译器处理这些语法时：</span></p>
+</span><span class="ci-zh">在前面的例子中，当编译器处理这些语法时：</span><span class="ci-zh2">在前面的例子里，当编译器处理这段语法时：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Cruller</span> &lt; <span class="t">Doughnut</span> {
 </pre></div>
 <p><span class="ci-en">The result is this bytecode:
-</span><span class="ci-zh">结果就是这个字节码：</span></p><img src="image/superclasses/inherit-stack.png" alt="The series of bytecode instructions for a Cruller class inheriting from Doughnut." />
+</span><span class="ci-zh">结果就是这个字节码：</span><span class="ci-zh2">结果是这段字节码：</span></p><img src="image/superclasses/inherit-stack.png" alt="The series of bytecode instructions for a Cruller class inheriting from Doughnut." />
 <p><span class="ci-en">Before we implement the new <code>OP_INHERIT</code> instruction, we have an edge case to
 detect.
-</span><span class="ci-zh">在我们实现新的<code>OP_INHERIT</code>指令之前，还需要检测一个边界情况。</span></p>
+</span><span class="ci-zh">在我们实现新的<code>OP_INHERIT</code>指令之前，还需要检测一个边界情况。</span><span class="ci-zh2">在实现新的 <code>OP_INHERIT</code> 指令之前，我们先要检测一个边界情况。</span></p>
 <div class="codehilite"><pre class="insert-before">    variable(false);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -190,16 +190,16 @@ in <em>classDeclaration</em>()</div>
 <p><span class="ci-en"><span name="cycle">A</span> class cannot be its own superclass. Unless you have
 access to a deranged nuclear physicist and a very heavily modified DeLorean, you
 cannot inherit from yourself.
-</span><span class="ci-zh">一个类不能成为它自己的超类。除非你能接触到一个核物理学家和一辆改装过的DeLorean汽车，否则你无法继承自己。</span></p>
+</span><span class="ci-zh">一个类不能成为它自己的超类。除非你能接触到一个核物理学家和一辆改装过的DeLorean汽车，否则你无法继承自己。</span><span class="ci-zh2">一个类不能是自己的超类。除非你能找到一个疯疯癫癫的核物理学家和一辆改装得面目全非的 DeLorean，否则你没法继承自己。</span></p>
 <aside name="cycle">
 <p><span class="ci-en">Interestingly, with the way we implement method inheritance, I don&rsquo;t think
 allowing cycles would actually cause any problems in clox. It wouldn&rsquo;t do
 anything <em>useful</em>, but I don&rsquo;t think it would cause a crash or infinite loop.
-</span><span class="ci-zh">有趣的是，根据我们实现方法继承的方式，我认为允许循环实际上不会在clox中引起任何问题。它不会做任何 <em>有用</em> 的事情，但我认为它不会导致崩溃或无限循环。</span></p>
+</span><span class="ci-zh">有趣的是，根据我们实现方法继承的方式，我认为允许循环实际上不会在clox中引起任何问题。它不会做任何 <em>有用</em> 的事情，但我认为它不会导致崩溃或无限循环。</span><span class="ci-zh2">有意思的是，按我们实现方法继承的方式，我不认为允许出现环在 clox 里真会造成什么问题。它不会做任何<em>有用</em>的事，但我也不觉得它会导致崩溃或死循环。</span></p>
 </aside>
 <h3><a href="#执行继承" id="执行继承"><small>29&#8202;.&#8202;1&#8202;.&#8202;1</small>执行继承</a></h3>
 <p><span class="ci-en">Now onto the new instruction.
-</span><span class="ci-zh">现在来看新指令。</span></p>
+</span><span class="ci-zh">现在来看新指令。</span><span class="ci-zh2">现在来看这条新指令。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_CLASS,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -210,7 +210,7 @@ in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">There are no operands to worry about. The two values we need<span class="em">&mdash;</span>superclass and
 subclass<span class="em">&mdash;</span>are both found on the stack. That means disassembling is easy.
-</span><span class="ci-zh">不需要担心任何操作数。我们需要的两个值<span class="em">&mdash;</span>超类和子类<span class="em">&mdash;</span>都可以在栈中找到。这意味着反汇编很容易。</span></p>
+</span><span class="ci-zh">不需要担心任何操作数。我们需要的两个值<span class="em">&mdash;</span>超类和子类<span class="em">&mdash;</span>都可以在栈中找到。这意味着反汇编很容易。</span><span class="ci-zh2">没有操作数需要操心。我们要的两个值——超类和子类——都在栈上。这意味着反汇编很简单。</span></p>
 <div class="codehilite"><pre class="insert-before">      return constantInstruction(&quot;OP_CLASS&quot;, chunk, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
 in <em>disassembleInstruction</em>()</div>
@@ -221,7 +221,7 @@ in <em>disassembleInstruction</em>()</div>
 <div class="source-file-narrow"><em>debug.c</em>, in <em>disassembleInstruction</em>()</div>
 
 <p><span class="ci-en">The interpreter is where the action happens.
-</span><span class="ci-zh">解释器是行为发生的地方。</span></p>
+</span><span class="ci-zh">解释器是行为发生的地方。</span><span class="ci-zh2">真正的动作发生在解释器里。</span></p>
 <div class="codehilite"><pre class="insert-before">        break;
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -243,32 +243,32 @@ different path than jlox. In our first interpreter, each subclass stored a
 reference to its superclass. On method access, if we didn&rsquo;t find the method in
 the subclass&rsquo;s method table, we recursed through the inheritance chain looking
 at each ancestor&rsquo;s method table until we found it.
-</span><span class="ci-zh">从栈顶往下，我们依次有子类，然后是超类。我们获取这两个类，然后进行继承。这就是clox与jlox不同的地方。在我们的第一个解释器中，每个子类都存储了一个对其超类的引用。在访问方法时，如果我们没有在子类方法表中找到它，就通过继承链递归遍历每个祖先的方法表，直到找到该方法。</span></p>
+</span><span class="ci-zh">从栈顶往下，我们依次有子类，然后是超类。我们获取这两个类，然后进行继承。这就是clox与jlox不同的地方。在我们的第一个解释器中，每个子类都存储了一个对其超类的引用。在访问方法时，如果我们没有在子类方法表中找到它，就通过继承链递归遍历每个祖先的方法表，直到找到该方法。</span><span class="ci-zh2">从栈顶往下看，先是子类，然后是超类。我们把这两个都取出来，然后做继承该做的事。这里 clox 走的路和 jlox 不同。在我们的第一个解释器里，每个子类都保存着对它超类的引用。访问方法时，如果在子类的方法表里找不到该方法，我们就沿着继承链递归，查看每个祖先的方法表，直到找到为止。</span></p>
 <p><span class="ci-en">For example, calling <code>cook()</code> on an instance of Cruller sends jlox on this
 journey:
-</span><span class="ci-zh">例如，在Cruller的实例上调用<code>cook()</code>方法，jlox会这样做：</span></p><img src="image/superclasses/jlox-resolve.png" alt="Resolving a call to cook() in an instance of Cruller means walking the superclass chain." />
+</span><span class="ci-zh">例如，在Cruller的实例上调用<code>cook()</code>方法，jlox会这样做：</span><span class="ci-zh2">比如，在 Cruller 的一个实例上调用 <code>cook()</code>，会让 jlox 走这么一趟：</span></p><img src="image/superclasses/jlox-resolve.png" alt="Resolving a call to cook() in an instance of Cruller means walking the superclass chain." />
 <p><span class="ci-en">That&rsquo;s a lot of work to perform during method <em>invocation</em> time. It&rsquo;s slow, and
 worse, the farther an inherited method is up the ancestor chain, the slower it
 gets. Not a great performance story.
-</span><span class="ci-zh">在方法<em>调用</em>期间要做大量的工作。这很慢，而且更糟糕的是，继承的方法在祖先链上越远，它就越慢。这不是一个好的性能故事。</span></p>
+</span><span class="ci-zh">在方法<em>调用</em>期间要做大量的工作。这很慢，而且更糟糕的是，继承的方法在祖先链上越远，它就越慢。这不是一个好的性能故事。</span><span class="ci-zh2">在方法<em>调用</em>时做这么多工作，代价不小。它很慢，而且更糟的是，继承来的方法在祖先链上越靠上，查找就越慢。性能表现不太好看。</span></p>
 <p><span class="ci-en">The new approach is much faster. When the subclass is declared, we copy all of
 the inherited class&rsquo;s methods down into the subclass&rsquo;s own method table. Later,
 when <em>calling</em> a method, any method inherited from a superclass will be found
 right in the subclass&rsquo;s own method table. There is no extra runtime work needed
 for inheritance at all. By the time the class is declared, the work is done.
 This means inherited method calls are exactly as fast as normal method calls<span class="em">&mdash;</span>a <span name="two">single</span> hash table lookup.
-</span><span class="ci-zh">新方法则要快得多。当子类被声明时，我们将继承类的所有方法复制到子类自己的方法表中。之后，当我们<em>调用</em>某个方法时，从超类继承的任何方法都可以在子类自己的方法表中找到。继承根本不需要做额外的运行时工作。当类被声明时，工作就完成了。这意味着继承的方法和普通方法调用一样快<span class="em">&mdash;</span>只需要一次哈希表查询。</span></p><img src="image/superclasses/clox-resolve.png" alt="Resolving a call to cook() in an instance of Cruller which has the method in its own method table." />
+</span><span class="ci-zh">新方法则要快得多。当子类被声明时，我们将继承类的所有方法复制到子类自己的方法表中。之后，当我们<em>调用</em>某个方法时，从超类继承的任何方法都可以在子类自己的方法表中找到。继承根本不需要做额外的运行时工作。当类被声明时，工作就完成了。这意味着继承的方法和普通方法调用一样快<span class="em">&mdash;</span>只需要一次哈希表查询。</span><span class="ci-zh2">新的做法快得多。在声明子类时，我们把被继承的类的所有方法都复制到子类自己的方法表里。之后在<em>调用</em>方法时，任何从超类继承来的方法都能直接在子类自己的方法表里找到。继承完全不需要额外的运行时工作。类声明完成的那一刻，活就干完了。这意味着继承方法的调用和普通方法调用一样快——只需要查一次哈希表。</span></p><img src="image/superclasses/clox-resolve.png" alt="Resolving a call to cook() in an instance of Cruller which has the method in its own method table." />
 <aside name="two">
 <p><span class="ci-en">Well, two hash table lookups, I guess. Because first we have to make sure a
 field on the instance doesn&rsquo;t shadow the method.
-</span><span class="ci-zh">好吧，我想应该是两次哈希查询。因为首先我们必须确保实例上的字段不会遮蔽方法。</span></p>
+</span><span class="ci-zh">好吧，我想应该是两次哈希查询。因为首先我们必须确保实例上的字段不会遮蔽方法。</span><span class="ci-zh2">嗯，我猜是查两次哈希表。因为我们得先确认实例上的字段没有遮蔽这个方法。</span></p>
 </aside>
 <p><span class="ci-en">I&rsquo;ve sometimes heard this technique called &ldquo;copy-down inheritance&rdquo;. It&rsquo;s simple
 and fast, but, like most optimizations, you get to use it only under certain
 constraints. It works in Lox because Lox classes are <em>closed</em>. Once a class
 declaration is finished executing, the set of methods for that class can never
 change.
-</span><span class="ci-zh">我有时听到这种技术被称为“向下复制继承”。它简单而快速，但是，与大多数优化一样，你只能在特定的约束条件下使用它。它适用于Lox，是因为Lox的类是<em>关闭</em>的。一旦某个类的声明执行完毕，该类的方法集就永远不能更改。</span></p>
+</span><span class="ci-zh">我有时听到这种技术被称为“向下复制继承”。它简单而快速，但是，与大多数优化一样，你只能在特定的约束条件下使用它。它适用于Lox，是因为Lox的类是<em>关闭</em>的。一旦某个类的声明执行完毕，该类的方法集就永远不能更改。</span><span class="ci-zh2">我有时听人把这种技术叫作“向下复制继承”。它简单又快，但和大多数优化一样，只能在一定约束条件下使用。它在 Lox 里行得通，是因为 Lox 的类是<em>封闭的</em>。一旦类声明执行完毕，这个类的方法集合就再也不会改变。</span></p>
 <p><span class="ci-en">In languages like Ruby, Python, and JavaScript, it&rsquo;s possible to <span
 name="monkey">crack</span> open an existing class and jam some new methods into
 it or even remove them. That would break our optimization because if those
@@ -276,20 +276,20 @@ modifications happened to a superclass <em>after</em> the subclass declaration
 executed, the subclass would not pick up those changes. That breaks a user&rsquo;s
 expectation that inheritance always reflects the current state of the
 superclass.
-</span><span class="ci-zh">在Ruby、Python和JavaScript等语言中，可以打开一个现有的类，并将一些新方法加入其中，甚至删除方法。这会破坏我们的优化，因为如果这些修改在子类声明执行<em>之后</em>发生在超类上，子类就不会获得这些变化。这就打破了用户的期望，即继承总是反映超类的当前状态。</span></p>
+</span><span class="ci-zh">在Ruby、Python和JavaScript等语言中，可以打开一个现有的类，并将一些新方法加入其中，甚至删除方法。这会破坏我们的优化，因为如果这些修改在子类声明执行<em>之后</em>发生在超类上，子类就不会获得这些变化。这就打破了用户的期望，即继承总是反映超类的当前状态。</span><span class="ci-zh2">在 Ruby、Python 和 JavaScript 这类语言里，你可以撬开一个已有的类，往里面塞进一些新方法，甚至把方法删掉。这会破坏我们的优化，因为如果这些修改发生在子类声明执行<em>之后</em>的超类上，子类不会感知到这些变化。这违背了用户的预期：继承应当始终反映超类的当前状态。</span></p>
 <aside name="monkey">
 <p><span class="ci-en">As you can imagine, changing the set of methods a class defines imperatively at
 runtime can make it hard to reason about a program. It is a very powerful tool,
 but also a dangerous tool.
-</span><span class="ci-zh">可以想见，在运行时改变某个类中以命令式定义的方法集会使得对程序的推理变得困难。这是一个非常强大的工具，但也是一个危险的工具。</span></p>
+</span><span class="ci-zh">可以想见，在运行时改变某个类中以命令式定义的方法集会使得对程序的推理变得困难。这是一个非常强大的工具，但也是一个危险的工具。</span><span class="ci-zh2">可以想见，在运行时用命令式的手段改变一个类所定义的方法集合，会让程序难以推理。这是一个非常强大的工具，但也是一个危险的工具。</span></p>
 <p><span class="ci-en">Those who find this tool maybe a little <em>too</em> dangerous gave it the unbecoming
 name &ldquo;monkey patching&rdquo;, or the even less decorous &ldquo;duck punching&rdquo;.
-</span><span class="ci-zh">那些认为这个工具可能有点太危险的人，给它取了个不伦不类的名字“猴子补丁”，或者是更不体面的“鸭子打洞”。</span></p><img src="image/superclasses/monkey.png" alt="A monkey with an eyepatch, naturally." />
+</span><span class="ci-zh">那些认为这个工具可能有点太危险的人，给它取了个不伦不类的名字“猴子补丁”，或者是更不体面的“鸭子打洞”。</span><span class="ci-zh2">那些觉得这个工具可能<em>太</em>危险的人，给它起了个不那么好听的名字——“猴子补丁”，还有一个更不雅的叫法，“打鸭子”。</span></p><img src="image/superclasses/monkey.png" alt="A monkey with an eyepatch, naturally." />
 </aside>
 <p><span class="ci-en">Fortunately for us (but not for users who like the feature, I guess), Lox
 doesn&rsquo;t let you patch monkeys or punch ducks, so we can safely apply this
 optimization.
-</span><span class="ci-zh">幸运的是（我猜对于喜欢这一特性的用户来说不算幸运），Lox不允许猴子补丁或鸭子打洞，所以我们可以安全的应用这种优化。</span></p>
+</span><span class="ci-zh">幸运的是（我猜对于喜欢这一特性的用户来说不算幸运），Lox不允许猴子补丁或鸭子打洞，所以我们可以安全的应用这种优化。</span><span class="ci-zh2">对我们来说很幸运（不过对喜欢这个特性的用户来说大概不是），Lox 不允许你打猴子补丁，也不允许你“打鸭子”，所以我们可以放心地使用这项优化。</span></p>
 <p><span class="ci-en">What about method overrides? Won&rsquo;t copying the superclass&rsquo;s methods into the
 subclass&rsquo;s method table clash with the subclass&rsquo;s own methods? Fortunately, no.
 We emit the <code>OP_INHERIT</code> after the <code>OP_CLASS</code> instruction that creates the
@@ -297,19 +297,19 @@ subclass but before any method declarations and <code>OP_METHOD</code> instructi
 been compiled. At the point that we copy the superclass&rsquo;s methods down, the
 subclass&rsquo;s method table is empty. Any methods the subclass overrides will
 overwrite those inherited entries in the table.
-</span><span class="ci-zh">那方法重写呢？将超类的方法复制到子类的方法表中，不会与子类自己的方法发生冲突吗？幸运的是，不会。我们是在创建子类的<code>OP_CLASS</code>指令之后、但在任何方法声明和<code>OP_METHOD</code>指令被编译之前发出<code>OP_INHERIT</code>指令。当我们将超类的方法复制下来时，子类的方法表是空的。子类重写的任何方法都会覆盖表中那些继承的条目。</span></p>
+</span><span class="ci-zh">那方法重写呢？将超类的方法复制到子类的方法表中，不会与子类自己的方法发生冲突吗？幸运的是，不会。我们是在创建子类的<code>OP_CLASS</code>指令之后、但在任何方法声明和<code>OP_METHOD</code>指令被编译之前发出<code>OP_INHERIT</code>指令。当我们将超类的方法复制下来时，子类的方法表是空的。子类重写的任何方法都会覆盖表中那些继承的条目。</span><span class="ci-zh2">那方法覆盖呢？把超类的方法复制进子类的方法表，不会和子类自己的方法冲突吗？幸好，不会。我们在创建子类的 <code>OP_CLASS</code> 指令之后、但在编译任何方法声明和 <code>OP_METHOD</code> 指令之前生成 <code>OP_INHERIT</code>。在我们把超类的方法复制下来的时候，子类的方法表还是空的。子类覆盖的任何方法都会覆盖表里那些继承来的条目。</span></p>
 <h3><a href="#无效超类" id="无效超类"><small>29&#8202;.&#8202;1&#8202;.&#8202;2</small>无效超类</a></h3>
 <p><span class="ci-en">Our implementation is simple and fast, which is just the way I like my VM code.
 But it&rsquo;s not robust. Nothing prevents a user from inheriting from an object that
 isn&rsquo;t a class at all:
-</span><span class="ci-zh">我们的实现简单而快速，这正是我喜欢我的VM代码的原因。但它并不健壮。没有什么能阻止用户继承一个根本不是类的对象：</span></p>
+</span><span class="ci-zh">我们的实现简单而快速，这正是我喜欢我的VM代码的原因。但它并不健壮。没有什么能阻止用户继承一个根本不是类的对象：</span><span class="ci-zh2">我们的实现简单又快，这正是我喜欢的虚拟机代码的样子。但它不够健壮。没有任何东西阻止用户从一个根本不是类的对象继承：</span></p>
 <div class="codehilite"><pre><span class="k">var</span> <span class="t">NotClass</span> = <span class="s">&quot;So not a class&quot;</span>;
 <span class="k">class</span> <span class="t">OhNo</span> &lt; <span class="t">NotClass</span> {}
 </pre></div>
 <p><span class="ci-en">Obviously, no self-respecting programmer would write that, but we have to guard
 against potential Lox users who have no self respect. A simple runtime check
 fixes that.
-</span><span class="ci-zh">显然，任何一个有自尊心的程序员都不会写这种东西，但我们必须堤防那些没有自尊心的潜在Lox用户。一个简单的运行时检查就可以解决这个问题。</span></p>
+</span><span class="ci-zh">显然，任何一个有自尊心的程序员都不会写这种东西，但我们必须堤防那些没有自尊心的潜在Lox用户。一个简单的运行时检查就可以解决这个问题。</span><span class="ci-zh2">显然，任何有自尊的程序员都不会写出那种代码，但我们得防着那些可能毫无自尊的 Lox 用户。一个简单的运行时检查就能解决。</span></p>
 <div class="codehilite"><pre class="insert-before">        Value superclass = peek(1);
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -325,27 +325,27 @@ in <em>run</em>()</div>
 <p><span class="ci-en">If the value we loaded from the identifier in the superclass clause isn&rsquo;t an
 ObjClass, we report a runtime error to let the user know what we think of them
 and their code.
-</span><span class="ci-zh">如果我们从超类子句的标识符中加载到的值不是ObjClass，就报告一个运行时错误，让用户知道我们对他们及其代码的看法。</span></p>
+</span><span class="ci-zh">如果我们从超类子句的标识符中加载到的值不是ObjClass，就报告一个运行时错误，让用户知道我们对他们及其代码的看法。</span><span class="ci-zh2">如果我们从超类子句里的标识符加载出来的值不是 ObjClass，就报告一个运行时错误，让用户知道我们对他们以及他们的代码的看法。</span></p>
 <h2><a href="#存储超类" id="存储超类"><small>29&#8202;.&#8202;2</small>存储超类</a></h2>
 <p><span class="ci-en">Did you notice that when we added method inheritance, we didn&rsquo;t actually add any
 reference from a subclass to its superclass? After we copy the inherited methods
 over, we forget the superclass entirely. We don&rsquo;t need to keep a handle on the
 superclass, so we don&rsquo;t.
-</span><span class="ci-zh">你是否注意到，在我们添加方法继承时，实际上并没有添加任何从子类指向超类的引用？我们把继承的方法复制到子类之后，就完全忘记了超类。我们不需要保存超类的句柄，所以我们没有这样做。</span></p>
+</span><span class="ci-zh">你是否注意到，在我们添加方法继承时，实际上并没有添加任何从子类指向超类的引用？我们把继承的方法复制到子类之后，就完全忘记了超类。我们不需要保存超类的句柄，所以我们没有这样做。</span><span class="ci-zh2">你注意到了吗？在添加方法继承时，我们其实并没有给子类添加任何指向其超类的引用。把继承来的方法复制过去之后，我们就把超类彻底忘了。我们不需要留着超类的句柄，所以就没留。</span></p>
 <p><span class="ci-en">That won&rsquo;t be sufficient to support super calls. Since a subclass <span
 name="may">may</span> override the superclass method, we need to be able to get
 our hands on superclass method tables. Before we get to that mechanism, I want 
 to refresh your memory on how super calls are statically resolved.
-</span><span class="ci-zh">这不足以支持超类调用。因为子类可能会覆盖超类方法，我们需要能够获得超类方法表。在讨论这个机制之前，我想让你回忆一下如何静态解析超类调用。</span></p>
+</span><span class="ci-zh">这不足以支持超类调用。因为子类可能会覆盖超类方法，我们需要能够获得超类方法表。在讨论这个机制之前，我想让你回忆一下如何静态解析超类调用。</span><span class="ci-zh2">这不足以支持 super 调用。既然子类可能会覆盖超类的方法，我们就得能拿到超类的方法表。在讲那套机制之前，我想先帮你回忆一下 super 调用是如何静态解析的。</span></p>
 <aside name="may">
 <p><span class="ci-en">&ldquo;May&rdquo; might not be a strong enough word. Presumably the method <em>has</em> been
 overridden. Otherwise, why are you bothering to use <code>super</code> instead of just
 calling it directly?
-</span><span class="ci-zh">“可能”这个词也许不够有力。大概这个方法<em>已经</em>被重写了。否则，你为什么要费力地使用<code>super</code>而不是直接调用它呢？</span></p>
+</span><span class="ci-zh">“可能”这个词也许不够有力。大概这个方法<em>已经</em>被重写了。否则，你为什么要费力地使用<code>super</code>而不是直接调用它呢？</span><span class="ci-zh2">“可能”这个词可能还不够重。方法多半<em>已经</em>被覆盖了。不然的话，你干嘛还要费劲用 <code>super</code>，直接调用它不就好了？</span></p>
 </aside>
 <p><span class="ci-en">Back in the halcyon days of jlox, I showed you <a href="inheritance.html#semantics">this tricky example</a> to
 explain the way super calls are dispatched:
-</span><span class="ci-zh">回顾jlox的光辉岁月，我给你展示了这个棘手的示例，来解释超类调用的分派方式：</span></p>
+</span><span class="ci-zh">回顾jlox的光辉岁月，我给你展示了这个棘手的示例，来解释超类调用的分派方式：</span><span class="ci-zh2">回到 jlox 那些无忧无虑的日子，我曾用<a href="inheritance.html#semantics">这个棘手的例子</a>来解释 super 调用的分派方式：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">A</span> {
   <span class="i">method</span>() {
     <span class="k">print</span> <span class="s">&quot;A method&quot;</span>;
@@ -372,14 +372,14 @@ look in C&rsquo;s superclass, B. But super calls are resolved relative to the
 superclass of the <em>surrounding class where the super call occurs</em>. In this case,
 we are in B&rsquo;s <code>test()</code> method, so the superclass is A, and the program should
 print &ldquo;A method&rdquo;.
-</span><span class="ci-zh">在<code>test()</code>方法的主体中，<code>this</code>是C的一个实例。如果超类调用是在<em>接收器</em>的超类中来解析的，那我们会在C的超类B中寻找方法。但是超类调用是在<em>发生超类调用的外围类</em>的超类中解析的。在本例中，我们在B的<code>test()</code>方法中，因此超类是A，程序应该打印“A method”。</span></p>
+</span><span class="ci-zh">在<code>test()</code>方法的主体中，<code>this</code>是C的一个实例。如果超类调用是在<em>接收器</em>的超类中来解析的，那我们会在C的超类B中寻找方法。但是超类调用是在<em>发生超类调用的外围类</em>的超类中解析的。在本例中，我们在B的<code>test()</code>方法中，因此超类是A，程序应该打印“A method”。</span><span class="ci-zh2">在 <code>test()</code> 方法体内，<code>this</code> 是 C 的一个实例。如果 super 调用是相对于<em>接收者</em>的超类来解析的，那我们就会去 C 的超类 B 里找。但 super 调用是相对于<em>super 调用出现处所在的那个外围类</em>的超类来解析的。在这个例子里，我们身处 B 的 <code>test()</code> 方法中，所以超类是 A，程序应该打印“A method”。</span></p>
 <p><span class="ci-en">This means that super calls are not resolved dynamically based on the runtime
 instance. The superclass used to look up the method is a static<span class="em">&mdash;</span>practically
 lexical<span class="em">&mdash;</span>property of where the call occurs. When we added inheritance to jlox,
 we took advantage of that static aspect by storing the superclass in the same
 Environment structure we used for all lexical scopes. Almost as if the
 interpreter saw the above program like this:
-</span><span class="ci-zh">这意味着超类调用不是根据运行时的实例进行动态解析的。用于查找方法的超类是调用发生位置的一个静态（实际上是词法）属性。当我们在jlox中添加继承时，我们利用了这种静态优势，将超类存储在我们用于所有词法作用域的同一个Environment结构中。就好像解释器看到的程序是这样的：</span></p>
+</span><span class="ci-zh">这意味着超类调用不是根据运行时的实例进行动态解析的。用于查找方法的超类是调用发生位置的一个静态（实际上是词法）属性。当我们在jlox中添加继承时，我们利用了这种静态优势，将超类存储在我们用于所有词法作用域的同一个Environment结构中。就好像解释器看到的程序是这样的：</span><span class="ci-zh2">这意味着 super 调用不是根据运行时的实例动态解析的。用来查找方法的超类，是调用发生位置的一个静态——实际上就是词法上的——属性。给 jlox 添加继承时，我们利用了这种静态性，把超类存进了那个我们用于所有词法作用域的 Environment 结构里。就好像解释器是这么看上面那个程序的：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">A</span> {
   <span class="i">method</span>() {
     <span class="k">print</span> <span class="s">&quot;A method&quot;</span>;
@@ -405,17 +405,17 @@ interpreter saw the above program like this:
 <p><span class="ci-en">Each subclass has a hidden variable storing a reference to its superclass.
 Whenever we need to perform a super call, we access the superclass from that
 variable and tell the runtime to start looking for methods there.
-</span><span class="ci-zh">每个子类都有一个隐藏变量，用于存储对其超类的引用。当我们需要执行一个超类调用时，我们就从这个变量访问超类，并告诉运行时从那里开始查找方法。</span></p>
+</span><span class="ci-zh">每个子类都有一个隐藏变量，用于存储对其超类的引用。当我们需要执行一个超类调用时，我们就从这个变量访问超类，并告诉运行时从那里开始查找方法。</span><span class="ci-zh2">每个子类都有一个隐藏变量，保存着对它超类的引用。每当需要执行一次 super 调用时，我们就从那个变量里取出超类，并告诉运行时从那里开始查找方法。</span></p>
 <p><span class="ci-en">We&rsquo;ll take the same path with clox. The difference is that instead of jlox&rsquo;s
 heap-allocated Environment class, we have the bytecode VM&rsquo;s value stack and
 upvalue system. The machinery is a little different, but the overall effect is
 the same.
-</span><span class="ci-zh">我们在clox中采用相同的方法。不同之处在于，我们使用的是字节码虚拟机的值栈和上值系统，而不是jlox的堆分配的Environment 类。机制有些不同，但总体效果是一样的。</span></p>
+</span><span class="ci-zh">我们在clox中采用相同的方法。不同之处在于，我们使用的是字节码虚拟机的值栈和上值系统，而不是jlox的堆分配的Environment 类。机制有些不同，但总体效果是一样的。</span><span class="ci-zh2">clox 也走同样的路。区别在于，我们用的不是 jlox 那种在堆上分配的 Environment 类，而是字节码虚拟机的值栈和上值系统。机械细节略有不同，但整体效果是一样的。</span></p>
 <h3><a href="#超类局部变量" id="超类局部变量"><small>29&#8202;.&#8202;2&#8202;.&#8202;1</small>超类局部变量</a></h3>
 <p><span class="ci-en">Our compiler already emits code to load the superclass onto the stack. Instead
 of leaving that slot as a temporary, we create a new scope and make it a local
 variable.
-</span><span class="ci-zh">我们的编译器已经发出了将超类加载到栈中的代码。我们不将这个槽看作是临时的，而是创建一个新的作用域，并将其作为一个局部变量。</span></p>
+</span><span class="ci-zh">我们的编译器已经发出了将超类加载到栈中的代码。我们不将这个槽看作是临时的，而是创建一个新的作用域，并将其作为一个局部变量。</span><span class="ci-zh2">我们的编译器已经会生成代码把超类加载到栈上。我们不让那个槽位只是个临时值，而是新建一个作用域，把它变成一个局部变量。</span></p>
 <div class="codehilite"><pre class="insert-before">    }
 
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -433,17 +433,17 @@ in <em>classDeclaration</em>()</div>
 scope, each has a different local slot to store its superclass. Since we always
 name this variable &ldquo;super&rdquo;, if we didn&rsquo;t make a scope for each subclass, the
 variables would collide.
-</span><span class="ci-zh">创建一个新的词法作用域可以确保，如果我们在同一个作用域中声明两个类，每个类都有一个不同的局部槽来存储其超类。由于我们总是将该变量命名为“super”，如果我们不为每个子类创建作用域，那么这些变量就会发生冲突。</span></p>
+</span><span class="ci-zh">创建一个新的词法作用域可以确保，如果我们在同一个作用域中声明两个类，每个类都有一个不同的局部槽来存储其超类。由于我们总是将该变量命名为“super”，如果我们不为每个子类创建作用域，那么这些变量就会发生冲突。</span><span class="ci-zh2">新建一个词法作用域可以保证：如果我们在同一个作用域里声明两个类，它们各自有不同的局部槽位来存放自己的超类。因为我们总是把这个变量命名为“super”，如果不为每个子类建一个作用域，这些变量就会互相冲突。</span></p>
 <p><span class="ci-en">We name the variable &ldquo;super&rdquo; for the same reason we use &ldquo;this&rdquo; as the name of
 the hidden local variable that <code>this</code> expressions resolve to: &ldquo;super&rdquo; is a
 reserved word, which guarantees the compiler&rsquo;s hidden variable won&rsquo;t collide
 with a user-defined one.
-</span><span class="ci-zh">我们将该变量命名为“super”，与我们使用“this”作为<code>this</code>表达式解析得到的隐藏局部变量名称的原因相同：“super”是一个保留字，它可以保证编译器的隐藏变量不会与用户定义的变量发生冲突。</span></p>
+</span><span class="ci-zh">我们将该变量命名为“super”，与我们使用“this”作为<code>this</code>表达式解析得到的隐藏局部变量名称的原因相同：“super”是一个保留字，它可以保证编译器的隐藏变量不会与用户定义的变量发生冲突。</span><span class="ci-zh2">我们把这个变量命名为“super”，理由和用“this”作为 <code>this</code> 表达式所解析到的那个隐藏局部变量的名字一样：“super”是保留字，这保证了编译器的隐藏变量不会和用户定义的变量撞名。</span></p>
 <p><span class="ci-en">The difference is that when compiling <code>this</code> expressions, we conveniently have a
 token sitting around whose lexeme is &ldquo;this&rdquo;. We aren&rsquo;t so lucky here. Instead,
 we add a little helper function to create a synthetic token for the given <span
 name="constant">constant</span> string.
-</span><span class="ci-zh">不同之处在于，在编译<code>this</code>表达式时，我们可以很方便地使用一个标识，词素是<code>this</code>。在这里我们就没那么幸运了。相对地，我们添加一个小的辅助函数，来为给定的常量字符串创建一个合成标识。</span></p>
+</span><span class="ci-zh">不同之处在于，在编译<code>this</code>表达式时，我们可以很方便地使用一个标识，词素是<code>this</code>。在这里我们就没那么幸运了。相对地，我们添加一个小的辅助函数，来为给定的常量字符串创建一个合成标识。</span><span class="ci-zh2">区别在于，编译 <code>this</code> 表达式时，我们手边正好有一个词素是“this”的标记。这里就没这么走运了。于是我们加一个小小的辅助函数，为给定的常量字符串创建一个合成标记。</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>variable</em>()</div>
 <pre><span class="k">static</span> <span class="t">Token</span> <span class="i">syntheticToken</span>(<span class="k">const</span> <span class="t">char</span>* <span class="i">text</span>) {
@@ -461,10 +461,10 @@ lexeme. If we tried to use a heap-allocated string for this, we&rsquo;d end up l
 memory because it never gets freed. But the memory for C string literals lives
 in the executable&rsquo;s constant data section and never needs to be freed, so we&rsquo;re
 fine.
-</span><span class="ci-zh">我说“常量字符串”是因为标识不对其词素做任何内存管理。如果我们试图使用堆分配的字符串，最终会泄漏内存，因为它永远不会被释放。但是，C语言字符串字面量的内存位于可执行文件的常量数据部分，永远不需要释放，所以我们这样没有问题。</span></p>
+</span><span class="ci-zh">我说“常量字符串”是因为标识不对其词素做任何内存管理。如果我们试图使用堆分配的字符串，最终会泄漏内存，因为它永远不会被释放。但是，C语言字符串字面量的内存位于可执行文件的常量数据部分，永远不需要释放，所以我们这样没有问题。</span><span class="ci-zh2">我之所以强调“常量字符串”，是因为标记并不对自己的词素做任何内存管理。如果我们在这里用一个在堆上分配的字符串，就会造成内存泄漏，因为它永远不会被释放。而 C 字符串字面量的内存位于可执行文件的常量数据段里，永远不需要释放，所以我们没问题。</span></p>
 </aside>
 <p><span class="ci-en">Since we opened a local scope for the superclass variable, we need to close it.
-</span><span class="ci-zh">因为我们为超类变量打开了一个局部作用域，我们还需要关闭它。</span></p>
+</span><span class="ci-zh">因为我们为超类变量打开了一个局部作用域，我们还需要关闭它。</span><span class="ci-zh2">既然我们为超类变量开了一个局部作用域，就得把它关掉。</span></p>
 <div class="codehilite"><pre class="insert-before">  emitByte(OP_POP);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -484,12 +484,12 @@ and its methods. That way, the variable is accessible in all of the methods of
 the subclass. It&rsquo;s a somewhat pointless optimization, but we create the scope
 only if there <em>is</em> a superclass clause. Thus we need to close the scope only if
 there is one.
-</span><span class="ci-zh">在编译完类的主体及其方法后，我们会弹出作用域并丢弃“super”变量。这样，该变量在子类的所有方法中被都可以访问。这是一个有点无意义的优化，但我们只在有超类子句的情况下创建作用域。因此，只有在有超类的情况下，我们才需要关闭这个作用域。</span></p>
+</span><span class="ci-zh">在编译完类的主体及其方法后，我们会弹出作用域并丢弃“super”变量。这样，该变量在子类的所有方法中被都可以访问。这是一个有点无意义的优化，但我们只在有超类子句的情况下创建作用域。因此，只有在有超类的情况下，我们才需要关闭这个作用域。</span><span class="ci-zh2">我们在编译完类体和它的方法之后弹出这个作用域，丢弃“super”变量。这样一来，该变量在子类的所有方法里都是可访问的。这算是一个没什么意义的优化，但我们只在<em>确实有</em>超类子句时才创建这个作用域。所以也只有存在超类子句时，才需要关闭这个作用域。</span></p>
 <p><span class="ci-en">To track that, we could declare a little local variable in <code>classDeclaration()</code>.
 But soon, other functions in the compiler will need to know whether the
 surrounding class is a subclass or not. So we may as well give our future selves
 a hand and store this fact as a field in the ClassCompiler now.
-</span><span class="ci-zh">为了记录是否有超类，我们可以在<code>classDeclaration()</code>中声明一个局部变量。但是很快，编译器中的其它函数需要知道外层的类是否是子类。所以我们不妨帮帮未来的自己，现在就把它作为一个字段存储在ClassCompiler中。</span></p>
+</span><span class="ci-zh">为了记录是否有超类，我们可以在<code>classDeclaration()</code>中声明一个局部变量。但是很快，编译器中的其它函数需要知道外层的类是否是子类。所以我们不妨帮帮未来的自己，现在就把它作为一个字段存储在ClassCompiler中。</span><span class="ci-zh2">为了记录这一点，我们可以在 <code>classDeclaration()</code> 里声明一个小小的局部变量。但很快，编译器里的其他函数也需要知道外围的类是不是子类。所以我们不如现在就帮未来的自己一把，把这个事实存成 ClassCompiler 里的一个字段。</span></p>
 <div class="codehilite"><pre class="insert-before">typedef struct ClassCompiler {
   struct ClassCompiler* enclosing;
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -500,7 +500,7 @@ in struct <em>ClassCompiler</em></div>
 <div class="source-file-narrow"><em>compiler.c</em>, in struct <em>ClassCompiler</em></div>
 
 <p><span class="ci-en">When we first initialize a ClassCompiler, we assume it is not a subclass.
-</span><span class="ci-zh">当我们第一次初始化某个ClassCompiler时，我们假定它不是子类。</span></p>
+</span><span class="ci-zh">当我们第一次初始化某个ClassCompiler时，我们假定它不是子类。</span><span class="ci-zh2">初始化 ClassCompiler 时，我们先假定它不是子类。</span></p>
 <div class="codehilite"><pre class="insert-before">  ClassCompiler classCompiler;
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -510,7 +510,7 @@ in <em>classDeclaration</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>classDeclaration</em>()</div>
 
 <p><span class="ci-en">Then, if we see a superclass clause, we know we are compiling a subclass.
-</span><span class="ci-zh">然后，如果看到超类子句，我们就知道正在编译一个子类。</span></p>
+</span><span class="ci-zh">然后，如果看到超类子句，我们就知道正在编译一个子类。</span><span class="ci-zh2">然后，如果我们看到了超类子句，就知道我们正在编译一个子类。</span></p>
 <div class="codehilite"><pre class="insert-before">    emitByte(OP_INHERIT);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -525,15 +525,15 @@ emit code to load the variable named &ldquo;super&rdquo;. That variable is a loc
 of the method body, but our existing upvalue support enables the VM to capture
 that local inside the body of the method or even in functions nested inside that
 method.
-</span><span class="ci-zh">这种机制在运行时为我们提供了一种方法，可以从子类的任何方法中访问外层子类的超类对象<span class="em">&mdash;</span>只需发出代码来加载名为“super”的变量。这个变量是方法主体之外的一个局部变量，但是我们现有的上值支持VM在方法主体内、甚至是嵌套方法内的函数中捕获该局部变量。</span></p>
+</span><span class="ci-zh">这种机制在运行时为我们提供了一种方法，可以从子类的任何方法中访问外层子类的超类对象<span class="em">&mdash;</span>只需发出代码来加载名为“super”的变量。这个变量是方法主体之外的一个局部变量，但是我们现有的上值支持VM在方法主体内、甚至是嵌套方法内的函数中捕获该局部变量。</span><span class="ci-zh2">这套机制让我们在运行时能够从子类的任何一个方法内部访问外围子类的超类对象——只要生成代码去加载那个名叫“super”的变量就行。那个变量是方法体之外的一个局部变量，但我们已有的上值支持让虚拟机可以在方法体内捕获这个局部变量，甚至可以在该方法内部嵌套的函数里捕获它。</span></p>
 <h2><a href="#超类调用" id="超类调用"><small>29&#8202;.&#8202;3</small>超类调用</a></h2>
 <p><span class="ci-en">With that runtime support in place, we are ready to implement super calls. As
 usual, we go front to back, starting with the new syntax. A super call <span
 name="last">begins</span>, naturally enough, with the <code>super</code> keyword.
-</span><span class="ci-zh">有了这个运行时支持，我们就可以实现超类调用了。跟之前一样，我们从前端到后端，先从新语法开始。超类调用，自然是以<code>super</code>关键字开始。</span></p>
+</span><span class="ci-zh">有了这个运行时支持，我们就可以实现超类调用了。跟之前一样，我们从前端到后端，先从新语法开始。超类调用，自然是以<code>super</code>关键字开始。</span><span class="ci-zh2">有了这套运行时支持，我们就可以实现 super 调用了。和往常一样，我们从头到尾地来，先从新语法开始。一次 super 调用自然而然是以 <code>super</code> 关键字开头的。</span></p>
 <aside name="last">
 <p><span class="ci-en">This is it, friend. The very last entry you&rsquo;ll add to the parsing table.
-</span><span class="ci-zh">就是这样，朋友，你要添加到解析表中的最后一项。</span></p>
+</span><span class="ci-zh">就是这样，朋友，你要添加到解析表中的最后一项。</span><span class="ci-zh2">就是这一条了，朋友。这是你要往解析表里添加的最后一项。</span></p>
 </aside>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_RETURN]        = {NULL,     NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -545,7 +545,7 @@ replace 1 line</div>
 
 <p><span class="ci-en">When the expression parser lands on a <code>super</code> token, control jumps to a new
 parsing function which starts off like so:
-</span><span class="ci-zh">当表达式解析器落在一个<code>super</code>标识时，控制流会跳转到一个新的解析函数，该函数的开头是这样的：</span></p>
+</span><span class="ci-zh">当表达式解析器落在一个<code>super</code>标识时，控制流会跳转到一个新的解析函数，该函数的开头是这样的：</span><span class="ci-zh2">当表达式解析器遇到一个 <code>super</code> 标记时，控制流跳到一个新的解析函数，它开头是这样的：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>syntheticToken</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">super_</span>(<span class="t">bool</span> <span class="i">canAssign</span>) {
@@ -562,11 +562,11 @@ Instead, the dot and method name following it are inseparable parts of the
 syntax. However, the parenthesized argument list is separate. As with normal
 method access, Lox supports getting a reference to a superclass method as a
 closure without invoking it:
-</span><span class="ci-zh">这与我们编译<code>this</code>表达式的方式很不一样。与<code>this</code>不同，<code>super</code>标识不是一个独立的表达式。相反，它后面的点和方法名称是语法中不可分割的部分。但是，括号内的参数列表是独立的。和普通的方法访问一样，Lox支持以闭包的方式获得对超类方法的引用，而不必调用它：</span></p>
+</span><span class="ci-zh">这与我们编译<code>this</code>表达式的方式很不一样。与<code>this</code>不同，<code>super</code>标识不是一个独立的表达式。相反，它后面的点和方法名称是语法中不可分割的部分。但是，括号内的参数列表是独立的。和普通的方法访问一样，Lox支持以闭包的方式获得对超类方法的引用，而不必调用它：</span><span class="ci-zh2">这和我们编译 <code>this</code> 表达式的方式大不相同。和 <code>this</code> 不同，<code>super</code> 标记本身不是一个独立的表达式。跟在它后面的点号和方法名，是这套语法不可分割的一部分。不过，带括号的参数列表是独立的。和普通的方法访问一样，Lox 支持把超类方法当作闭包取出来而不调用它：</span></p>
 <aside name="token">
 <p><span class="ci-en">Hypothetical question: If a bare <code>super</code> token <em>was</em> an expression, what kind of
 object would it evaluate to?
-</span><span class="ci-zh">假设性问题：如果一个光秃秃的<code>super</code>标识 <em>是</em> 一个表达式，那么它会被计算为哪种对象呢？</span></p>
+</span><span class="ci-zh">假设性问题：如果一个光秃秃的<code>super</code>标识 <em>是</em> 一个表达式，那么它会被计算为哪种对象呢？</span><span class="ci-zh2">假设性的问题：如果一个光秃秃的 <code>super</code> 标记<em>是</em>一个表达式，它会求值成什么样的对象？</span></p>
 </aside>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">A</span> {
   <span class="i">method</span>() {
@@ -587,9 +587,9 @@ when the compiler hits a <code>super</code> token, we consume the subsequent <co
 then look for a method name. Methods are looked up dynamically, so we use
 <code>identifierConstant()</code> to take the lexeme of the method name token and store it
 in the constant table just like we do for property access expressions.
-</span><span class="ci-zh">换句话说，Lox并没有真正的超类*调用（call）<em>表达式，它有的是超类</em>访问（access）*表达式，如果你愿意，可以选择立即调用。因此，当编译器碰到一个<code>super</code>标识时，我们会消费后续的<code>.</code>标识，然后寻找一个方法名称。方法是动态查找的，所以我们使用<code>identifierConstant()</code>来获取方法名标识的词素，并将其存储在常量表中，就像我们对属性访问表达式所做的那样。</span></p>
+</span><span class="ci-zh">换句话说，Lox并没有真正的超类*调用（call）<em>表达式，它有的是超类</em>访问（access）*表达式，如果你愿意，可以选择立即调用。因此，当编译器碰到一个<code>super</code>标识时，我们会消费后续的<code>.</code>标识，然后寻找一个方法名称。方法是动态查找的，所以我们使用<code>identifierConstant()</code>来获取方法名标识的词素，并将其存储在常量表中，就像我们对属性访问表达式所做的那样。</span><span class="ci-zh2">换句话说，Lox 里其实没有 super <em>调用</em>表达式，只有 super <em>访问</em>表达式，你想的话可以选择立刻调用它。所以当编译器遇到一个 <code>super</code> 标记时，我们消费掉紧随其后的 <code>.</code> 标记，然后去找方法名。方法是动态查找的，因此我们用 <code>identifierConstant()</code> 取出方法名标记的词素，把它存进常量表，和处理属性访问表达式时一样。</span></p>
 <p><span class="ci-en">Here is what the compiler does after consuming those tokens:
-</span><span class="ci-zh">下面是编译器在消费这些标识之后做的事情：</span></p>
+</span><span class="ci-zh">下面是编译器在消费这些标识之后做的事情：</span><span class="ci-zh2">下面是编译器消费掉这些标记之后做的事：</span></p>
 <div class="codehilite"><pre class="insert-before">  uint8_t name = identifierConstant(&amp;parser.previous);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>super_</em>()</div>
@@ -608,11 +608,11 @@ The first <code>namedVariable()</code> call generates code to look up the curren
 stored in the hidden variable &ldquo;this&rdquo; and push it onto the stack. The second
 <code>namedVariable()</code> call emits code to look up the superclass from its &ldquo;super&rdquo;
 variable and push that on top.
-</span><span class="ci-zh">为了在<em>当前实例</em>上访问一个<em>超类方法</em>，运行时需要接收器<em>和</em>外围方法所在类的超类。第一个<code>namedVariable()</code>调用产生代码来查找存储在隐藏变量“this”中的当前接收器，并将其压入栈中。第二个<code>namedVariable()</code>调用产生代码，从它的“super”变量中查找超类，并将其推入栈顶。</span></p>
+</span><span class="ci-zh">为了在<em>当前实例</em>上访问一个<em>超类方法</em>，运行时需要接收器<em>和</em>外围方法所在类的超类。第一个<code>namedVariable()</code>调用产生代码来查找存储在隐藏变量“this”中的当前接收器，并将其压入栈中。第二个<code>namedVariable()</code>调用产生代码，从它的“super”变量中查找超类，并将其推入栈顶。</span><span class="ci-zh2">为了在<em>当前实例</em>上访问一个<em>超类方法</em>，运行时既需要接收者，<em>也</em>需要外围方法所属类的超类。第一次 <code>namedVariable()</code> 调用生成代码，查找存放在隐藏变量“this”里的当前接收者，并把它压到栈上。第二次 <code>namedVariable()</code> 调用生成代码，从它的“super”变量里查找超类，并把它压在最上面。</span></p>
 <p><span class="ci-en">Finally, we emit a new <code>OP_GET_SUPER</code> instruction with an operand for the
 constant table index of the method name. That&rsquo;s a lot to hold in your head. To
 make it tangible, consider this example program:
-</span><span class="ci-zh">最后，我们发出一条新的<code>OP_GET_SUPER</code>指令，其操作数为方法名称的常量表索引。你脑子里装的东西太多了。为了使它具体化，请看下面的示例程序：</span></p>
+</span><span class="ci-zh">最后，我们发出一条新的<code>OP_GET_SUPER</code>指令，其操作数为方法名称的常量表索引。你脑子里装的东西太多了。为了使它具体化，请看下面的示例程序：</span><span class="ci-zh2">最后，我们生成一条新的 <code>OP_GET_SUPER</code> 指令，它带一个操作数，是方法名在常量表里的索引。要在脑子里装下这么多东西不容易。为了让它具体一点，看看下面这个示例程序：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Doughnut</span> {
   <span class="i">cook</span>() {
     <span class="k">print</span> <span class="s">&quot;Dunk in the fryer.&quot;</span>;
@@ -633,16 +633,16 @@ make it tangible, consider this example program:
 </pre></div>
 <p><span class="ci-en">The bytecode emitted for the <code>super.finish("icing")</code> expression looks and works
 like this:
-<code>super.finish("icing")</code></span><span class="ci-zh">发出的字节码看起来像是这样的：</span></p><img src="image/superclasses/super-instructions.png" alt="The series of bytecode instructions for calling super.finish()." />
+<code>super.finish("icing")</code></span><span class="ci-zh">发出的字节码看起来像是这样的：</span><span class="ci-zh2">为 <code>super.finish("icing")</code> 表达式生成的字节码长这样，工作方式也如下：<code>super.finish("icing")</code></span></p><img src="image/superclasses/super-instructions.png" alt="The series of bytecode instructions for calling super.finish()." />
 <p><span class="ci-en">The first three instructions give the runtime access to the three pieces of
 information it needs to perform the super access:
-</span><span class="ci-zh">前三条指令让运行时获得了执行超类访问时需要的三条信息：</span></p>
+</span><span class="ci-zh">前三条指令让运行时获得了执行超类访问时需要的三条信息：</span><span class="ci-zh2">前三条指令让运行时拿到执行 super 访问所需的三部分信息：</span></p>
 <ol>
-<li>The first instruction loads <strong>the instance</strong> onto the stack.</li>
-<li>The second instruction loads <strong>the superclass where the method is
-resolved</strong>.</li>
-<li>Then the new <code>OP_GET_SUPER</code> instuction encodes <strong>the name of the method to
-access</strong> as an operand.</li>
+<li><span class="ci-en2">The first instruction loads <strong>the instance</strong> onto the stack.</span><span class="ci-zh2">第一条指令把<strong>实例</strong>加载到栈上。</span></li>
+<li><span class="ci-en2">The second instruction loads <strong>the superclass where the method is
+resolved</strong>.</span><span class="ci-zh2">第二条指令加载<strong>解析方法所在的超类</strong>。</span></li>
+<li><span class="ci-en2">Then the new <code>OP_GET_SUPER</code> instuction encodes <strong>the name of the method to
+access</strong> as an operand.</span><span class="ci-zh2">然后，新的 <code>OP_GET_SUPER</code> 指令把<strong>要访问的方法名</strong>编码为一个操作数。</span></li>
 </ol>
 <ol>
 <li>第一条指令将<strong>实例</strong>加载到栈中。</li>
@@ -651,11 +651,11 @@ access</strong> as an operand.</li>
 </ol>
 <p><span class="ci-en">The remaining instructions are the normal bytecode for evaluating an argument
 list and calling a function.
-</span><span class="ci-zh">剩下的指令是用于计算参数列表和调用函数的常规字节码。</span></p>
+</span><span class="ci-zh">剩下的指令是用于计算参数列表和调用函数的常规字节码。</span><span class="ci-zh2">剩下的指令就是求值参数列表和调用函数的普通字节码。</span></p>
 <p><span class="ci-en">We&rsquo;re almost ready to implement the new <code>OP_GET_SUPER</code> instruction in the
 interpreter. But before we do, the compiler has some errors it is responsible
 for reporting.
-</span><span class="ci-zh">我们几乎已经准备好在解释器中实现新的<code>OP_GET_SUPER</code>指令了。但在此之前，编译器需要负责报告一些错误。</span></p>
+</span><span class="ci-zh">我们几乎已经准备好在解释器中实现新的<code>OP_GET_SUPER</code>指令了。但在此之前，编译器需要负责报告一些错误。</span><span class="ci-zh2">我们差不多可以在解释器里实现新的 <code>OP_GET_SUPER</code> 指令了。但在那之前，编译器有几种错误要负责报告。</span></p>
 <div class="codehilite"><pre class="insert-before">static void super_(bool canAssign) {
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>super_</em>()</div>
@@ -673,12 +673,12 @@ in <em>super_</em>()</div>
 nested inside a method), and only inside the method of a class that has a
 superclass. We detect both of these cases using the value of <code>currentClass</code>. If
 that&rsquo;s <code>NULL</code> or points to a class with no superclass, we report those errors.
-</span><span class="ci-zh">超类调用只有在方法主体（或方法中嵌套的函数）中才有意义，而且只在具有超类的某个类的方法中才有意义。我们使用<code>currentClass</code>的值来检测这两种情况。如果它是<code>NULL</code>或者指向一个没有超类的类，我们就报告这些错误。</span></p>
+</span><span class="ci-zh">超类调用只有在方法主体（或方法中嵌套的函数）中才有意义，而且只在具有超类的某个类的方法中才有意义。我们使用<code>currentClass</code>的值来检测这两种情况。如果它是<code>NULL</code>或者指向一个没有超类的类，我们就报告这些错误。</span><span class="ci-zh2">super 调用只有在方法体内（或者方法内部嵌套的函数里）才有意义，而且只能出现在有超类的类的方法里。这两种情况我们都用 <code>currentClass</code> 的值来检测。如果它是 <code>NULL</code>，或者它指向的类没有超类，我们就报告这些错误。</span></p>
 <h3><a href="#执行超类访问" id="执行超类访问"><small>29&#8202;.&#8202;3&#8202;.&#8202;1</small>执行超类访问</a></h3>
 <p><span class="ci-en">Assuming the user didn&rsquo;t put a <code>super</code> expression where it&rsquo;s not allowed, their
 code passes from the compiler over to the runtime. We&rsquo;ve got ourselves a new
 instruction.
-</span><span class="ci-zh">假设用户没有在不允许的地方使用<code>super</code>表达式，他们的代码将从编译器传递到运行时。我们已经有了一个新指令。</span></p>
+</span><span class="ci-zh">假设用户没有在不允许的地方使用<code>super</code>表达式，他们的代码将从编译器传递到运行时。我们已经有了一个新指令。</span><span class="ci-zh2">假设用户没有把 <code>super</code> 表达式放在不该放的地方，他们的代码就从编译器交到了运行时手上。我们又得到了一条新指令。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_SET_PROPERTY,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -688,7 +688,7 @@ in enum <em>OpCode</em></div>
 <div class="source-file-narrow"><em>chunk.h</em>, in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">We disassemble it like other opcodes that take a constant table index operand.
-</span><span class="ci-zh">我们像对其它需要常量表索引操作数的操作码一样对它进行反汇编。</span></p>
+</span><span class="ci-zh">我们像对其它需要常量表索引操作数的操作码一样对它进行反汇编。</span><span class="ci-zh2">我们像反汇编其他带常量表索引操作数的操作码那样来反汇编它。</span></p>
 <div class="codehilite"><pre class="insert-before">      return constantInstruction(&quot;OP_SET_PROPERTY&quot;, chunk, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
 in <em>disassembleInstruction</em>()</div>
@@ -700,7 +700,7 @@ in <em>disassembleInstruction</em>()</div>
 
 <p><span class="ci-en">You might anticipate something harder, but interpreting the new instruction is
 similar to executing a normal property access.
-</span><span class="ci-zh">你可能预想这是一件比较困难的事，但解释新指令与执行正常的属性访问类似。</span></p>
+</span><span class="ci-zh">你可能预想这是一件比较困难的事，但解释新指令与执行正常的属性访问类似。</span><span class="ci-zh2">你可能会以为会更难一些，但解释这条新指令和执行一次普通的属性访问很像。</span></p>
 <div class="codehilite"><pre class="insert-before">      }
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -721,41 +721,41 @@ in <em>run</em>()</div>
 constant table. Then we pass that to <code>bindMethod()</code> which looks up the method in
 the given class&rsquo;s method table and creates an ObjBoundMethod to bundle the
 resulting closure to the current instance.
-</span><span class="ci-zh">和属性一样，我们从常量表中读取方法名。然后我们将其传递给<code>bindMethod()</code>，该方法会在给定类的方法表中查找方法，并创建一个ObjBoundMethod将结果闭包与当前实例相绑定。</span></p>
+</span><span class="ci-zh">和属性一样，我们从常量表中读取方法名。然后我们将其传递给<code>bindMethod()</code>，该方法会在给定类的方法表中查找方法，并创建一个ObjBoundMethod将结果闭包与当前实例相绑定。</span><span class="ci-zh2">和处理属性时一样，我们从常量表里读出方法名。然后把它传给 <code>bindMethod()</code>，这个函数在给定类的方法表里查找该方法，并创建一个 ObjBoundMethod，把得到的闭包和当前实例捆在一起。</span></p>
 <p><span class="ci-en">The key <span name="field">difference</span> is <em>which</em> class we pass to
 <code>bindMethod()</code>. With a normal property access, we use the ObjInstances&rsquo;s own
 class, which gives us the dynamic dispatch we want. For a super call, we don&rsquo;t
 use the instance&rsquo;s class. Instead, we use the statically resolved superclass of
 the containing class, which the compiler has conveniently ensured is sitting on
 top of the stack waiting for us.
-</span><span class="ci-zh">关键的区别在于将<em>哪个</em>类传递给<code>bindMethod()</code>。对于普通的属性访问，我们使用ObjInstances自己的类，这为我们提供了我们想要的动态分派。对于超类调用，我们不使用实例的类。相反，我们使用静态分析得到的外层类的超类，编译器已经确保它在栈顶等着我们。</span></p>
+</span><span class="ci-zh">关键的区别在于将<em>哪个</em>类传递给<code>bindMethod()</code>。对于普通的属性访问，我们使用ObjInstances自己的类，这为我们提供了我们想要的动态分派。对于超类调用，我们不使用实例的类。相反，我们使用静态分析得到的外层类的超类，编译器已经确保它在栈顶等着我们。</span><span class="ci-zh2">关键的区别在于我们传给 <code>bindMethod()</code> 的是<em>哪个</em>类。普通的属性访问用的是 ObjInstance 自己的类，这给了我们想要的动态分派。而 super 调用不用实例的类。我们用的是所在类静态解析出来的那个超类，编译器已经贴心地保证它就放在栈顶等着我们。</span></p>
 <p><span class="ci-en">We pop that superclass and pass it to <code>bindMethod()</code>, which correctly skips over
 any overriding methods in any of the subclasses between that superclass and the
 instance&rsquo;s own class. It also correctly includes any methods inherited by the
 superclass from any of <em>its</em> superclasses.
-</span><span class="ci-zh">我们弹出该超类并将其传递给<code>bindMethod()</code>，该方法会正确地跳过该超类与实例本身的类之间的任何子类覆写的方法。它还正确地包含了超类从其任何超类中继承的方法。</span></p>
+</span><span class="ci-zh">我们弹出该超类并将其传递给<code>bindMethod()</code>，该方法会正确地跳过该超类与实例本身的类之间的任何子类覆写的方法。它还正确地包含了超类从其任何超类中继承的方法。</span><span class="ci-zh2">我们弹出那个超类并把它传给 <code>bindMethod()</code>，这样就能正确跳过位于该超类与实例自身类之间那些子类里任何覆盖的方法，也能正确包含超类从<em>它自己的</em>超类那里继承来的所有方法。</span></p>
 <p><span class="ci-en">The rest of the behavior is the same. Popping the superclass leaves the instance
 at the top of the stack. When <code>bindMethod()</code> succeeds, it pops the instance and
 pushes the new bound method. Otherwise, it reports a runtime error and returns
 <code>false</code>. In that case, we abort the interpreter.
-</span><span class="ci-zh">其余的行为都是一样的。超类弹出栈使得实例位于栈顶。当<code>bindMethod()</code>成功时，它会弹出实例并压入新的已绑定方法。否则，它会报告一个运行时错误并返回<code>false</code>。在这种情况下，我们中止解释器。</span></p>
+</span><span class="ci-zh">其余的行为都是一样的。超类弹出栈使得实例位于栈顶。当<code>bindMethod()</code>成功时，它会弹出实例并压入新的已绑定方法。否则，它会报告一个运行时错误并返回<code>false</code>。在这种情况下，我们中止解释器。</span><span class="ci-zh2">其余行为都一样。弹出超类之后，栈顶就是实例了。<code>bindMethod()</code> 成功时，它弹出实例并压入新的绑定方法。否则，它会报告一个运行时错误并返回 <code>false</code>。这种情况下，我们中止解释器。</span></p>
 <aside name="field">
 <p><span class="ci-en">Another difference compared to <code>OP_GET_PROPERTY</code> is that we don&rsquo;t try to look
 for a shadowing field first. Fields are not inherited, so <code>super</code> expressions
 always resolve to methods.
-</span><span class="ci-zh">与<code>OP_GET_PROPERTY</code>相比的另一个区别是，我们不会先尝试寻找遮蔽字段。字段不会被继承，所以<code>super</code>表达式总是解析为方法。</span></p>
+</span><span class="ci-zh">与<code>OP_GET_PROPERTY</code>相比的另一个区别是，我们不会先尝试寻找遮蔽字段。字段不会被继承，所以<code>super</code>表达式总是解析为方法。</span><span class="ci-zh2">与 <code>OP_GET_PROPERTY</code> 相比的另一个区别是，我们不会先去找有没有遮蔽的字段。字段不会被继承，所以 <code>super</code> 表达式总是解析到方法。</span></p>
 <p><span class="ci-en">If Lox were a prototype-based language that used <em>delegation</em> instead of
 <em>inheritance</em>, then instead of one <em>class</em> inheriting from another <em>class</em>,
 instances would inherit from (&ldquo;delegate to&rdquo;) other instances. In that case,
 fields <em>could</em> be inherited, and we would need to check for them here.
-</span><span class="ci-zh">如果Lox是一种使用 <em>委托</em> 而不是 <em>继承</em> 的基于原型的语言，那么就不是一个 <em>类</em> 继承另一个 <em>类</em>，而是实例继承自（委托给）其它实例。在这种情况下，字段可以被继承，我们就需要在这里检查它们。</span></p>
+</span><span class="ci-zh">如果Lox是一种使用 <em>委托</em> 而不是 <em>继承</em> 的基于原型的语言，那么就不是一个 <em>类</em> 继承另一个 <em>类</em>，而是实例继承自（委托给）其它实例。在这种情况下，字段可以被继承，我们就需要在这里检查它们。</span><span class="ci-zh2">如果 Lox 是一门基于原型的语言，用的是<em>委托</em>而不是<em>继承</em>，那么就不是一个<em>类</em>继承另一个<em>类</em>，而是实例继承（“委托给”）其他实例。那样的话，字段<em>也可能</em>被继承，我们就得在这里检查它们了。</span></p>
 </aside>
 <h3><a href="#更快的超类调用" id="更快的超类调用"><small>29&#8202;.&#8202;3&#8202;.&#8202;2</small>更快的超类调用</a></h3>
 <p><span class="ci-en">We have superclass method accesses working now. And since the returned object is
 an ObjBoundMethod that you can then invoke, we&rsquo;ve got super <em>calls</em> working too.
 Just like last chapter, we&rsquo;ve reached a point where our VM has the complete,
 correct semantics.
-</span><span class="ci-zh">我们现在有了对超类方法的访问。由于返回的对象是一个你可以稍后调用的ObjBoundMethod，我们也就有了可用的超类<em>调用</em>。就像上一章一样，我们的虚拟机现在已经有了完整、正确的语义。</span></p>
+</span><span class="ci-zh">我们现在有了对超类方法的访问。由于返回的对象是一个你可以稍后调用的ObjBoundMethod，我们也就有了可用的超类<em>调用</em>。就像上一章一样，我们的虚拟机现在已经有了完整、正确的语义。</span><span class="ci-zh2">现在，超类方法访问已经能工作了。既然返回的对象是一个可以随后调用的 ObjBoundMethod，super <em>调用</em>也就同样能工作了。和上一章一样，我们的虚拟机现在已经具备了完整、正确的语义。</span></p>
 <p><span class="ci-en">But, also like last chapter, it&rsquo;s pretty slow. Again, we&rsquo;re heap allocating an
 ObjBoundMethod for each super call even though most of the time the very next
 instruction is an <code>OP_CALL</code> that immediately unpacks that bound method, invokes
@@ -764,12 +764,12 @@ super calls than for regular method calls. At least with method calls there is
 a chance that the user is actually invoking a function stored in a field. With
 super calls, you&rsquo;re <em>always</em> looking up a method. The only question is whether
 you invoke it immediately or not.
-</span><span class="ci-zh">但是，也和上一章一样，它很慢。同样，我们为每个超类调用在堆中分配了一个ObjBoundMethod，尽管大多数时候下一个指令就是<code>OP_CALL</code>，它会立即解包该已绑定方法，调用它，然后丢弃它。事实上，超类调用比普通方法调用更有可能出现这种情况。至少在方法调用中，用户有可能实际上在调用存储在字段中的函数。在超类调用中，你肯定是在查找一个方法。唯一的问题在于你是否立即调用它。</span></p>
+</span><span class="ci-zh">但是，也和上一章一样，它很慢。同样，我们为每个超类调用在堆中分配了一个ObjBoundMethod，尽管大多数时候下一个指令就是<code>OP_CALL</code>，它会立即解包该已绑定方法，调用它，然后丢弃它。事实上，超类调用比普通方法调用更有可能出现这种情况。至少在方法调用中，用户有可能实际上在调用存储在字段中的函数。在超类调用中，你肯定是在查找一个方法。唯一的问题在于你是否立即调用它。</span><span class="ci-zh2">但是，也和上一章一样，它相当慢。我们又一次为每次 super 调用在堆上分配一个 ObjBoundMethod，尽管大多数时候紧接着的下一条指令就是 <code>OP_CALL</code>，它会立刻拆开这个绑定方法、调用它，然后把它丢掉。事实上，对 super 调用来说更是如此：至少普通的方法调用还有可能是在调用存放在字段里的函数，而 super 调用，你<em>总是</em>在查找一个方法。唯一的问题是要不要立刻调用它。</span></p>
 <p><span class="ci-en">The compiler can certainly answer that question for itself if it sees a left
 parenthesis after the superclass method name, so we&rsquo;ll go ahead and perform the
 same optimization we did for method calls. Take out the two lines of code that
 load the superclass and emit <code>OP_GET_SUPER</code>, and replace them with this:
-</span><span class="ci-zh">如果编译器看到超类方法名称后面有一个左括号，它肯定能自己回答这个问题，所以我们会继续执行与方法调用相同的优化。去掉加载超类并发出<code>OP_GET_SUPER</code>的两行代码，替换为这个：</span></p>
+</span><span class="ci-zh">如果编译器看到超类方法名称后面有一个左括号，它肯定能自己回答这个问题，所以我们会继续执行与方法调用相同的优化。去掉加载超类并发出<code>OP_GET_SUPER</code>的两行代码，替换为这个：</span><span class="ci-zh2">如果编译器在超类方法名后面看到了左括号，它自己完全能回答这个问题，所以我们就照搬处理方法调用时做的那项优化。把加载超类并生成 <code>OP_GET_SUPER</code> 的那两行代码删掉，换成下面这段：</span></p>
 <div class="codehilite"><pre class="insert-before">  namedVariable(syntheticToken(&quot;this&quot;), false);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>super_</em>()<br>
@@ -793,17 +793,17 @@ new <code>OP_SUPER_INVOKE</code> instruction. This <span
 name="superinstruction">superinstruction</span> combines the behavior of
 <code>OP_GET_SUPER</code> and <code>OP_CALL</code>, so it takes two operands: the constant table index
 of the method name to look up and the number of arguments to pass to it.
-</span><span class="ci-zh">现在，在我们发出任何代码之前，我们要寻找一个带括号的参数列表。如果找到了，我们就编译它，任何加载超类，之后，我们发出一条新的<code>OP_SUPER_INVOKE</code>指令。这个超级指令结合了<code>OP_GET_SUPER</code>和<code>OP_CALL</code>的行为，所以它需要两个操作数：待查找的方法名称和要传递给它的参数数量。</span></p>
+</span><span class="ci-zh">现在，在我们发出任何代码之前，我们要寻找一个带括号的参数列表。如果找到了，我们就编译它，任何加载超类，之后，我们发出一条新的<code>OP_SUPER_INVOKE</code>指令。这个超级指令结合了<code>OP_GET_SUPER</code>和<code>OP_CALL</code>的行为，所以它需要两个操作数：待查找的方法名称和要传递给它的参数数量。</span><span class="ci-zh2">现在，在生成任何指令之前，我们先找有没有带括号的参数列表。找到了就编译它。然后我们加载超类。之后，我们生成一条新的 <code>OP_SUPER_INVOKE</code> 指令。这条超级指令把 <code>OP_GET_SUPER</code> 和 <code>OP_CALL</code> 的行为合在一起，所以它有两个操作数：要查找的方法名在常量表里的索引，以及要传给它的参数个数。</span></p>
 <aside name="superinstruction">
 <p><span class="ci-en">This is a particularly <em>super</em> superinstruction, if you get what I&rsquo;m saying.
 I<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>I&rsquo;m sorry for this terrible joke.
-</span><span class="ci-zh">如果你明白我的意思，这是一个 <em>特别</em> 超级的超级指示。我<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>我很抱歉开了这个糟糕的玩笑。</span></p>
+</span><span class="ci-zh">如果你明白我的意思，这是一个 <em>特别</em> 超级的超级指示。我<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>我很抱歉开了这个糟糕的玩笑。</span><span class="ci-zh2">如果你明白我的意思，这是一条特别<em>super</em>的超级指令。我……我为这个糟糕的笑话道歉。</span></p>
 </aside>
 <p><span class="ci-en">Otherwise, if we don&rsquo;t find a <code>(</code>, we continue to compile the expression as a
 super access like we did before and emit an <code>OP_GET_SUPER</code>.
-</span><span class="ci-zh">否则，如果没有找到<code>(</code>，则继续像前面那样将表达式编译为一个超类访问，并发出一条<code>OP_GET_SUPER</code>指令。</span></p>
+</span><span class="ci-zh">否则，如果没有找到<code>(</code>，则继续像前面那样将表达式编译为一个超类访问，并发出一条<code>OP_GET_SUPER</code>指令。</span><span class="ci-zh2">否则，如果没有找到 <code>(</code>，我们就照之前那样把表达式当作一次 super 访问继续编译，并生成一条 <code>OP_GET_SUPER</code>。</span></p>
 <p><span class="ci-en">Drifting down the compilation pipeline, our first stop is a new instruction.
-</span><span class="ci-zh">沿着编译流水线向下，我们的第一站是一条新指令。</span></p>
+</span><span class="ci-zh">沿着编译流水线向下，我们的第一站是一条新指令。</span><span class="ci-zh2">顺着编译流水线往下漂，我们的第一站是一条新指令。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_INVOKE,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -813,7 +813,7 @@ in enum <em>OpCode</em></div>
 <div class="source-file-narrow"><em>chunk.h</em>, in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">And just past that, its disassembler support.
-</span><span class="ci-zh">在那之后，是它的反汇编器支持。</span></p>
+</span><span class="ci-zh">在那之后，是它的反汇编器支持。</span><span class="ci-zh2">紧接着是它的反汇编支持。</span></p>
 <div class="codehilite"><pre class="insert-before">      return invokeInstruction(&quot;OP_INVOKE&quot;, chunk, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
 in <em>disassembleInstruction</em>()</div>
@@ -826,7 +826,7 @@ in <em>disassembleInstruction</em>()</div>
 <p><span class="ci-en">A super invocation instruction has the same set of operands as <code>OP_INVOKE</code>, so
 we reuse the same helper to disassemble it. Finally, the pipeline dumps us into
 the interpreter.
-</span><span class="ci-zh">超类调用指令具有与<code>OP_INVOKE</code>相同的操作数集，因此我们复用同一个辅助函数对其反汇编。最后，流水线将我们带到解释器中。</span></p>
+</span><span class="ci-zh">超类调用指令具有与<code>OP_INVOKE</code>相同的操作数集，因此我们复用同一个辅助函数对其反汇编。最后，流水线将我们带到解释器中。</span><span class="ci-zh2">super 调用指令的操作数集合和 <code>OP_INVOKE</code> 一样，所以我们复用同一个辅助函数来反汇编它。最后，流水线把我们送进了解释器。</span></p>
 <div class="codehilite"><pre class="insert-before">        break;
       }
 </pre><div class="source-file"><em>vm.c</em><br>
@@ -852,19 +852,19 @@ popped and replaced by the ObjBoundMethod for the resolved function <em>before</
 arguments to the call are executed. This ensures that by the time the <code>OP_CALL</code>
 is executed, the bound method is <em>under</em> the argument list, where the runtime
 expects it to be for a closure call.
-</span><span class="ci-zh">这一小段代码基本上是<code>OP_INVOKE</code>的实现，其中混杂了一点<code>OP_GET_SUPER</code>。不过，在堆栈的组织方式上有些不同。在未优化的超类调用中，超类会被弹出，并在调用的<em>参数</em>被执行之前替换为被解析函数的ObjBoundMethod。这确保了在<code>OP_CALL</code>执行时，已绑定方法在参数列表<em>之下</em>，也就是运行时期望闭包调用所在的位置。</span></p>
+</span><span class="ci-zh">这一小段代码基本上是<code>OP_INVOKE</code>的实现，其中混杂了一点<code>OP_GET_SUPER</code>。不过，在堆栈的组织方式上有些不同。在未优化的超类调用中，超类会被弹出，并在调用的<em>参数</em>被执行之前替换为被解析函数的ObjBoundMethod。这确保了在<code>OP_CALL</code>执行时，已绑定方法在参数列表<em>之下</em>，也就是运行时期望闭包调用所在的位置。</span><span class="ci-zh2">这寥寥几行代码基本上就是我们 <code>OP_INVOKE</code> 的实现，再掺上一点 <code>OP_GET_SUPER</code>。不过栈的组织方式有些区别。在未优化的 super 调用里，超类会在调用的参数<em>执行之前</em>被弹出，换成解析出的函数所对应的 ObjBoundMethod。这样能保证在执行 <code>OP_CALL</code> 时，绑定方法位于参数列表的<em>下方</em>，这正是运行时对闭包调用所期望的位置。</span></p>
 <p><span class="ci-en">With our optimized instructions, things are shuffled a bit:
-</span><span class="ci-zh">在我们优化的指令中，事情有点被打乱：</span></p><img src="image/superclasses/super-invoke.png" class="wide" alt="The series of bytecode instructions for calling super.finish() using OP_SUPER_INVOKE." />
+</span><span class="ci-zh">在我们优化的指令中，事情有点被打乱：</span><span class="ci-zh2">换成我们优化过的指令，情况就有点不一样了：</span></p><img src="image/superclasses/super-invoke.png" class="wide" alt="The series of bytecode instructions for calling super.finish() using OP_SUPER_INVOKE." />
 <p><span class="ci-en">Now resolving the superclass method is part of the <em>invocation</em>, so the
 arguments need to already be on the stack at the point that we look up the
 method. This means the superclass object is on top of the arguments.
-</span><span class="ci-zh">现在，解析超类方法是执行的一部分，因此当我们查找方法时，参数需要已经在栈上。这意味着超类对象位于参数之上。</span></p>
+</span><span class="ci-zh">现在，解析超类方法是执行的一部分，因此当我们查找方法时，参数需要已经在栈上。这意味着超类对象位于参数之上。</span><span class="ci-zh2">现在，解析超类方法成了<em>调用</em>的一部分，所以在查找方法的时候，参数必须已经在栈上了。这意味着超类对象位于参数的上方。</span></p>
 <p><span class="ci-en">Aside from that, the behavior is roughly the same as an <code>OP_GET_SUPER</code> followed
 by an <code>OP_CALL</code>. First, we pull out the method name and argument count operands.
 Then we pop the superclass off the top of the stack so that we can look up the
 method in its method table. This conveniently leaves the stack set up just right
 for a method call.
-</span><span class="ci-zh">除此之外，其行为与<code>OP_GET_SUPER</code>后跟<code>OP_CALL</code>大致相同。首先，我们取出方法名和参数数量两个操作数。然后我们从栈顶弹出超类，这样我们就可以在它的方法表中查找方法。这方便地将堆栈设置为适合方法调用的状态。</span></p>
+</span><span class="ci-zh">除此之外，其行为与<code>OP_GET_SUPER</code>后跟<code>OP_CALL</code>大致相同。首先，我们取出方法名和参数数量两个操作数。然后我们从栈顶弹出超类，这样我们就可以在它的方法表中查找方法。这方便地将堆栈设置为适合方法调用的状态。</span><span class="ci-zh2">除此之外，行为大致等同于一条 <code>OP_GET_SUPER</code> 后面跟一条 <code>OP_CALL</code>。首先，我们取出方法名和参数个数这两个操作数。然后我们把超类从栈顶弹出，这样就能在它的方法表里查找方法。这么一来，栈恰好就摆成了适合方法调用的样子。</span></p>
 <p><span class="ci-en">We pass the superclass, method name, and argument count to our existing
 <code>invokeFromClass()</code> function. That function looks up the given method on the
 given class and attempts to create a call to it with the given arity. If a
@@ -872,7 +872,7 @@ method could not be found, it returns <code>false</code>, and we bail out of the
 interpreter. Otherwise, <code>invokeFromClass()</code> pushes a new CallFrame onto the call
 stack for the method&rsquo;s closure. That invalidates the interpreter&rsquo;s cached
 CallFrame pointer, so we refresh <code>frame</code>.
-</span><span class="ci-zh">我们将超类、方法名和参数数量传递给现有的<code>invokeFromClass()</code>函数。该函数在给定的类上查找给定的方法，并尝试用给定的元数创建一个对它的调用。如果找不到某个方法，它就返回false，并退出解释器。否则，<code>invokeFromClass()</code>将一个新的CallFrame压入方法闭包的调用栈上。这会使解释器缓存的CallFrame指针失效，所以我们也要刷新<code>frame</code>。</span></p>
+</span><span class="ci-zh">我们将超类、方法名和参数数量传递给现有的<code>invokeFromClass()</code>函数。该函数在给定的类上查找给定的方法，并尝试用给定的元数创建一个对它的调用。如果找不到某个方法，它就返回false，并退出解释器。否则，<code>invokeFromClass()</code>将一个新的CallFrame压入方法闭包的调用栈上。这会使解释器缓存的CallFrame指针失效，所以我们也要刷新<code>frame</code>。</span><span class="ci-zh2">我们把超类、方法名和参数个数传给已有的 <code>invokeFromClass()</code> 函数。这个函数在给定的类上查找给定的方法，并尝试用给定的元数创建对它的调用。如果找不到方法，它返回 <code>false</code>，我们就退出解释器。否则，<code>invokeFromClass()</code> 会为该方法的闭包往调用栈上压入一个新的 CallFrame。这会让解释器缓存的 CallFrame 指针失效，所以我们刷新 <code>frame</code>。</span></p>
 <h2><a href="#一个完整的虚拟机" id="一个完整的虚拟机"><small>29&#8202;.&#8202;4</small>一个完整的虚拟机</a></h2>
 <p><span class="ci-en">Take a look back at what we&rsquo;ve created. By my count, we wrote around 2,500 lines
 of fairly clean, straightforward C. That little program contains a complete
@@ -880,29 +880,29 @@ implementation of the<span class="em">&mdash;</span>quite high-level!<span class
 precedence table full of expression types and a suite of control flow
 statements. We implemented variables, functions, closures, classes, fields,
 methods, and inheritance.
-</span><span class="ci-zh">回顾一下我们创造了什么。根据我的计算，我们编写了大约2500行相当干净、简洁的C语言代码。这个小程序中包含了对Lox语言（相当高级）的完整实现，它有一个满是表达式类型的优先级表和一套控制流语句。我们实现了变量、函数、闭包、类、字段、方法和继承。</span></p>
+</span><span class="ci-zh">回顾一下我们创造了什么。根据我的计算，我们编写了大约2500行相当干净、简洁的C语言代码。这个小程序中包含了对Lox语言（相当高级）的完整实现，它有一个满是表达式类型的优先级表和一套控制流语句。我们实现了变量、函数、闭包、类、字段、方法和继承。</span><span class="ci-zh2">回头看看我们造出来的东西。按我的统计，我们写了大约 2500 行相当干净、直白的 C 代码。这个小程序包含了一门——相当高级的！——Lox 语言的完整实现，有一张塞满各种表达式类型的优先级表，还有一整套控制流语句。我们实现了变量、函数、闭包、类、字段、方法和继承。</span></p>
 <p><span class="ci-en">Even more impressive, our implementation is portable to any platform with a C
 compiler, and is fast enough for real-world production use. We have a
 single-pass bytecode compiler, a tight virtual machine interpreter for our
 internal instruction set, compact object representations, a stack for storing
 variables without heap allocation, and a precise garbage collector.
-</span><span class="ci-zh">更令人印象深刻的是，我们的实现可以移植到任何带有C编译器的平台上，而且速度快到足以在实际生产中使用。我们有一个单遍字节码编译器，一个用于内部指令集的严格虚拟机解释器，紧凑的对象表示，一个用于存储变量而不需要堆分配的栈，以及一个精确的垃圾回收器。</span></p>
+</span><span class="ci-zh">更令人印象深刻的是，我们的实现可以移植到任何带有C编译器的平台上，而且速度快到足以在实际生产中使用。我们有一个单遍字节码编译器，一个用于内部指令集的严格虚拟机解释器，紧凑的对象表示，一个用于存储变量而不需要堆分配的栈，以及一个精确的垃圾回收器。</span><span class="ci-zh2">更了不起的是，我们的实现可以移植到任何有 C 编译器的平台上，而且快到足以用于真实的生产环境。我们有一个单遍的字节码编译器，一个针对内部指令集的紧凑虚拟机解释器，紧凑的对象表示，一个无需堆分配就能存放变量的栈，还有一个精确的垃圾回收器。</span></p>
 <p><span class="ci-en">If you go out and start poking around in the implementations of Lua, Python, or
 Ruby, you will be surprised by how much of it now looks familiar to you. You
 have seriously leveled up your knowledge of how programming languages work,
 which in turn gives you a deeper understanding of programming itself. It&rsquo;s like
 you used to be a race car driver, and now you can pop the hood and repair the
 engine too.
-</span><span class="ci-zh">如果你开始研究Lua、Python或Ruby的实现，你会惊讶于它们现在看起来有多熟悉。你已经真正提高了关于编程语言工作方式的知识水平，这反过来又使你对编程本身有了更深的理解。这就像你以前是个赛车手，现在你可以打开引擎盖，修改发动机了。</span></p>
+</span><span class="ci-zh">如果你开始研究Lua、Python或Ruby的实现，你会惊讶于它们现在看起来有多熟悉。你已经真正提高了关于编程语言工作方式的知识水平，这反过来又使你对编程本身有了更深的理解。这就像你以前是个赛车手，现在你可以打开引擎盖，修改发动机了。</span><span class="ci-zh2">如果你去翻翻 Lua、Python 或 Ruby 的实现，你会惊讶地发现其中有多少东西现在看起来是那么眼熟。你对编程语言如何工作的认识已经实打实地上了一个台阶，这反过来又让你对编程本身有了更深的理解。这就好比你过去是个赛车手，而现在你还能掀开引擎盖修发动机了。</span></p>
 <p><span class="ci-en">You can stop here if you like. The two implementations of Lox you have are
 complete and full featured. You built the car and can drive it wherever you want
 now. But if you are looking to have more fun tuning and tweaking for even
 greater performance out on the track, there is one more chapter. We don&rsquo;t add
 any new capabilities, but we roll in a couple of classic optimizations to
 squeeze even more perf out. If that sounds fun, <a href="optimization.html">keep reading</a><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>
-</span><span class="ci-zh">如果你愿意，可以在这里停下来。你拥有的两个Lox实现是完整的、功能齐全的。你造了这俩车，现在可以把它开到你想去的地方。但是，如果你想获得更多改装与调整的乐趣，以期在赛道上获得更佳的性能，还有一个章节。我们没有增加任何新的功能，但我们推出了几个经典的优化，以挤压出更多的性能。如果这听起来很有趣，请继续读下去……</span></p>
+</span><span class="ci-zh">如果你愿意，可以在这里停下来。你拥有的两个Lox实现是完整的、功能齐全的。你造了这俩车，现在可以把它开到你想去的地方。但是，如果你想获得更多改装与调整的乐趣，以期在赛道上获得更佳的性能，还有一个章节。我们没有增加任何新的功能，但我们推出了几个经典的优化，以挤压出更多的性能。如果这听起来很有趣，请继续读下去……</span><span class="ci-zh2">你愿意的话，可以到此为止。你手上有两份完整、功能齐全的 Lox 实现。车是你造的，现在你想开去哪儿都行。但如果你还想在赛道上多享受一点调校和打磨的乐趣、榨出更高的性能，那还有一章。我们不会添加任何新能力，但会引入几项经典优化，把性能再挤一挤。如果这听起来挺有意思，<a href="optimization.html">继续读下去</a>……</span></p>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">A tenet of object-oriented programming is that a class should ensure new
@@ -910,69 +910,69 @@ objects are in a valid state. In Lox, that means defining an initializer
 that populates the instance&rsquo;s fields. Inheritance complicates invariants
 because the instance must be in a valid state according to all of the
 classes in the object&rsquo;s inheritance chain.
-</span><span class="ci-zh">  面向对象编程的一个原则是，类应该确保新对象处于有效状态。在Lox中，这意味着要定义一个填充实例字段的初始化器。继承使不变性复杂化，因为对于对象继承链中的所有类，实例必须处于有效状态。</span></p>
+</span><span class="ci-zh">  面向对象编程的一个原则是，类应该确保新对象处于有效状态。在Lox中，这意味着要定义一个填充实例字段的初始化器。继承使不变性复杂化，因为对于对象继承链中的所有类，实例必须处于有效状态。</span><span class="ci-zh2">面向对象编程的一条原则是：类应当保证新对象处于有效状态。在 Lox 里，这意味着要定义一个初始化器来填充实例的字段。继承让不变式变复杂了，因为实例必须按照其继承链上所有类的要求都处于有效状态。</span></p>
 <p><span class="ci-en">The easy part is remembering to call <code>super.init()</code> in each subclass&rsquo;s
 <code>init()</code> method. The harder part is fields. There is nothing preventing two
 classes in the inheritance chain from accidentally claiming the same field
 name. When this happens, they will step on each other&rsquo;s fields and possibly
 leave you with an instance in a broken state.
-</span><span class="ci-zh">简单的部分是记住在每个子类的<code>init()</code>方法中调用<code>super.init()</code>。比较难的部分是字段。没有什么方法可以防止继承链中的两个类意外地声明相同的字段名。当这种情况发生时，它们会互相干扰彼此的字段，并可能让你的实例处于崩溃状态。</span></p>
+</span><span class="ci-zh">简单的部分是记住在每个子类的<code>init()</code>方法中调用<code>super.init()</code>。比较难的部分是字段。没有什么方法可以防止继承链中的两个类意外地声明相同的字段名。当这种情况发生时，它们会互相干扰彼此的字段，并可能让你的实例处于崩溃状态。</span><span class="ci-zh2">容易的部分是记得在每个子类的 <code>init()</code> 方法里调用 <code>super.init()</code>。难的是字段。继承链上的两个类没有任何东西能阻止它们不小心用了同一个字段名。这种情况一旦发生，它们就会互相踩踏对方的字段，可能给你留下一个状态被破坏的实例。</span></p>
 <p><span class="ci-en">If Lox was your language, how would you address this, if at all? If you
 would change the language, implement your change.
-</span><span class="ci-zh">如果Lox是你的语言，你会如何解决这个问题？如果你想改变语言，请实现你的更改。</span></p>
+</span><span class="ci-zh">如果Lox是你的语言，你会如何解决这个问题？如果你想改变语言，请实现你的更改。</span><span class="ci-zh2">如果 Lox 是你的语言，你会怎么处理这个问题（如果会处理的话）？如果你要改这门语言，就把你的改动实现出来。</span></p>
 </li>
 <li>
 <p><span class="ci-en">Our copy-down inheritance optimization is valid only because Lox does not
 permit you to modify a class&rsquo;s methods after its declaration. This means we
 don&rsquo;t have to worry about the copied methods in the subclass getting out of
 sync with later changes to the superclass.
-</span><span class="ci-zh">我们的向下复制继承优化之所以有效，仅仅是因为Lox不允许在类声明之后修改它的方法。这意味着我们不必担心子类中复制的方法与后面对超类的修改不同步。</span></p>
+</span><span class="ci-zh">我们的向下复制继承优化之所以有效，仅仅是因为Lox不允许在类声明之后修改它的方法。这意味着我们不必担心子类中复制的方法与后面对超类的修改不同步。</span><span class="ci-zh2">我们的向下复制继承优化之所以成立，只是因为 Lox 不允许你在类声明之后修改它的方法。这意味着我们不必担心子类里复制来的方法会与超类后来的修改脱节。</span></p>
 <p><span class="ci-en">Other languages, like Ruby, <em>do</em> allow classes to be modified after the
 fact. How do implementations of languages like that support class
 modification while keeping method resolution efficient?
-</span><span class="ci-zh">其它语言，如Ruby，确实允许在事后修改类。像这样的语言实现如何支持类的修改，同时保持方法解析的效率呢？</span></p>
+</span><span class="ci-zh">其它语言，如Ruby，确实允许在事后修改类。像这样的语言实现如何支持类的修改，同时保持方法解析的效率呢？</span><span class="ci-zh2">其他语言，比如 Ruby，<em>确实</em>允许事后修改类。这类语言的实现是怎样既支持类的修改、又保持方法解析的高效的呢？</span></p>
 </li>
 <li>
 <p><span class="ci-en">In the <a href="inheritance.html">jlox chapter on inheritance</a>, we had a challenge to
 implement the BETA language&rsquo;s approach to method overriding. Solve the
 challenge again, but this time in clox. Here&rsquo;s the description of the
 previous challenge:
-</span><span class="ci-zh">在jlox关于继承的章节中，我们有一个习题，是实现BETA语言的方法重写。再次解决这个习题，但这次是在clox中。下面是对之前习题的描述：</span></p>
+</span><span class="ci-zh">在jlox关于继承的章节中，我们有一个习题，是实现BETA语言的方法重写。再次解决这个习题，但这次是在clox中。下面是对之前习题的描述：</span><span class="ci-zh2">在<a href="inheritance.html">jlox 讲继承的那一章</a>里，我们有一个挑战，要求实现 BETA 语言处理方法覆盖的做法。现在再解一次这个挑战，但这次是在 clox 里。下面是之前那个挑战的描述：</span></p>
 <p><span class="ci-en">In Lox, as in most other object-oriented languages, when looking up a
 method, we start at the bottom of the class hierarchy and work our way up<span class="em">&mdash;</span>a subclass&rsquo;s method is preferred over a superclass&rsquo;s. In order to get to the
 superclass method from within an overriding method, you use <code>super</code>.
-</span><span class="ci-zh">在Lox中，和其它大多数面向对象的语言一样，当查找一个方法时，我们从类层次结构的底部开始，然后向上查找<span class="em">&mdash;</span>子类的方法优于超类的方法。要想在子类方法中访问超类方法，可以使用<code>super</code>。</span></p>
+</span><span class="ci-zh">在Lox中，和其它大多数面向对象的语言一样，当查找一个方法时，我们从类层次结构的底部开始，然后向上查找<span class="em">&mdash;</span>子类的方法优于超类的方法。要想在子类方法中访问超类方法，可以使用<code>super</code>。</span><span class="ci-zh2">在 Lox 里，和大多数其他面向对象语言一样，查找方法时我们从类层次的底部开始往上找——子类的方法优先于超类的方法。要在覆盖方法内部拿到超类的方法，你得用 <code>super</code>。</span></p>
 <p><span class="ci-en">The language <a href="https://beta.cs.au.dk/">BETA</a> takes the <a href="http://journal.stuffwithstuff.com/2012/12/19/the-impoliteness-of-overriding-methods/">opposite approach</a>. When you call a
 method, it starts at the <em>top</em> of the class hierarchy and works <em>down</em>. A
 superclass method wins over a subclass method. In order to get to the
 subclass method, the superclass method can call <code>inner</code>, which is sort of
 like the inverse of <code>super</code>. It chains to the next method down the
 hierarchy.
-<a href="https://beta.cs.au.dk/">BETA</a></span><span class="ci-zh">语言则采取了<a href="http://journal.stuffwithstuff.com/2012/12/19/the-impoliteness-of-overriding-methods/">相反的方法</a>。当你调用某个方法时，它从类层次结构的顶部开始向下运行。超类方法优于子类方法。要想访问子类方法，超类方法中可以调用<code>inner()</code>，这有点像是<code>super</code>的反义词。它会链接到层次结构中的下一个方法。</span></p>
+<a href="https://beta.cs.au.dk/">BETA</a></span><span class="ci-zh">语言则采取了<a href="http://journal.stuffwithstuff.com/2012/12/19/the-impoliteness-of-overriding-methods/">相反的方法</a>。当你调用某个方法时，它从类层次结构的顶部开始向下运行。超类方法优于子类方法。要想访问子类方法，超类方法中可以调用<code>inner()</code>，这有点像是<code>super</code>的反义词。它会链接到层次结构中的下一个方法。</span><span class="ci-zh2"><a href="https://beta.cs.au.dk/">BETA</a> 这门语言采取的是<a href="http://journal.stuffwithstuff.com/2012/12/19/the-impoliteness-of-overriding-methods/">相反的做法</a>。调用一个方法时，它从类层次的<em>顶部</em>开始往<em>下</em>找。超类的方法胜过子类的方法。要拿到子类的方法，超类的方法可以调用 <code>inner</code>，它有点像 <code>super</code> 的反面，会沿着层次往下链接到下一个方法。<a href="https://beta.cs.au.dk/">BETA</a></span></p>
 <p><span class="ci-en">The superclass method controls when and where the subclass is allowed to
 refine its behavior. If the superclass method doesn&rsquo;t call <code>inner</code> at all,
 then the subclass has no way of overriding or modifying the superclass&rsquo;s
 behavior.
-</span><span class="ci-zh">超类方法控制着子类何时何地被允许完善其行为。如果超类方法根本不调用<code>inner</code>，那么子类就没有办法覆写或修改超类的行为。</span></p>
+</span><span class="ci-zh">超类方法控制着子类何时何地被允许完善其行为。如果超类方法根本不调用<code>inner</code>，那么子类就没有办法覆写或修改超类的行为。</span><span class="ci-zh2">超类的方法掌控着子类在什么时候、什么位置可以细化它的行为。如果超类的方法根本不调用 <code>inner</code>，那子类就没有任何办法覆盖或修改超类的行为。</span></p>
 <p><span class="ci-en">Take out Lox&rsquo;s current overriding and <code>super</code> behavior, and replace it with
 BETA&rsquo;s semantics. In short:
-</span><span class="ci-zh">去掉Lox中当前的覆写和<code>super</code>行为，替换为BETA的语义。简而言之：</span></p>
+</span><span class="ci-zh">去掉Lox中当前的覆写和<code>super</code>行为，替换为BETA的语义。简而言之：</span><span class="ci-zh2">把 Lox 现有的覆盖和 <code>super</code> 行为拿掉，换成 BETA 的语义。简而言之：</span></p>
 <ul>
 <li>
 <p><span class="ci-en">When calling a method on a class, the method <em>highest</em> on the
 class&rsquo;s inheritance chain takes precedence.
-</span><span class="ci-zh">当调用某个类中的方法时，该类继承链上最高的方法优先。</span></p>
+</span><span class="ci-zh">当调用某个类中的方法时，该类继承链上最高的方法优先。</span><span class="ci-zh2">在一个类上调用方法时，该类继承链上位置<em>最高</em>的方法优先。</span></p>
 </li>
 <li>
 <p><span class="ci-en">Inside the body of a method, a call to <code>inner</code> looks for a method with
 the same name in the nearest subclass along the inheritance chain
 between the class containing the <code>inner</code> and the class of <code>this</code>. If
 there is no matching method, the <code>inner</code> call does nothing.
-</span><span class="ci-zh">在方法体内部，对<code>inner</code>的调用，会沿着包含<code>inner</code>的类和<code>this</code>的类之间的继承链，在最近的子类中查找同名的方法。如果没有匹配的方法，<code>inner</code>调用就什么也不做。</span></p>
+</span><span class="ci-zh">在方法体内部，对<code>inner</code>的调用，会沿着包含<code>inner</code>的类和<code>this</code>的类之间的继承链，在最近的子类中查找同名的方法。如果没有匹配的方法，<code>inner</code>调用就什么也不做。</span><span class="ci-zh2">在方法体内，对 <code>inner</code> 的调用会沿着继承链，在包含该 <code>inner</code> 的类与 <code>this</code> 的类之间查找最近的子类里同名的方法。如果没有匹配的方法，这次 <code>inner</code> 调用什么都不做。</span></p>
 </li>
 </ul>
 <p><span class="ci-en">For example:
-</span><span class="ci-zh">举例来说：</span></p>
+</span><span class="ci-zh">举例来说：</span><span class="ci-zh2">例如：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Doughnut</span> {
   <span class="i">cook</span>() {
     <span class="k">print</span> <span class="s">&quot;Fry until golden brown.&quot;</span>;
@@ -990,7 +990,7 @@ there is no matching method, the <code>inner</code> call does nothing.
 <span class="t">BostonCream</span>().<span class="i">cook</span>();
 </pre></div>
 <p><span class="ci-en">This should print:
-</span><span class="ci-zh">这里应该打印：</span></p>
+</span><span class="ci-zh">这里应该打印：</span><span class="ci-zh2">这段程序应该打印：</span></p>
 <div class="codehilite"><pre>Fry until golden brown.
 Pipe full of custard and coat with chocolate.
 Place in a nice box.
@@ -998,7 +998,7 @@ Place in a nice box.
 <p><span class="ci-en">Since clox is about not just implementing Lox, but doing so with good
 performance, this time around try to solve the challenge with an eye towards
 efficiency.
-</span><span class="ci-zh">因为clox不仅仅是实现Lox，而是要以良好的性能来实现，所以这次要尝试以效率为导向来解决这个问题。</span></p>
+</span><span class="ci-zh">因为clox不仅仅是实现Lox，而是要以良好的性能来实现，所以这次要尝试以效率为导向来解决这个问题。</span><span class="ci-zh2">既然 clox 不只是要实现 Lox，还要实现得性能好，这一次请带着效率意识去解决这个挑战。</span></p>
 </li>
 </ol>
 </div>

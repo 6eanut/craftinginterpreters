@@ -1,0 +1,25 @@
+{
+ "page": "a-tree-walk-interpreter.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "plain",
+   "en": "II"
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "With this part, we begin jlox, the first of our two interpreters. Programming\nlanguages are a huge topic with piles of concepts and terminology to cram into\nyour brain all at once. Programming language theory requires a level of mental\nrigor that you probably haven’t had to summon since your last calculus final.\n(Fortunately there isn’t too much theory in this book.)"
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Implementing an interpreter uses a few architectural tricks and design\npatterns uncommon in other kinds of applications, so we’ll be getting used to\nthe engineering side of things too. Given all of that, we’ll keep the code we\nhave to write as simple and plain as possible."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "In less than two thousand lines of clean Java code, we’ll build a complete\ninterpreter for Lox that implements every single feature of the language,\nexactly as we’ve specified. The first few chapters work front-to-back through\nthe phases of the interpreter—[scanning](scanning.html), [parsing](parsing-expressions.html), and\n[evaluating code](evaluating-expressions.html). After that, we add language features one at a time,\ngrowing a simple calculator into a full-fledged scripting language."
+  }
+ ]
+}

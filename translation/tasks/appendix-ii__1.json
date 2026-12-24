@@ -1,0 +1,231 @@
+{
+ "page": "appendix-ii.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "split",
+   "en": "For your edification, here is the code produced by [the little script\nwe built](representing-code.html#metaprogramming-the-trees) to automate generating the syntax tree classes for jlox."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "Expressions are the first syntax tree nodes we see, introduced in “[Representing\nCode](representing-code.html)”. The main Expr class defines the visitor\ninterface used to dispatch against the specific expression types, and contains\nthe other expression subclasses as nested classes."
+  },
+  {
+   "id": 3,
+   "kind": "plain",
+   "en": "[A2 . 1 . 1Assign expression](#assign-expression)"
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "Variable assignment is introduced in “[Statements and\nState](statements-and-state.html#assignment)”."
+  },
+  {
+   "id": 5,
+   "kind": "plain",
+   "en": "[A2 . 1 . 2Binary expression](#binary-expression)"
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Binary operators are introduced in “[Representing\nCode](representing-code.html)”."
+  },
+  {
+   "id": 7,
+   "kind": "plain",
+   "en": "[A2 . 1 . 3Call expression](#call-expression)"
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Function call expressions are introduced in\n“[Functions](functions.html#function-calls)”."
+  },
+  {
+   "id": 9,
+   "kind": "plain",
+   "en": "[A2 . 1 . 4Get expression](#get-expression)"
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Property access, or “get” expressions are introduced in\n“[Classes](classes.html#properties-on-instances)”."
+  },
+  {
+   "id": 11,
+   "kind": "plain",
+   "en": "[A2 . 1 . 5Grouping expression](#grouping-expression)"
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "Using parentheses to group expressions is introduced in “[Representing\nCode](representing-code.html)”."
+  },
+  {
+   "id": 13,
+   "kind": "plain",
+   "en": "[A2 . 1 . 6Literal expression](#literal-expression)"
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "Literal value expressions are introduced in “[Representing\nCode](representing-code.html)”."
+  },
+  {
+   "id": 15,
+   "kind": "plain",
+   "en": "[A2 . 1 . 7Logical expression](#logical-expression)"
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "The logical `and` and `or` operators are introduced in “[Control\nFlow](control-flow.html#logical-operators)”."
+  },
+  {
+   "id": 17,
+   "kind": "plain",
+   "en": "[A2 . 1 . 8Set expression](#set-expression)"
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "Property assignment, or “set” expressions are introduced in\n“[Classes](classes.html#properties-on-instances)”."
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "[A2 . 1 . 9Super expression](#super-expression)"
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "The `super` expression is introduced in\n“[Inheritance](inheritance.html#calling-superclass-methods)”.\n`super`"
+  },
+  {
+   "id": 21,
+   "kind": "plain",
+   "en": "[A2 . 1 . 10This expression](#this-expression)"
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "The `this` expression is introduced in “[Classes](classes.html#this)”.\n`this`"
+  },
+  {
+   "id": 23,
+   "kind": "plain",
+   "en": "[A2 . 1 . 11Unary expression](#unary-expression)"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Unary operators are introduced in “[Representing Code](representing-code.html)”."
+  },
+  {
+   "id": 25,
+   "kind": "plain",
+   "en": "[A2 . 1 . 12Variable expression](#variable-expression)"
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Variable access expressions are introduced in “[Statements and\nState](statements-and-state.html#variable-syntax)”."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Statements form a second hierarchy of syntax tree nodes independent of\nexpressions. We add the first couple of them in “[Statements and\nState](statements-and-state.html)”."
+  },
+  {
+   "id": 28,
+   "kind": "plain",
+   "en": "[A2 . 2 . 1Block statement](#block-statement)"
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "The curly-braced block statement that defines a local scope is introduced in\n“[Statements and State](statements-and-state.html#block-syntax-and-semantics)”."
+  },
+  {
+   "id": 30,
+   "kind": "plain",
+   "en": "[A2 . 2 . 2Class statement](#class-statement)"
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Class declarations are introduced in, unsurprisingly,\n“[Classes](classes.html#class-declarations)”."
+  },
+  {
+   "id": 32,
+   "kind": "plain",
+   "en": "[A2 . 2 . 3Expression statement](#expression-statement)"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "The expression statement is introduced in “[Statements and\nState](statements-and-state.html#statements)”."
+  },
+  {
+   "id": 34,
+   "kind": "plain",
+   "en": "[A2 . 2 . 4Function statement](#function-statement)"
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "Function declarations are introduced in, you guessed it,\n“[Functions](functions.html#function-declarations)”."
+  },
+  {
+   "id": 36,
+   "kind": "plain",
+   "en": "[A2 . 2 . 5If statement](#if-statement)"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "The `if` statement is introduced in “[Control\nFlow](control-flow.html#conditional-execution)”.\n`if`"
+  },
+  {
+   "id": 38,
+   "kind": "plain",
+   "en": "[A2 . 2 . 6Print statement](#print-statement)"
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "The `print` statement is introduced in “[Statements and\nState](statements-and-state.html#statements)”.\n`print`"
+  },
+  {
+   "id": 40,
+   "kind": "plain",
+   "en": "[A2 . 2 . 7Return statement](#return-statement)"
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "You need a function to return from, so `return` statements are introduced in\n“[Functions](functions.html#return-statements)”."
+  },
+  {
+   "id": 42,
+   "kind": "plain",
+   "en": "[A2 . 2 . 8Variable statement](#variable-statement)"
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "Variable declarations are introduced in “[Statements and\nState](statements-and-state.html#variable-syntax)”."
+  },
+  {
+   "id": 44,
+   "kind": "plain",
+   "en": "[A2 . 2 . 9While statement](#while-statement)"
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "The `while` statement is introduced in “[Control\nFlow](control-flow.html#while-loops)”.\n`while`"
+  }
+ ]
+}

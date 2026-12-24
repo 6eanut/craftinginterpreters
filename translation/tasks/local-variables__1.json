@@ -1,0 +1,546 @@
+{
+ "page": "local-variables.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "And as imagination bodies forth<br />\nThe forms of things unknown, the poet’s pen<br />\nTurns them to shapes and gives to airy nothing<br />\nA local habitation and a name.<br />"
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "The [last chapter](global-variables.html) introduced variables to clox, but only of the global variety. In this chapter, we’ll extend that to\nsupport blocks, block scope, and local variables. In jlox, we managed to pack\nall of that and globals into one chapter. For clox, that’s two chapters worth of\nwork partially because, frankly, everything takes more effort in C.\n[](global-variables.html)"
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "There’s probably some dumb “think globally, act locally” joke here, but I’m\nstruggling to find it."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "But an even more important reason is that our approach to local variables will\nbe quite different from how we implemented globals. Global variables are late\nbound in Lox. “Late” in this context means “resolved after compile time”. That’s\ngood for keeping the compiler simple, but not great for performance. Local\nvariables are one of the most-used parts of a\nlanguage. If locals are slow, *everything* is slow. So we want a strategy for\nlocal variables that’s as efficient as possible."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Function parameters are also heavily used. They work like local variables too,\nso we’ll use the same implementation technique for them."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Fortunately, lexical scoping is here to help us. As the name implies, lexical\nscope means we can resolve a local variable just by looking at the text of the\nprogram—locals are *not* late bound. Any processing work we do in the\ncompiler is work we *don’t* have to do at runtime, so our implementation of\nlocal variables will lean heavily on the compiler."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "The nice thing about hacking on a programming language in modern times is\nthere’s a long lineage of other languages to learn from. So how do C and Java\nmanage their local variables? Why, on the stack, of course! They typically use\nthe native stack mechanisms supported by the chip and OS. That’s a little too\nlow level for us, but inside the virtual world of clox, we have our own stack we\ncan use."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Right now, we only use it for holding on to **temporaries**—short-lived blobs\nof data that we need to remember while computing an expression. As long as we\ndon’t get in the way of those, we can stuff our local variables onto the stack\ntoo. This is great for performance. Allocating space for a new local requires\nonly incrementing the `stackTop` pointer, and freeing is likewise a decrement.\nAccessing a variable from a known stack slot is an indexed array lookup."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "We do need to be careful, though. The VM expects the stack to behave like, well,\na stack. We have to be OK with allocating new locals only on the top of the\nstack, and we have to accept that we can discard a local only when nothing is\nabove it on the stack. Also, we need to make sure temporaries don’t interfere."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Conveniently, the design of Lox is in harmony with\nthese constraints. New locals are always created by declaration statements.\nStatements don’t nest inside expressions, so there are never any temporaries on\nthe stack when a statement begins executing. Blocks are strictly nested. When a\nblock ends, it always takes the innermost, most recently declared locals with\nit. Since those are also the locals that came into scope last, they should be on\ntop of the stack where we need them."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "This alignment obviously isn’t coincidental. I designed Lox to be amenable to\nsingle-pass compilation to stack-based bytecode. But I didn’t have to tweak the\nlanguage too much to fit in those restrictions. Most of its design should feel\npretty natural."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "This is in large part because the history of languages is deeply tied to\nsingle-pass compilation and—to a lesser degree—stack-based architectures.\nLox’s block scoping follows a tradition stretching back to BCPL. As programmers,\nour intuition of what’s “normal” in a language is informed even today by the\nhardware limitations of yesteryear."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Step through this example program and watch how the local variables come in and\ngo out of scope:"
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "See how they fit a stack perfectly? It seems that the stack will work for\nstoring locals at runtime. But we can go further than that. Not only do we know\n*that* they will be on the stack, but we can even pin down precisely *where*\nthey will be on the stack. Since the compiler knows exactly which local\nvariables are in scope at any point in time, it can effectively simulate the\nstack during compilation and note where in the stack each\nvariable lives."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "We’ll take advantage of this by using these stack offsets as operands for the\nbytecode instructions that read and store local variables. This makes working\nwith locals deliciously fast—as simple as indexing into an array."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "In this chapter, locals start at the bottom of the VM’s stack array and are\nindexed from there. When we add [functions](calls-and-functions.html), that scheme gets a little more\ncomplex. Each function needs its own region of the stack for its parameters and\nlocal variables. But, as we’ll see, that doesn’t add as much complexity as you\nmight expect."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "There’s a lot of state we need to track in the compiler to make this whole thing\ngo, so let’s get started there. In jlox, we used a linked chain of “environment”\nHashMaps to track which local variables were currently in scope. That’s sort of\nthe classic, schoolbook way of representing lexical scope. For clox, as usual,\nwe’re going a little closer to the metal. All of the state lives in a new\nstruct."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "We have a simple, flat array of all locals that are in scope during each point in\nthe compilation process. They are ordered in the array\nin the order that their declarations appear in the code. Since the instruction\noperand we’ll use to encode a local is a single byte, our VM has a hard limit on\nthe number of locals that can be in scope at once. That means we can also give\nthe locals array a fixed size."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "We’re writing a single-pass compiler, so it’s not like we have *too* many other\noptions for how to order them in the array."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "Back in the Compiler struct, the `localCount` field tracks how many locals are\nin scope—how many of those array slots are in use. We also track the “scope\ndepth”. This is the number of blocks surrounding the current bit of code we’re\ncompiling."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "Our Java interpreter used a chain of maps to keep each block’s variables\nseparate from other blocks’. This time, we’ll simply number variables with the\nlevel of nesting where they appear. Zero is the global scope, one is the first\ntop-level block, two is inside that, you get the idea. We use this to track\nwhich block each local belongs to so that we know which locals to discard when a\nblock ends."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "Each local in the array is one of these:"
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "We store the name of the variable. When we’re resolving an identifier, we\ncompare the identifier’s lexeme with each local’s name to find a match. It’s\npretty hard to resolve a variable if you don’t know its name. The `depth` field\nrecords the scope depth of the block where the local variable was declared.\nThat’s all the state we need for now."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "This is a very different representation from what we had in jlox, but it still\nlets us answer all of the same questions our compiler needs to ask of the\nlexical environment. The next step is figuring out how the compiler *gets* at\nthis state. If we were principled engineers, we’d\ngive each function in the front end a parameter that accepts a pointer to a\nCompiler. We’d create a Compiler at the beginning and carefully thread it\nthrough each function call . . . but that would mean a lot of boring changes to\nthe code we already wrote, so here’s a global variable instead:"
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "In particular, if we ever want to use our compiler in a multi-threaded\napplication, possibly with multiple compilers running in parallel, then using a\nglobal variable is a *bad* idea."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Here’s a little function to initialize the compiler:"
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "When we first start up the VM, we call it to get everything into a clean state."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Our compiler has the data it needs, but not the operations on that data. There’s\nno way to create and destroy scopes, or add and resolve variables. We’ll add\nthose as we need them. First, let’s start building some language features."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "Before we can have any local variables, we need some local scopes. These come\nfrom two things: function bodies and blocks. Functions\nare a big chunk of work that we’ll tackle in [a later chapter](calls-and-functions.html), so\nfor now we’re only going to do blocks. As usual, we start with the syntax. The\nnew grammar we’ll introduce is:"
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "When you think about it, “block” is a weird name. Used metaphorically, “block”\nusually means a small indivisible unit, but for some reason, the Algol 60\ncommittee decided to use it to refer to a *compound* structure—a series of\nstatements. It could be worse, I suppose. Algol 58 called `begin` and `end`\n“statement parentheses”."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Blocks are a kind of statement, so the rule for them goes in the `statement`\nproduction. The corresponding code to compile one looks like this:"
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "After parsing the initial curly brace, we use this\nhelper function to compile the rest of the block:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "This function will come in handy later for compiling function bodies."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "It keeps parsing declarations and statements until it hits the closing brace. As\nwe do with any loop in the parser, we also check for the end of the token\nstream. This way, if there’s a malformed program with a missing closing curly,\nthe compiler doesn’t get stuck in a loop."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "Executing a block simply means executing the statements it contains, one after\nthe other, so there isn’t much to compiling them. The semantically interesting\nthing blocks do is create scopes. Before we compile the body of a block, we call\nthis function to enter a new local scope:"
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "In order to “create” a scope, all we do is increment the current depth. This is\ncertainly much faster than jlox, which allocated an entire new HashMap for\neach one. Given `beginScope()`, you can probably guess what `endScope()` does."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "That’s it for blocks and scopes—more or less—so we’re ready to stuff some\nvariables into them."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "Usually we start with parsing here, but our compiler already supports parsing\nand compiling variable declarations. We’ve got `var` statements, identifier\nexpressions and assignment in there now. It’s just that the compiler assumes\nall variables are global. So we don’t need any new parsing support, we just need\nto hook up the new scoping semantics to the existing code."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "Variable declaration parsing begins in `varDeclaration()` and relies on a couple\nof other functions. First, `parseVariable()` consumes the identifier token for\nthe variable name, adds its lexeme to the chunk’s constant table as a string,\nand then returns the constant table index where it was added. Then, after\n`varDeclaration()` compiles the initializer, it calls `defineVariable()` to emit\nthe bytecode for storing the variable’s value in the global variable hash table."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Both of those helpers need a few changes to support local variables. In\n`parseVariable()`, we add:"
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "First, we “declare” the variable. I’ll get to what that means in a second. After\nthat, we exit the function if we’re in a local scope. At runtime, locals aren’t\nlooked up by name. There’s no need to stuff the variable’s name into the\nconstant table, so if the declaration is inside a local scope, we return a dummy\ntable index instead."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "Over in `defineVariable()`, we need to emit the code to store a local variable\nif we’re in a local scope. It looks like this:"
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "Wait, what? Yup. That’s it. There is no code to create a local variable at\nruntime. Think about what state the VM is in. It has already executed the code\nfor the variable’s initializer (or the implicit `nil` if the user omitted an\ninitializer), and that value is sitting right on top of the stack as the only\nremaining temporary. We also know that new locals are allocated at the top of\nthe stack . . . right where that value already is. Thus, there’s nothing to do. The\ntemporary simply *becomes* the local variable. It doesn’t get much more\nefficient than that."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "The code on the left compiles to the sequence of instructions on the right."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "OK, so what’s “declaring” about? Here’s what that does:"
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "This is the point where the compiler records the existence of the variable. We\nonly do this for locals, so if we’re in the top-level global scope, we just bail\nout. Because global variables are late bound, the compiler doesn’t keep track of\nwhich declarations for them it has seen."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "But for local variables, the compiler does need to remember that the variable\nexists. That’s what declaring it does—it adds it to the compiler’s list of\nvariables in the current scope. We implement that using another new function."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "This initializes the next available Local in the compiler’s array of variables.\nIt stores the variable’s name and the depth of the\nscope that owns the variable."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Worried about the lifetime of the string for the variable’s name? The Local\ndirectly stores a copy of the Token struct for the identifier. Tokens store a\npointer to the first character of their lexeme and the lexeme’s length. That\npointer points into the original source string for the script or REPL entry\nbeing compiled."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "As long as that string stays around during the entire compilation process—which it must since, you know, we’re compiling it—then all of the tokens\npointing into it are fine."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Our implementation is fine for a correct Lox program, but what about invalid\ncode? Let’s aim to be robust. The first error to handle is not really the user’s\nfault, but more a limitation of the VM. The instructions to work with local\nvariables refer to them by slot index. That index is stored in a single-byte\noperand, which means the VM only supports up to 256 local variables in scope at\none time."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "If we try to go over that, not only could we not refer to them at runtime, but\nthe compiler would overwrite its own locals array, too. Let’s prevent that."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "The next case is trickier. Consider:"
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "At the top level, Lox allows redeclaring a variable with the same name as a\nprevious declaration because that’s useful for the REPL. But inside a local\nscope, that’s a pretty weird thing to do. It’s likely\nto be a mistake, and many languages, including our own Lox, enshrine that\nassumption by making this an error."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Interestingly, the Rust programming language *does* allow this, and idiomatic\ncode relies on it."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Note that the above program is different from this one:"
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "It’s OK to have two variables with the same name in *different* scopes, even\nwhen the scopes overlap such that both are visible at the same time. That’s\nshadowing, and Lox does allow that. It’s only an error to have two variables\nwith the same name in the *same* local scope."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "We detect that error like so:"
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Don’t worry about that odd `depth != -1` part yet. We’ll get to what that’s\nabout later."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Local variables are appended to the array when they’re declared, which means the\ncurrent scope is always at the end of the array. When we declare a new variable,\nwe start at the end and work backward, looking for an existing variable with the\nsame name. If we find one in the current scope, we report the error. Otherwise,\nif we reach the beginning of the array or a variable owned by another scope,\nthen we know we’ve checked all of the existing variables in the scope."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "To see if two identifiers are the same, we use this:"
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Since we know the lengths of both lexemes, we check that first. That will fail\nquickly for many non-equal strings. If the lengths are\nthe same, we check the characters using `memcmp()`. To get to `memcmp()`, we\nneed an include."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "It would be a nice little optimization if we could check their hashes, but\ntokens aren’t full LoxStrings, so we haven’t calculated their hashes yet."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "With this, we’re able to bring variables into being. But, like ghosts, they\nlinger on beyond the scope where they are declared. When a block ends, we need\nto put them to rest."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "When we pop a scope, we walk backward through the local array looking for any\nvariables declared at the scope depth we just left. We discard them by simply\ndecrementing the length of the array."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "There is a runtime component to this too. Local variables occupy slots on the\nstack. When a local variable goes out of scope, that slot is no longer needed\nand should be freed. So, for each variable that we discard, we also emit an\n`OP_POP` instruction to pop it from the stack."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "When multiple local variables go out of scope at once, you get a series of\n`OP_POP` instructions that get interpreted one at a time. A simple optimization\nyou could add to your Lox implementation is a specialized `OP_POPN` instruction\nthat takes an operand for the number of slots to pop and pops them all at once."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "We can now compile and execute local variable declarations. At runtime, their\nvalues are sitting where they should be on the stack. Let’s start using them.\nWe’ll do both variable access and assignment at the same time since they touch\nthe same functions in the compiler."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "We already have code for getting and setting global variables, and—like good\nlittle software engineers—we want to reuse as much of that existing code as\nwe can. Something like this:"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "Instead of hardcoding the bytecode instructions emitted for variable access and\nassignment, we use a couple of C variables. First, we try to find a local\nvariable with the given name. If we find one, we use the instructions for\nworking with locals. Otherwise, we assume it’s a global variable and use the\nexisting bytecode instructions for globals."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "A little further down, we use those variables to emit the right instructions.\nFor assignment:"
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "And for access:"
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "The real heart of this chapter, the part where we resolve a local variable, is\nhere:"
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "For all that, it’s straightforward. We walk the list of locals that are\ncurrently in scope. If one has the same name as the identifier token, the\nidentifier must refer to that variable. We’ve found it! We walk the array\nbackward so that we find the *last* declared variable with the identifier. That\nensures that inner local variables correctly shadow locals with the same name in\nsurrounding scopes."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "At runtime, we load and store locals using the stack slot index, so that’s what\nthe compiler needs to calculate after it resolves the variable. Whenever a\nvariable is declared, we append it to the locals array in Compiler. That means\nthe first local variable is at index zero, the next one is at index one, and so\non. In other words, the locals array in the compiler has the *exact* same layout\nas the VM’s stack will have at runtime. The variable’s index in the locals array\nis the same as its stack slot. How convenient!"
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "If we make it through the whole array without finding a variable with the given\nname, it must not be a local. In that case, we return `-1` to signal that it\nwasn’t found and should be assumed to be a global variable instead."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "Our compiler is emitting two new instructions, so let’s get them working. First\nis loading a local variable:"
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "And its implementation:"
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "It takes a single-byte operand for the stack slot where the local lives. It\nloads the value from that index and then pushes it on top of the stack where\nlater instructions can find it."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "It seems redundant to push the local’s value onto the stack since it’s already\non the stack lower down somewhere. The problem is that the other bytecode\ninstructions only look for data at the *top* of the stack. This is the core\naspect that makes our bytecode instruction set *stack*-based.\n[Register-based](a-virtual-machine.html#design-note) bytecode instruction sets avoid this stack juggling at the\ncost of having larger instructions with more operands."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "Next is assignment:"
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "You can probably predict the implementation."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "It takes the assigned value from the top of the stack and stores it in the stack\nslot corresponding to the local variable. Note that it doesn’t pop the value\nfrom the stack. Remember, assignment is an expression, and every expression\nproduces a value. The value of an assignment expression is the assigned value\nitself, so the VM just leaves the value on the stack."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Our disassembler is incomplete without support for these two new instructions."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "The compiler compiles local variables to direct slot access. The local\nvariable’s name never leaves the compiler to make it into the chunk at all.\nThat’s great for performance, but not so great for introspection. When we\ndisassemble these instructions, we can’t show the variable’s name like we could\nwith globals. Instead, we just show the slot number."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "Erasing local variable names in the compiler is a real issue if we ever want to\nimplement a debugger for our VM. When users step through code, they expect to\nsee the values of local variables organized by their names. To support that,\nwe’d need to output some additional information that tracks the name of each\nlocal variable at each stack slot."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "We already sunk some time into handling a couple of weird edge cases around\nscopes. We made sure shadowing works correctly. We report an error if two\nvariables in the same local scope have the same name. For reasons that aren’t\nentirely clear to me, variable scoping seems to have a lot of these wrinkles.\nI’ve never seen a language where it feels completely elegant."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "No, not even Scheme."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "We’ve got one more edge case to deal with before we end this chapter. Recall this strange beastie we first met in [jlox’s implementation of variable resolution](resolving-and-binding.html#resolving-variable-declarations):"
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "We slayed it then by splitting a variable’s declaration into two phases, and\nwe’ll do that again here:"
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "As soon as the variable declaration begins—in other words, before its\ninitializer—the name is declared in the current scope. The variable exists,\nbut in a special “uninitialized” state. Then we compile the initializer. If at\nany point in that expression we resolve an identifier that points back to this\nvariable, we’ll see that it is not initialized yet and report an error. After we\nfinish compiling the initializer, we mark the variable as initialized and ready\nfor use."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "To implement this, when we declare a local, we need to indicate the\n“uninitialized” state somehow. We could add a new field to Local, but let’s be a\nlittle more parsimonious with memory. Instead, we’ll set the variable’s scope\ndepth to a special sentinel value, `-1`."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "Later, once the variable’s initializer has been compiled, we mark it\ninitialized."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "That is implemented like so:"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "So this is *really* what “declaring” and “defining” a variable means in the\ncompiler. “Declaring” is when the variable is added to the scope, and “defining”\nis when it becomes available for use."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "When we resolve a reference to a local variable, we check the scope depth to see\nif it’s fully defined."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "If the variable has the sentinel depth, it must be a reference to a variable in\nits own initializer, and we report that as an error."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "That’s it for this chapter! We added blocks, local variables, and real,\nhonest-to-God lexical scoping. Given that we introduced an entirely different\nruntime representation for variables, we didn’t have to write a lot of code. The\nimplementation ended up being pretty clean and efficient."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "You’ll notice that almost all of the code we wrote is in the compiler. Over in\nthe runtime, it’s just two little instructions. You’ll see this as a continuing\ntrend in clox compared to jlox. One of the biggest\nhammers in the optimizer’s toolbox is pulling work forward into the compiler so\nthat you don’t have to do it at runtime. In this chapter, that meant resolving\nexactly which stack slot every local variable occupies. That way, at runtime, no\nlookup or resolution needs to happen."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "You can look at static types as an extreme example of this trend. A statically\ntyped language takes all of the type analysis and type error handling and sorts\nit all out during compilation. Then the runtime doesn’t have to waste any time\nchecking that values have the proper type for their operation. In fact, in some\nstatically typed languages like C, you don’t even *know* the type at runtime.\nThe compiler completely erases any representation of a value’s type leaving just\nthe bare bits."
+  },
+  {
+   "id": 101,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "Our simple local array makes it easy to calculate the stack slot of each\nlocal variable. But it means that when the compiler resolves a reference to\na variable, we have to do a linear scan through the array."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Come up with something more efficient. Do you think the additional\ncomplexity is worth it?"
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "How do other languages handle code like this:"
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "What would you do if it was your language? Why?"
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "Many languages make a distinction between variables that can be reassigned\nand those that can’t. In Java, the `final` modifier prevents you from\nassigning to a variable. In JavaScript, a variable declared with `let` can\nbe assigned, but one declared using `const` can’t. Swift treats `let` as\nsingle-assignment and uses `var` for assignable variables. Scala and Kotlin\nuse `val` and `var`."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "Pick a keyword for a single-assignment variable form to add to Lox. Justify\nyour choice, then implement it. An attempt to assign to a variable declared\nusing your new keyword should cause a compile error."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Extend clox to allow more than 256 local variables to be in scope at a time."
+  }
+ ]
+}

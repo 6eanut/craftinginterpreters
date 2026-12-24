@@ -1,0 +1,520 @@
+{
+ "page": "classes-and-instances.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Caring too much for objects can destroy you. Only—if you care for a thing\nenough, it takes on a life of its own, doesn’t it? And isn’t the whole point\nof things—beautiful things—that they connect you to some larger beauty?"
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "The last area left to implement in clox is object-oriented programming. OOP is a bundle of intertwined features: classes, instances,\nfields, methods, initializers, and inheritance. Using relatively high-level\nJava, we packed all that into two chapters. Now that we’re coding in C, which\nfeels like building a model of the Eiffel tower out of toothpicks, we’ll devote\nthree chapters to covering the same territory. This makes for a leisurely stroll\nthrough the implementation. After strenuous chapters like [closures](closures.html) and the\n[garbage collector](garbage-collection.html), you have earned a rest. In fact, the book should be easy\nfrom here on out."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "People who have strong opinions about object-oriented programming—read\n“everyone”—tend to assume OOP means some very specific list of language\nfeatures, but really there’s a whole space to explore, and each language has its\nown ingredients and recipes."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "Self has objects but no classes. CLOS has methods but doesn’t attach them to\nspecific classes. C++ initially had no runtime polymorphism—no virtual\nmethods. Python has multiple inheritance, but Java does not. Ruby attaches\nmethods to classes, but you can also define methods on a single object."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "In this chapter, we cover the first three features: classes, instances, and\nfields. This is the stateful side of object orientation. Then in the next two\nchapters, we will hang behavior and code reuse off of those objects."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "In a class-based object-oriented language, everything begins with classes. They\ndefine what sorts of objects exist in the program and are the factories used to\nproduce new instances. Going bottom-up, we’ll start with their runtime\nrepresentation and then hook that into the language."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "By this point, we’re well-acquainted with the process of adding a new object\ntype to the VM. We start with a struct."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "After the Obj header, we store the class’s name. This isn’t strictly needed for\nthe user’s program, but it lets us show the name at runtime for things like\nstack traces."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "The new type needs a corresponding case in the ObjType enum."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "And that type gets a corresponding pair of macros. First, for testing an\nobject’s type:"
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "And then for casting a Value to an ObjClass pointer:"
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "The VM creates new class objects using this function:"
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "The implementation lives over here:"
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "Pretty much all boilerplate. It takes in the class’s name as a string and stores\nit. Every time the user declares a new class, the VM will create a new one of\nthese ObjClass structs to represent it."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "I named the variable “klass” not just to give the VM a zany preschool “Kidz\nKorner” feel. It makes it easier to get clox compiling as C++ where “class” is\na reserved word."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "When the VM no longer needs a class, it frees it like so:"
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "The braces here are pointless now, but will be useful in the next chapter when\nwe add some more code to the switch case."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "We have a memory manager now, so we also need to support tracing through class\nobjects."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "When the GC reaches a class object, it marks the class’s name to keep that\nstring alive too."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "The last operation the VM can perform on a class is printing it."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "A class simply says its own name."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "Runtime representation in hand, we are ready to add support for classes to the\nlanguage. Next, we move into the parser."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "Class declarations are statements, and the parser recognizes one by the leading\n`class` keyword. The rest of the compilation happens over here:"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Immediately after the `class` keyword is the class’s name. We take that\nidentifier and add it to the surrounding function’s constant table as a string.\nAs you just saw, printing a class shows its name, so the compiler needs to stuff\nthe name string somewhere that the runtime can find. The constant table is the\nway to do that."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "The class’s name is also used to bind the class\nobject to a variable of the same name. So we declare a variable with that\nidentifier right after consuming its token."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "We could have made class declarations be *expressions* instead of statements—they are essentially a literal that produces a value after all. Then users would\nhave to explicitly bind the class to a variable themselves like:"
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Sort of like lambda functions but for classes. But since we generally want\nclasses to be named anyway, it makes sense to treat them as declarations."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Next, we emit a new instruction to actually create the class object at runtime.\nThat instruction takes the constant table index of the class’s name as an\noperand."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "After that, but before compiling the body of the class, we define the variable\nfor the class’s name. *Declaring* the variable adds it to the scope, but recall\nfrom [a previous chapter](local-variables.html#another-scope-edge-case) that we can’t *use* the variable until it’s\n*defined*. For classes, we define the variable before the body. That way, users\ncan refer to the containing class inside the bodies of its own methods. That’s\nuseful for things like factory methods that produce new instances of the class."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "Finally, we compile the body. We don’t have methods yet, so right now it’s\nsimply an empty pair of braces. Lox doesn’t require fields to be declared in the\nclass, so we’re done with the body—and the parser—for now."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "The compiler is emitting a new instruction, so let’s define that."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "And add it to the disassembler:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "For such a large-seeming feature, the interpreter support is minimal."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "We load the string for the class’s name from the constant table and pass that to\n`newClass()`. That creates a new class object with the given name. We push that\nonto the stack and we’re good. If the class is bound to a global variable, then\nthe compiler’s call to `defineVariable()` will emit code to store that object\nfrom the stack into the global variable table. Otherwise, it’s right where it\nneeds to be on the stack for a new local variable."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "“Local” classes—classes declared inside the body of a function or block, are\nan unusual concept. Many languages don’t allow them at all. But since Lox is a\ndynamically typed scripting language, it treats the top level of a program and\nthe bodies of functions and blocks uniformly. Classes are just another kind of\ndeclaration, and since you can declare variables and functions inside blocks,\nyou can declare classes in there too."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "There you have it, our VM supports classes now. You can run this:"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "Unfortunately, printing is about *all* you can do with classes, so next is\nmaking them more useful."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "Classes serve two main purposes in a language:"
+  },
+  {
+   "id": 39,
+   "kind": "plain",
+   "en": "**They are how you create new instances.** Sometimes this involves a `new`\nkeyword, other times it’s a method call on the class object, but you usually\nmention the class by name *somehow* to get a new instance."
+  },
+  {
+   "id": 40,
+   "kind": "plain",
+   "en": "**They contain methods.** These define how all instances of the class\nbehave."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "We won’t get to methods until the next chapter, so for now we will only worry\nabout the first part. Before classes can create instances, we need a\nrepresentation for them."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "Instances know their class—each instance has a pointer to the class that it\nis an instance of. We won’t use this much in this chapter, but it will become\ncritical when we add methods."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "More important to this chapter is how instances store their state. Lox lets\nusers freely add fields to an instance at runtime. This means we need a storage\nmechanism that can grow. We could use a dynamic array, but we also want to look\nup fields by name as quickly as possible. There’s a data structure that’s just\nperfect for quickly accessing a set of values by name and—even more conveniently—we’ve already implemented it. Each instance stores\nits fields using a hash table."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Being able to freely add fields to an object at runtime is a big practical\ndifference between most dynamic and static languages. Statically typed languages\nusually require fields to be explicitly declared. This way, the compiler knows\nexactly what fields each instance has. It can use that to determine the precise\namount of memory needed for each instance and the offsets in that memory where\neach field can be found."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "In Lox and other dynamic languages, accessing a field is usually a hash table\nlookup. Constant time, but still pretty heavyweight. In a language like C++,\naccessing a field is as fast as offsetting a pointer by an integer constant."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "We only need to add an include, and we’ve got it."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "This new struct gets a new object type."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "I want to slow down a bit here because the Lox *language’s* notion of “type” and\nthe VM *implementation’s* notion of “type” brush against each other in ways that\ncan be confusing. Inside the C code that makes clox, there are a number of\ndifferent types of Obj—ObjString, ObjClosure, etc. Each has its own internal\nrepresentation and semantics."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "In the Lox *language*, users can define their own classes—say Cake and Pie—and then create instances of those classes. From the user’s perspective, an\ninstance of Cake is a different type of object than an instance of Pie. But,\nfrom the VM’s perspective, every class the user defines is simply another value\nof type ObjClass. Likewise, each instance in the user’s program, no matter what\nclass it is an instance of, is an ObjInstance. That one VM object type covers\ninstances of all classes. The two worlds map to each other something like this:"
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "Got it? OK, back to the implementation. We also get our usual macros."
+  },
+  {
+   "id": 51,
+   "kind": "plain",
+   "en": "And:"
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Since fields are added after the instance is created, the “constructor” function\nonly needs to know the class."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "We implement that function here:"
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "We store a reference to the instance’s class. Then we initialize the field\ntable to an empty hash table. A new baby object is born!"
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "At the sadder end of the instance’s lifespan, it gets freed."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "The instance owns its field table so when freeing the instance, we also free the\ntable. We don’t explicitly free the entries *in* the table, because there may\nbe other references to those objects. The garbage collector will take care of\nthose for us. Here we free only the entry array of the table itself."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "Speaking of the garbage collector, it needs support for tracing through\ninstances."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "If the instance is alive, we need to keep its class around. Also, we need to\nkeep every object referenced by the instance’s fields. Most live objects that\nare not roots are reachable because some instance refers to the object in a\nfield. Fortunately, we already have a nice `markTable()` function to make\ntracing them easy."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Less critical but still important is printing."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "An instance prints its name followed by “instance”.\n(The “instance” part is mainly so that classes and instances don’t print the\nsame.)"
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "Most object-oriented languages let a class define some sort of `toString()`\nmethod that lets the class specify how its instances are converted to a string\nand printed. If Lox was less of a toy language, I would want to support that\ntoo."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "The real fun happens over in the interpreter. Lox has no special `new` keyword.\nThe way to create an instance of a class is to invoke the class itself as if it\nwere a function. The runtime already supports function calls, and it checks the\ntype of object being called to make sure the user doesn’t try to invoke a number\nor other invalid type."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "We extend that runtime checking with a new case."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "If the value being called—the object that results when evaluating the\nexpression to the left of the opening parenthesis—is a class, then we treat\nit as a constructor call. We create a new instance of\nthe called class and store the result on the stack."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "We ignore any arguments passed to the call for now. We’ll revisit this code in\nthe [next chapter](methods-and-initializers.html) when we add support for initializers."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "We’re one step farther. Now we can define classes and create instances of them."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "Note the parentheses after `Brioche` on the second line now. This prints\n“Brioche instance”."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "Our object representation for instances can already store state, so all that\nremains is exposing that functionality to the user. Fields are accessed and\nmodified using get and set expressions. Not one to break with tradition, Lox\nuses the classic “dot” syntax:"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "The period—full stop for my English friends—works sort of like an infix operator. There is an expression to the\nleft that is evaluated first and produces an instance. After that is the `.`\nfollowed by a field name. Since there is a preceding operand, we hook this into\nthe parse table as an infix expression."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "I say “sort of” because the right-hand side after the `.` is not an expression,\nbut a single identifier whose semantics are handled by the get or set expression\nitself. It’s really closer to a postfix expression."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "As in other languages, the `.` operator binds tightly, with precedence as high\nas the parentheses in a function call. After the parser consumes the dot token,\nit dispatches to a new parse function."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "The parser expects to find a property name immediately\nafter the dot. We load that token’s lexeme into the constant table as a string\nso that the name is available at runtime."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "The compiler uses “property” instead of “field” here because, remember, Lox also\nlets you use dot syntax to access a method without calling it. “Property” is the\ngeneral term we use to refer to any named entity you can access on an instance.\nFields are the subset of properties that are backed by the instance’s state."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "We have two new expression forms—getters and setters—that this one\nfunction handles. If we see an equals sign after the field name, it must be a\nset expression that is assigning to a field. But we don’t *always* allow an\nequals sign after the field to be compiled. Consider:"
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "This is syntactically invalid according to Lox’s grammar, which means our Lox\nimplementation is obligated to detect and report the error. If `dot()` silently\nparsed the `= 3` part, we would incorrectly interpret the code as if the user\nhad written:"
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "The problem is that the `=` side of a set expression has much lower precedence\nthan the `.` part. The parser may call `dot()` in a context that is too high\nprecedence to permit a setter to appear. To avoid incorrectly allowing that, we\nparse and compile the equals part only when `canAssign` is true. If an equals\ntoken appears when `canAssign` is false, `dot()` leaves it alone and returns. In\nthat case, the compiler will eventually unwind up to `parsePrecedence()`, which\nstops at the unexpected `=` still sitting as the next token and reports an\nerror."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "If we find an `=` in a context where it *is* allowed, then we compile the\nexpression that follows. After that, we emit a new `OP_SET_PROPERTY` instruction. That takes a single operand for\nthe index of the property name in the constant table. If we didn’t compile a set\nexpression, we assume it’s a getter and emit an `OP_GET_PROPERTY` instruction,\nwhich also takes an operand for the property name."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "You can’t *set* a non-field property, so I suppose that instruction could have\nbeen `OP_SET_FIELD`, but I thought it looked nicer to be consistent with the get\ninstruction."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "Now is a good time to define these two new instructions."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "And add support for disassembling them:"
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "Sliding over to the runtime, we’ll start with get expressions since those are a\nlittle simpler."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "When the interpreter reaches this instruction, the expression to the left of the\ndot has already been executed and the resulting instance is on top of the stack.\nWe read the field name from the constant pool and look it up in the instance’s\nfield table. If the hash table contains an entry with that name, we pop the\ninstance and push the entry’s value as the result."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Of course, the field might not exist. In Lox, we’ve defined that to be a runtime\nerror. So we add a check for that and abort if it happens."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "There is another failure mode to handle which you’ve\nprobably noticed. The above code assumes the expression to the left of the dot\ndid evaluate to an ObjInstance. But there’s nothing preventing a user from\nwriting this:"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "The user’s program is wrong, but the VM still has to handle it with some grace.\nRight now, it will misinterpret the bits of the ObjString as an ObjInstance and,\nI don’t know, catch on fire or something definitely not graceful."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "In Lox, only instances are allowed to have fields. You can’t stuff a field onto\na string or number. So we need to check that the value is an instance before\naccessing any fields on it."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Lox *could* support adding fields to values of other types. It’s our language\nand we can do what we want. But it’s likely a bad idea. It significantly\ncomplicates the implementation in ways that hurt performance—for example,\nstring interning gets a lot harder."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "Also, it raises gnarly semantic questions around the equality and identity of\nvalues. If I attach a field to the number `3`, does the result of `1 + 2` have\nthat field as well? If so, how does the implementation track that? If not, are\nthose two resulting “threes” still considered equal?"
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "If the value on the stack isn’t an instance, we report a runtime error and\nsafely exit."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "Of course, get expressions are not very useful when no instances have any\nfields. For that we need setters."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "This is a little more complex than `OP_GET_PROPERTY`. When this executes, the\ntop of the stack has the instance whose field is being set and above that, the\nvalue to be stored. Like before, we read the instruction’s operand and find the\nfield name string. Using that, we store the value on top of the stack into the\ninstance’s field table."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "After that is a little stack juggling. We pop the\nstored value off, then pop the instance, and finally push the value back on. In\nother words, we remove the *second* element from the stack while leaving the top\nalone. A setter is itself an expression whose result is the assigned value, so\nwe need to leave that value on the stack. Here’s what I mean:"
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "The stack operations go like this:"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "Unlike when reading a field, we don’t need to worry about the hash table not\ncontaining the field. A setter implicitly creates the field if needed. We do\nneed to handle the user incorrectly trying to store a field on a value that\nisn’t an instance."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "Exactly like with get expressions, we check the value’s type and report a\nruntime error if it’s invalid. And, with that, the stateful side of Lox’s\nsupport for object-oriented programming is in place. Give it a try:"
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "This doesn’t really feel very *object*-oriented. It’s more like a strange,\ndynamically typed variant of C where objects are loose struct-like bags of data.\nSort of a dynamic procedural language. But this is a big step in expressiveness.\nOur Lox implementation now lets users freely aggregate data into bigger units.\nIn the next chapter, we will breathe life into those inert blobs."
+  },
+  {
+   "id": 97,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Trying to access a non-existent field on an object immediately aborts the\nentire VM. The user has no way to recover from this runtime error, nor is\nthere any way to see if a field exists *before* trying to access it. It’s up\nto the user to ensure on their own that only valid fields are read."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "How do other dynamically typed languages handle missing fields? What do you\nthink Lox should do? Implement your solution."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Fields are accessed at runtime by their *string* name. But that name must\nalways appear directly in the source code as an *identifier token*. A user\nprogram cannot imperatively build a string value and then use that as the\nname of a field. Do you think they should be able to? Devise a language\nfeature that enables that and implement it."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "Conversely, Lox offers no way to *remove* a field from an instance. You can\nset a field’s value to `nil`, but the entry in the hash table is still\nthere. How do other languages handle this? Choose and implement a strategy\nfor Lox."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "Because fields are accessed by name at runtime, working with instance state\nis slow. It’s technically a constant-time operation—thanks, hash tables—but the constant factors are relatively large. This is a major component\nof why dynamic languages are slower than statically typed ones."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "How do sophisticated implementations of dynamically typed languages cope\nwith and optimize this?"
+  }
+ ]
+}

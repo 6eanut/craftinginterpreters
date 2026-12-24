@@ -96,29 +96,29 @@
 
     <blockquote>
 <p class="ci-en">When you are on the dancefloor, there is nothing to do but dance.</p>
-<p>当你在舞池里时，除了跳舞，别无选择。</p>
+<p class="ci-zh">当你在舞池里时，除了跳舞，别无选择。</p><p class="ci-zh2">当你站在舞池里，除了跳舞，就没有别的事可做了。</p>
 <p><cite>Umberto Eco, <em>The Mysterious Flame of Queen Loana</em></cite>
 <cite>翁贝托 · 艾柯, <em>洛安娜女王的神秘火焰</em></cite></p>
 </blockquote>
 <p><span class="ci-en">It is time for our virtual machine to bring its nascent objects to life with
 behavior. That means methods and method calls. And, since they are a special
 kind of method, initializers too.
-</span><span class="ci-zh">对于我们的虚拟机来说，现在是时候通过赋予行为的方式为新生对象赋予生命了。也就是方法和方法调用。而且由于初始化器同样也属于这种特殊的方法，所以也要予以考虑。</span></p>
+</span><span class="ci-zh">对于我们的虚拟机来说，现在是时候通过赋予行为的方式为新生对象赋予生命了。也就是方法和方法调用。而且由于初始化器同样也属于这种特殊的方法，所以也要予以考虑。</span><span class="ci-zh2">现在，该让我们的虚拟机赋予那些初生的对象以行为了。这指的就是方法和方法调用。另外，初始化器也是一种特殊的方法，所以它也在此列。</span></p>
 <p><span class="ci-en">All of this is familiar territory from our previous jlox interpreter. What&rsquo;s new
 in this second trip is an important optimization we&rsquo;ll implement to make method
 calls over seven times faster than our baseline performance. But before we get
 to that fun, we gotta get the basic stuff working.
-</span><span class="ci-zh">所有这些都是我们以前的jlox解释器中所熟悉的领域。第二次旅行中的新内容是我们将实现一个重要的优化，使方法调用的速度比基线性能快7倍以上。但在此之前，我们得先把基本的东西弄好。</span></p>
+</span><span class="ci-zh">所有这些都是我们以前的jlox解释器中所熟悉的领域。第二次旅行中的新内容是我们将实现一个重要的优化，使方法调用的速度比基线性能快7倍以上。但在此之前，我们得先把基本的东西弄好。</span><span class="ci-zh2">这些内容我们之前写 jlox 解释器时都已经熟悉了。这第二次旅程里新出现的东西，是一项重要的优化，我们会实现它，让方法调用比基准性能快七倍以上。不过在享受那份乐趣之前，我们得先把基础的东西跑通。</span></p>
 <h2><a href="#方法声明" id="方法声明"><small>28&#8202;.&#8202;1</small>方法声明</a></h2>
 <p><span class="ci-en">We can&rsquo;t optimize method calls before we have method calls, and we can&rsquo;t call
 methods without having methods to call, so we&rsquo;ll start with declarations.
-</span><span class="ci-zh">没有方法调用，我们就无法优化方法调用，而没有可供调用的方法，我们就无法调用方法，因此我们从声明开始。</span></p>
+</span><span class="ci-zh">没有方法调用，我们就无法优化方法调用，而没有可供调用的方法，我们就无法调用方法，因此我们从声明开始。</span><span class="ci-zh2">在还没有方法调用之前，我们没法优化方法调用；而要有方法调用，又得先有方法可调用。所以我们从声明开始。</span></p>
 <h3><a href="#表示方法" id="表示方法"><small>28&#8202;.&#8202;1&#8202;.&#8202;1</small>表示方法</a></h3>
 <p><span class="ci-en">We usually start in the compiler, but let&rsquo;s knock the object model out first
 this time. The runtime representation for methods in clox is similar to that of
 jlox. Each class stores a hash table of methods. Keys are method names, and each
 value is an ObjClosure for the body of the method.
-</span><span class="ci-zh">我们通常从编译器开始，但这次让我们先搞定对象模型。clox中方法的运行时表示形式与jlox相似。每个类都存储了一个方法的哈希表。键是方法名，每个值都是方法主体对应的ObjClosure。</span></p>
+</span><span class="ci-zh">我们通常从编译器开始，但这次让我们先搞定对象模型。clox中方法的运行时表示形式与jlox相似。每个类都存储了一个方法的哈希表。键是方法名，每个值都是方法主体对应的ObjClosure。</span><span class="ci-zh2">我们通常从编译器入手，但这一次先把对象模型解决掉。clox 里方法的运行时表示和 jlox 相似：每个类都保存一张方法的哈希表，键是方法名，值是方法体对应的 ObjClosure。</span></p>
 <div class="codehilite"><pre class="insert-before">typedef struct {
   Obj obj;
   ObjString* name;
@@ -130,7 +130,7 @@ in struct <em>ObjClass</em></div>
 <div class="source-file-narrow"><em>object.h</em>, in struct <em>ObjClass</em></div>
 
 <p><span class="ci-en">A brand new class begins with an empty method table.
-</span><span class="ci-zh">一个全新的类初始时得到的是空方法表。</span></p>
+</span><span class="ci-zh">一个全新的类初始时得到的是空方法表。</span><span class="ci-zh2">一个全新的类以一张空的方法表开始。</span></p>
 <div class="codehilite"><pre class="insert-before">  klass-&gt;name = name;<span name="klass"> </span>
 </pre><div class="source-file"><em>object.c</em><br>
 in <em>newClass</em>()</div>
@@ -141,7 +141,7 @@ in <em>newClass</em>()</div>
 
 <p><span class="ci-en">The ObjClass struct owns the memory for this table, so when the memory manager
 deallocates a class, the table should be freed too.
-</span><span class="ci-zh">ObjClass 结构体拥有该表的内存，因此当内存管理器释放某个类时，该表也应该被释放。</span></p>
+</span><span class="ci-zh">ObjClass 结构体拥有该表的内存，因此当内存管理器释放某个类时，该表也应该被释放。</span><span class="ci-zh2">ObjClass 结构体拥有这张表的内存，所以内存管理器释放一个类时，这张表也应该一并释放。</span></p>
 <div class="codehilite"><pre class="insert-before">    case OBJ_CLASS: {
 </pre><div class="source-file"><em>memory.c</em><br>
 in <em>freeObject</em>()</div>
@@ -154,7 +154,7 @@ in <em>freeObject</em>()</div>
 <p><span class="ci-en">Speaking of memory managers, the GC needs to trace through classes into the
 method table. If a class is still reachable (likely through some instance),
 then all of its methods certainly need to stick around too.
-</span><span class="ci-zh">说到内存管理器，GC需要通过类追踪到方法表。如果某个类仍然是可达的（可能是通过某个实例），那么它的所有方法当然也需要保留。</span></p>
+</span><span class="ci-zh">说到内存管理器，GC需要通过类追踪到方法表。如果某个类仍然是可达的（可能是通过某个实例），那么它的所有方法当然也需要保留。</span><span class="ci-zh2">说到内存管理器，GC 需要顺着类追踪进方法表。如果一个类仍然可达（多半是通过某个实例），那么它的所有方法当然也得跟着留下来。</span></p>
 <div class="codehilite"><pre class="insert-before">      markObject((Obj*)klass-&gt;name);
 </pre><div class="source-file"><em>memory.c</em><br>
 in <em>blackenObject</em>()</div>
@@ -165,23 +165,23 @@ in <em>blackenObject</em>()</div>
 
 <p><span class="ci-en">We use the existing <code>markTable()</code> function, which traces through the key string
 and value in each table entry.
-</span><span class="ci-zh">我们使用现有的<code>markTable()</code>函数，该函数可以追踪每个表项中的键字符串和值。</span></p>
+</span><span class="ci-zh">我们使用现有的<code>markTable()</code>函数，该函数可以追踪每个表项中的键字符串和值。</span><span class="ci-zh2">我们复用已有的 <code>markTable()</code> 函数，它会追踪表中每个条目的键字符串和值。</span></p>
 <p><span class="ci-en">Storing a class&rsquo;s methods is pretty familiar coming from jlox. The different
 part is how that table gets populated. Our previous interpreter had access to
 the entire AST node for the class declaration and all of the methods it
 contained. At runtime, the interpreter simply walked that list of declarations.
-</span><span class="ci-zh">存储类方法的方式与jlox是非常类似的。不同之处在于如何填充该表。我们以前的解释器可以访问整个类声明及其包含的所有方法对应的AST节点。在运行时，解释器只是简单地遍历声明列表。</span></p>
+</span><span class="ci-zh">存储类方法的方式与jlox是非常类似的。不同之处在于如何填充该表。我们以前的解释器可以访问整个类声明及其包含的所有方法对应的AST节点。在运行时，解释器只是简单地遍历声明列表。</span><span class="ci-zh2">存储类的方法，从 jlox 过来已经很熟悉了。不同之处在于这张表是怎么填上的。我们之前的解释器能拿到类声明的整个 AST 节点，以及其中包含的所有方法。在运行时，解释器只要遍历那张声明列表就行了。</span></p>
 <p><span class="ci-en">Now every piece of information the compiler wants to shunt over to the runtime
 has to squeeze through the interface of a flat series of bytecode instructions.
 How do we take a class declaration, which can contain an arbitrarily large set
 of methods, and represent it as bytecode? Let&rsquo;s hop over to the compiler and
 find out.
-</span><span class="ci-zh">现在，编译器想要分发到运行时的每一条信息都必须通过一个扁平的字节码指令序列形式。我们如何接受一个可以包含任意大的方法集的类声明，并以字节码的形式将其表现出来？让我们跳到编译器上看看。</span></p>
+</span><span class="ci-zh">现在，编译器想要分发到运行时的每一条信息都必须通过一个扁平的字节码指令序列形式。我们如何接受一个可以包含任意大的方法集的类声明，并以字节码的形式将其表现出来？让我们跳到编译器上看看。</span><span class="ci-zh2">而现在，编译器想要传给运行时的每一条信息，都必须挤过一串扁平的字节码指令这个接口。一个类声明里可以包含任意多的方法，我们要怎么把它表示成字节码？跳到编译器里去看看吧。</span></p>
 <h3><a href="#编译方法声明" id="编译方法声明"><small>28&#8202;.&#8202;1&#8202;.&#8202;2</small>编译方法声明</a></h3>
 <p><span class="ci-en">The last chapter left us with a compiler that parses classes but allows only an
 empty body. Now we insert a little code to compile a series of method
 declarations between the braces.
-</span><span class="ci-zh">上一章留给我们一个能解析类但只允许空主体的编译器。现在我们添加一些代码来解析大括号之间的一系列方法声明。</span></p>
+</span><span class="ci-zh">上一章留给我们一个能解析类但只允许空主体的编译器。现在我们添加一些代码来解析大括号之间的一系列方法声明。</span><span class="ci-zh2">上一章留下的编译器能解析类，但只允许空的类体。现在我们插入一小段代码，把花括号之间的一串方法声明编译出来。</span></p>
 <div class="codehilite"><pre class="insert-before">  consume(TOKEN_LEFT_BRACE, &quot;Expect '{' before class body.&quot;);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -197,7 +197,7 @@ end of the class body must be a method. We stop compiling methods when we hit
 that final curly or if we reach the end of the file. The latter check ensures
 our compiler doesn&rsquo;t get stuck in an infinite loop if the user accidentally
 forgets the closing brace.
-</span><span class="ci-zh">Lox没有字段声明，因此，在主体块末尾的右括号之前的任何内容都必须是方法。当我们碰到最后的大括号或到达文件结尾时，就会停止编译方法。后一项检查可以确保我们的编译器不会在用户不小心忘记关闭大括号时陷入无限循环。</span></p>
+</span><span class="ci-zh">Lox没有字段声明，因此，在主体块末尾的右括号之前的任何内容都必须是方法。当我们碰到最后的大括号或到达文件结尾时，就会停止编译方法。后一项检查可以确保我们的编译器不会在用户不小心忘记关闭大括号时陷入无限循环。</span><span class="ci-zh2">Lox 没有字段声明，所以类体里在结尾的右花括号之前的任何东西都必须是方法。遇到最后那个花括号，或者读到文件末尾，我们就停止编译方法。后一种检查能保证：用户不小心忘了写右花括号时，编译器不会陷入死循环。</span></p>
 <p><span class="ci-en">The tricky part with compiling a class declaration is that a class may declare
 any number of methods. Somehow the runtime needs to look up and bind all of
 them. That would be a lot to pack into a single <code>OP_CLASS</code> instruction. Instead,
@@ -205,32 +205,32 @@ the bytecode we generate for a class declaration will split the process into a
 <span name="series"><em>series</em></span> of instructions. The compiler already emits
 an <code>OP_CLASS</code> instruction that creates a new empty ObjClass object. Then it
 emits instructions to store the class in a variable with its name.
-</span><span class="ci-zh">编译类声明的棘手之处在于，一个类可以声明任意数量的方法。运行时需要以某种方式查找并绑定所有这些方法。这会导致一个<code>OP_CLASS</code>指令中纳入了太多内容。相反，我们为类声明生成的字节码将这个过程分为一系列的指令。编译器已经发出了一条<code>OP_CLASS</code>指令，用来创建一个新的空ObjClass对象。然后它发出指令，将类存储在一个具有其名称的变量中。</span></p>
+</span><span class="ci-zh">编译类声明的棘手之处在于，一个类可以声明任意数量的方法。运行时需要以某种方式查找并绑定所有这些方法。这会导致一个<code>OP_CLASS</code>指令中纳入了太多内容。相反，我们为类声明生成的字节码将这个过程分为一系列的指令。编译器已经发出了一条<code>OP_CLASS</code>指令，用来创建一个新的空ObjClass对象。然后它发出指令，将类存储在一个具有其名称的变量中。</span><span class="ci-zh2">编译类声明时棘手的地方在于，一个类可以声明任意多个方法，而运行时总得想办法把它们全都查出来并绑定好。要把这些都塞进一条 <code>OP_CLASS</code> 指令里就太多了。所以我们为类声明生成的字节码会把这个过程拆成一<em>系列</em>指令。编译器已经会生成一条 <code>OP_CLASS</code> 指令来创建一个新的空 ObjClass 对象，接着再生成指令，把这个类存进以它的名字命名的变量里。</span></p>
 <aside name="series">
 <p><span class="ci-en">We did something similar for closures. The <code>OP_CLOSURE</code> instruction needs to
 know the type and index for each captured upvalue. We encoded that using a
 series of pseudo-instructions following the main <code>OP_CLOSURE</code> instruction<span class="em">&mdash;</span>basically a variable number of operands. The VM processes all of those extra
 bytes immediately when interpreting the <code>OP_CLOSURE</code> instruction.
-</span><span class="ci-zh">我们对闭包做了类似的操作。<code>OP_CLOSURE</code>指令需要知道每个捕获的上值的类型和索引。我们在主<code>OP_CLOSURE</code>指令之后使用一系列伪指令对其进行编码<span class="em">&mdash;</span>基本上是一个可变数量的操作数。VM在解释<code>OP_CLOSURE</code>指令时立即处理所有这些额外的字节。</span></p>
+</span><span class="ci-zh">我们对闭包做了类似的操作。<code>OP_CLOSURE</code>指令需要知道每个捕获的上值的类型和索引。我们在主<code>OP_CLOSURE</code>指令之后使用一系列伪指令对其进行编码<span class="em">&mdash;</span>基本上是一个可变数量的操作数。VM在解释<code>OP_CLOSURE</code>指令时立即处理所有这些额外的字节。</span><span class="ci-zh2">我们为闭包做过类似的事。<code>OP_CLOSURE</code> 指令需要知道每个被捕获的上值的类型和索引。我们用跟在 <code>OP_CLOSURE</code> 主指令后面的一串伪指令来编码这些信息——本质上就是数量可变的操作数。VM 在解释 <code>OP_CLOSURE</code> 指令时会立刻把这些额外的字节处理完。</span></p>
 <p><span class="ci-en">Here our approach is a little different because from the VM&rsquo;s perspective, each
 instruction to define a method is a separate stand-alone operation. Either
 approach would work. A variable-sized pseudo-instruction is possibly marginally
 faster, but class declarations are rarely in hot loops, so it doesn&rsquo;t matter
 much.
-</span><span class="ci-zh">这里我们的方法有所不同，因为从VM的角度看，定义方法的每条指令都是一个独立的操作。两种方法都可行。可变大小的伪指令可能稍微快一点，但是类声明很少在热循环中出现，所以没有太大关系。</span></p>
+</span><span class="ci-zh">这里我们的方法有所不同，因为从VM的角度看，定义方法的每条指令都是一个独立的操作。两种方法都可行。可变大小的伪指令可能稍微快一点，但是类声明很少在热循环中出现，所以没有太大关系。</span><span class="ci-zh2">这里我们的做法略有不同，因为在 VM 看来，每一条定义方法的指令都是一次独立完整的操作。两种做法都行。可变长度的伪指令可能略快一点，但类声明很少出现在热循环里，所以关系不大。</span></p>
 </aside>
 <p><span class="ci-en">Now, for each method declaration, we emit a new <code>OP_METHOD</code> instruction that
 adds a single method to that class. When all of the <code>OP_METHOD</code> instructions
 have executed, we&rsquo;re left with a fully formed class. While the user sees a class
 declaration as a single atomic operation, the VM implements it as a series of
 mutations.
-</span><span class="ci-zh">现在，对于每个方法声明，我们发出一条新的<code>OP_METHOD</code>指令，将一个方法添加到该类中。当所有的<code>OP_METHOD</code>指令都执行完毕后，我们就得到了一个完整的类。尽管用户将类声明看作是单个原子操作，但虚拟机却将其实现为一系列的变化。</span></p>
+</span><span class="ci-zh">现在，对于每个方法声明，我们发出一条新的<code>OP_METHOD</code>指令，将一个方法添加到该类中。当所有的<code>OP_METHOD</code>指令都执行完毕后，我们就得到了一个完整的类。尽管用户将类声明看作是单个原子操作，但虚拟机却将其实现为一系列的变化。</span><span class="ci-zh2">现在，对每个方法声明，我们生成一条新的 <code>OP_METHOD</code> 指令，给那个类添加一个方法。等所有 <code>OP_METHOD</code> 指令都执行完，我们就得到一个完整的类了。在用户眼里，类声明是一个原子操作，而 VM 是把它实现为一连串的修改。</span></p>
 <p><span class="ci-en">To define a new method, the VM needs three things:
-</span><span class="ci-zh">要定义一个新方法，VM需要三样东西：</span></p>
+</span><span class="ci-zh">要定义一个新方法，VM需要三样东西：</span><span class="ci-zh2">要定义一个新方法，VM 需要三样东西：</span></p>
 <ol>
-<li>The name of the method.</li>
-<li>The closure for the method body.</li>
-<li>The class to bind the method to.</li>
+<li><span class="ci-en2">The name of the method.</span><span class="ci-zh2">方法的名字。</span></li>
+<li><span class="ci-en2">The closure for the method body.</span><span class="ci-zh2">方法体对应的闭包。</span></li>
+<li><span class="ci-en2">The class to bind the method to.</span><span class="ci-zh2">方法要绑定到的那个类。</span></li>
 </ol>
 <ol>
 <li>方法名称。</li>
@@ -239,7 +239,7 @@ mutations.
 </ol>
 <p><span class="ci-en">We&rsquo;ll incrementally write the compiler code to see how those all get through to
 the runtime, starting here:
-</span><span class="ci-zh">我们会逐步编写编译器代码，看看它们是如何进入运行时的，从这里开始：</span></p>
+</span><span class="ci-zh">我们会逐步编写编译器代码，看看它们是如何进入运行时的，从这里开始：</span><span class="ci-zh2">我们会一小段一小段地写编译器代码，看看这三样东西是怎么一路传到运行时的，从这里开始：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>function</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">method</span>() {
@@ -254,7 +254,7 @@ add after <em>function</em>()</div>
 compiler adds the method name token&rsquo;s lexeme to the constant table, getting back
 a table index. Then we emit an <code>OP_METHOD</code> instruction with that index as the
 operand. That&rsquo;s the name. Next is the method body:
-</span><span class="ci-zh">像<code>OP_GET_PROPERTY</code>和其它在运行时需要名称的指令一样，编译器将方法名称标识的词素添加到常量表中，获得表索引。然后发出一个<code>OP_METHOD</code>指令，以该索引作为操作数。这就是名称。接下来是方法主体：</span></p>
+</span><span class="ci-zh">像<code>OP_GET_PROPERTY</code>和其它在运行时需要名称的指令一样，编译器将方法名称标识的词素添加到常量表中，获得表索引。然后发出一个<code>OP_METHOD</code>指令，以该索引作为操作数。这就是名称。接下来是方法主体：</span><span class="ci-zh2">和 <code>OP_GET_PROPERTY</code> 以及其它在运行时需要名字的指令一样，编译器把方法名标记的词素加进常量表，拿回一个表索引。然后我们生成一条 <code>OP_METHOD</code> 指令，用这个索引作操作数。名字这部分就完成了。接下来是方法体：</span></p>
 <div class="codehilite"><pre class="insert-before">  uint8_t constant = identifierConstant(&amp;parser.previous);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>method</em>()</div>
@@ -270,23 +270,23 @@ in <em>method</em>()</div>
 declarations. That utility function compiles the subsequent parameter list and
 function body. Then it emits the code to create an ObjClosure and leave it on
 top of the stack. At runtime, the VM will find the closure there.
-</span><span class="ci-zh">我们使用为编译函数声明而编写的<code>function()</code>辅助函数。该工具函数会编译后续的参数列表和函数主体。然后它发出创建ObjClosure的代码，并将其留在栈顶。在运行时，VM会在那里找到这个闭包。</span></p>
+</span><span class="ci-zh">我们使用为编译函数声明而编写的<code>function()</code>辅助函数。该工具函数会编译后续的参数列表和函数主体。然后它发出创建ObjClosure的代码，并将其留在栈顶。在运行时，VM会在那里找到这个闭包。</span><span class="ci-zh2">我们复用当初为编译函数声明而写的 <code>function()</code> 辅助函数。这个工具函数会编译后面的形参列表和函数体，然后生成创建 ObjClosure 的代码，并把它留在栈顶。到了运行时，VM 就会在那个位置找到这个闭包。</span></p>
 <p><span class="ci-en">Last is the class to bind the method to. Where can the VM find that?
 Unfortunately, by the time we reach the <code>OP_METHOD</code> instruction, we don&rsquo;t know
 where it is. It <span name="global">could</span> be on the stack, if the user
 declared the class in a local scope. But a top-level class declaration ends up
 with the ObjClass in the global variable table.
-</span><span class="ci-zh">最后是要绑定方法的类。VM在哪里可以找到它呢？不幸的是，当我们到达<code>OP_METHOD</code>指令时，我们还不知道它在哪里。如果用户在局部作用域中声明该类，那它可能在栈上。但是顶层的类声明最终会成为全局变量表中的ObjClass。</span></p>
+</span><span class="ci-zh">最后是要绑定方法的类。VM在哪里可以找到它呢？不幸的是，当我们到达<code>OP_METHOD</code>指令时，我们还不知道它在哪里。如果用户在局部作用域中声明该类，那它可能在栈上。但是顶层的类声明最终会成为全局变量表中的ObjClass。</span><span class="ci-zh2">最后一样是方法要绑定到的类。VM 到哪儿去找它呢？可惜的是，等我们执行到 <code>OP_METHOD</code> 指令时，我们并不知道它在哪儿。如果用户是在局部作用域里声明这个类，它可能在栈上；但顶层类声明会让 ObjClass 落进全局变量表里。</span></p>
 <aside name="global">
 <p><span class="ci-en">If Lox supported declaring classes only at the top level, the VM could assume
 that any class could be found by looking it up directly from the global
 variable table. Alas, because we support local classes, we need to handle that
 case too.
-</span><span class="ci-zh">如果Lox只支持在顶层声明类，那么虚拟机就可以假定任何类都可以直接从全局变量表中查找出来。然而，由于我们支持局部类，所以我们也需要处理这种情况。</span></p>
+</span><span class="ci-zh">如果Lox只支持在顶层声明类，那么虚拟机就可以假定任何类都可以直接从全局变量表中查找出来。然而，由于我们支持局部类，所以我们也需要处理这种情况。</span><span class="ci-zh2">如果 Lox 只支持在顶层声明类，VM 就可以假定任何类都能直接从全局变量表里查到。唉，但因为我们支持局部类，这种情况也得处理。</span></p>
 </aside>
 <p><span class="ci-en">Fear not. The compiler does know the <em>name</em> of the class. We can capture it
 right after we consume its token.
-</span><span class="ci-zh">不要担心。编译器确实知道类的<em>名称</em>。我们可以在消费完名称标识后捕获这个值。</span></p>
+</span><span class="ci-zh">不要担心。编译器确实知道类的<em>名称</em>。我们可以在消费完名称标识后捕获这个值。</span><span class="ci-zh2">别怕。编译器确实知道这个类的<em>名字</em>。我们可以在一吃掉它的标记之后就把名字记下来。</span></p>
 <div class="codehilite"><pre class="insert-before">  consume(TOKEN_IDENTIFIER, &quot;Expect class name.&quot;);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -298,7 +298,7 @@ in <em>classDeclaration</em>()</div>
 <p><span class="ci-en">And we know that no other declaration with that name could possibly shadow the
 class. So we do the easy fix. Before we start binding methods, we emit whatever
 code is necessary to load the class back on top of the stack.
-</span><span class="ci-zh">我们知道，其它具有该名称的声明不可能会遮蔽这个类。所以我们选择了简单的处理方式。在我们开始绑定方法之前，通过一些必要的代码，将类加载回栈顶。</span></p>
+</span><span class="ci-zh">我们知道，其它具有该名称的声明不可能会遮蔽这个类。所以我们选择了简单的处理方式。在我们开始绑定方法之前，通过一些必要的代码，将类加载回栈顶。</span><span class="ci-zh2">而且我们知道，不可能有另一个同名声明遮蔽这个类。所以我们用最简单的办法：在开始绑定方法之前，先生成把类重新加载到栈顶所需的代码。</span></p>
 <div class="codehilite"><pre class="insert-before">  defineVariable(nameConstant);
 
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -311,7 +311,7 @@ in <em>classDeclaration</em>()</div>
 <p><span class="ci-en">Right before compiling the class body, we <span name="load">call</span>
 <code>namedVariable()</code>. That helper function generates code to load a variable with
 the given name onto the stack. Then we compile the methods.
-</span><span class="ci-zh">在编译类主体之前，我们调用<code>namedVariable()</code>。这个辅助函数会生成代码，将一个具有给定名称的变量加载到栈中。然后，我们编译方法。</span></p>
+</span><span class="ci-zh">在编译类主体之前，我们调用<code>namedVariable()</code>。这个辅助函数会生成代码，将一个具有给定名称的变量加载到栈中。然后，我们编译方法。</span><span class="ci-zh2">就在编译类体之前，我们调用 <code>namedVariable()</code>。这个辅助函数会生成代码，把指定名字的变量加载到栈上。然后我们再编译各个方法。</span></p>
 <aside name="load">
 <p><span class="ci-en">The preceding call to <code>defineVariable()</code> pops the class, so it seems silly to
 call <code>namedVariable()</code> to load it right back onto the stack. Why not simply
@@ -319,13 +319,13 @@ leave it on the stack in the first place? We could, but in the <a href="supercla
 chapter</a> we will insert code between these two calls to support
 inheritance. At that point, it will be simpler if the class isn&rsquo;t sitting around
 on the stack.
-</span><span class="ci-zh">前面对<code>defineVariable()</code>的调用将类弹出栈，因此调用<code>namedVariable()</code>将其加载会栈中似乎有点愚蠢。为什么不一开始就把它留在栈上呢？我们可以这样做，但在<a href="superclasses.html">下一章</a>中，我们将在这两个调用之间插入代码，以支持继承。到那时，如果类不在栈上会更容易。</span></p>
+</span><span class="ci-zh">前面对<code>defineVariable()</code>的调用将类弹出栈，因此调用<code>namedVariable()</code>将其加载会栈中似乎有点愚蠢。为什么不一开始就把它留在栈上呢？我们可以这样做，但在<a href="superclasses.html">下一章</a>中，我们将在这两个调用之间插入代码，以支持继承。到那时，如果类不在栈上会更容易。</span><span class="ci-zh2">前面那次调用 <code>defineVariable()</code> 会把类弹出栈，所以再调用 <code>namedVariable()</code> 把它加载回栈上，看起来很蠢。为什么不干脆一开始就让它留在栈上呢？也可以，但在<a href="superclasses.html">下一章</a>里，我们会在这两次调用之间插入代码来支持继承。到那时，类不在栈上晃着会更简单些。</span></p>
 </aside>
 <p><span class="ci-en">This means that when we execute each <code>OP_METHOD</code> instruction, the stack has the
 method&rsquo;s closure on top with the class right under it. Once we&rsquo;ve reached the
 end of the methods, we no longer need the class and tell the VM to pop it off
 the stack.
-</span><span class="ci-zh">这意味着，当我们执行每一条<code>OP_METHOD</code>指令时，栈顶是方法的闭包，它下面就是类。一旦我们到达了方法的末尾，我们就不再需要这个类，并告诉虚拟机将该它从栈中弹出。</span></p>
+</span><span class="ci-zh">这意味着，当我们执行每一条<code>OP_METHOD</code>指令时，栈顶是方法的闭包，它下面就是类。一旦我们到达了方法的末尾，我们就不再需要这个类，并告诉虚拟机将该它从栈中弹出。</span><span class="ci-zh2">这意味着，执行每条 <code>OP_METHOD</code> 指令时，栈顶是方法的闭包，它正下面就是那个类。等所有方法都处理完，我们不再需要这个类了，就让 VM 把它弹出栈。</span></p>
 <div class="codehilite"><pre class="insert-before">  consume(TOKEN_RIGHT_BRACE, &quot;Expect '}' after class body.&quot;);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -336,7 +336,7 @@ in <em>classDeclaration</em>()</div>
 
 <p><span class="ci-en">Putting all of that together, here is an example class declaration to throw at
 the compiler:
-</span><span class="ci-zh">把所有这些放在一起，下面是一个可以扔给编译器的类声明示例：</span></p>
+</span><span class="ci-zh">把所有这些放在一起，下面是一个可以扔给编译器的类声明示例：</span><span class="ci-zh2">把这一切串起来，下面是一个类声明的例子，丢给编译器看看：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Brunch</span> {
   <span class="i">bacon</span>() {}
   <span class="i">eggs</span>() {}
@@ -344,13 +344,13 @@ the compiler:
 </pre></div>
 <p><span class="ci-en">Given that, here is what the compiler generates and how those instructions
 affect the stack at runtime:
-</span><span class="ci-zh">鉴于此，下面是编译器生成的内容以及这些指令在运行时如何影响堆栈：</span></p><img src="image/methods-and-initializers/method-instructions.png" alt="The series of bytecode instructions for a class declaration with two methods." />
+</span><span class="ci-zh">鉴于此，下面是编译器生成的内容以及这些指令在运行时如何影响堆栈：</span><span class="ci-zh2">以此为例，编译器生成的是下面这些指令，它们在运行时对栈的影响如下：</span></p><img src="image/methods-and-initializers/method-instructions.png" alt="The series of bytecode instructions for a class declaration with two methods." />
 <p><span class="ci-en">All that remains for us is to implement the runtime for that new <code>OP_METHOD</code>
 instruction.
-</span><span class="ci-zh">我们剩下要做的就是为这个新的<code>OP_METHOD</code>指令实现运行时。</span></p>
+</span><span class="ci-zh">我们剩下要做的就是为这个新的<code>OP_METHOD</code>指令实现运行时。</span><span class="ci-zh2">剩下的就是为这条新的 <code>OP_METHOD</code> 指令实现运行时部分了。</span></p>
 <h3><a href="#执行方法声明" id="执行方法声明"><small>28&#8202;.&#8202;1&#8202;.&#8202;3</small>执行方法声明</a></h3>
 <p><span class="ci-en">First we define the opcode.
-</span><span class="ci-zh">首先我们定义操作码。</span></p>
+</span><span class="ci-zh">首先我们定义操作码。</span><span class="ci-zh2">首先定义这个操作码。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_CLASS,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -360,7 +360,7 @@ in enum <em>OpCode</em></div>
 <div class="source-file-narrow"><em>chunk.h</em>, in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">We disassemble it like other instructions that have string constant operands.
-</span><span class="ci-zh">我们像其它具有字符串常量操作数的指令一样对它进行反汇编。</span></p>
+</span><span class="ci-zh">我们像其它具有字符串常量操作数的指令一样对它进行反汇编。</span><span class="ci-zh2">反汇编时，我们把它和其它带字符串常量操作数的指令一样处理。</span></p>
 <div class="codehilite"><pre class="insert-before">    case OP_CLASS:
       return constantInstruction(&quot;OP_CLASS&quot;, chunk, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
@@ -372,7 +372,7 @@ in <em>disassembleInstruction</em>()</div>
 <div class="source-file-narrow"><em>debug.c</em>, in <em>disassembleInstruction</em>()</div>
 
 <p><span class="ci-en">And over in the interpreter, we add a new case too.
-</span><span class="ci-zh">在解释器中，我们也添加一个新的case分支。</span></p>
+</span><span class="ci-zh">在解释器中，我们也添加一个新的case分支。</span><span class="ci-zh2">然后在解释器里也加上一个新的 case。</span></p>
 <div class="codehilite"><pre class="insert-before">        break;
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -384,7 +384,7 @@ in <em>run</em>()</div>
 <div class="source-file-narrow"><em>vm.c</em>, in <em>run</em>()</div>
 
 <p><span class="ci-en">There, we read the method name from the constant table and pass it here:
-</span><span class="ci-zh">其中，我们从常量表中读取方法名称，并将其传递到这里：</span></p>
+</span><span class="ci-zh">其中，我们从常量表中读取方法名称，并将其传递到这里：</span><span class="ci-zh2">在那里，我们从常量表里读出方法名，并传到这里：</span></p>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 add after <em>closeUpvalues</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">defineMethod</span>(<span class="t">ObjString</span>* <span class="i">name</span>) {
@@ -399,38 +399,38 @@ add after <em>closeUpvalues</em>()</div>
 <p><span class="ci-en">The method closure is on top of the stack, above the class it will be bound to.
 We read those two stack slots and store the closure in the class&rsquo;s method table.
 Then we pop the closure since we&rsquo;re done with it.
-</span><span class="ci-zh">方法闭包位于栈顶，在它将绑定的类的上方。我们读取这两个栈槽并将闭包存储到类的方法表中。然后弹出闭包，因为我们已经用完了。</span></p>
+</span><span class="ci-zh">方法闭包位于栈顶，在它将绑定的类的上方。我们读取这两个栈槽并将闭包存储到类的方法表中。然后弹出闭包，因为我们已经用完了。</span><span class="ci-zh2">方法闭包在栈顶，它下面就是要绑定到的类。我们读出这两个栈槽，把闭包存进类的方法表里。然后把闭包弹出栈，因为它已经用完了。</span></p>
 <p><span class="ci-en">Note that we don&rsquo;t do any runtime type checking on the closure or class object.
 That <code>AS_CLASS()</code> call is safe because the compiler itself generated the code
 that causes the class to be in that stack slot. The VM <span
 name="verify">trusts</span> its own compiler.
-</span><span class="ci-zh">注意，我们没有对闭包或类对象做任何的运行时类型检查。<code>AS_CLASS()</code>调用是安全的，因为编译器本身会生成使类位于栈槽的代码。虚拟机信任自己的编译器。</span></p>
+</span><span class="ci-zh">注意，我们没有对闭包或类对象做任何的运行时类型检查。<code>AS_CLASS()</code>调用是安全的，因为编译器本身会生成使类位于栈槽的代码。虚拟机信任自己的编译器。</span><span class="ci-zh2">注意，我们没有对这个闭包或类对象做任何运行时类型检查。那次 <code>AS_CLASS()</code> 调用是安全的，因为让类出现在那个栈槽里的代码，正是编译器自己生成的。VM 信任自己的编译器。</span></p>
 <aside name="verify">
 <p><span class="ci-en">The VM trusts that the instructions it executes are valid because the <em>only</em> way
 to get code to the bytecode interpreter is by going through clox&rsquo;s own compiler.
 Many bytecode VMs, like the JVM and CPython, support executing bytecode that has
 been compiled separately. That leads to a different security story. Maliciously
 crafted bytecode could crash the VM or worse.
-</span><span class="ci-zh">虚拟机相信它执行的指令是有效的，因为将代码送到字节码解释器的唯一途径是通过clox自己的编译器。许多字节码虚拟机，如JVM和CPython，支持执行单独编译好的字节码。这就导致了一个不同的安全问题。恶意编写的字节码可能会导致虚拟机崩溃，甚至更糟。</span></p>
+</span><span class="ci-zh">虚拟机相信它执行的指令是有效的，因为将代码送到字节码解释器的唯一途径是通过clox自己的编译器。许多字节码虚拟机，如JVM和CPython，支持执行单独编译好的字节码。这就导致了一个不同的安全问题。恶意编写的字节码可能会导致虚拟机崩溃，甚至更糟。</span><span class="ci-zh2">VM 相信它执行的指令都是合法的，因为要让代码进入字节码解释器，<em>唯一</em>的途径就是经过 clox 自己的编译器。许多字节码 VM，比如 JVM 和 CPython，都支持执行单独编译出来的字节码。那就完全是另一套安全故事了。恶意构造的字节码可能让 VM 崩溃，甚至更糟。</span></p>
 <p><span class="ci-en">To prevent that, the JVM does a bytecode verification pass before it executes
 any loaded code. CPython says it&rsquo;s up to the user to ensure any bytecode they
 run is safe.
-</span><span class="ci-zh">为了防止这种情况，JVM在执行任何加载的代码之前都会进行字节码验证。CPython说，由用户来确保他们运行的任何字节码都是安全的。</span></p>
+</span><span class="ci-zh">为了防止这种情况，JVM在执行任何加载的代码之前都会进行字节码验证。CPython说，由用户来确保他们运行的任何字节码都是安全的。</span><span class="ci-zh2">为了防止这种情况，JVM 在执行任何加载进来的代码之前都会做一遍字节码验证。CPython 则表示，要靠用户自己保证他们运行的字节码是安全的。</span></p>
 </aside>
 <p><span class="ci-en">After the series of <code>OP_METHOD</code> instructions is done and the <code>OP_POP</code> has popped
 the class, we will have a class with a nicely populated method table, ready to
 start doing things. The next step is pulling those methods back out and using
 them.
-</span><span class="ci-zh">在完成一系列的<code>OP_METHOD</code>指令并且<code>OP_POP</code>弹出类后，我们将得到一个已填充好方法表的类，可以开始做事情了。下一步是将这些方法拉出来并使用它们。</span></p>
+</span><span class="ci-zh">在完成一系列的<code>OP_METHOD</code>指令并且<code>OP_POP</code>弹出类后，我们将得到一个已填充好方法表的类，可以开始做事情了。下一步是将这些方法拉出来并使用它们。</span><span class="ci-zh2">等这一串 <code>OP_METHOD</code> 指令执行完、<code>OP_POP</code> 把类弹出栈之后，我们就得到了一个方法表填得整整齐齐的类，可以开始干正事了。下一步是把这些方法再取出来用。</span></p>
 <h2><a href="#方法引用" id="方法引用"><small>28&#8202;.&#8202;2</small>方法引用</a></h2>
 <p><span class="ci-en">Most of the time, methods are accessed and immediately called, leading to this
 familiar syntax:
-</span><span class="ci-zh">大多数情况下，方法被访问并立即被调用，导致了这种熟悉的语法：</span></p>
+</span><span class="ci-zh">大多数情况下，方法被访问并立即被调用，导致了这种熟悉的语法：</span><span class="ci-zh2">大多数时候，方法被访问之后立刻就被调用，于是就有了这种熟悉的写法：</span></p>
 <div class="codehilite"><pre><span class="i">instance</span>.<span class="i">method</span>(<span class="i">argument</span>);
 </pre></div>
 <p><span class="ci-en">But remember, in Lox and some other languages, those two steps are distinct and
 can be separated.
-</span><span class="ci-zh">但是请记住，在Lox和其它一些语言中，这两个步骤是不同的，可以分开。</span></p>
+</span><span class="ci-zh">但是请记住，在Lox和其它一些语言中，这两个步骤是不同的，可以分开。</span><span class="ci-zh2">但别忘了，在 Lox 和其它一些语言里，这两步是分开的，可以拆开来做。</span></p>
 <div class="codehilite"><pre><span class="k">var</span> <span class="i">closure</span> = <span class="i">instance</span>.<span class="i">method</span>;
 <span class="i">closure</span>(<span class="i">argument</span>);
 </pre></div>
@@ -438,12 +438,12 @@ can be separated.
 The first step is using our existing dotted property syntax to access a method
 defined on the instance&rsquo;s class. That should return some kind of object that the
 user can then call like a function.
-</span><span class="ci-zh">由于用户可以将这些操作分开，所以我们必须分别实现它们。第一步是使用现有的点属性语法来访问实例的类中定义的方法。这应该返回某种类型的对象，然后用户可以向函数一样调用它。</span></p>
+</span><span class="ci-zh">由于用户可以将这些操作分开，所以我们必须分别实现它们。第一步是使用现有的点属性语法来访问实例的类中定义的方法。这应该返回某种类型的对象，然后用户可以向函数一样调用它。</span><span class="ci-zh2">既然用户<em>可以</em>把这两步拆开，我们就必须分别实现它们。第一步是用我们已有的点号属性语法，访问定义在实例所属类上的方法。这应该返回某种对象，用户随后可以像调用函数一样调用它。</span></p>
 <p><span class="ci-en">The obvious approach is to look up the method in the class&rsquo;s method table and
 return the ObjClosure associated with that name. But we also need to remember
 that when you access a method, <code>this</code> gets bound to the instance the method was
 accessed from. Here&rsquo;s the example from <a href="classes.html#methods-on-classes">when we added methods to jlox</a>:
-</span><span class="ci-zh">明显的方式是，在类的方法表中查找该方法，并返回与该名称关联的ObjClosure。但是我们也需要记住，当你访问一个方法时，<code>this</code>绑定到访问该方法的实例上。下面是我们在向jlox添加方法时的例子：</span></p>
+</span><span class="ci-zh">明显的方式是，在类的方法表中查找该方法，并返回与该名称关联的ObjClosure。但是我们也需要记住，当你访问一个方法时，<code>this</code>绑定到访问该方法的实例上。下面是我们在向jlox添加方法时的例子：</span><span class="ci-zh2">最直接的做法是在类的方法表里查这个方法，返回与该名字关联的 ObjClosure。但我们还得记住：访问一个方法时，<code>this</code> 会绑定到访问该方法的那个实例上。下面是<a href="classes.html#methods-on-classes">我们给 jlox 添加方法时</a>用过的例子：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Person</span> {
   <span class="i">sayName</span>() {
     <span class="k">print</span> <span class="k">this</span>.<span class="i">name</span>;
@@ -460,26 +460,26 @@ accessed from. Here&rsquo;s the example from <a href="classes.html#methods-on-cl
 remember the instance it was accessed from when it later gets called. In jlox,
 we implemented that &ldquo;memory&rdquo; using the interpreter&rsquo;s existing heap-allocated
 Environment class, which handled all variable storage.
-</span><span class="ci-zh">这里应该打印“Jane”，因此<code>.sayName</code>返回的对象在以后被调用时需要记住访问它的实例。在jlox中，我们通过解释器已有的堆分配的Environment类来实现这个“记忆”，该Environment类会处理所有的变量存储。。</span></p>
-<p>Our bytecode VM has a more complex architecture for storing state. <a href="local-variables.html#representing-local-variables">Local
+</span><span class="ci-zh">这里应该打印“Jane”，因此<code>.sayName</code>返回的对象在以后被调用时需要记住访问它的实例。在jlox中，我们通过解释器已有的堆分配的Environment类来实现这个“记忆”，该Environment类会处理所有的变量存储。。</span><span class="ci-zh2">这段代码应该输出“Jane”，所以 <code>.sayName</code> 返回的对象必须以某种方式记住它是从哪个实例上访问来的，以便之后被调用时用得上。在 jlox 里，我们用解释器已有的、分配在堆上的 Environment 类来实现这种“记忆”，那个类负责所有变量的存储。</span></p>
+<p><span class="ci-en2">Our bytecode VM has a more complex architecture for storing state. <a href="local-variables.html#representing-local-variables">Local
 variables and temporaries</a> are on the stack, <a href="global-variables.html#variable-declarations">globals</a> are in a hash
 table, and variables in closures use <a href="closures.html#upvalues">upvalues</a>. That necessitates a somewhat
 more complex solution for tracking a method&rsquo;s receiver in clox, and a new
-runtime type.</p>
+runtime type.</span><span class="ci-zh2">我们的字节码 VM 存储状态的架构要复杂一些。<a href="local-variables.html#representing-local-variables">局部变量和临时值</a>在栈上，<a href="global-variables.html#variable-declarations">全局变量</a>在哈希表里，闭包里的变量则用<a href="closures.html#upvalues">上值</a>。因此在 clox 里跟踪方法的接收者需要一个稍微复杂点的方案，还需要一个新的运行时类型。</span></p>
 <h3><a href="#已绑定的方法" id="已绑定的方法"><small>28&#8202;.&#8202;2&#8202;.&#8202;1</small>已绑定的方法</a></h3>
 <p><span class="ci-en">When the user executes a method access, we&rsquo;ll find the closure for that method
 and wrap it in a new <span name="bound">&ldquo;bound method&rdquo;</span> object that tracks
 the instance that the method was accessed from. This bound object can be called
 later like a function. When invoked, the VM will do some shenanigans to wire up
 <code>this</code> to point to the receiver inside the method&rsquo;s body.
-</span><span class="ci-zh">当用户执行一个方法访问时，我们会找到该方法的闭包，并将其包装在一个新的“已绑定方法（bound method）”对象中，该对象会跟踪访问该方法的实例。这个已绑定对象可以像一个函数一样在稍后被调用。当被调用时，虚拟机会做一些小动作，将<code>this</code>连接到方法主体中的接收器。</span></p>
+</span><span class="ci-zh">当用户执行一个方法访问时，我们会找到该方法的闭包，并将其包装在一个新的“已绑定方法（bound method）”对象中，该对象会跟踪访问该方法的实例。这个已绑定对象可以像一个函数一样在稍后被调用。当被调用时，虚拟机会做一些小动作，将<code>this</code>连接到方法主体中的接收器。</span><span class="ci-zh2">当用户执行一次方法访问时，我们找到该方法的闭包，把它包进一个新的“绑定方法”对象里，这个对象记着方法是从哪个实例上访问来的。这个绑定对象之后可以像函数一样被调用。被调用时，VM 会耍点小花招，把方法体里的 <code>this</code> 接到接收者上。</span></p>
 <aside name="bound">
 <p><span class="ci-en">I took the name &ldquo;bound method&rdquo; from CPython. Python behaves similar to Lox here,
 and I used its implementation for inspiration.
-</span><span class="ci-zh">我从CPython中借鉴了“bound method”这个名字。Python跟Lox这里的行为很类似，我通过它的实现获得灵感。</span></p>
+</span><span class="ci-zh">我从CPython中借鉴了“bound method”这个名字。Python跟Lox这里的行为很类似，我通过它的实现获得灵感。</span><span class="ci-zh2">“绑定方法”这个名字我是从 CPython 借来的。Python 在这方面的行为和 Lox 相似，我参考了它的实现。</span></p>
 </aside>
 <p><span class="ci-en">Here&rsquo;s the new object type:
-</span><span class="ci-zh">下面是新的对象类型：</span></p>
+</span><span class="ci-zh">下面是新的对象类型：</span><span class="ci-zh2">这就是新的对象类型：</span></p>
 <div class="codehilite"><pre class="insert-before">} ObjInstance;
 
 </pre><div class="source-file"><em>object.h</em><br>
@@ -499,10 +499,10 @@ Value even though methods can be called only on ObjInstances. Since the VM
 doesn&rsquo;t care what kind of receiver it has anyway, using Value means we don&rsquo;t
 have to keep converting the pointer back to a Value when it gets passed to more
 general functions.
-</span><span class="ci-zh">它将接收器和方法闭包包装在一起。尽管方法只能在ObjInstances上调用，但接收器类型是Value。因为虚拟机并不关心它拥有什么样的接收器，使用Value意味着当它需要传递给更多通用函数时，我们不必将指针转换回Value。</span></p>
+</span><span class="ci-zh">它将接收器和方法闭包包装在一起。尽管方法只能在ObjInstances上调用，但接收器类型是Value。因为虚拟机并不关心它拥有什么样的接收器，使用Value意味着当它需要传递给更多通用函数时，我们不必将指针转换回Value。</span><span class="ci-zh2">它把接收者和方法闭包包在一起。虽然方法只能在 ObjInstance 上调用，接收者的类型却仍是 Value。反正 VM 也不在乎接收者具体是什么类型，用 Value 就意味着，把它传给更通用的函数时，我们不必老是把这个指针再转回 Value。</span></p>
 <p><span class="ci-en">The new struct implies the usual boilerplate you&rsquo;re used to by now. A new case
 in the object type enum:
-</span><span class="ci-zh">新的结构体暗含了你现在已经熟悉的常规模板。对象类型枚举中的新值：</span></p>
+</span><span class="ci-zh">新的结构体暗含了你现在已经熟悉的常规模板。对象类型枚举中的新值：</span><span class="ci-zh2">新的结构体意味着又要写那些你现在已经习以为常的样板代码。对象类型枚举里加一个新分支：</span></p>
 <div class="codehilite"><pre class="insert-before">typedef enum {
 </pre><div class="source-file"><em>object.h</em><br>
 in enum <em>ObjType</em></div>
@@ -512,7 +512,7 @@ in enum <em>ObjType</em></div>
 <div class="source-file-narrow"><em>object.h</em>, in enum <em>ObjType</em></div>
 
 <p><span class="ci-en">A macro to check a value&rsquo;s type:
-</span><span class="ci-zh">一个检查值类型的宏：</span></p>
+</span><span class="ci-zh">一个检查值类型的宏：</span><span class="ci-zh2">一个用来检查值的类型的宏：</span></p>
 <div class="codehilite"><pre class="insert-before">#define OBJ_TYPE(value)        (AS_OBJ(value)-&gt;type)
 
 </pre><div class="source-file"><em>object.h</em></div>
@@ -522,7 +522,7 @@ in enum <em>ObjType</em></div>
 <div class="source-file-narrow"><em>object.h</em></div>
 
 <p><span class="ci-en">Another macro to cast the value to an ObjBoundMethod pointer:
-</span><span class="ci-zh">另一个将值转换为ObjBoundMethod 指针的宏：</span></p>
+</span><span class="ci-zh">另一个将值转换为ObjBoundMethod 指针的宏：</span><span class="ci-zh2">另一个宏，把值转换成 ObjBoundMethod 指针：</span></p>
 <div class="codehilite"><pre class="insert-before">#define IS_STRING(value)       isObjType(value, OBJ_STRING)
 
 </pre><div class="source-file"><em>object.h</em></div>
@@ -532,7 +532,7 @@ in enum <em>ObjType</em></div>
 <div class="source-file-narrow"><em>object.h</em></div>
 
 <p><span class="ci-en">A function to create a new ObjBoundMethod:
-</span><span class="ci-zh">一个创建新ObjBoundMethod的函数：</span></p>
+</span><span class="ci-zh">一个创建新ObjBoundMethod的函数：</span><span class="ci-zh2">一个创建新 ObjBoundMethod 的函数：</span></p>
 <div class="codehilite"><pre class="insert-before">} ObjBoundMethod;
 
 </pre><div class="source-file"><em>object.h</em><br>
@@ -544,7 +544,7 @@ add after struct <em>ObjBoundMethod</em></div>
 <div class="source-file-narrow"><em>object.h</em>, add after struct <em>ObjBoundMethod</em></div>
 
 <p><span class="ci-en">And an implementation of that function here:
-</span><span class="ci-zh">以及该函数的实现：</span></p>
+</span><span class="ci-zh">以及该函数的实现：</span><span class="ci-zh2">这个函数的实现在这里：</span></p>
 <div class="codehilite"><div class="source-file"><em>object.c</em><br>
 add after <em>allocateObject</em>()</div>
 <pre><span class="t">ObjBoundMethod</span>* <span class="i">newBoundMethod</span>(<span class="t">Value</span> <span class="i">receiver</span>,
@@ -560,7 +560,7 @@ add after <em>allocateObject</em>()</div>
 
 <p><span class="ci-en">The constructor-like function simply stores the given closure and receiver. When
 the bound method is no longer needed, we free it.
-</span><span class="ci-zh">这个类似构造器的函数简单地存储了给定的闭包和接收器。当不再需要某个已绑定方法时，我们将其释放。</span></p>
+</span><span class="ci-zh">这个类似构造器的函数简单地存储了给定的闭包和接收器。当不再需要某个已绑定方法时，我们将其释放。</span><span class="ci-zh2">这个类似构造函数的函数只是把给定的闭包和接收者存起来。绑定方法不再需要时，我们就释放它。</span></p>
 <div class="codehilite"><pre class="insert-before">  switch (object-&gt;type) {
 </pre><div class="source-file"><em>memory.c</em><br>
 in <em>freeObject</em>()</div>
@@ -574,7 +574,7 @@ in <em>freeObject</em>()</div>
 <p><span class="ci-en">The bound method has a couple of references, but it doesn&rsquo;t <em>own</em> them, so it
 frees nothing but itself. However, those references do get traced by the garbage
 collector.
-</span><span class="ci-zh">已绑定方法有几个引用，但并不<em>拥有</em>它们，所以它只释放自己。但是，这些引用确实要被垃圾回收器跟踪到。</span></p>
+</span><span class="ci-zh">已绑定方法有几个引用，但并不<em>拥有</em>它们，所以它只释放自己。但是，这些引用确实要被垃圾回收器跟踪到。</span><span class="ci-zh2">绑定方法持有两个引用，但它并不<em>拥有</em>它们，所以除了自己什么都不释放。不过，这些引用仍然会被垃圾回收器追踪。</span></p>
 <div class="codehilite"><pre class="insert-before">  switch (object-&gt;type) {
 </pre><div class="source-file"><em>memory.c</em><br>
 in <em>blackenObject</em>()</div>
@@ -591,16 +591,16 @@ in <em>blackenObject</em>()</div>
 <p><span class="ci-en">This <span name="trace">ensures</span> that a handle to a method keeps the
 receiver around in memory so that <code>this</code> can still find the object when you
 invoke the handle later. We also trace the method closure.
-</span><span class="ci-zh">这可以确保方法的句柄会将接收器保持在内存中，以便后续当你调用这个句柄时，<code>this</code>仍然可以找到这个对象。我们也会跟踪方法闭包。</span></p>
+</span><span class="ci-zh">这可以确保方法的句柄会将接收器保持在内存中，以便后续当你调用这个句柄时，<code>this</code>仍然可以找到这个对象。我们也会跟踪方法闭包。</span><span class="ci-zh2">这样能保证，只要还握着一个方法的句柄，接收者就会一直留在内存里，等你之后调用这个句柄时，<code>this</code> 仍然能找到那个对象。我们也追踪方法闭包。</span></p>
 <aside name="trace">
 <p><span class="ci-en">Tracing the method closure isn&rsquo;t really necessary. The receiver is an
 ObjInstance, which has a pointer to its ObjClass, which has a table for all of
 the methods. But it feels dubious to me in some vague way to have ObjBoundMethod
 rely on that.
-</span><span class="ci-zh">跟踪方法的闭包实际上是没有必要的。接收器是一个ObjInstance，它有一个指向其ObjClass的指针，而ObjClass有一个存储所有方法的表。但让ObjBoundMethod依赖于它，我觉得在某种程度上是值得怀疑的。</span></p>
+</span><span class="ci-zh">跟踪方法的闭包实际上是没有必要的。接收器是一个ObjInstance，它有一个指向其ObjClass的指针，而ObjClass有一个存储所有方法的表。但让ObjBoundMethod依赖于它，我觉得在某种程度上是值得怀疑的。</span><span class="ci-zh2">其实追踪方法闭包并非必要。接收者是一个 ObjInstance，它有一个指向自身 ObjClass 的指针，而 ObjClass 里有一张包含所有方法的表。但让 ObjBoundMethod 依赖这一点，我心里总有点说不清的不踏实。</span></p>
 </aside>
 <p><span class="ci-en">The last operation all objects support is printing.
-</span><span class="ci-zh">所有对象要支持的最后一个操作是打印。</span></p>
+</span><span class="ci-zh">所有对象要支持的最后一个操作是打印。</span><span class="ci-zh2">所有对象都支持的最后一种操作是打印。</span></p>
 <div class="codehilite"><pre class="insert-before">  switch (OBJ_TYPE(value)) {
 </pre><div class="source-file"><em>object.c</em><br>
 in <em>printObject</em>()</div>
@@ -614,27 +614,27 @@ in <em>printObject</em>()</div>
 <p><span class="ci-en">A bound method prints exactly the same way as a function. From the user&rsquo;s
 perspective, a bound method <em>is</em> a function. It&rsquo;s an object they can call. We
 don&rsquo;t expose that the VM implements bound methods using a different object type.
-</span><span class="ci-zh">已绑定方法的打印方式与函数完全相同。从用户的角度来看，已绑定方法<em>就是</em>一个函数，是一个可以被他们调用的对象。我们不会暴露虚拟机中使用不同的对象类型来实现已绑定方法的事实。</span></p>
+</span><span class="ci-zh">已绑定方法的打印方式与函数完全相同。从用户的角度来看，已绑定方法<em>就是</em>一个函数，是一个可以被他们调用的对象。我们不会暴露虚拟机中使用不同的对象类型来实现已绑定方法的事实。</span><span class="ci-zh2">绑定方法的打印方式和函数完全一样。在用户看来，绑定方法<em>就是</em>函数，是一个他们可以调用的对象。VM 用另一种对象类型来实现绑定方法，这一点我们并不暴露给用户。</span></p>
 <aside name="party"><img src="image/methods-and-initializers/party-hat.png" alt="A party hat." />
 </aside>
 <p><span class="ci-en">Put on your <span name="party">party</span> hat because we just reached a little
 milestone. ObjBoundMethod is the very last runtime type to add to clox. You&rsquo;ve
 written your last <code>IS_</code> and <code>AS_</code> macros. We&rsquo;re only a few chapters from the end
 of the book, and we&rsquo;re getting close to a complete VM.
-</span><span class="ci-zh">庆祝一下，因为我们刚刚到达了一个小小的里程碑。ObjBoundMethod是要添加到clox中的最后一个运行时类型。你已经写完了最后的<code>IS_</code>和<code>AS_</code>宏。我们离本书的结尾只有几章了，而且我们已经接近一个完整的虚拟机了。</span></p>
+</span><span class="ci-zh">庆祝一下，因为我们刚刚到达了一个小小的里程碑。ObjBoundMethod是要添加到clox中的最后一个运行时类型。你已经写完了最后的<code>IS_</code>和<code>AS_</code>宏。我们离本书的结尾只有几章了，而且我们已经接近一个完整的虚拟机了。</span><span class="ci-zh2">戴上你的派对帽吧，我们刚刚到达一个小小的里程碑。ObjBoundMethod 是要往 clox 里添加的最后一个运行时类型。你写下了最后一批 <code>IS_</code> 和 <code>AS_</code> 宏。离本书结尾只剩几章了，我们的 VM 也越来越接近完整。</span></p>
 <h3><a href="#访问方法" id="访问方法"><small>28&#8202;.&#8202;2&#8202;.&#8202;2</small>访问方法</a></h3>
 <p><span class="ci-en">Let&rsquo;s get our new object type doing something. Methods are accessed using the
 same &ldquo;dot&rdquo; property syntax we implemented in the last chapter. The compiler
 already parses the right expressions and emits <code>OP_GET_PROPERTY</code> instructions
 for them. The only changes we need to make are in the runtime.
-</span><span class="ci-zh">我们来让新对象类型做点什么。方法是通过我们在上一章中实现的“点”属性语法进行访问的。编译器已经能够解析正确的表达式，并为它们发出<code>OP_GET_PROPERTY</code>指令。我们接下来只需要在运行时做适当改动。</span></p>
+</span><span class="ci-zh">我们来让新对象类型做点什么。方法是通过我们在上一章中实现的“点”属性语法进行访问的。编译器已经能够解析正确的表达式，并为它们发出<code>OP_GET_PROPERTY</code>指令。我们接下来只需要在运行时做适当改动。</span><span class="ci-zh2">让我们的新对象类型干点活吧。方法是使用上一章实现的同一个“点号”属性语法来访问的。编译器已经能解析出相应的表达式，并为之生成 <code>OP_GET_PROPERTY</code> 指令。我们只需要改动运行时部分。</span></p>
 <p><span class="ci-en">When a property access instruction executes, the instance is on top of the
 stack. The instruction&rsquo;s job is to find a field or method with the given name
 and replace the top of the stack with the accessed property.
-</span><span class="ci-zh">当执行某个属性访问指令时，实例在栈顶。该指令的任务是找到一个具有给定名称的字段或方法，并将栈顶替换为所访问的属性。</span></p>
+</span><span class="ci-zh">当执行某个属性访问指令时，实例在栈顶。该指令的任务是找到一个具有给定名称的字段或方法，并将栈顶替换为所访问的属性。</span><span class="ci-zh2">属性访问指令执行时，实例在栈顶。这条指令的任务是找到给定名字的字段或方法，并用访问到的属性替换栈顶。</span></p>
 <p><span class="ci-en">The interpreter already handles fields, so we simply extend the
 <code>OP_GET_PROPERTY</code> case with another section.
-</span><span class="ci-zh">解释器已经处理了字段，所以我们只需要在<code>OP_GET_PROPERTY</code>分支中扩展另一部分。</span></p>
+</span><span class="ci-zh">解释器已经处理了字段，所以我们只需要在<code>OP_GET_PROPERTY</code>分支中扩展另一部分。</span><span class="ci-zh2">解释器已经能处理字段了，所以我们只需给 <code>OP_GET_PROPERTY</code> 这个 case 再加一段代码。</span></p>
 <div class="codehilite"><pre class="insert-before">          pop(); // Instance.
           push(value);
           break;
@@ -655,15 +655,15 @@ replace 2 lines</div>
 Fields take priority over and shadow methods, so we look for a field first. If
 the instance does not have a field with the given property name, then the name
 may refer to a method.
-</span><span class="ci-zh">我们在查找接收器实例上字段的代码后面插入这部分逻辑。字段优先于方法，因此我们首先查找字段。如果实例确实不包含具有给定属性名称的字段，那么这个名称可能指向的是一个方法。</span></p>
+</span><span class="ci-zh">我们在查找接收器实例上字段的代码后面插入这部分逻辑。字段优先于方法，因此我们首先查找字段。如果实例确实不包含具有给定属性名称的字段，那么这个名称可能指向的是一个方法。</span><span class="ci-zh2">我们把这段代码插在查找接收者实例上字段的代码之后。字段优先于方法，并且会遮蔽方法，所以我们先找字段。如果实例上没有给定属性名的字段，那么这个名字指的可能就是一个方法。</span></p>
 <p><span class="ci-en">We take the instance&rsquo;s class and pass it to a new <code>bindMethod()</code> helper. If that
 function finds a method, it places the method on the stack and returns <code>true</code>.
 Otherwise it returns <code>false</code> to indicate a method with that name couldn&rsquo;t be
 found. Since the name also wasn&rsquo;t a field, that means we have a runtime error,
 which aborts the interpreter.
-</span><span class="ci-zh">我们获取实例的类，并将其传递给新的<code>bindMethod()</code>辅助函数。如果该函数找到了方法，它会将该方法放在栈中并返回<code>true</code>。否则返回<code>false</code>，表示找不到具有该名称的方法。因为这个名称也不是字段，这意味着我们遇到了一个运行时错误，从而中止了解释器。</span></p>
+</span><span class="ci-zh">我们获取实例的类，并将其传递给新的<code>bindMethod()</code>辅助函数。如果该函数找到了方法，它会将该方法放在栈中并返回<code>true</code>。否则返回<code>false</code>，表示找不到具有该名称的方法。因为这个名称也不是字段，这意味着我们遇到了一个运行时错误，从而中止了解释器。</span><span class="ci-zh2">我们取出实例所属的类，传给一个新的 <code>bindMethod()</code> 辅助函数。如果这个函数找到了方法，它就把方法放到栈上并返回 <code>true</code>；否则返回 <code>false</code>，表示找不到这个名字的方法。既然这个名字也不是字段，那就说明出现了运行时错误，解释器随即中止。</span></p>
 <p><span class="ci-en">Here is the good stuff:
-</span><span class="ci-zh">下面是这段精彩的逻辑：</span></p>
+</span><span class="ci-zh">下面是这段精彩的逻辑：</span><span class="ci-zh2">精彩的部分在这里：</span></p>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 add after <em>callValue</em>()</div>
 <pre><span class="k">static</span> <span class="t">bool</span> <span class="i">bindMethod</span>(<span class="t">ObjClass</span>* <span class="i">klass</span>, <span class="t">ObjString</span>* <span class="i">name</span>) {
@@ -687,9 +687,9 @@ we don&rsquo;t find one, we report a runtime error and bail out. Otherwise, we t
 the method and wrap it in a new ObjBoundMethod. We grab the receiver from its
 home on top of the stack. Finally, we pop the instance and replace the top of
 the stack with the bound method.
-</span><span class="ci-zh">首先，我们在类的方法表中查找具有指定名称的方法。如果我们没有找到，我们就报告一个运行时错误并退出。否则，我们获取该方法，并将其包装为一个新的ObjBoundMethod。我们从栈顶获得接收器。最后，我们弹出实例，并将这个已绑定方法替换到栈顶。</span></p>
+</span><span class="ci-zh">首先，我们在类的方法表中查找具有指定名称的方法。如果我们没有找到，我们就报告一个运行时错误并退出。否则，我们获取该方法，并将其包装为一个新的ObjBoundMethod。我们从栈顶获得接收器。最后，我们弹出实例，并将这个已绑定方法替换到栈顶。</span><span class="ci-zh2">首先在类的方法表里找给定名字的方法。如果没找到，就报告运行时错误并退出。否则，我们取出这个方法，把它包进一个新的 ObjBoundMethod 里。接收者就住在栈顶，我们从那里把它取出来。最后，弹出实例，用绑定方法替换栈顶。</span></p>
 <p><span class="ci-en">For example:
-</span><span class="ci-zh">举例来说：</span></p>
+</span><span class="ci-zh">举例来说：</span><span class="ci-zh2">举个例子：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Brunch</span> {
   <span class="i">eggs</span>() {}
 }
@@ -699,21 +699,21 @@ the stack with the bound method.
 </pre></div>
 <p><span class="ci-en">Here is what happens when the VM executes the <code>bindMethod()</code> call for the
 <code>brunch.eggs</code> expression:
-</span><span class="ci-zh">下面是虚拟机执行<code>brunch.eggs</code>表达式的<code>bindMethod()</code>调用时发生的情况：</span></p><img src="image/methods-and-initializers/bind-method.png" alt="The stack changes caused by bindMethod()." />
+</span><span class="ci-zh">下面是虚拟机执行<code>brunch.eggs</code>表达式的<code>bindMethod()</code>调用时发生的情况：</span><span class="ci-zh2">下面是 VM 为表达式 <code>brunch.eggs</code> 执行 <code>bindMethod()</code> 调用时发生的事：</span></p><img src="image/methods-and-initializers/bind-method.png" alt="The stack changes caused by bindMethod()." />
 <p><span class="ci-en">That&rsquo;s a lot of machinery under the hood, but from the user&rsquo;s perspective, they
 simply get a function that they can call.
-</span><span class="ci-zh">在底层有很多机制，但从用户的角度来看，他们只是得到了一个可以调用的函数。</span></p>
+</span><span class="ci-zh">在底层有很多机制，但从用户的角度来看，他们只是得到了一个可以调用的函数。</span><span class="ci-zh2">引擎盖下有这么多机械在转，但在用户看来，他们只是得到了一个可以调用的函数。</span></p>
 <h3><a href="#调用方法" id="调用方法"><small>28&#8202;.&#8202;2&#8202;.&#8202;3</small>调用方法</a></h3>
 <p><span class="ci-en">Users can declare methods on classes, access them on instances, and get bound
 methods onto the stack. They just can&rsquo;t <span name="do"><em>do</em></span> anything
 useful with those bound method objects. The operation we&rsquo;re missing is calling
 them. Calls are implemented in <code>callValue()</code>, so we add a case there for the new
 object type.
-</span><span class="ci-zh">用户可以在类上声明方法，在实例上访问这些方法，并将已绑定的方法放到栈上。他们目前还不能使用这些已绑定方法做任何有意义的事。我们所缺少的操作就是调用他们。调用在<code>callValue()</code>中实现，所以我们在其中为新的对象类型添加一个case分支。</span></p>
+</span><span class="ci-zh">用户可以在类上声明方法，在实例上访问这些方法，并将已绑定的方法放到栈上。他们目前还不能使用这些已绑定方法做任何有意义的事。我们所缺少的操作就是调用他们。调用在<code>callValue()</code>中实现，所以我们在其中为新的对象类型添加一个case分支。</span><span class="ci-zh2">用户可以在类上声明方法，在实例上访问它们，把绑定方法拿到栈上。他们只是还不能拿这些绑定方法对象<em>做</em>什么有用的事。我们还缺的操作是调用它们。调用是在 <code>callValue()</code> 里实现的，所以我们在那里为这个新对象类型加一个 case。</span></p>
 <aside name="do">
 <p><span class="ci-en">A bound method <em>is</em> a first-class value, so they can store it in variables, pass
 it to functions, and otherwise do &ldquo;value&rdquo;-y stuff with it.
-</span><span class="ci-zh">已绑定方法 <em>是</em> 第一类值，所以他们可以把它存储在变量中，传递给函数，以及用它做“值”可做的事情。</span></p>
+</span><span class="ci-zh">已绑定方法 <em>是</em> 第一类值，所以他们可以把它存储在变量中，传递给函数，以及用它做“值”可做的事情。</span><span class="ci-zh2">绑定方法<em>是</em>一等值，所以用户可以把它存进变量、传给函数，以及做其它各种“值”该做的事。</span></p>
 </aside>
 <div class="codehilite"><pre class="insert-before">    switch (OBJ_TYPE(callee)) {
 </pre><div class="source-file"><em>vm.c</em><br>
@@ -730,7 +730,7 @@ in <em>callValue</em>()</div>
 <code>call()</code> helper to begin an invocation of that closure by pushing a CallFrame
 for it onto the call stack. That&rsquo;s all it takes to be able to run this Lox
 program:
-</span><span class="ci-zh">我们从ObjBoundMethod中抽取原始闭包，并使用现有的<code>call()</code>辅助函数，通过将对应CallFrame压入调用栈，来开始对该闭包的调用。有了这些，就能够运行下面这个Lox程序：</span></p>
+</span><span class="ci-zh">我们从ObjBoundMethod中抽取原始闭包，并使用现有的<code>call()</code>辅助函数，通过将对应CallFrame压入调用栈，来开始对该闭包的调用。有了这些，就能够运行下面这个Lox程序：</span><span class="ci-zh2">我们把原始闭包从 ObjBoundMethod 里取出来，用已有的 <code>call()</code> 辅助函数开始调用它：往调用栈上为它压入一个调用帧。要跑通下面这个 Lox 程序，有这些就够了：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Scone</span> {
   <span class="i">topping</span>(<span class="i">first</span>, <span class="i">second</span>) {
     <span class="k">print</span> <span class="s">&quot;scone with &quot;</span> + <span class="i">first</span> + <span class="s">&quot; and &quot;</span> + <span class="i">second</span>;
@@ -744,14 +744,14 @@ program:
 something is missing. We went to all that trouble to wrap the method closure in
 an object that binds the receiver, but when we invoke the method, we don&rsquo;t use
 that receiver at all.
-</span><span class="ci-zh">这是三大步。我们可以声明、访问和调用方法。但我们缺失了一些东西。我们费尽心思将方法闭包包装在一个绑定了接收器的对象中，但当我们调用方法时，根本没有使用那个接收器。</span></p>
-<h2><a href="#this" id="this"><small>28&#8202;.&#8202;3</small>This</a></h2>
+</span><span class="ci-zh">这是三大步。我们可以声明、访问和调用方法。但我们缺失了一些东西。我们费尽心思将方法闭包包装在一个绑定了接收器的对象中，但当我们调用方法时，根本没有使用那个接收器。</span><span class="ci-zh2">这是三大步。我们可以声明、访问、调用方法了。但还缺了点东西。我们费了那么大劲把方法闭包包进一个绑定了接收者的对象里，可调用方法时，我们压根没用到那个接收者。</span></p>
+<h2 id="this"><span class="ci-en2"><a href="#this"><small>28&#8202;.&#8202;3</small>This</a></span><span class="ci-zh2"><a href="#this">28 . 3This</a></span></h2>
 <p><span class="ci-en">The reason bound methods need to keep hold of the receiver is so that it can be
 accessed inside the body of the method. Lox exposes a method&rsquo;s receiver through
 <code>this</code> expressions. It&rsquo;s time for some new syntax. The lexer already treats
 <code>this</code> as a special token type, so the first step is wiring that token up in the
 parse table.
-</span><span class="ci-zh">已绑定方法中需要保留接收器的原因在于，这样就可以在方法体内部访问接收器实例。Lox通过<code>this</code>表达式暴露方法的接收器。现在是时候用一些新语法了。词法解析器已经将<code>this</code>当作一个特殊的标识类型，因此第一步是将该标识链接到解析表中。</span></p>
+</span><span class="ci-zh">已绑定方法中需要保留接收器的原因在于，这样就可以在方法体内部访问接收器实例。Lox通过<code>this</code>表达式暴露方法的接收器。现在是时候用一些新语法了。词法解析器已经将<code>this</code>当作一个特殊的标识类型，因此第一步是将该标识链接到解析表中。</span><span class="ci-zh2">绑定方法之所以要一直抓着接收者不放，是为了在方法体内部能访问到它。Lox 通过 <code>this</code> 表达式暴露方法的接收者。是时候加点新语法了。词法分析器已经把 <code>this</code> 当成一种特殊的标记类型，所以第一步是把这种标记接进解析表。</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_SUPER]         = {NULL,     NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -763,11 +763,11 @@ replace 1 line</div>
 <aside name="this">
 <p><span class="ci-en">The underscore at the end of the name of the parser function is because <code>this</code>
 is a reserved word in C++ and we support compiling clox as C++.
-</span><span class="ci-zh">解析器函数名称后面的下划线是因为<code>this</code>是C++中的一个保留字，我们支持将clox编译为C++。</span></p>
+</span><span class="ci-zh">解析器函数名称后面的下划线是因为<code>this</code>是C++中的一个保留字，我们支持将clox编译为C++。</span><span class="ci-zh2">这个解析函数名末尾的下划线，是因为 <code>this</code> 在 C++ 里是保留字，而我们要支持把 clox 当作 C++ 来编译。</span></p>
 </aside>
 <p><span class="ci-en">When the parser encounters a <code>this</code> in prefix position, it dispatches to a new
 parser function.
-</span><span class="ci-zh">当解析器在前缀位置遇到一个<code>this</code>时，会派发给新的解析器函数。</span></p>
+</span><span class="ci-zh">当解析器在前缀位置遇到一个<code>this</code>时，会派发给新的解析器函数。</span><span class="ci-zh2">当解析器在前缀位置遇到 <code>this</code> 时，它会分派到一个新的解析函数。</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>variable</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">this_</span>(<span class="t">bool</span> <span class="i">canAssign</span>) {
@@ -781,33 +781,33 @@ jlox. We treat <code>this</code> as a lexically scoped local variable whose valu
 magically initialized. Compiling it like a local variable means we get a lot of
 behavior for free. In particular, closures inside a method that reference <code>this</code>
 will do the right thing and capture the receiver in an upvalue.
-</span><span class="ci-zh">对于clox中的<code>this</code>，我们将使用与jlox相同的技术。我们将<code>this</code>看作是一个具有词法作用域的局部变量，它的值被神奇地初始化了。像局部变量一样编译它意味着我们可以免费获得很多行为。特别是，引用<code>this</code>的方法对应的闭包会做正确的事情，并在上值中捕获接收器。</span></p>
+</span><span class="ci-zh">对于clox中的<code>this</code>，我们将使用与jlox相同的技术。我们将<code>this</code>看作是一个具有词法作用域的局部变量，它的值被神奇地初始化了。像局部变量一样编译它意味着我们可以免费获得很多行为。特别是，引用<code>this</code>的方法对应的闭包会做正确的事情，并在上值中捕获接收器。</span><span class="ci-zh2">在 clox 里，我们对 <code>this</code> 采用和 jlox 相同的实现手法：把 <code>this</code> 当成一个词法作用域的局部变量，它的值会神奇地自动初始化。把它当局部变量来编译，意味着很多行为我们白捡了。特别是，方法内部引用 <code>this</code> 的闭包会做出正确的行为，把接收者捕获进一个上值里。</span></p>
 <p><span class="ci-en">When the parser function is called, the <code>this</code> token has just been consumed and
 is stored as the previous token. We call our existing <code>variable()</code> function
 which compiles identifier expressions as variable accesses. It takes a single
 Boolean parameter for whether the compiler should look for a following <code>=</code>
 operator and parse a setter. You can&rsquo;t assign to <code>this</code>, so we pass <code>false</code> to
 disallow that.
-</span><span class="ci-zh">当解析器函数被调用时，<code>this</code>标识刚刚被使用，并且存储在上一个标识中。我们调用已有的<code>variable()</code>函数，它将标识符表达式编译为变量访问。它需要一个Boolean参数，用于判断编译器是否应该查找后续的<code>=</code>运算符并解析setter。你不能给<code>this</code>赋值，所以我们传入<code>false</code>来禁止它。</span></p>
+</span><span class="ci-zh">当解析器函数被调用时，<code>this</code>标识刚刚被使用，并且存储在上一个标识中。我们调用已有的<code>variable()</code>函数，它将标识符表达式编译为变量访问。它需要一个Boolean参数，用于判断编译器是否应该查找后续的<code>=</code>运算符并解析setter。你不能给<code>this</code>赋值，所以我们传入<code>false</code>来禁止它。</span><span class="ci-zh2">这个解析函数被调用时，<code>this</code> 标记刚刚被吃掉，存成了前一个标记。我们调用已有的 <code>variable()</code> 函数，它会把标识符表达式编译成变量访问。它接受一个布尔参数，表示编译器是否要寻找后面的 <code>=</code> 运算符并解析出一个 setter。你不能给 <code>this</code> 赋值，所以我们传 <code>false</code> 禁止这种写法。</span></p>
 <p><span class="ci-en">The <code>variable()</code> function doesn&rsquo;t care that <code>this</code> has its own token type and
 isn&rsquo;t an identifier. It is happy to treat the lexeme &ldquo;this&rdquo; as if it were a
 variable name and then look it up using the existing scope resolution machinery.
 Right now, that lookup will fail because we never declared a variable whose name
 is &ldquo;this&rdquo;. It&rsquo;s time to think about where the receiver should live in memory.
-<code>variable()</code></span><span class="ci-zh">函数并不关心<code>this</code>是否有自己的标识类型，也不关心它是否是一个标识符。它很乐意将词素<code>this</code>当作一个变量名，然后用现有的作用域解析机制来查找它。现在，这种查找会失败，因为我们从未声明过名称为<code>this</code>的变量。现在是时候考虑一下接收器在内存中的位置了。</span></p>
+<code>variable()</code></span><span class="ci-zh">函数并不关心<code>this</code>是否有自己的标识类型，也不关心它是否是一个标识符。它很乐意将词素<code>this</code>当作一个变量名，然后用现有的作用域解析机制来查找它。现在，这种查找会失败，因为我们从未声明过名称为<code>this</code>的变量。现在是时候考虑一下接收器在内存中的位置了。</span><span class="ci-zh2">而 <code>variable()</code> 函数并不在乎 <code>this</code> 有自己的标记类型、不是标识符。它乐意把词素“this”当成一个变量名，然后用已有的作用域解析机制去查它。目前这个查找会失败，因为我们从没声明过一个名字叫“this”的变量。现在该想想接收者该住在内存的什么地方了。<code>variable()</code></span></p>
 <p><span class="ci-en">At least until they get captured by closures, clox stores every local variable
 on the VM&rsquo;s stack. The compiler keeps track of which slots in the function&rsquo;s
 stack window are owned by which local variables. If you recall, the compiler
 sets aside stack slot zero by declaring a local variable whose name is an empty
 string.
-</span><span class="ci-zh">至少在每个局部变量被闭包捕获之前，clox会将其存储在VM的栈中。编译器持续跟踪函数栈窗口中的哪个槽由哪些局部变量所拥有。如果你还记得，编译器通过声明一个名称为空字符串的局部变量来预留出栈槽0。</span></p>
+</span><span class="ci-zh">至少在每个局部变量被闭包捕获之前，clox会将其存储在VM的栈中。编译器持续跟踪函数栈窗口中的哪个槽由哪些局部变量所拥有。如果你还记得，编译器通过声明一个名称为空字符串的局部变量来预留出栈槽0。</span><span class="ci-zh2">至少在被闭包捕获之前，clox 把每个局部变量都存在 VM 的栈上。编译器记录着函数的栈窗口里哪个槽位归哪个局部变量所有。你可能还记得，编译器通过声明一个名字是空字符串的局部变量，把栈槽零预留了出来。</span></p>
 <p><span class="ci-en">For function calls, that slot ends up holding the function being called. Since
 the slot has no name, the function body never accesses it. You can guess where
 this is going. For <em>method</em> calls, we can repurpose that slot to store the
 receiver. Slot zero will store the instance that <code>this</code> is bound to. In order to
 compile <code>this</code> expressions, the compiler simply needs to give the correct name
 to that local variable.
-</span><span class="ci-zh">对于函数调用来说，这个槽会存储被调用的函数。因为这个槽没有名字，所以函数主体永远不会访问它。你可以猜到接下来会发生什么。对于方法调用，我们可以重新利用这个槽来存储接收器。槽0会存储<code>this</code>绑定的实例。为了编译<code>this</code>表达式，编译器只需要给这个局部变量一个正确的名称。</span></p>
+</span><span class="ci-zh">对于函数调用来说，这个槽会存储被调用的函数。因为这个槽没有名字，所以函数主体永远不会访问它。你可以猜到接下来会发生什么。对于方法调用，我们可以重新利用这个槽来存储接收器。槽0会存储<code>this</code>绑定的实例。为了编译<code>this</code>表达式，编译器只需要给这个局部变量一个正确的名称。</span><span class="ci-zh2">对于函数调用，那个槽位最终存的是被调用的函数。因为这个槽位没有名字，函数体从来不会访问它。你大概猜到我们要干什么了。对于<em>方法</em>调用，我们可以把这个槽位挪作他用，拿来存接收者。槽位零将存放 <code>this</code> 所绑定的实例。为了能编译 <code>this</code> 表达式，编译器只需给那个局部变量起个正确的名字。</span></p>
 <div class="codehilite"><pre class="insert-before">  local-&gt;isCaptured = false;
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>initCompiler</em>()<br>
@@ -827,7 +827,7 @@ replace 2 lines</div>
 And, in fact, they <em>must not</em> declare a variable named &ldquo;this&rdquo;, so that if you
 write a <code>this</code> expression inside a function declaration which is itself inside a
 method, the <code>this</code> correctly resolves to the outer method&rsquo;s receiver.
-</span><span class="ci-zh">我们只想对方法这样做。函数声明中没有<code>this</code>。事实上，它们不能声明一个名为<code>this</code>的变量，因此，如果你在函数声明中写了一个<code>this</code>表达式，而该函数本身又在某个方法中，这个<code>this</code>会被正确地解析为外部方法的接收器。</span></p>
+</span><span class="ci-zh">我们只想对方法这样做。函数声明中没有<code>this</code>。事实上，它们不能声明一个名为<code>this</code>的变量，因此，如果你在函数声明中写了一个<code>this</code>表达式，而该函数本身又在某个方法中，这个<code>this</code>会被正确地解析为外部方法的接收器。</span><span class="ci-zh2">我们只想对方法这么做。函数声明没有 <code>this</code>。事实上，它们<em>绝不能</em>声明一个叫“this”的变量，这样如果你在某个方法内部的函数声明里写了 <code>this</code> 表达式，这个 <code>this</code> 才会正确地解析到外层方法的接收者上。</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Nested</span> {
   <span class="i">method</span>() {
     <span class="k">fun</span> <span class="i">function</span>() {
@@ -844,7 +844,7 @@ method, the <code>this</code> correctly resolves to the outer method&rsquo;s rec
 local slot zero, the compiler needs to know whether it&rsquo;s compiling a function or
 method declaration, so we add a new case to our FunctionType enum to distinguish
 methods.
-</span><span class="ci-zh">这个程序应该打印“Nested instance”。为了决定给局部槽0取什么名字，编译器需要知道它正在编译一个函数还是方法声明，所以我们向FunctionType枚举中增加一个新的类型来区分方法。</span></p>
+</span><span class="ci-zh">这个程序应该打印“Nested instance”。为了决定给局部槽0取什么名字，编译器需要知道它正在编译一个函数还是方法声明，所以我们向FunctionType枚举中增加一个新的类型来区分方法。</span><span class="ci-zh2">这个程序应该输出“Nested instance”。要决定给局部槽位零起什么名字，编译器得知道自己编译的是函数声明还是方法声明，所以我们给 FunctionType 枚举加一个新分支来区分方法。</span></p>
 <div class="codehilite"><pre class="insert-before">  TYPE_FUNCTION,
 </pre><div class="source-file"><em>compiler.c</em><br>
 in enum <em>FunctionType</em></div>
@@ -854,7 +854,7 @@ in enum <em>FunctionType</em></div>
 <div class="source-file-narrow"><em>compiler.c</em>, in enum <em>FunctionType</em></div>
 
 <p><span class="ci-en">When we compile a method, we use that type.
-</span><span class="ci-zh">当我们编译方法时，就使用这个类型。</span></p>
+</span><span class="ci-zh">当我们编译方法时，就使用这个类型。</span><span class="ci-zh2">编译方法时，我们就用这个类型。</span></p>
 <div class="codehilite"><pre class="insert-before">  uint8_t constant = identifierConstant(&amp;parser.previous);
 
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -868,10 +868,10 @@ replace 1 line</div>
 <p><span class="ci-en">Now we can correctly compile references to the special &ldquo;this&rdquo; variable, and the
 compiler will emit the right <code>OP_GET_LOCAL</code> instructions to access it. Closures
 can even capture <code>this</code> and store the receiver in upvalues. Pretty cool.
-</span><span class="ci-zh">现在我们可以正确地编译对特殊的<code>this</code>变量的引用，编译器会发出正确的<code>OP_GET_LOCAL</code>来访问它。闭包甚至可以捕获<code>this</code>，并将接收器存储在上值中。非常酷。</span></p>
+</span><span class="ci-zh">现在我们可以正确地编译对特殊的<code>this</code>变量的引用，编译器会发出正确的<code>OP_GET_LOCAL</code>来访问它。闭包甚至可以捕获<code>this</code>，并将接收器存储在上值中。非常酷。</span><span class="ci-zh2">现在我们可以正确编译对特殊变量“this”的引用了，编译器会生成正确的 <code>OP_GET_LOCAL</code> 指令来访问它。闭包甚至可以捕获 <code>this</code>，把接收者存进上值里。相当酷。</span></p>
 <p><span class="ci-en">Except that at runtime, the receiver isn&rsquo;t actually <em>in</em> slot zero. The
 interpreter isn&rsquo;t holding up its end of the bargain yet. Here is the fix:
-</span><span class="ci-zh">除了在运行时，接收器实际上并不在槽0<em>中</em>。解释器还没有履行它的承诺。下面是修复方法：</span></p>
+</span><span class="ci-zh">除了在运行时，接收器实际上并不在槽0<em>中</em>。解释器还没有履行它的承诺。下面是修复方法：</span><span class="ci-zh2">只不过在运行时，接收者其实并不<em>在</em>槽位零里。解释器还没履行它那一半的约定。修法如下：</span></p>
 <div class="codehilite"><pre class="insert-before">      case OBJ_BOUND_METHOD: {
         ObjBoundMethod* bound = AS_BOUND_METHOD(callee);
 </pre><div class="source-file"><em>vm.c</em><br>
@@ -886,20 +886,20 @@ in <em>callValue</em>()</div>
 then just under those is the closure of the called method. That&rsquo;s where slot
 zero in the new CallFrame will be. This line of code inserts the receiver into
 that slot. For example, given a method call like this:
-</span><span class="ci-zh">当某个方法被调用时，栈顶包含所有的参数，然后在这些参数下面是被调用方法的闭包。这就是新的CallFrame中槽0所在的位置。这一行代码会向该槽中插入接收器。例如，给出一个这样的方法调用：</span></p>
+</span><span class="ci-zh">当某个方法被调用时，栈顶包含所有的参数，然后在这些参数下面是被调用方法的闭包。这就是新的CallFrame中槽0所在的位置。这一行代码会向该槽中插入接收器。例如，给出一个这样的方法调用：</span><span class="ci-zh2">调用一个方法时，栈顶是所有实参，紧挨着它们下面的是被调用方法的闭包。新调用帧的槽位零就在那里。这一行代码把接收者插进那个槽位里。举个例子，假设有这样一个方法调用：</span></p>
 <div class="codehilite"><pre><span class="i">scone</span>.<span class="i">topping</span>(<span class="s">&quot;berries&quot;</span>, <span class="s">&quot;cream&quot;</span>);
 </pre></div>
 <p><span class="ci-en">We calculate the slot to store the receiver like so:
-</span><span class="ci-zh">我们像这样计算存储接收器的槽：</span></p><img src="image/methods-and-initializers/closure-slot.png" alt="Skipping over the argument stack slots to find the slot containing the closure." />
+</span><span class="ci-zh">我们像这样计算存储接收器的槽：</span><span class="ci-zh2">我们这样计算用来存接收者的槽位：</span></p><img src="image/methods-and-initializers/closure-slot.png" alt="Skipping over the argument stack slots to find the slot containing the closure." />
 <p><span class="ci-en">The <code>-argCount</code> skips past the arguments and the <code>- 1</code> adjusts for the fact that
 <code>stackTop</code> points just <em>past</em> the last used stack slot.
-<code>-argCount</code></span><span class="ci-zh">跳过传递的参数，而<code>-1</code>则是因为<code>stackTop</code>指向刚刚最后一个实用的栈槽而做的调整。</span></p>
+<code>-argCount</code></span><span class="ci-zh">跳过传递的参数，而<code>-1</code>则是因为<code>stackTop</code>指向刚刚最后一个实用的栈槽而做的调整。</span><span class="ci-zh2"><code>-argCount</code> 跳过那些实参，而 <code>- 1</code> 是因为 <code>stackTop</code> 指向的是最后一个已用栈槽<em>之后</em>的位置。<code>-argCount</code></span></p>
 <h3><a href="#误用this" id="误用this"><small>28&#8202;.&#8202;3&#8202;.&#8202;1</small>误用this</a></h3>
 <p><span class="ci-en">Our VM now supports users <em>correctly</em> using <code>this</code>, but we also need to make
 sure it properly handles users <em>mis</em>using <code>this</code>. Lox says it is a compile
 error for a <code>this</code> expression to appear outside of the body of a method. These
 two wrong uses should be caught by the compiler:
-</span><span class="ci-zh">我们的虚拟机现在支持用户正确地使用<code>this</code>，但我们还需要确保它能正确地处理用户误用<code>this</code>的情况。Lox表示，如果<code>this</code>表达式出现在方法主体之外，就是一个编译错误。这两个错误的用法是编译器应该捕获的：</span></p>
+</span><span class="ci-zh">我们的虚拟机现在支持用户正确地使用<code>this</code>，但我们还需要确保它能正确地处理用户误用<code>this</code>的情况。Lox表示，如果<code>this</code>表达式出现在方法主体之外，就是一个编译错误。这两个错误的用法是编译器应该捕获的：</span><span class="ci-zh2">现在我们的 VM 支持用户<em>正确地</em>使用 <code>this</code> 了，但我们还得确保它能妥善处理用户<em>误用</em> <code>this</code> 的情况。Lox 规定，<code>this</code> 表达式出现在方法体之外是编译错误。下面这两种错误用法都应该被编译器拦下来：</span></p>
 <div class="codehilite"><pre><span class="k">print</span> <span class="k">this</span>; <span class="c">// At top level.</span>
 
 <span class="k">fun</span> <span class="i">notMethod</span>() {
@@ -911,17 +911,17 @@ look at the FunctionType of the current Compiler. We did just add an enum case
 there to treat methods specially. However, that wouldn&rsquo;t correctly handle code
 like the earlier example where you are inside a function which is, itself,
 nested inside a method.
-</span><span class="ci-zh">那么编译器如何知道它是否在一个方法中呢？显而易见的答案是，查看当前Compiler的FunctionType。我们在其中添加了一个新的枚举值来特殊对待方法。但是，这并不能正确地处理前面那个示例中的代码，即你在一个函数里面，而这个函数本身又嵌套在一个方法中。</span></p>
+</span><span class="ci-zh">那么编译器如何知道它是否在一个方法中呢？显而易见的答案是，查看当前Compiler的FunctionType。我们在其中添加了一个新的枚举值来特殊对待方法。但是，这并不能正确地处理前面那个示例中的代码，即你在一个函数里面，而这个函数本身又嵌套在一个方法中。</span><span class="ci-zh2">那么编译器怎么知道自己是不是在方法内部呢？显而易见的答案是看当前 Compiler 的 FunctionType——我们刚在那儿加了一个枚举分支来特殊对待方法。然而，这没法正确处理前面那个例子：你身处一个函数里，而这个函数本身又嵌套在某个方法内部。</span></p>
 <p><span class="ci-en">We could try to resolve &ldquo;this&rdquo; and then report an error if it wasn&rsquo;t found in
 any of the surrounding lexical scopes. That would work, but would require us to
 shuffle around a bunch of code, since right now the code for resolving a
 variable implicitly considers it a global access if no declaration is found.
-</span><span class="ci-zh">我们可以尝试解析<code>this</code>，如果在外围的词法作用域中没有找到它，就报告一个错误。这样做是可行的，但需要我们修改一堆代码，因为如果没有找到声明，解析变量的代码现在会隐式地将其视为全局变量访问。</span></p>
+</span><span class="ci-zh">我们可以尝试解析<code>this</code>，如果在外围的词法作用域中没有找到它，就报告一个错误。这样做是可行的，但需要我们修改一堆代码，因为如果没有找到声明，解析变量的代码现在会隐式地将其视为全局变量访问。</span><span class="ci-zh2">我们可以尝试解析“this”，如果在周围任何词法作用域里都找不到就报错。这行得通，但得挪动一大堆代码，因为现在解析变量的代码在找不到声明时，会隐式地把它当成全局访问。</span></p>
 <p><span class="ci-en">In the next chapter, we will need information about the nearest enclosing class.
 If we had that, we could use it here to determine if we are inside a method. So
 we may as well make our future selves&rsquo; lives a little easier and put that
 machinery in place now.
-</span><span class="ci-zh">在下一章中，我们将需要关于最近邻外层类的信息。如果我们有这些信息，就可以在这里使用它来确定我们是否在某个方法中。因此，我们不妨让未来的自己生活得轻松一些，现在就把这种机制搞定。</span></p>
+</span><span class="ci-zh">在下一章中，我们将需要关于最近邻外层类的信息。如果我们有这些信息，就可以在这里使用它来确定我们是否在某个方法中。因此，我们不妨让未来的自己生活得轻松一些，现在就把这种机制搞定。</span><span class="ci-zh2">下一章里，我们会需要关于最近的外层类的信息。有了它，我们就可以在这里判断自己是否在方法内部。所以不如现在就顺手把这套机制搭好，给未来的自己省点事。</span></p>
 <div class="codehilite"><pre class="insert-before">Compiler* current = NULL;
 </pre><div class="source-file"><em>compiler.c</em><br>
 add after variable <em>current</em></div>
@@ -934,7 +934,7 @@ static Chunk* currentChunk() {
 
 <p><span class="ci-en">This module variable points to a struct representing the current, innermost
 class being compiled. The new type looks like this:
-</span><span class="ci-zh">这个模块变量指向一个表示当前正在编译的最内部类的结构体，新的类型看起来像这样：</span></p>
+</span><span class="ci-zh">这个模块变量指向一个表示当前正在编译的最内部类的结构体，新的类型看起来像这样：</span><span class="ci-zh2">这个模块变量指向一个结构体，它表示当前正在编译的最内层的类。这个新类型长这样：</span></p>
 <div class="codehilite"><pre class="insert-before">} Compiler;
 </pre><div class="source-file"><em>compiler.c</em><br>
 add after struct <em>Compiler</em></div>
@@ -954,11 +954,11 @@ if any. Nesting a class declaration inside a method in some other class is an
 uncommon thing to do, but Lox supports it. Just like the Compiler struct, this
 means ClassCompiler forms a linked list from the current innermost class being
 compiled out through all of the enclosing classes.
-</span><span class="ci-zh">现在，我们只存储一个指向外层类（如果存在的话）的ClassCompiler的指针。将类声明嵌套在其它类的某个方法中并不常见，但Lox支持这种做法。就像Compiler结构体一样，这意味着ClassCompiler形成了一个链表，从当前正在被编译的最内层类一直到所有的外层类。</span></p>
+</span><span class="ci-zh">现在，我们只存储一个指向外层类（如果存在的话）的ClassCompiler的指针。将类声明嵌套在其它类的某个方法中并不常见，但Lox支持这种做法。就像Compiler结构体一样，这意味着ClassCompiler形成了一个链表，从当前正在被编译的最内层类一直到所有的外层类。</span><span class="ci-zh2">目前我们只存一个指向外层类（如果有的话）的 ClassCompiler 的指针。把类声明嵌套在另一个类的方法里是很少见的做法，但 Lox 支持它。和 Compiler 结构体一样，这意味着 ClassCompiler 形成了一条链表，从当前正在编译的最内层类一路指向所有外层类。</span></p>
 <p><span class="ci-en">If we aren&rsquo;t inside any class declaration at all, the module variable
 <code>currentClass</code> is <code>NULL</code>. When the compiler begins compiling a class, it pushes
 a new ClassCompiler onto that implicit linked stack.
-</span><span class="ci-zh">如果我们根本不在任何类的声明中，则模块变量<code>currentClass</code>是<code>NULL</code>。当编译器开始编译某个类时，它会将一个新的ClassCompiler推入这个隐式的链栈中。</span></p>
+</span><span class="ci-zh">如果我们根本不在任何类的声明中，则模块变量<code>currentClass</code>是<code>NULL</code>。当编译器开始编译某个类时，它会将一个新的ClassCompiler推入这个隐式的链栈中。</span><span class="ci-zh2">如果我们根本不在任何类声明内部，模块变量 <code>currentClass</code> 就是 <code>NULL</code>。编译器开始编译一个类时，会往那个隐式的链式栈上压入一个新的 ClassCompiler。</span></p>
 <div class="codehilite"><pre class="insert-before">  defineVariable(nameConstant);
 
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -975,7 +975,7 @@ in <em>classDeclaration</em>()</div>
 capability we get by writing our compiler using recursive descent. At the end of
 the class body, we pop that compiler off the stack and restore the enclosing
 one.
-</span><span class="ci-zh">ClassCompiler结构体的内存正好位于C栈中，这是通过使用递归下降来编写编译器而获得的便利。在类主体的最后，我们将该编译器从栈中弹出，并恢复外层的编译器。</span></p>
+</span><span class="ci-zh">ClassCompiler结构体的内存正好位于C栈中，这是通过使用递归下降来编写编译器而获得的便利。在类主体的最后，我们将该编译器从栈中弹出，并恢复外层的编译器。</span><span class="ci-zh2">ClassCompiler 结构体的内存就直接放在 C 栈上——这是我们用递归下降来写编译器所带来的一项便利。类体结束时，我们把这个编译器弹出栈，恢复外层的那个。</span></p>
 <div class="codehilite"><pre class="insert-before">  emitByte(OP_POP);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>classDeclaration</em>()</div>
@@ -989,7 +989,7 @@ in <em>classDeclaration</em>()</div>
 <p><span class="ci-en">When an outermost class body ends, <code>enclosing</code> will be <code>NULL</code>, so this resets
 <code>currentClass</code> to <code>NULL</code>. Thus, to see if we are inside a class<span class="em">&mdash;</span>and therefore
 inside a method<span class="em">&mdash;</span>we simply check that module variable.
-</span><span class="ci-zh">当最外层的类主体结束时，<code>enclosing</code>将是<code>NULL</code>，因此这里会将<code>currentClass</code>重置为<code>NULL</code>。因此，要想知道我们是否在一个类内部<span class="em">&mdash;</span>也就是是否在一个方法中<span class="em">&mdash;</span>我们只需要检查模块变量。</span></p>
+</span><span class="ci-zh">当最外层的类主体结束时，<code>enclosing</code>将是<code>NULL</code>，因此这里会将<code>currentClass</code>重置为<code>NULL</code>。因此，要想知道我们是否在一个类内部<span class="em">&mdash;</span>也就是是否在一个方法中<span class="em">&mdash;</span>我们只需要检查模块变量。</span><span class="ci-zh2">当最外层的类体结束时，<code>enclosing</code> 会是 <code>NULL</code>，于是这里把 <code>currentClass</code> 重置为 <code>NULL</code>。因此，要判断我们是否在类内部（也就是是否在方法内部），只要检查这个模块变量就行了。</span></p>
 <div class="codehilite"><pre class="insert-before">static void this_(bool canAssign) {
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>this_</em>()</div>
@@ -1005,7 +1005,7 @@ in <em>this_</em>()</div>
 <p><span class="ci-en">With that, <code>this</code> outside of a class is correctly forbidden. Now our methods
 really feel like <em>methods</em> in the object-oriented sense. Accessing the receiver
 lets them affect the instance you called the method on. We&rsquo;re getting there!
-</span><span class="ci-zh">有个这个，类之外的<code>this</code>就被正确地禁止了。现在我们的方法就像是面向对象意义上的<em>方法</em>。对接收器的访问使得它们可以影响调用方法的实例。我们正在走向成功！</span></p>
+</span><span class="ci-zh">有个这个，类之外的<code>this</code>就被正确地禁止了。现在我们的方法就像是面向对象意义上的<em>方法</em>。对接收器的访问使得它们可以影响调用方法的实例。我们正在走向成功！</span><span class="ci-zh2">有了这个，类之外的 <code>this</code> 就被正确地禁止了。现在我们的方法真的有了面向对象意义上的<em>方法</em>的样子。访问接收者让它们能影响你调用方法的那个实例。我们快到了！</span></p>
 <h2><a href="#实例初始化器" id="实例初始化器"><small>28&#8202;.&#8202;4</small>实例初始化器</a></h2>
 <p><span class="ci-en">The reason object-oriented languages tie state and behavior together<span class="em">&mdash;</span>one of
 the core tenets of the paradigm<span class="em">&mdash;</span>is to ensure that objects are always in a
@@ -1013,29 +1013,29 @@ valid, meaningful state. When the only way to touch an object&rsquo;s state is <
 name="through">through</span> its methods, the methods can make sure nothing
 goes awry. But that presumes the object is <em>already</em> in a proper state. What
 about when it&rsquo;s first created?
-</span><span class="ci-zh">面向对象语言之所以将状态和行为结合在一起（范式的核心原则之一），是为了确保对象总是处于有效的、有意义的状态。当接触对象状态的唯一形式是通过它的方法时，这些方法可以确保不会出错。但前提是对象<em>已经</em>处于正常状态。那么，当对象第一次被创建时呢？</span></p>
+</span><span class="ci-zh">面向对象语言之所以将状态和行为结合在一起（范式的核心原则之一），是为了确保对象总是处于有效的、有意义的状态。当接触对象状态的唯一形式是通过它的方法时，这些方法可以确保不会出错。但前提是对象<em>已经</em>处于正常状态。那么，当对象第一次被创建时呢？</span><span class="ci-zh2">面向对象语言把状态和行为绑在一起——这是该范式的核心信条之一——是为了保证对象始终处于合法、有意义的状态。当触碰对象状态的唯一途径是它的方法时，方法就能确保不会出岔子。但这是以对象<em>已经</em>处于恰当状态为前提的。那它刚被创建的时候呢？</span></p>
 <aside name="through">
 <p><span class="ci-en">Of course, Lox does let outside code directly access and modify an instance&rsquo;s
 fields without going through its methods. This is unlike Ruby and Smalltalk,
 which completely encapsulate state inside objects. Our toy scripting language,
 alas, isn&rsquo;t so principled.
-</span><span class="ci-zh">当然，Lox确实允许外部代码之间访问和修改一个实例的字段，而不需要通过实例的方法。这与Ruby和Smalltalk不同，后者将状态完全封装在对象中。我们的玩具式脚本语言，唉，不那么有原则。</span></p>
+</span><span class="ci-zh">当然，Lox确实允许外部代码之间访问和修改一个实例的字段，而不需要通过实例的方法。这与Ruby和Smalltalk不同，后者将状态完全封装在对象中。我们的玩具式脚本语言，唉，不那么有原则。</span><span class="ci-zh2">当然，Lox 确实允许外部代码不经过方法就直接访问和修改实例的字段。这和 Ruby、Smalltalk 不同，它们把状态完全封装在对象内部。唉，我们这门玩具脚本语言没那么有原则。</span></p>
 </aside>
 <p><span class="ci-en">Object-oriented languages ensure that brand new objects are properly set up
 through constructors, which both produce a new instance and initialize its
 state. In Lox, the runtime allocates new raw instances, and a class may declare
 an initializer to set up any fields. Initializers work mostly like normal
 methods, with a few tweaks:
-</span><span class="ci-zh">面向对象的语言通过构造函数确保新对象是被正确设置的，构造函数会生成一个新实例并初始化其状态。在Lox中，运行时会分配新的原始实例，而类可以声明一个初始化器来设置任何字段。初始化器的工作原理和普通方法差不多，只是做了一些调整：</span></p>
+</span><span class="ci-zh">面向对象的语言通过构造函数确保新对象是被正确设置的，构造函数会生成一个新实例并初始化其状态。在Lox中，运行时会分配新的原始实例，而类可以声明一个初始化器来设置任何字段。初始化器的工作原理和普通方法差不多，只是做了一些调整：</span><span class="ci-zh2">面向对象语言通过构造函数来保证全新的对象被妥善地设置好：构造函数既产生一个新实例，又初始化它的状态。在 Lox 里，运行时负责分配新的原始实例，而类可以声明一个初始化器来设置各个字段。初始化器的行为大体上像普通方法，但有几处调整：</span></p>
 <ol>
-<li>The runtime automatically invokes the initializer method whenever an
-instance of a class is created.</li>
-<li>The caller that constructs an instance always gets the instance <span
+<li><span class="ci-en2">The runtime automatically invokes the initializer method whenever an
+instance of a class is created.</span><span class="ci-zh2">每当创建类的一个实例时，运行时会自动调用初始化器方法。</span></li>
+<li><span class="ci-en2">The caller that constructs an instance always gets the instance <span
 name="return">back</span> after the initializer finishes, regardless of what
 the initializer function itself returns. The initializer method doesn&rsquo;t need
-to explicitly return <code>this</code>.</li>
-<li>In fact, an initializer is <em>prohibited</em> from returning any value at all
-since the value would never be seen anyway.</li>
+to explicitly return <code>this</code>.</span><span class="ci-zh2">构造实例的调用者在初始化器结束后总能拿回那个实例，不管初始化器函数自己返回的是什么。初始化器方法不需要显式地返回 <code>this</code>。</span></li>
+<li><span class="ci-en2">In fact, an initializer is <em>prohibited</em> from returning any value at all
+since the value would never be seen anyway.</span><span class="ci-zh2">事实上，初始化器<em>禁止</em>返回任何值，因为那个值反正永远不会被看到。</span></li>
 </ol>
 <ol>
 <li>每当一个类的实例被创建时，运行时会自动调用初始化器方法。</li>
@@ -1044,7 +1044,7 @@ since the value would never be seen anyway.</li>
 </ol>
 <aside name="return">
 <p><span class="ci-en">It&rsquo;s as if the initializer is implicitly wrapped in a bundle of code like this:
-</span><span class="ci-zh">就好像初始化器被隐式地包装在这样的一段代码中：</span></p>
+</span><span class="ci-zh">就好像初始化器被隐式地包装在这样的一段代码中：</span><span class="ci-zh2">这就好像初始化器被隐式地包进了这样一捆代码里：</span></p>
 <div class="codehilite"><pre><span class="k">fun</span> <span class="i">create</span>(<span class="i">klass</span>) {
   <span class="k">var</span> <span class="i">obj</span> = <span class="i">newInstance</span>(<span class="i">klass</span>);
   <span class="i">obj</span>.<span class="i">init</span>();
@@ -1052,14 +1052,14 @@ since the value would never be seen anyway.</li>
 }
 </pre></div>
 <p><span class="ci-en">Note how the value returned by <code>init()</code> is discarded.
-</span><span class="ci-zh">注意<code>init()</code>返回的值是如何被丢弃的。</span></p>
+</span><span class="ci-zh">注意<code>init()</code>返回的值是如何被丢弃的。</span><span class="ci-zh2">注意 <code>init()</code> 返回的值是怎么被丢弃的。</span></p>
 </aside>
 <p><span class="ci-en">Now that we support methods, to add initializers, we merely need to implement
 those three special rules. We&rsquo;ll go in order.
-</span><span class="ci-zh">既然我们支持方法，为了添加初始化式，我们只需要实现这三条特殊规则。我们按顺序进行。</span></p>
+</span><span class="ci-zh">既然我们支持方法，为了添加初始化式，我们只需要实现这三条特殊规则。我们按顺序进行。</span><span class="ci-zh2">既然已经支持了方法，要加上初始化器，我们只需要实现这三条特殊规则。我们按顺序来。</span></p>
 <h3><a href="#调用初始化器" id="调用初始化器"><small>28&#8202;.&#8202;4&#8202;.&#8202;1</small>调用初始化器</a></h3>
 <p><span class="ci-en">First, automatically calling <code>init()</code> on new instances:
-</span><span class="ci-zh">首先，在新实例上自动调用<code>init()</code>：</span></p>
+</span><span class="ci-zh">首先，在新实例上自动调用<code>init()</code>：</span><span class="ci-zh2">第一，在新实例上自动调用 <code>init()</code>：</span></p>
 <div class="codehilite"><pre class="insert-before">        vm.stackTop[-argCount - 1] = OBJ_VAL(newInstance(klass));
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>callValue</em>()</div>
@@ -1075,7 +1075,7 @@ in <em>callValue</em>()</div>
 <p><span class="ci-en">After the runtime allocates the new instance, we look for an <code>init()</code> method on
 the class. If we find one, we initiate a call to it. This pushes a new CallFrame
 for the initializer&rsquo;s closure. Say we run this program:
-</span><span class="ci-zh">在运行时分配了新实例后，我们在类中寻找<code>init()</code>方法。如果找到了，就对其发起调用。这就为初始化器的闭包压入了一个新的CallFrame。假设我们运行这个程序：</span></p>
+</span><span class="ci-zh">在运行时分配了新实例后，我们在类中寻找<code>init()</code>方法。如果找到了，就对其发起调用。这就为初始化器的闭包压入了一个新的CallFrame。假设我们运行这个程序：</span><span class="ci-zh2">运行时分配好新实例之后，我们在类上找 <code>init()</code> 方法。如果找到了，就发起对它的调用。这会为初始化器的闭包压入一个新的调用帧。假设我们运行这个程序：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Brunch</span> {
   <span class="i">init</span>(<span class="i">food</span>, <span class="i">drink</span>) {}
 }
@@ -1083,16 +1083,16 @@ for the initializer&rsquo;s closure. Say we run this program:
 <span class="t">Brunch</span>(<span class="s">&quot;eggs&quot;</span>, <span class="s">&quot;coffee&quot;</span>);
 </pre></div>
 <p><span class="ci-en">When the VM executes the call to <code>Brunch()</code>, it goes like this:
-</span><span class="ci-zh">当VM执行对<code>Brunch()</code>的调用时，情况是这样的：</span></p><img src="image/methods-and-initializers/init-call-frame.png" alt="The aligned stack windows for the Brunch() call and the corresponding init() method it forwards to." />
+</span><span class="ci-zh">当VM执行对<code>Brunch()</code>的调用时，情况是这样的：</span><span class="ci-zh2">当 VM 执行对 <code>Brunch()</code> 的调用时，过程是这样的：</span></p><img src="image/methods-and-initializers/init-call-frame.png" alt="The aligned stack windows for the Brunch() call and the corresponding init() method it forwards to." />
 <p><span class="ci-en">Any arguments passed to the class when we called it are still sitting on the
 stack above the instance. The new CallFrame for the <code>init()</code> method shares that
 stack window, so those arguments implicitly get forwarded to the initializer.
-</span><span class="ci-zh">我们在调用该类时传入的所有参数都仍然在实例上方的栈中。<code>init()</code>方法的新CallFrame共享了这个栈窗口，因此这些参数会隐式地转发给初始化器。</span></p>
+</span><span class="ci-zh">我们在调用该类时传入的所有参数都仍然在实例上方的栈中。<code>init()</code>方法的新CallFrame共享了这个栈窗口，因此这些参数会隐式地转发给初始化器。</span><span class="ci-zh2">我们调用类时传给它的那些实参，仍然留在栈上、实例的上面。<code>init()</code> 方法的新调用帧共享同一个栈窗口，所以这些实参就隐式地转交给了初始化器。</span></p>
 <p><span class="ci-en">Lox doesn&rsquo;t require a class to define an initializer. If omitted, the runtime
 simply returns the new uninitialized instance. However, if there is no <code>init()</code>
 method, then it doesn&rsquo;t make any sense to pass arguments to the class when
 creating the instance. We make that an error.
-</span><span class="ci-zh">Lox并不要求类定义初始化器。如果省略，运行时只是简单地返回新的未初始化的实例。然而，如果没有<code>init()</code>方法，那么在创建实例时向类传递参数就没有意义了。我们将其当作一个错误。</span></p>
+</span><span class="ci-zh">Lox并不要求类定义初始化器。如果省略，运行时只是简单地返回新的未初始化的实例。然而，如果没有<code>init()</code>方法，那么在创建实例时向类传递参数就没有意义了。我们将其当作一个错误。</span><span class="ci-zh2">Lox 并不要求类定义初始化器。如果没有，运行时直接返回那个新的未初始化实例。不过，如果不存在 <code>init()</code> 方法，那么创建实例时给类传实参就毫无意义。我们把这种情况定为错误。</span></p>
 <div class="codehilite"><pre class="insert-before">          return call(AS_CLOSURE(initializer), argCount);
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>callValue</em>()</div>
@@ -1107,13 +1107,13 @@ in <em>callValue</em>()</div>
 <p><span class="ci-en">When the class <em>does</em> provide an initializer, we also need to ensure that the
 number of arguments passed matches the initializer&rsquo;s arity. Fortunately, the
 <code>call()</code> helper does that for us already.
-</span><span class="ci-zh">当类<em>确实</em>提供了初始化器时，我们还需要确保传入参数的数量与初始化器的元数匹配。幸运的是，<code>call()</code>辅助函数已经为我们做到了这一点。</span></p>
+</span><span class="ci-zh">当类<em>确实</em>提供了初始化器时，我们还需要确保传入参数的数量与初始化器的元数匹配。幸运的是，<code>call()</code>辅助函数已经为我们做到了这一点。</span><span class="ci-zh2">当类<em>确实</em>提供了初始化器时，我们还得确保传入的实参个数与初始化器的元数相符。好在 <code>call()</code> 辅助函数已经替我们做了这件事。</span></p>
 <p><span class="ci-en">To call the initializer, the runtime looks up the <code>init()</code> method by name. We
 want that to be fast since it happens every time an instance is constructed.
 That means it would be good to take advantage of the string interning we&rsquo;ve
 already implemented. To do that, the VM creates an ObjString for &ldquo;init&rdquo; and
 reuses it. The string lives right in the VM struct.
-</span><span class="ci-zh">为了调用初始化器，运行时会按名称查找<code>init()</code>方法。我们希望这个过程是快速的，因为这在每次构造实例时都会发生。这意味着我们可以很好地利用已经实现的字符串驻留。为此，VM为“init”创建了一个ObjString并重用它。这个字符串就位于VM结构体中。</span></p>
+</span><span class="ci-zh">为了调用初始化器，运行时会按名称查找<code>init()</code>方法。我们希望这个过程是快速的，因为这在每次构造实例时都会发生。这意味着我们可以很好地利用已经实现的字符串驻留。为此，VM为“init”创建了一个ObjString并重用它。这个字符串就位于VM结构体中。</span><span class="ci-zh2">为了调用初始化器，运行时要按名字查找 <code>init()</code> 方法。每次构造实例都会发生这件事，所以我们希望它足够快。这就意味着最好利用一下我们已经实现的字符串驻留。为此，VM 为“init”创建一个 ObjString 并一直复用它。这个字符串就住在 VM 结构体里。</span></p>
 <div class="codehilite"><pre class="insert-before">  Table strings;
 </pre><div class="source-file"><em>vm.h</em><br>
 in struct <em>VM</em></div>
@@ -1123,7 +1123,7 @@ in struct <em>VM</em></div>
 <div class="source-file-narrow"><em>vm.h</em>, in struct <em>VM</em></div>
 
 <p><span class="ci-en">We create and intern the string when the VM boots up.
-</span><span class="ci-zh">当虚拟机启动时，我们创建并驻留该字符串。</span></p>
+</span><span class="ci-zh">当虚拟机启动时，我们创建并驻留该字符串。</span><span class="ci-zh2">我们在 VM 启动时创建并驻留这个字符串。</span></p>
 <div class="codehilite"><pre class="insert-before">  initTable(&amp;vm.strings);
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>initVM</em>()</div>
@@ -1137,7 +1137,7 @@ in <em>initVM</em>()</div>
 <div class="source-file-narrow"><em>vm.c</em>, in <em>initVM</em>()</div>
 
 <p><span class="ci-en">We want it to stick around, so the GC considers it a root.
-</span><span class="ci-zh">我们希望它一直存在，因此GC将其视为根。</span></p>
+</span><span class="ci-zh">我们希望它一直存在，因此GC将其视为根。</span><span class="ci-zh2">我们希望它一直存在，所以 GC 把它当作一个根。</span></p>
 <div class="codehilite"><pre class="insert-before">  markCompilerRoots();
 </pre><div class="source-file"><em>memory.c</em><br>
 in <em>markRoots</em>()</div>
@@ -1151,7 +1151,7 @@ garbage collector now reads <code>vm.initString</code>. That field is initialize
 result of calling <code>copyString()</code>. But copying a string allocates memory, which
 can trigger a GC. If the collector ran at just the wrong time, it would read
 <code>vm.initString</code> before it had been initialized. So, first we zero the field out.
-</span><span class="ci-zh">仔细观察。看到什么潜藏的bug了吗？没有吗？这是一个微妙的问题。垃圾回收器现在读取<code>vm.initString</code>。这个字段是由调用<code>copyString()</code>的结果来初始化的。但复制字符串会分配内存，这可能会触发GC。如果回收器在错误的时间运行时，它就会在<code>vm.initString</code>初始化之前读取它。所以，我们首先将这个字段清零。</span></p>
+</span><span class="ci-zh">仔细观察。看到什么潜藏的bug了吗？没有吗？这是一个微妙的问题。垃圾回收器现在读取<code>vm.initString</code>。这个字段是由调用<code>copyString()</code>的结果来初始化的。但复制字符串会分配内存，这可能会触发GC。如果回收器在错误的时间运行时，它就会在<code>vm.initString</code>初始化之前读取它。所以，我们首先将这个字段清零。</span><span class="ci-zh2">仔细看。发现有什么 bug 正在等着我们吗？没有？这是一个不易察觉的坑。垃圾回收器现在会读取 <code>vm.initString</code>，而这个字段是用 <code>copyString()</code> 的返回值初始化的。但复制字符串会分配内存，而分配内存可能触发一次 GC。如果回收器恰好在最不该跑的时候跑了，它就会在 <code>vm.initString</code> 还没初始化之前去读它。所以，我们先把这个字段清零。</span></p>
 <div class="codehilite"><pre class="insert-before">  initTable(&amp;vm.strings);
 
 </pre><div class="source-file"><em>vm.c</em><br>
@@ -1163,7 +1163,7 @@ in <em>initVM</em>()</div>
 <div class="source-file-narrow"><em>vm.c</em>, in <em>initVM</em>()</div>
 
 <p><span class="ci-en">We clear the pointer when the VM shuts down since the next line will free it.
-</span><span class="ci-zh">我们在VM关闭时清除指针，因为下一行会释放它。</span></p>
+</span><span class="ci-zh">我们在VM关闭时清除指针，因为下一行会释放它。</span><span class="ci-zh2">VM 关闭时我们把这个指针清空，因为下一行就会释放它。</span></p>
 <div class="codehilite"><pre class="insert-before">  freeTable(&amp;vm.strings);
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>freeVM</em>()</div>
@@ -1173,27 +1173,27 @@ in <em>freeVM</em>()</div>
 <div class="source-file-narrow"><em>vm.c</em>, in <em>freeVM</em>()</div>
 
 <p><span class="ci-en">OK, that lets us call initializers.
-</span><span class="ci-zh">好，这样我们就可以调用初始化器了。</span></p>
+</span><span class="ci-zh">好，这样我们就可以调用初始化器了。</span><span class="ci-zh2">好，这样我们就能调用初始化器了。</span></p>
 <h3><a href="#返回值的初始化器" id="返回值的初始化器"><small>28&#8202;.&#8202;4&#8202;.&#8202;2</small>返回值的初始化器</a></h3>
 <p><span class="ci-en">The next step is ensuring that constructing an instance of a class with an
 initializer always returns the new instance, and not <code>nil</code> or whatever the body
 of the initializer returns. Right now, if a class defines an initializer, then
 when an instance is constructed, the VM pushes a call to that initializer onto
 the CallFrame stack. Then it just keeps on trucking.
-</span><span class="ci-zh">下一步是确保用初始化器构造类实例时，总是返回新的实例，而不是<code>nil</code>或初始化式返回的任何内容。现在，如果某个类定义了一个初始化器，那么当构建一个实例时，虚拟机会把对该初始化器的调用压入CallFrame栈。然后，它就可以自动被执行了。</span></p>
+</span><span class="ci-zh">下一步是确保用初始化器构造类实例时，总是返回新的实例，而不是<code>nil</code>或初始化式返回的任何内容。现在，如果某个类定义了一个初始化器，那么当构建一个实例时，虚拟机会把对该初始化器的调用压入CallFrame栈。然后，它就可以自动被执行了。</span><span class="ci-zh2">下一步是确保：构造一个带有初始化器的类的实例时，返回的总是那个新实例，而不是 <code>nil</code> 或初始化器体返回的别的什么。目前，如果一个类定义了初始化器，那么构造实例时，VM 会把对该初始化器的调用压上调用帧栈，然后就只管接着往下跑。</span></p>
 <p><span class="ci-en">The user&rsquo;s invocation on the class to create the instance will complete whenever
 that initializer method returns, and will leave on the stack whatever value the
 initializer puts there. That means that unless the user takes care to put
 <code>return this;</code> at the end of the initializer, no instance will come out. Not
 very helpful.
-</span><span class="ci-zh">只要初始化器方法返回，用户对类的创建实例的调用就会结束，并把初始化器方法放入栈中的值遗留在那里。这意味着，除非用户特意在初始化器的末尾写上<code>return this;</code>，否则不会出现任何实例。不太有用。</span></p>
+</span><span class="ci-zh">只要初始化器方法返回，用户对类的创建实例的调用就会结束，并把初始化器方法放入栈中的值遗留在那里。这意味着，除非用户特意在初始化器的末尾写上<code>return this;</code>，否则不会出现任何实例。不太有用。</span><span class="ci-zh2">用户为了创建实例而对类发起的那次调用，会在初始化器方法返回时完成，并在栈上留下初始化器放上去的任何值。这就意味着，除非用户记得在初始化器末尾写上 <code>return this;</code>，否则是拿不到实例的。这可帮不上什么忙。</span></p>
 <p><span class="ci-en">To fix this, whenever the front end compiles an initializer method, it will emit
 different bytecode at the end of the body to return <code>this</code> from the method
 instead of the usual implicit <code>nil</code> most functions return. In order to do
 <em>that</em>, the compiler needs to actually know when it is compiling an initializer.
 We detect that by checking to see if the name of the method we&rsquo;re compiling is
 &ldquo;init&rdquo;.
-</span><span class="ci-zh">为了解决这个问题，每当前端编译初始化器方法时，都会在主体末尾生成一个特殊的字节码，以便从方法中返回<code>this</code>，而不是大多数函数通常会隐式返回的<code>nil</code>。为了做到这一点，编译器需要真正知道它在何时编译一个初始化器。我们通过检查正在编译的方法名称是否为“init”进行确认。</span></p>
+</span><span class="ci-zh">为了解决这个问题，每当前端编译初始化器方法时，都会在主体末尾生成一个特殊的字节码，以便从方法中返回<code>this</code>，而不是大多数函数通常会隐式返回的<code>nil</code>。为了做到这一点，编译器需要真正知道它在何时编译一个初始化器。我们通过检查正在编译的方法名称是否为“init”进行确认。</span><span class="ci-zh2">为了解决这个问题，前端在编译初始化器方法时，会在方法体末尾生成一段不同的字节码，让方法返回 <code>this</code>，而不是大多数函数通常返回的那个隐式的 <code>nil</code>。而要<em>这么</em>做，编译器必须真的知道自己什么时候在编译初始化器。我们通过检查正在编译的方法的名字是不是“init”来判断。</span></p>
 <div class="codehilite"><pre class="insert-before">  FunctionType type = TYPE_METHOD;
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>method</em>()</div>
@@ -1207,7 +1207,7 @@ in <em>method</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>method</em>()</div>
 
 <p><span class="ci-en">We define a new function type to distinguish initializers from other methods.
-</span><span class="ci-zh">我们定义一个新的函数类型来区分初始化器和其它方法。</span></p>
+</span><span class="ci-zh">我们定义一个新的函数类型来区分初始化器和其它方法。</span><span class="ci-zh2">我们定义一个新的函数类型，把初始化器和其它方法区分开来。</span></p>
 <div class="codehilite"><pre class="insert-before">  TYPE_FUNCTION,
 </pre><div class="source-file"><em>compiler.c</em><br>
 in enum <em>FunctionType</em></div>
@@ -1218,7 +1218,7 @@ in enum <em>FunctionType</em></div>
 
 <p><span class="ci-en">Whenever the compiler emits the implicit return at the end of a body, we check
 the type to decide whether to insert the initializer-specific behavior.
-</span><span class="ci-zh">每当编译器准备在主体末尾发出隐式返回指令时，我们会检查其类型以决定是否插入初始化器的特定行为。</span></p>
+</span><span class="ci-zh">每当编译器准备在主体末尾发出隐式返回指令时，我们会检查其类型以决定是否插入初始化器的特定行为。</span><span class="ci-zh2">每当编译器在方法体末尾生成隐式返回时，我们就检查这个类型，以决定是否插入初始化器特有的行为。</span></p>
 <div class="codehilite"><pre class="insert-before">static void emitReturn() {
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>emitReturn</em>()<br>
@@ -1238,12 +1238,12 @@ we load slot zero, which contains the instance. This <code>emitReturn()</code> f
 also called when compiling a <code>return</code> statement without a value, so this also
 correctly handles cases where the user does an early return inside the
 initializer.
-</span><span class="ci-zh">在初始化器中，我们不再在返回前将<code>nil</code>压入栈中，而是加载包含实例的槽0。在编译不带值的<code>return</code>语句时，这个<code>emitReturn()</code>函数也会被调用，因此它也能正确处理用户在初始化器中提前返回的情况。</span></p>
+</span><span class="ci-zh">在初始化器中，我们不再在返回前将<code>nil</code>压入栈中，而是加载包含实例的槽0。在编译不带值的<code>return</code>语句时，这个<code>emitReturn()</code>函数也会被调用，因此它也能正确处理用户在初始化器中提前返回的情况。</span><span class="ci-zh2">在初始化器里，返回之前我们不再往栈上压 <code>nil</code>，而是加载槽位零，那里存着实例。编译不带值的 <code>return</code> 语句时也会调用这个 <code>emitReturn()</code> 函数，所以用户在初始化器里提前返回的情况也能被正确处理。</span></p>
 <h3><a href="#初始化器中的错误返回" id="初始化器中的错误返回"><small>28&#8202;.&#8202;4&#8202;.&#8202;3</small>初始化器中的错误返回</a></h3>
 <p><span class="ci-en">The last step, the last item in our list of special features of initializers, is
 making it an error to try to return anything <em>else</em> from an initializer. Now
 that the compiler tracks the method type, this is straightforward.
-</span><span class="ci-zh">最后一步，也就是我们的初始化器特性列表中的最后一条，是让试图从初始化器中返回任何<em>其它</em>值的行为成为错误。既然编译器跟踪了方法类型，这就很简单了。</span></p>
+</span><span class="ci-zh">最后一步，也就是我们的初始化器特性列表中的最后一条，是让试图从初始化器中返回任何<em>其它</em>值的行为成为错误。既然编译器跟踪了方法类型，这就很简单了。</span><span class="ci-zh2">最后一步，也就是初始化器特殊特性清单上的最后一项，是把“从初始化器返回任何<em>别的</em>东西”定为错误。既然编译器已经记录了方法类型，这就很简单了。</span></p>
 <div class="codehilite"><pre class="insert-before">  if (match(TOKEN_SEMICOLON)) {
     emitReturn();
   } else {
@@ -1260,10 +1260,10 @@ in <em>returnStatement</em>()</div>
 <p><span class="ci-en">We report an error if a <code>return</code> statement in an initializer has a value. We
 still go ahead and compile the value afterwards so that the compiler doesn&rsquo;t get
 confused by the trailing expression and report a bunch of cascaded errors.
-</span><span class="ci-zh">如果初始化式中的<code>return</code>语句中有值，则报告一个错误。我们仍然会在后面编译这个值，这样编译器就不会因为被后面的表达式迷惑而报告一堆级联错误。</span></p>
+</span><span class="ci-zh">如果初始化式中的<code>return</code>语句中有值，则报告一个错误。我们仍然会在后面编译这个值，这样编译器就不会因为被后面的表达式迷惑而报告一堆级联错误。</span><span class="ci-zh2">如果初始化器里的 <code>return</code> 语句带有值，我们就报告一个错误。不过之后我们仍然会把这个值编译完，这样编译器就不会被后面那个表达式弄糊涂，从而报出一连串级联错误。</span></p>
 <p><span class="ci-en">Aside from inheritance, which we&rsquo;ll get to <a href="superclasses.html">soon</a>, we now have a
 fairly full-featured class system working in clox.
-</span><span class="ci-zh">除了继承（我们很快会讲到），我们在clox中有了一个功能相当齐全的类系统。</span></p>
+</span><span class="ci-zh">除了继承（我们很快会讲到），我们在clox中有了一个功能相当齐全的类系统。</span><span class="ci-zh2">除了继承（这个我们<a href="superclasses.html">很快</a>就会讲到）之外，现在 clox 里已经有了一个功能相当完备的类系统。</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">CoffeeMaker</span> {
   <span class="i">init</span>(<span class="i">coffee</span>) {
     <span class="k">this</span>.<span class="i">coffee</span> = <span class="i">coffee</span>;
@@ -1282,60 +1282,60 @@ fairly full-featured class system working in clox.
 </pre></div>
 <p><span class="ci-en">Pretty fancy for a C program that would fit on an old <span
 name="floppy">floppy</span> disk.
-</span><span class="ci-zh">对于一个可以放在旧软盘上的C程序来说，这真是太神奇了。</span></p>
+</span><span class="ci-zh">对于一个可以放在旧软盘上的C程序来说，这真是太神奇了。</span><span class="ci-zh2">对于一个能塞进老式软盘的 C 程序来说，这已经相当花哨了。</span></p>
 <aside name="floppy">
 <p><span class="ci-en">I acknowledge that &ldquo;floppy disk&rdquo; may no longer be a useful size reference for
 current generations of programmers. Maybe I should have said &ldquo;a few tweets&rdquo; or
 something.
-</span><span class="ci-zh">我承认，“软盘”对于当前一代程序员来说，可能不再是一个有用的大小参考。也许我应该说“几条推特”之类的。</span></p>
+</span><span class="ci-zh">我承认，“软盘”对于当前一代程序员来说，可能不再是一个有用的大小参考。也许我应该说“几条推特”之类的。</span><span class="ci-zh2">我承认，“软盘”对新一代程序员来说可能已经不是一个有用的尺寸参照了。也许我该说“几条推文”之类的。</span></p>
 </aside>
 <h2><a href="#优化调用" id="优化调用"><small>28&#8202;.&#8202;5</small>优化调用</a></h2>
 <p><span class="ci-en">Our VM correctly implements the language&rsquo;s semantics for method calls and
 initializers. We could stop here. But the main reason we are building an entire
 second implementation of Lox from scratch is to execute faster than our old Java
 interpreter. Right now, method calls even in clox are slow.
-</span><span class="ci-zh">我们的虚拟机正确地实现了语言中方法调用和初始化器的语义。我们可以到此为止。但是，我们从头开始构建Lox的第二个完整实现的主要原因是，它的执行速度比我们的旧Java解释器要更快。现在，即使在clox中，方法调用也很慢。</span></p>
+</span><span class="ci-zh">我们的虚拟机正确地实现了语言中方法调用和初始化器的语义。我们可以到此为止。但是，我们从头开始构建Lox的第二个完整实现的主要原因是，它的执行速度比我们的旧Java解释器要更快。现在，即使在clox中，方法调用也很慢。</span><span class="ci-zh2">我们的 VM 已经正确实现了这门语言在方法调用和初始化器上的语义。到这里我们本可以停下。但我们从零开始实现第二个完整的 Lox，主要原因就是要让它比原来那个 Java 解释器跑得更快。而现在，哪怕是 clox 里的方法调用也还很慢。</span></p>
 <p><span class="ci-en">Lox&rsquo;s semantics define a method invocation as two operations<span class="em">&mdash;</span>accessing the
 method and then calling the result. Our VM must support those as separate
 operations because the user <em>can</em> separate them. You can access a method without
 calling it and then invoke the bound method later. Nothing we&rsquo;ve implemented so
 far is unnecessary.
-</span><span class="ci-zh">Lox的语义将方法调用定义为两个操作<span class="em">&mdash;</span>访问方法，然后调用结果。我们的虚拟机必须支持这些单独的操作，因为用户<em>可以</em>将它们区分对待。你可以在不调用方法的情况下访问它，接着稍后再调用已绑定的方法。我们目前还未实现的一切内容，都是不必要的。</span></p>
+</span><span class="ci-zh">Lox的语义将方法调用定义为两个操作<span class="em">&mdash;</span>访问方法，然后调用结果。我们的虚拟机必须支持这些单独的操作，因为用户<em>可以</em>将它们区分对待。你可以在不调用方法的情况下访问它，接着稍后再调用已绑定的方法。我们目前还未实现的一切内容，都是不必要的。</span><span class="ci-zh2">Lox 的语义把一次方法调用定义为两个操作——先访问方法，再调用得到的结果。我们的 VM 必须支持把它们作为两个独立操作，因为用户<em>可以</em>把它们拆开。你可以只访问方法而不调用，之后再调用那个绑定方法。到目前为止我们实现的东西没有一样是多余的。</span></p>
 <p><span class="ci-en">But <em>always</em> executing those as separate operations has a significant cost.
 Every single time a Lox program accesses and invokes a method, the runtime
 heap allocates a new ObjBoundMethod, initializes its fields, then pulls them
 right back out. Later, the GC has to spend time freeing all of those ephemeral
 bound methods.
-</span><span class="ci-zh">但是，<em>总是</em>将它们作为两个单独的操作来执行会产生很大的成本。每次Lox程序访问并调用一个方法时，运行时堆都会分配一个新的ObjBoundMethod，初始化其字段，然后再把这些字段拉出来。之后，GC必须花时间释放所有这些临时绑定的方法。</span></p>
+</span><span class="ci-zh">但是，<em>总是</em>将它们作为两个单独的操作来执行会产生很大的成本。每次Lox程序访问并调用一个方法时，运行时堆都会分配一个新的ObjBoundMethod，初始化其字段，然后再把这些字段拉出来。之后，GC必须花时间释放所有这些临时绑定的方法。</span><span class="ci-zh2">但<em>总是</em>把它们当作两个独立操作来执行，代价相当大。Lox 程序每访问并调用一次方法，运行时就要在堆上分配一个新的 ObjBoundMethod，初始化它的各个字段，然后又立刻把它们取出来。之后，GC 还得花时间把这些转瞬即逝的绑定方法全都释放掉。</span></p>
 <p><span class="ci-en">Most of the time, a Lox program accesses a method and then immediately calls it.
 The bound method is created by one bytecode instruction and then consumed by the
 very next one. In fact, it&rsquo;s so immediate that the compiler can even textually
 <em>see</em> that it&rsquo;s happening<span class="em">&mdash;</span>a dotted property access followed by an opening
 parenthesis is most likely a method call.
-</span><span class="ci-zh">大多数情况下，Lox程序会访问一个方法并立即调用它。已绑定方法是由一条字节码指令创建的，然后由下一条指令使用。事实上，它是如此直接，以至于编译器甚至可以从文本上看到它的发生<span class="em">&mdash;</span>一个带点的属性访问后面跟着一个左括号，很可能是一个方法调用。</span></p>
+</span><span class="ci-zh">大多数情况下，Lox程序会访问一个方法并立即调用它。已绑定方法是由一条字节码指令创建的，然后由下一条指令使用。事实上，它是如此直接，以至于编译器甚至可以从文本上看到它的发生<span class="em">&mdash;</span>一个带点的属性访问后面跟着一个左括号，很可能是一个方法调用。</span><span class="ci-zh2">大多数时候，Lox 程序访问一个方法之后紧接着就调用它。绑定方法由一条字节码指令创建，紧接着就被下一条指令消费掉。事实上这太紧凑了，编译器甚至从文本上就能<em>看</em>出这件事：一个点号属性访问后面跟着一个左括号，多半就是一次方法调用。</span></p>
 <p><span class="ci-en">Since we can recognize this pair of operations at compile time, we have the
 opportunity to emit a <span name="super">new, special</span> instruction that
 performs an optimized method call.
-</span><span class="ci-zh">因为我们可以在编译时识别这对操作，所以我们有机会发出一条新的特殊指令，执行优化过的方法调用。</span></p>
+</span><span class="ci-zh">因为我们可以在编译时识别这对操作，所以我们有机会发出一条新的特殊指令，执行优化过的方法调用。</span><span class="ci-zh2">既然我们能在编译期识别出这对操作，就有机会生成一条新的特殊指令，用来执行优化过的方法调用。</span></p>
 <p><span class="ci-en">We start in the function that compiles dotted property expressions.
-</span><span class="ci-zh">我们从编译点属性表达式的函数中开始。</span></p>
+</span><span class="ci-zh">我们从编译点属性表达式的函数中开始。</span><span class="ci-zh2">我们从编译点号属性表达式的那个函数入手。</span></p>
 <aside name="super" class="bottom">
 <p><span class="ci-en">If you spend enough time watching your bytecode VM run, you&rsquo;ll notice it often
 executes the same series of bytecode instructions one after the other. A classic
 optimization technique is to define a new single instruction called a
 <strong>superinstruction</strong> that fuses those into a single instruction with the same
 behavior as the entire sequence.
-</span><span class="ci-zh">如果你花足够的时间观察字节码虚拟机的运行，你会发现它经常一次次地执行同一系列的字节码指令。一个经典的优化技术是定义新的单条指令，称为<strong>超级指令</strong>，它将这些指令融合到具有与整个序列相同行为的单一指令。</span></p>
+</span><span class="ci-zh">如果你花足够的时间观察字节码虚拟机的运行，你会发现它经常一次次地执行同一系列的字节码指令。一个经典的优化技术是定义新的单条指令，称为<strong>超级指令</strong>，它将这些指令融合到具有与整个序列相同行为的单一指令。</span><span class="ci-zh2">如果你花足够多的时间盯着自己的字节码 VM 运行，就会发现它经常接连执行同一串字节码指令。一项经典的优化技术是定义一条新的指令，叫作<strong>超级指令</strong>，把那一串指令融合成一条，其行为与整串指令相同。</span></p>
 <p><span class="ci-en">One of the largest performance drains in a bytecode interpreter is the overhead
 of decoding and dispatching each instruction. Fusing several instructions into
 one eliminates some of that.
-</span><span class="ci-zh">在字节码解释器中，最大的性能消耗之一是每个指令的解码和调度的开销。将几个指令融合在一起可以消除其中的一些问题。</span></p>
+</span><span class="ci-zh">在字节码解释器中，最大的性能消耗之一是每个指令的解码和调度的开销。将几个指令融合在一起可以消除其中的一些问题。</span><span class="ci-zh2">字节码解释器里最大的性能消耗之一，就是解码和分派每条指令的开销。把若干条指令融合成一条，可以消除其中一部分。</span></p>
 <p><span class="ci-en">The challenge is determining <em>which</em> instruction sequences are common enough to
 benefit from this optimization. Every new superinstruction claims an opcode for
 its own use and there are only so many of those to go around. Add too many, and
 you&rsquo;ll need a larger encoding for opcodes, which then increases code size and
 makes decoding <em>all</em> instructions slower.
-</span><span class="ci-zh">难点在于确定<em>哪些</em>指令序列足够常见，并可以从这种优化中受益。每条新的超级指令都要求有一个操作码供自己使用，而这些操作码的数量是有限的。如果添加太多，你就需要对操作码进行更长的编码，这就增加了代码的大小，使得所有指令的解码速度变慢。</span></p>
+</span><span class="ci-zh">难点在于确定<em>哪些</em>指令序列足够常见，并可以从这种优化中受益。每条新的超级指令都要求有一个操作码供自己使用，而这些操作码的数量是有限的。如果添加太多，你就需要对操作码进行更长的编码，这就增加了代码的大小，使得所有指令的解码速度变慢。</span><span class="ci-zh2">难处在于确定<em>哪些</em>指令序列足够常见，值得做这种优化。每条新的超级指令都要占掉一个操作码，而操作码就那么多。加得太多，你就得用更大的编码来表示操作码，这会增大代码体积，并让<em>所有</em>指令的解码都变慢。</span></p>
 </aside>
 <div class="codehilite"><pre class="insert-before">  if (canAssign &amp;&amp; match(TOKEN_EQUAL)) {
     expression();
@@ -1354,10 +1354,10 @@ in <em>dot</em>()</div>
 If we match one, we switch to a new code path. There, we compile the argument
 list exactly like we do when compiling a call expression. Then we emit a single
 new <code>OP_INVOKE</code> instruction. It takes two operands:
-</span><span class="ci-zh">在编译器解析属性名称之后，我们寻找一个左括号。如果匹配到了，则切换到一个新的代码路径。在那里，我们会像编译调用表达式一样来编译参数列表。然后我们发出一条新的<code>OP_INVOKE</code>指令。它需要两个操作数：</span></p>
+</span><span class="ci-zh">在编译器解析属性名称之后，我们寻找一个左括号。如果匹配到了，则切换到一个新的代码路径。在那里，我们会像编译调用表达式一样来编译参数列表。然后我们发出一条新的<code>OP_INVOKE</code>指令。它需要两个操作数：</span><span class="ci-zh2">编译器解析完属性名之后，我们去找左括号。如果匹配上了，就切换到一条新的代码路径。在那里，我们像编译调用表达式时那样编译实参列表。然后我们生成一条新的 <code>OP_INVOKE</code> 指令。它有两个操作数：</span></p>
 <ol>
-<li>The index of the property name in the constant table.</li>
-<li>The number of arguments passed to the method.</li>
+<li><span class="ci-en2">The index of the property name in the constant table.</span><span class="ci-zh2">属性名在常量表中的索引。</span></li>
+<li><span class="ci-en2">The number of arguments passed to the method.</span><span class="ci-zh2">传给方法的实参个数。</span></li>
 </ol>
 <ol>
 <li>属性名称在常量表中的索引。</li>
@@ -1366,7 +1366,7 @@ new <code>OP_INVOKE</code> instruction. It takes two operands:
 <p><span class="ci-en">In other words, this single instruction combines the operands of the
 <code>OP_GET_PROPERTY</code> and <code>OP_CALL</code> instructions it replaces, in that order. It
 really is a fusion of those two instructions. Let&rsquo;s define it.
-</span><span class="ci-zh">换句话说，这条指令结合了它所替换的<code>OP_GET_PROPERTY</code> 和 <code>OP_CALL</code>指令的操作数，按顺序排列。它实际上是这两条指令的融合。让我们来定义它。</span></p>
+</span><span class="ci-zh">换句话说，这条指令结合了它所替换的<code>OP_GET_PROPERTY</code> 和 <code>OP_CALL</code>指令的操作数，按顺序排列。它实际上是这两条指令的融合。让我们来定义它。</span><span class="ci-zh2">换句话说，这一条指令按顺序合并了它所替换的 <code>OP_GET_PROPERTY</code> 和 <code>OP_CALL</code> 两条指令的操作数。它确实是这两条指令的融合。我们来定义它。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_CALL,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -1376,7 +1376,7 @@ in enum <em>OpCode</em></div>
 <div class="source-file-narrow"><em>chunk.h</em>, in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">And add it to the disassembler:
-</span><span class="ci-zh">将其添加到反汇编程序：</span></p>
+</span><span class="ci-zh">将其添加到反汇编程序：</span><span class="ci-zh2">并把它加进反汇编器：</span></p>
 <div class="codehilite"><pre class="insert-before">    case OP_CALL:
       return byteInstruction(&quot;OP_CALL&quot;, chunk, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
@@ -1389,7 +1389,7 @@ in <em>disassembleInstruction</em>()</div>
 
 <p><span class="ci-en">This is a new, special instruction format, so it needs a little custom
 disassembly logic.
-</span><span class="ci-zh">这是一种新的、特殊的指令格式，所以需要一些自定义的反汇编逻辑。</span></p>
+</span><span class="ci-zh">这是一种新的、特殊的指令格式，所以需要一些自定义的反汇编逻辑。</span><span class="ci-zh2">这是一种新的特殊指令格式，所以需要一点定制的反汇编逻辑。</span></p>
 <div class="codehilite"><div class="source-file"><em>debug.c</em><br>
 add after <em>constantInstruction</em>()</div>
 <pre><span class="k">static</span> <span class="t">int</span> <span class="i">invokeInstruction</span>(<span class="k">const</span> <span class="t">char</span>* <span class="i">name</span>, <span class="t">Chunk</span>* <span class="i">chunk</span>,
@@ -1407,7 +1407,7 @@ add after <em>constantInstruction</em>()</div>
 <p><span class="ci-en">We read the two operands and then print out both the method name and the
 argument count. Over in the interpreter&rsquo;s bytecode dispatch loop is where the
 real action begins.
-</span><span class="ci-zh">我们读取两个操作数，然后打印出方法名和参数数量。解释器的字节码调度循环中才是真正的行动开始的地方。</span></p>
+</span><span class="ci-zh">我们读取两个操作数，然后打印出方法名和参数数量。解释器的字节码调度循环中才是真正的行动开始的地方。</span><span class="ci-zh2">我们读出两个操作数，然后把方法名和实参个数都打印出来。真正的重头戏在解释器的字节码分派循环里。</span></p>
 <div class="codehilite"><pre class="insert-before">      }
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -1430,12 +1430,12 @@ Then we hand off to <code>invoke()</code> to do the heavy lifting. That function
 <code>true</code> if the invocation succeeds. As usual, a <code>false</code> return means a runtime
 error occurred. We check for that here and abort the interpreter if disaster has
 struck.
-</span><span class="ci-zh">大部分工作都发生在<code>invoke()</code>中，我们会讲到这一点。在这里，我们从第一个操作数中查找方法名称，接着读取参数数量操作数。然后我们交给<code>invoke()</code>来完成繁重的工作。如果调用成功，该函数会返回<code>true</code>。像往常一样，返回<code>false</code>意味着发生了运行时错误。我们在这里进行检查，如果灾难发生就中止解释器的运行。</span></p>
+</span><span class="ci-zh">大部分工作都发生在<code>invoke()</code>中，我们会讲到这一点。在这里，我们从第一个操作数中查找方法名称，接着读取参数数量操作数。然后我们交给<code>invoke()</code>来完成繁重的工作。如果调用成功，该函数会返回<code>true</code>。像往常一样，返回<code>false</code>意味着发生了运行时错误。我们在这里进行检查，如果灾难发生就中止解释器的运行。</span><span class="ci-zh2">大部分工作都在 <code>invoke()</code> 里完成，我们马上就会讲到。这里，我们根据第一个操作数取出方法名，再读出实参个数这个操作数。然后把重活交给 <code>invoke()</code>。调用成功时该函数返回 <code>true</code>。和往常一样，返回 <code>false</code> 意味着发生了运行时错误。我们在这里检查这一点，一旦大祸临头就中止解释器。</span></p>
 <p><span class="ci-en">Finally, assuming the invocation succeeded, then there is a new CallFrame on the
 stack, so we refresh our cached copy of the current frame in <code>frame</code>.
-</span><span class="ci-zh">最后，假如调用成功，那么栈中会有一个新的CallFrame，所以我们刷新<code>frame</code>中缓存的当前帧副本。</span></p>
+</span><span class="ci-zh">最后，假如调用成功，那么栈中会有一个新的CallFrame，所以我们刷新<code>frame</code>中缓存的当前帧副本。</span><span class="ci-zh2">最后，假设调用成功了，栈上就多了一个新的调用帧，于是我们刷新 <code>frame</code> 里缓存的当前帧副本。</span></p>
 <p><span class="ci-en">The interesting work happens here:
-</span><span class="ci-zh">有趣的部分在这里：</span></p>
+</span><span class="ci-zh">有趣的部分在这里：</span><span class="ci-zh2">有意思的工作发生在这里：</span></p>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 add after <em>callValue</em>()</div>
 <pre><span class="k">static</span> <span class="t">bool</span> <span class="i">invoke</span>(<span class="t">ObjString</span>* <span class="i">name</span>, <span class="t">int</span> <span class="i">argCount</span>) {
@@ -1449,11 +1449,11 @@ add after <em>callValue</em>()</div>
 <p><span class="ci-en">First we grab the receiver off the stack. The arguments passed to the method are
 above it on the stack, so we peek that many slots down. Then it&rsquo;s a simple
 matter to cast the object to an instance and invoke the method on it.
-</span><span class="ci-zh">首先我们从栈中抓取接收器。传递给方法的参数在栈中位于接收器上方，因此我们要查看从上往下跳过多个位置的栈槽。然后，将对象转换成实例并对其调用方法就很简单了。</span></p>
+</span><span class="ci-zh">首先我们从栈中抓取接收器。传递给方法的参数在栈中位于接收器上方，因此我们要查看从上往下跳过多个位置的栈槽。然后，将对象转换成实例并对其调用方法就很简单了。</span><span class="ci-zh2">首先我们从栈上取下接收者。传给方法的实参在栈上位于它的上方，所以我们往下窥视那么多个槽位。然后就简单了：把对象转换成实例，在它上面调用方法。</span></p>
 <p><span class="ci-en">That does assume the object <em>is</em> an instance. As with <code>OP_GET_PROPERTY</code>
 instructions, we also need to handle the case where a user incorrectly tries to
 call a method on a value of the wrong type.
-</span><span class="ci-zh">它确实假定了对象<em>是</em>一个实例。与<code>OP_GET_PROPERTY</code>指令一样，我们也需要处理这种情况：用户错误地试图在一个错误类型的值上调用一个方法。</span></p>
+</span><span class="ci-zh">它确实假定了对象<em>是</em>一个实例。与<code>OP_GET_PROPERTY</code>指令一样，我们也需要处理这种情况：用户错误地试图在一个错误类型的值上调用一个方法。</span><span class="ci-zh2">这是假定该对象<em>就是</em>一个实例。和 <code>OP_GET_PROPERTY</code> 指令一样，我们还得处理用户错误地在类型不对的值上调用方法的情况。</span></p>
 <div class="codehilite"><pre class="insert-before">  Value receiver = peek(argCount);
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>invoke</em>()</div>
@@ -1471,11 +1471,11 @@ in <em>invoke</em>()</div>
 <p><span class="ci-en"><span name="helper">That&rsquo;s</span> a runtime error, so we report that and bail
 out. Otherwise, we get the instance&rsquo;s class and jump over to this other new
 utility function:
-</span><span class="ci-zh">这是一个运行时错误，所以我们报告错误并退出。否则，我们获取实例的类并跳转到另一个新的工具函数：</span></p>
+</span><span class="ci-zh">这是一个运行时错误，所以我们报告错误并退出。否则，我们获取实例的类并跳转到另一个新的工具函数：</span><span class="ci-zh2">那是运行时错误，我们报告它并退出。否则，我们取出实例所属的类，跳到这个新的工具函数里：</span></p>
 <aside name="helper">
 <p><span class="ci-en">As you can guess by now, we split this code into a separate function because
 we&rsquo;re going to reuse it later<span class="em">&mdash;</span>in this case for <code>super</code> calls.
-</span><span class="ci-zh">你应该可以猜到，我们将这段代码拆分成一个单独的函数，是因为我们稍后会复用它<span class="em">&mdash;</span><code>super</code>调用中。</span></p>
+</span><span class="ci-zh">你应该可以猜到，我们将这段代码拆分成一个单独的函数，是因为我们稍后会复用它<span class="em">&mdash;</span><code>super</code>调用中。</span><span class="ci-zh2">你现在大概已经猜到了，我们把这段代码拆成一个单独的函数，是因为之后要复用它——这里是为了 <code>super</code> 调用。</span></p>
 </aside>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 add after <em>callValue</em>()</div>
@@ -1495,17 +1495,17 @@ add after <em>callValue</em>()</div>
 <code>OP_CALL</code> instructions, in that order. First we look up the method by name in
 the class&rsquo;s method table. If we don&rsquo;t find one, we report that runtime error and
 exit.
-</span><span class="ci-zh">这个函数按顺序结合了VM中实现<code>OP_GET_PROPERTY</code> 和<code>OP_CALL</code>指令的逻辑。首先，我们在类的方法表中按名称查找方法。如果没有找到，则报告错误并退出。</span></p>
+</span><span class="ci-zh">这个函数按顺序结合了VM中实现<code>OP_GET_PROPERTY</code> 和<code>OP_CALL</code>指令的逻辑。首先，我们在类的方法表中按名称查找方法。如果没有找到，则报告错误并退出。</span><span class="ci-zh2">这个函数按顺序把 VM 实现 <code>OP_GET_PROPERTY</code> 和 <code>OP_CALL</code> 指令的逻辑合并在了一起。首先我们在类的方法表里按名字查找方法。如果没找到，就报告那个运行时错误并退出。</span></p>
 <p><span class="ci-en">Otherwise, we take the method&rsquo;s closure and push a call to it onto the CallFrame
 stack. We don&rsquo;t need to heap allocate and initialize an ObjBoundMethod. In fact,
 we don&rsquo;t even need to <span name="juggle">juggle</span> anything on the stack.
 The receiver and method arguments are already right where they need to be.
-</span><span class="ci-zh">否则，我们获取方法闭包并将对它的调用压入CallFrame栈。我们不需要在堆上分配并初始化ObjBoundMethod。实际上，我们甚至不需要在栈上做什么操作。接收器和方法参数已经位于它们应在的位置了。</span></p>
+</span><span class="ci-zh">否则，我们获取方法闭包并将对它的调用压入CallFrame栈。我们不需要在堆上分配并初始化ObjBoundMethod。实际上，我们甚至不需要在栈上做什么操作。接收器和方法参数已经位于它们应在的位置了。</span><span class="ci-zh2">否则，我们取出方法的闭包，把对它的调用压上调用帧栈。不需要在堆上分配并初始化 ObjBoundMethod。事实上，我们甚至不需要在栈上搬动任何东西。接收者和方法实参已经在它们该在的位置上了。</span></p>
 <aside name="juggle">
 <p><span class="ci-en">This is a key reason <em>why</em> we use stack slot zero to store the receiver<span class="em">&mdash;</span>it&rsquo;s
 how the caller already organizes the stack for a method call. An efficient
 calling convention is an important part of a bytecode VM&rsquo;s performance story.
-</span><span class="ci-zh">这就是 <em>为什么</em> 我们使用栈槽0来存储接收器<span class="em">&mdash;</span>调用方就是这样组织方法调用栈的。高效的调用约定是字节码虚拟机性能故事的重要组成部分。</span></p>
+</span><span class="ci-zh">这就是 <em>为什么</em> 我们使用栈槽0来存储接收器<span class="em">&mdash;</span>调用方就是这样组织方法调用栈的。高效的调用约定是字节码虚拟机性能故事的重要组成部分。</span><span class="ci-zh2">这正是我们<em>为什么</em>用栈槽零来存接收者的一个关键原因——调用者本来就按这种方式为方法调用布置栈。一个高效的调用约定是字节码 VM 性能故事里的重要一环。</span></p>
 </aside>
 <p><span class="ci-en">If you fire up the VM and run a little program that calls methods now, you
 should see the exact same behavior as before. But, if we did our job right, the
@@ -1515,21 +1515,21 @@ can execute in 10 seconds. On my computer, without the new <code>OP_INVOKE</code
 instruction, it got through 1,089 batches. With this new optimization, it
 finished 8,324 batches in the same time. That&rsquo;s <em>7.6 times faster</em>, which is a
 huge improvement when it comes to programming language optimization.
-</span><span class="ci-zh">如果你现在启动虚拟机并运行一个调用方法的小程序，你应该会看到和以前完全相同的行为。但是，如果我们的工作做得好，<em>性能</em>应该会大大提高。我写了一个小小的微基准测试，执行每批10000次方法调用。然后测试在10秒钟内可以执行多少个批次。在我的电脑上，如果没有新的<code>OP_INVOKE</code>指令，它完成了1089个批次。通过新的优化，它在相同的时间中完成了8324个批次。速度提升了7.6倍，对于编程语言优化来说，这是一个巨大的改进。</span></p>
+</span><span class="ci-zh">如果你现在启动虚拟机并运行一个调用方法的小程序，你应该会看到和以前完全相同的行为。但是，如果我们的工作做得好，<em>性能</em>应该会大大提高。我写了一个小小的微基准测试，执行每批10000次方法调用。然后测试在10秒钟内可以执行多少个批次。在我的电脑上，如果没有新的<code>OP_INVOKE</code>指令，它完成了1089个批次。通过新的优化，它在相同的时间中完成了8324个批次。速度提升了7.6倍，对于编程语言优化来说，这是一个巨大的改进。</span><span class="ci-zh2">如果你现在启动 VM，跑一个调用方法的小程序，看到的行为应该和之前完全一样。但如果我们把活儿干对了，<em>性能</em>应该会大幅提升。我写了一个小的微基准测试，一批执行 10,000 次方法调用，然后看它在 10 秒内能执行多少批。在我的电脑上，没有新的 <code>OP_INVOKE</code> 指令时，它跑完了 1,089 批；加上这个新优化后，同样的时间里跑完了 8,324 批。也就是<em>快了 7.6 倍</em>，在编程语言优化里这是巨大的提升。</span></p>
 <p><span name="pat"></span></p>
 <aside name="pat">
 <p><span class="ci-en">We shouldn&rsquo;t pat ourselves on the back <em>too</em> firmly. This performance
 improvement is relative to our own unoptimized method call implementation which
 was quite slow. Doing a heap allocation for every single method call isn&rsquo;t going
 to win any races.
-</span><span class="ci-zh">我们不应该过于自信。这种性能优化是相对于我们自己未优化的方法调用实现而言的，而那种方法调用实现相当缓慢。为每个方法调用都进行堆分配不会赢得任何比赛。</span></p>
+</span><span class="ci-zh">我们不应该过于自信。这种性能优化是相对于我们自己未优化的方法调用实现而言的，而那种方法调用实现相当缓慢。为每个方法调用都进行堆分配不会赢得任何比赛。</span><span class="ci-zh2">我们可别把后背拍得太<em>响</em>。这个性能提升是相对于我们自己那个没优化过的方法调用实现而言的，而它本来就相当慢。每一次方法调用都做一次堆分配，是赢不了任何比赛的。</span></p>
 </aside><img src="image/methods-and-initializers/benchmark.png" alt="Bar chart comparing the two benchmark results." />
 <h3><a href="#调用字段" id="调用字段"><small>28&#8202;.&#8202;5&#8202;.&#8202;1</small>调用字段</a></h3>
 <p><span class="ci-en">The fundamental creed of optimization is: &ldquo;Thou shalt not break correctness.&rdquo;
 <span name="monte">Users</span> like it when a language implementation gives
 them an answer faster, but only if it&rsquo;s the <em>right</em> answer. Alas, our
 implementation of faster method invocations fails to uphold that principle:
-</span><span class="ci-zh">优化的基本信条是：“你不应该破坏正确性”。用户喜欢语言实现能更快地给出答案，但前提是这个答案是正确的。唉，我们这个快速的方法调用实现并没有坚持这一原则：</span></p>
+</span><span class="ci-zh">优化的基本信条是：“你不应该破坏正确性”。用户喜欢语言实现能更快地给出答案，但前提是这个答案是正确的。唉，我们这个快速的方法调用实现并没有坚持这一原则：</span><span class="ci-zh2">优化的根本信条是：“不可破坏正确性。”语言实现更快地给出答案，用户当然喜欢，但前提是那是<em>正确的</em>答案。唉，我们这个更快的方法调用实现没能守住这条原则：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Oops</span> {
   <span class="i">init</span>() {
     <span class="k">fun</span> <span class="i">f</span>() {
@@ -1548,21 +1548,21 @@ dutifully emits an <code>OP_INVOKE</code> instruction for it. However, it&rsquo;
 actually happening is a <em>field</em> access that returns a function which then gets
 called. Right now, instead of executing that correctly, our VM reports a runtime
 error when it can&rsquo;t find a method named &ldquo;field&rdquo;.
-</span><span class="ci-zh">最后一行看起来像是一个方法调用。编译器认为它是，并尽职尽责地为它发出一条<code>OP_INVOKE</code>指令。然而，事实并非如此。实际发生的是一个<em>字段</em>访问，它会返回一个函数，然后该函数被调用。现在，我们的虚拟机没有正确地执行它，而在找不到名为“field”的方法时报告一个运行时错误。</span></p>
+</span><span class="ci-zh">最后一行看起来像是一个方法调用。编译器认为它是，并尽职尽责地为它发出一条<code>OP_INVOKE</code>指令。然而，事实并非如此。实际发生的是一个<em>字段</em>访问，它会返回一个函数，然后该函数被调用。现在，我们的虚拟机没有正确地执行它，而在找不到名为“field”的方法时报告一个运行时错误。</span><span class="ci-zh2">最后一行看起来像一次方法调用。编译器也这么认为，于是尽职尽责地为它生成了一条 <code>OP_INVOKE</code> 指令。然而它并不是。实际发生的是一次<em>字段</em>访问，返回一个函数，然后这个函数被调用。目前我们的 VM 没能正确执行这段代码，而是在找不到名为“field”的方法时报了一个运行时错误。</span></p>
 <aside name="monte">
 <p><span class="ci-en">There are cases where users may be satisfied when a program sometimes returns
 the wrong answer in return for running significantly faster or with a better
 bound on the performance. These are the field of <a href="https://en.wikipedia.org/wiki/Monte_Carlo_algorithm"><strong>Monte Carlo
 algorithms</strong></a>. For some use cases, this is a good trade-off.
-</span><span class="ci-zh">在有些情况下，当程序偶尔返回错误的答案，以换取显著加快的运行速度或更好的性能边界，用户可能也是满意的。这些就是<a href="https://en.wikipedia.org/wiki/Monte_Carlo_algorithm"><strong>蒙特卡洛算法</strong></a>的领域。对于某些用例来说，这是一个很好的权衡。</span></p>
+</span><span class="ci-zh">在有些情况下，当程序偶尔返回错误的答案，以换取显著加快的运行速度或更好的性能边界，用户可能也是满意的。这些就是<a href="https://en.wikipedia.org/wiki/Monte_Carlo_algorithm"><strong>蒙特卡洛算法</strong></a>的领域。对于某些用例来说，这是一个很好的权衡。</span><span class="ci-zh2">有些情况下，如果程序能跑得快得多，或者性能有更好的上界，那么它偶尔返回错误答案，用户也可能是可以接受的。这属于<a href="https://en.wikipedia.org/wiki/Monte_Carlo_algorithm">**蒙特卡洛算法**</a>的领域。对某些用例来说，这是一笔划算的买卖。</span></p>
 <p><span class="ci-en">The important part, though, is that the user is <em>choosing</em> to apply one of these
 algorithms. We language implementers can&rsquo;t unilaterally decide to sacrifice
 their program&rsquo;s correctness.
-</span><span class="ci-zh">不过，重要的是，由用户选择使用这些算法中的某一种。我们这些语言实现者不能单方面地决定牺牲程序的正确性。</span></p>
+</span><span class="ci-zh">不过，重要的是，由用户选择使用这些算法中的某一种。我们这些语言实现者不能单方面地决定牺牲程序的正确性。</span><span class="ci-zh2">但重要的一点是，是用户<em>自己选择</em>采用这类算法。我们这些语言实现者不能单方面决定牺牲他们程序的正确性。</span></p>
 </aside>
 <p><span class="ci-en">Earlier, when we implemented <code>OP_GET_PROPERTY</code>, we handled both field and method
 accesses. To squash this new bug, we need to do the same thing for <code>OP_INVOKE</code>.
-</span><span class="ci-zh">之前，当我实现<code>OP_GET_PROPERTY</code>时，我们同时处理了字段和方法的访问。为了消除这个新bug，我们需要对<code>OP_INVOKE</code>做同样的事情。</span></p>
+</span><span class="ci-zh">之前，当我实现<code>OP_GET_PROPERTY</code>时，我们同时处理了字段和方法的访问。为了消除这个新bug，我们需要对<code>OP_INVOKE</code>做同样的事情。</span><span class="ci-zh2">之前实现 <code>OP_GET_PROPERTY</code> 时，我们同时处理了字段访问和方法访问。要消灭这个新 bug，我们也得对 <code>OP_INVOKE</code> 这么做。</span></p>
 <div class="codehilite"><pre class="insert-before">  ObjInstance* instance = AS_INSTANCE(receiver);
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>invoke</em>()</div>
@@ -1583,37 +1583,37 @@ for a field with the same name. If we find a field, then we store it on the
 stack in place of the receiver, <em>under</em> the argument list. This is how
 <code>OP_GET_PROPERTY</code> behaves since the latter instruction executes before a
 subsequent parenthesized list of arguments has been evaluated.
-</span><span class="ci-zh">非常简单的解决方法。在查找实例类上的方法之前，我们先查找具有相同名称的字段。如果我们找到一个字段，那我们就将其存储在栈中代替接收器，放在参数列表<em>下面</em>。这就是<code>OP_GET_PROPERTY</code>的行为方式，因为后者的指令执行时机是在随后括号内的参数列表被求值之前。</span></p>
+</span><span class="ci-zh">非常简单的解决方法。在查找实例类上的方法之前，我们先查找具有相同名称的字段。如果我们找到一个字段，那我们就将其存储在栈中代替接收器，放在参数列表<em>下面</em>。这就是<code>OP_GET_PROPERTY</code>的行为方式，因为后者的指令执行时机是在随后括号内的参数列表被求值之前。</span><span class="ci-zh2">修起来很简单。在实例所属的类上查找方法之前，我们先找同名的字段。如果找到了字段，就把它存到栈上接收者的位置上，也就是实参列表的<em>下面</em>。<code>OP_GET_PROPERTY</code> 就是这么做的，因为后者这条指令是在后面那个带括号的实参列表求值之前执行的。</span></p>
 <p><span class="ci-en">Then we try to call that field&rsquo;s value like the callable that it hopefully is.
 The <code>callValue()</code> helper will check the value&rsquo;s type and call it as appropriate
 or report a runtime error if the field&rsquo;s value isn&rsquo;t a callable type like a
 closure.
-</span><span class="ci-zh">然后，我们尝试调用该字段的值（就像它如期望的那样是可调用的）。<code>callValue()</code>辅助函数会检查值的类型并适当地调用它，如果该字段的值不是像闭包这样的可调用类型，则报告运行时错误。</span></p>
+</span><span class="ci-zh">然后，我们尝试调用该字段的值（就像它如期望的那样是可调用的）。<code>callValue()</code>辅助函数会检查值的类型并适当地调用它，如果该字段的值不是像闭包这样的可调用类型，则报告运行时错误。</span><span class="ci-zh2">然后我们就试着把那个字段的值当作可调用对象来调用——但愿它真的是。<code>callValue()</code> 辅助函数会检查这个值的类型并适当地调用它；如果字段的值不是闭包之类的可调用类型，就报告运行时错误。</span></p>
 <p><span class="ci-en">That&rsquo;s all it takes to make our optimization fully safe. We do sacrifice a
 little performance, unfortunately. But that&rsquo;s the price you have to pay
 sometimes. You occasionally get frustrated by optimizations you <em>could</em> do if
 only the language wouldn&rsquo;t allow some annoying corner case. But, as language
 <span name="designer">implementers</span>, we have to play the game we&rsquo;re given.
-</span><span class="ci-zh">这就是使我们的优化完全安全的全部工作。不幸的是，我们确实牺牲了一点性能。但有时候这是你必须要付出的代价。如果语言不允许出现一些令人讨厌的极端情况，你可能会对某些<em>可做</em>的优化感到沮丧。但是，作为语言实现者，我们必须玩我们被赋予的游戏。</span></p>
+</span><span class="ci-zh">这就是使我们的优化完全安全的全部工作。不幸的是，我们确实牺牲了一点性能。但有时候这是你必须要付出的代价。如果语言不允许出现一些令人讨厌的极端情况，你可能会对某些<em>可做</em>的优化感到沮丧。但是，作为语言实现者，我们必须玩我们被赋予的游戏。</span><span class="ci-zh2">要让我们的优化完全安全，做这些就够了。遗憾的是，我们确实牺牲了一点点性能。但有时候这就是你必须付出的代价。你偶尔会因为某些优化而懊恼：要不是这门语言允许某个讨厌的边角情况，你本来<em>可以</em>做这些优化的。但作为语言实现者，我们只能把手里的牌打下去。</span></p>
 <aside name="designer">
 <p><span class="ci-en">As language <em>designers</em>, our role is very different. If we do control the
 language itself, we may sometimes choose to restrict or change the language in
 ways that enable optimizations. Users want expressive languages, but they also
 want fast implementations. Sometimes it is good language design to sacrifice a
 little power if you can give them perf in return.
-</span><span class="ci-zh">作为语言<em>设计者</em>，我们的角色非常不同。如果我们确实控制了语言本身，我们有时可能会选择限制或改变语言的方式来实现优化。用户想要有表达力的语言，但他们也想要快速实现。有时，如果牺牲一点功能来获得完美回报是很好的语言设计。</span></p>
+</span><span class="ci-zh">作为语言<em>设计者</em>，我们的角色非常不同。如果我们确实控制了语言本身，我们有时可能会选择限制或改变语言的方式来实现优化。用户想要有表达力的语言，但他们也想要快速实现。有时，如果牺牲一点功能来获得完美回报是很好的语言设计。</span><span class="ci-zh2">而作为语言<em>设计者</em>，我们的角色就大不相同了。如果语言本身由我们说了算，我们有时可以为了给优化创造条件而选择限制或改变语言。用户想要表达力强的语言，但他们也想要快的实现。有时候，如果能换来性能，牺牲一点点能力反而是好的语言设计。</span></p>
 </aside>
 <p><span class="ci-en">The code we wrote here follows a typical pattern in optimization:
-</span><span class="ci-zh">我们在这里编写的代码遵循一个优化中的典型模式：</span></p>
+</span><span class="ci-zh">我们在这里编写的代码遵循一个优化中的典型模式：</span><span class="ci-zh2">我们这里写的代码遵循了优化中的一种典型套路：</span></p>
 <ol>
-<li>Recognize a common operation or sequence of operations that is performance
-critical. In this case, it is a method access followed by a call.</li>
-<li>Add an optimized implementation of that pattern. That&rsquo;s our <code>OP_INVOKE</code>
-instruction.</li>
-<li>Guard the optimized code with some conditional logic that validates that the
+<li><span class="ci-en2">Recognize a common operation or sequence of operations that is performance
+critical. In this case, it is a method access followed by a call.</span><span class="ci-zh2">识别出一个常见的、对性能至关重要的操作或操作序列。在我们的例子里，就是一次方法访问后面跟着一次调用。</span></li>
+<li><span class="ci-en2">Add an optimized implementation of that pattern. That&rsquo;s our <code>OP_INVOKE</code>
+instruction.</span><span class="ci-zh2">为这种模式添加一个优化过的实现。也就是我们的 <code>OP_INVOKE</code> 指令。</span></li>
+<li><span class="ci-en2">Guard the optimized code with some conditional logic that validates that the
 pattern actually applies. If it does, stay on the fast path. Otherwise, fall
 back to a slower but more robust unoptimized behavior. Here, that means
-checking that we are actually calling a method and not accessing a field.</li>
+checking that we are actually calling a method and not accessing a field.</span><span class="ci-zh2">用一些条件逻辑守住优化过的代码，验证这种模式确实适用。如果适用，就走快路径；否则，退回到较慢但更稳健的未优化行为。在我们这里，这意味着要检查我们确实是在调用方法，而不是在访问字段。</span></li>
 </ol>
 <ol>
 <li>识别出对性能至关重要的常见操作或操作序列。在本例中，它是一个方法访问后跟一个调用。</li>
@@ -1624,18 +1624,18 @@ checking that we are actually calling a method and not accessing a field.</li>
 getting it to work <em>faster</em>, you will find yourself spending more and more
 time looking for patterns like this and adding guarded optimizations for them.
 Full-time VM engineers spend much of their careers in this loop.
-</span><span class="ci-zh">随着你的语言工作从让语言实现完全工作到让它更快工作，你会发现自己花费了越来越多的时间来寻找这样的模式，并为它们添加保护性优化。全职虚拟机工程师的大部分职业生涯都是在这个循环中度过的。</span></p>
+</span><span class="ci-zh">随着你的语言工作从让语言实现完全工作到让它更快工作，你会发现自己花费了越来越多的时间来寻找这样的模式，并为它们添加保护性优化。全职虚拟机工程师的大部分职业生涯都是在这个循环中度过的。</span><span class="ci-zh2">当你的语言工作从让实现<em>能跑起来</em>转向让它跑得<em>更快</em>时，你会发现自己花越来越多的时间去寻找这样的模式，并为它们加上带守卫的优化。全职的 VM 工程师职业生涯里有很大一部分时间都在这个循环里打转。</span></p>
 <p><span class="ci-en">But we can stop here for now. With this, clox now supports most of the features
 of an object-oriented programming language, and with respectable performance.
-</span><span class="ci-zh">但是我们可以到此为止了。有了这些，clox现在支持面向对象编程语言的大部分特性，而且具有不错的性能。</span></p>
+</span><span class="ci-zh">但是我们可以到此为止了。有了这些，clox现在支持面向对象编程语言的大部分特性，而且具有不错的性能。</span><span class="ci-zh2">不过现在我们可以先到这里。有了这些，clox 已经支持面向对象编程语言的大部分特性了，而且性能也还过得去。</span></p>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">The hash table lookup to find a class&rsquo;s <code>init()</code> method is constant time,
 but still fairly slow. Implement something faster. Write a benchmark and
 measure the performance difference.
-</span><span class="ci-zh">哈希表中查找类的<code>init()</code>方法是常量时间复杂度，但仍然相当慢。实现一些更快的方法。写一个基准测试并度量性能差异。</span></p>
+</span><span class="ci-zh">哈希表中查找类的<code>init()</code>方法是常量时间复杂度，但仍然相当慢。实现一些更快的方法。写一个基准测试并度量性能差异。</span><span class="ci-zh2">查找类的 <code>init()</code> 方法的那次哈希表查找是常量时间，但仍然相当慢。实现一个更快的办法。写一个基准测试，量一量性能差距。</span></p>
 </li>
 <li>
 <p><span class="ci-en">In a dynamically typed language like Lox, a single callsite may invoke a
@@ -1643,9 +1643,9 @@ variety of methods on a number of classes throughout a program&rsquo;s execution
 Even so, in practice, most of the time a callsite ends up calling the exact
 same method on the exact same class for the duration of the run. Most calls
 are actually not polymorphic even if the language says they can be.
-</span><span class="ci-zh">在像Lox这样的动态类型语言中，程序执行过程中的同样的一个调用可能会调用多个类上的多个方法。即便如此，在实践中，大多数情况下某个调用在运行期间会执行同一个类上的同一个方法。大多数调用实际上不是多态的，即使语言说它们是多态的。</span></p>
+</span><span class="ci-zh">在像Lox这样的动态类型语言中，程序执行过程中的同样的一个调用可能会调用多个类上的多个方法。即便如此，在实践中，大多数情况下某个调用在运行期间会执行同一个类上的同一个方法。大多数调用实际上不是多态的，即使语言说它们是多态的。</span><span class="ci-zh2">在像 Lox 这样的动态类型语言里，程序执行过程中，同一个调用点可能会在若干个类上调用各式各样的方法。即便如此，实际上大多数时候，一个调用点在整个运行期间调用的都是同一个类上的同一个方法。即使语言允许多态，大多数调用实际上并不是多态的。</span></p>
 <p><span class="ci-en">How do advanced language implementations optimize based on that observation?
-</span><span class="ci-zh">高级的语言实现是如何基于这一观察进行优化的？</span></p>
+</span><span class="ci-zh">高级的语言实现是如何基于这一观察进行优化的？</span><span class="ci-zh2">高级的语言实现是如何基于这一观察来做优化的？</span></p>
 </li>
 <li>
 <p><span class="ci-en">When interpreting an <code>OP_INVOKE</code> instruction, the VM has to do two hash
@@ -1654,88 +1654,88 @@ only if that fails does it look for a method. The former check is rarely
 useful<span class="em">&mdash;</span>most fields do not contain functions. But it is <em>necessary</em>
 because the language says fields and methods are accessed using the same
 syntax, and fields shadow methods.
-</span><span class="ci-zh">在解释<code>OP_INVOKE</code>指令时，虚拟机必须执行两次哈希表查询。首先，它要查找可能会遮蔽方法的字段，只有这一步失败时才会查找方法。前一个检查很少有用<span class="em">&mdash;</span>大多数字段都不包含函数。但它是<em>必要</em>的，因为语言要求字段和方法通过同样的语法来访问，并且字段会遮蔽方法。</span></p>
+</span><span class="ci-zh">在解释<code>OP_INVOKE</code>指令时，虚拟机必须执行两次哈希表查询。首先，它要查找可能会遮蔽方法的字段，只有这一步失败时才会查找方法。前一个检查很少有用<span class="em">&mdash;</span>大多数字段都不包含函数。但它是<em>必要</em>的，因为语言要求字段和方法通过同样的语法来访问，并且字段会遮蔽方法。</span><span class="ci-zh2">解释一条 <code>OP_INVOKE</code> 指令时，VM 要做两次哈希表查找。首先，它查找一个可能遮蔽方法的字段，只有失败时才去查找方法。前一项检查很少有用——大多数字段里并不存放函数。但它<em>是必要的</em>，因为语言规定字段和方法用同一种语法访问，而且字段会遮蔽方法。</span></p>
 <p><span class="ci-en">That is a language <em>choice</em> that affects the performance of our
 implementation. Was it the right choice? If Lox were your language, what
 would you do?
-</span><span class="ci-zh">这是一种影响实现性能的语言选择。这是个正确的选择吗？如果Lox是你的语言，你会怎么做？</span></p>
+</span><span class="ci-zh">这是一种影响实现性能的语言选择。这是个正确的选择吗？如果Lox是你的语言，你会怎么做？</span><span class="ci-zh2">这是一个会影响我们实现性能的语言<em>选择</em>。这个选择对吗？如果 Lox 是你的语言，你会怎么做？</span></p>
 </li>
 </ol>
 </div>
 <div class="design-note">
 <h2><a href="#design-note" id="design-note">Design Note: 新奇的预算(Novelty Budget)</a></h2>
-<p>I still remember the first time I wrote a tiny BASIC program on a TRS-80 and
+<p><span class="ci-en2">I still remember the first time I wrote a tiny BASIC program on a TRS-80 and
 made a computer do something it hadn&rsquo;t done before. It felt like a superpower.
 The first time I cobbled together just enough of a parser and interpreter to let
 me write a tiny program in <em>my own language</em> that made a computer do a thing was
 like some sort of higher-order meta-superpower. It was and remains a wonderful
-feeling.</p>
-<p>I realized I could design a language that looked and behaved however I chose. It
+feeling.</span><span class="ci-zh2">我至今还记得第一次在 TRS-80 上写了一个小小的 BASIC 程序，让计算机做了一件它以前没做过的事。那感觉就像一种超能力。而第一次我东拼西凑出刚好够用的解析器和解释器，让我能用<em>自己的语言</em>写一个小程序、让计算机做成一件事，那感觉像是某种更高阶的元超能力。那种感觉当时很美妙，现在依然如此。</span></p>
+<p><span class="ci-en2">I realized I could design a language that looked and behaved however I chose. It
 was like I&rsquo;d been going to a private school that required uniforms my whole life
 and then one day transferred to a public school where I could wear whatever I
 wanted. I don&rsquo;t need to use curly braces for blocks? I can use something other
 than an equals sign for assignment? I can do objects without classes? Multiple
 inheritance <em>and</em> multimethods? A dynamic language that overloads statically, by
-arity?</p>
-<p>Naturally, I took that freedom and ran with it. I made the weirdest, most
+arity?</span><span class="ci-zh2">我意识到，我可以设计一门看起来怎样、行为怎样全由我定的语言。这就像我一辈子都在一所要求穿校服的私立学校上学，突然有一天转到了公立学校，想穿什么就穿什么。代码块不必用花括号？赋值可以用等号之外的符号？可以做没有类的对象？多重继承<em>加上</em>多方法？一门动态语言却按元数做静态重载？</span></p>
+<p><span class="ci-en2">Naturally, I took that freedom and ran with it. I made the weirdest, most
 arbitrary language design decisions. Apostrophes for generics. No commas between
 arguments. Overload resolution that can fail at runtime. I did things
-differently just for difference&rsquo;s sake.</p>
-<p>This is a very fun experience that I highly recommend. We need more weird,
+differently just for difference&rsquo;s sake.</span><span class="ci-zh2">自然而然地，我抓住这份自由撒腿就跑。我做出的语言设计决定一个比一个怪、一个比一个随意。泛型用撇号。实参之间不用逗号。重载解析可以在运行时失败。我做这些只是为了让它们不一样。</span></p>
+<p><span class="ci-en2">This is a very fun experience that I highly recommend. We need more weird,
 avant-garde programming languages. I want to see more art languages. I still
-make oddball toy languages for fun sometimes.</p>
-<p><em>However</em>, if your goal is success where &ldquo;success&rdquo; is defined as a large number
+make oddball toy languages for fun sometimes.</span><span class="ci-zh2">这种体验非常有趣，我强烈推荐。我们需要更多古怪的、前卫的编程语言。我想看到更多艺术语言。我现在有时还会为了好玩做些古里古怪的玩具语言。</span></p>
+<p><span class="ci-en2"><em>However</em>, if your goal is success where &ldquo;success&rdquo; is defined as a large number
 of users, then your priorities must be different. In that case, your primary
 goal is to have your language loaded into the brains of as many people as
 possible. That&rsquo;s <em>really hard</em>. It takes a lot of human effort to move a
-language&rsquo;s syntax and semantics from a computer into trillions of neurons.</p>
-<p>Programmers are naturally conservative with their time and cautious about what
+language&rsquo;s syntax and semantics from a computer into trillions of neurons.</span><span class="ci-zh2"><em>不过</em>，如果你的目标是成功——这里的“成功”定义为拥有大量用户——那你的优先事项就必须有所不同。那种情况下，你的首要目标是让你的语言被装进尽可能多的人的脑子里。这<em>非常难</em>。要把一门语言的语法和语义从计算机搬进上万亿个神经元里，需要大量人力。</span></p>
+<p><span class="ci-en2">Programmers are naturally conservative with their time and cautious about what
 languages are worth uploading into their wetware. They don&rsquo;t want to waste their
 time on a language that ends up not being useful to them. As a language
 designer, your goal is thus to give them as much language power as you can with
-as little required learning as possible.</p>
-<p>One natural approach is <em>simplicity</em>. The fewer concepts and features your
+as little required learning as possible.</span><span class="ci-zh2">程序员对自己的时间天然是保守的，对于哪些语言值得上传进他们的大脑硬件也很谨慎。他们不想把时间浪费在一门到头来对自己没什么用的语言上。因此，作为语言设计者，你的目标是：用尽可能少的学习成本，给他们尽可能多的语言能力。</span></p>
+<p><span class="ci-en2">One natural approach is <em>simplicity</em>. The fewer concepts and features your
 language has, the less total volume of stuff there is to learn. This is one of
 the reasons minimal <span name="dynamic">scripting</span> languages often find
 success even though they aren&rsquo;t as powerful as the big industrial languages<span class="em">&mdash;</span>they are easier to get started with, and once they are in someone&rsquo;s brain, the
-user wants to keep using them.</p>
+user wants to keep using them.</span><span class="ci-zh2">一种自然的思路是<em>简单</em>。你的语言里的概念和特性越少，需要学的东西总量就越小。这正是极简脚本语言常常能成功的原因之一，尽管它们不如那些大型工业语言强大——它们更容易上手，而一旦进了某个人的脑子，用户就想一直用下去。</span></p>
 <aside name="dynamic">
 <p><span class="ci-en">In particular, this is a big advantage of dynamically typed languages. A static
 language requires you to learn <em>two</em> languages<span class="em">&mdash;</span>the runtime semantics and the
 static type system<span class="em">&mdash;</span>before you can get to the point where you are making the
 computer do stuff. Dynamic languages require you to learn only the former.
-</span><span class="ci-zh">特别的，这是动态类型语言的一大优势。静态语言需要你学习两种语言<span class="em">&mdash;</span>运行时语义和静态类型系统，然后才能让计算机做一些事情。动态语言只要求你学习前者。</span></p>
+</span><span class="ci-zh">特别的，这是动态类型语言的一大优势。静态语言需要你学习两种语言<span class="em">&mdash;</span>运行时语义和静态类型系统，然后才能让计算机做一些事情。动态语言只要求你学习前者。</span><span class="ci-zh2">尤其是，这是动态类型语言的一大优势。静态语言要求你学会<em>两门</em>语言——运行时语义和静态类型系统——才能开始让计算机干活。动态语言只要求你学前者。</span></p>
 <p><span class="ci-en">Eventually, programs get big enough that the value of static analysis pays for
 the effort to learn that second static language, but the value proposition isn&rsquo;t
 as obvious at the outset.
-</span><span class="ci-zh">最终，程序变得足够大，静态分析的价值足以抵扣学习第二门静态语言的努力，但其价值在一开始并不那么明显。</span></p>
+</span><span class="ci-zh">最终，程序变得足够大，静态分析的价值足以抵扣学习第二门静态语言的努力，但其价值在一开始并不那么明显。</span><span class="ci-zh2">等程序大到一定程度，静态分析的价值就足以抵得上学习第二门静态语言的付出了，但在起步阶段，这个价值主张并不那么显而易见。</span></p>
 </aside>
-<p>The problem with simplicity is that simply cutting features often sacrifices
+<p><span class="ci-en2">The problem with simplicity is that simply cutting features often sacrifices
 power and expressiveness. There is an art to finding features that punch above
-their weight, but often minimal languages simply do less.</p>
-<p>There is another path that avoids much of that problem. The trick is to realize
+their weight, but often minimal languages simply do less.</span><span class="ci-zh2">简单的问题在于，单纯地砍特性往往会牺牲能力和表达力。找出那些性价比超群的特性是一门艺术，但极简语言往往只是做得更少而已。</span></p>
+<p><span class="ci-en2">There is another path that avoids much of that problem. The trick is to realize
 that a user doesn&rsquo;t have to load your entire language into their head, <em>just the
 part they don&rsquo;t already have in there</em>. As I mentioned in an <a href="parsing-expressions.html#design-note">earlier design
 note</a>, learning is about transferring the <em>delta</em> between what they
-already know and what they need to know.</p>
-<p>Many potential users of your language already know some other programming
+already know and what they need to know.</span><span class="ci-zh2">还有另一条路，可以避开这个问题的很大一部分。诀窍在于认识到：用户不必把你的整门语言都装进脑子，<em>只需装进他们脑子里还没有的那一部分</em>。正如我在<a href="parsing-expressions.html#design-note">之前的设计笔记</a>里提到的，学习就是把他们已知的东西和他们需要知道的东西之间的<em>差量</em>搬过去。</span></p>
+<p><span class="ci-en2">Many potential users of your language already know some other programming
 language. Any features your language shares with that language are essentially
 &ldquo;free&rdquo; when it comes to learning. It&rsquo;s already in their head, they just have to
-recognize that your language does the same thing.</p>
-<p>In other words, <em>familiarity</em> is another key tool to lower the adoption cost of
+recognize that your language does the same thing.</span><span class="ci-zh2">你的语言的许多潜在用户已经会别的某种编程语言了。凡是你的语言和那门语言共有的特性，在学习成本上基本是“免费”的。那东西已经在他们脑子里了，他们只需要认出你的语言也是这么做的。</span></p>
+<p><span class="ci-en2">In other words, <em>familiarity</em> is another key tool to lower the adoption cost of
 your language. Of course, if you fully maximize that attribute, the end result
 is a language that is completely identical to some existing one. That&rsquo;s not a
 recipe for success, because at that point there&rsquo;s no incentive for users to
-switch to your language at all.</p>
-<p>So you do need to provide some compelling differences. Some things your language
+switch to your language at all.</span><span class="ci-zh2">换句话说，<em>熟悉感</em>是降低你的语言采用成本的另一件关键工具。当然，如果你把这个属性拉满，最终结果就是一门和某个已有语言完全相同的语言。那不是成功之道，因为到那时用户根本没有任何动力换到你的语言上。</span></p>
+<p><span class="ci-en2">So you do need to provide some compelling differences. Some things your language
 can do that other languages can&rsquo;t, or at least can&rsquo;t do as well. I believe this
 is one of the fundamental balancing acts of language design: similarity to other
 languages lowers learning cost, while divergence raises the compelling
-advantages.</p>
-<p>I think of this balancing act in terms of a <span name="idiosyncracy"><strong>novelty
+advantages.</span><span class="ci-zh2">所以你确实需要提供一些让人信服的差异：你的语言能做到而别的语言做不到的事，或者至少是别的语言做得没你好的事。我认为这是语言设计中最根本的平衡术之一：和其它语言相似能降低学习成本，而标新立异能提升让人信服的优势。</span></p>
+<p><span class="ci-en2">I think of this balancing act in terms of a <span name="idiosyncracy"><strong>novelty
 budget</strong></span>, or as Steve Klabnik calls it, a &ldquo;<a href="https://words.steveklabnik.com/the-language-strangeness-budget">strangeness budget</a>&rdquo;. Users
 have a low threshold for the total amount of new stuff they are willing to
-accept to learn a new language. Exceed that, and they won&rsquo;t show up.</p>
+accept to learn a new language. Exceed that, and they won&rsquo;t show up.</span><span class="ci-zh2">我用<strong>新鲜感预算</strong>来思考这种平衡，或者用 Steve Klabnik 的说法，叫“<a href="https://words.steveklabnik.com/the-language-strangeness-budget">怪异感预算</a>”。对于为了学一门新语言而愿意接受的新东西总量，用户的阈值是很低的。一旦超出，他们就不会来了。</span></p>
 <aside name="idiosyncracy">
 <p><span class="ci-en">A related concept in psychology is <a href="https://en.wikipedia.org/wiki/Idiosyncrasy_credit"><strong>idiosyncrasy credit</strong></a>, the
 idea that other people in society grant you a finite amount of deviations from
@@ -1743,29 +1743,29 @@ social norms. You earn credit by fitting in and doing in-group things, which you
 can then spend on oddball activities that might otherwise raise eyebrows. In
 other words, demonstrating that you are &ldquo;one of the good ones&rdquo; gives you license
 to raise your freak flag, but only so far.
-</span><span class="ci-zh">心理学中的一个相关概念是<a href="https://en.wikipedia.org/wiki/Idiosyncrasy_credit">性格信用</a>，即社会上的其他人会给予你有限的与社会规范的偏离。你通过融入并做群体内的事情来获得信用，然后你可以把这些信用花费在那些可能会引人侧目的古怪活动上。换句话说，证明你是“好人之一”，让你有资格展示自己怪异的一面，但只能到此为止。</span></p>
+</span><span class="ci-zh">心理学中的一个相关概念是<a href="https://en.wikipedia.org/wiki/Idiosyncrasy_credit">性格信用</a>，即社会上的其他人会给予你有限的与社会规范的偏离。你通过融入并做群体内的事情来获得信用，然后你可以把这些信用花费在那些可能会引人侧目的古怪活动上。换句话说，证明你是“好人之一”，让你有资格展示自己怪异的一面，但只能到此为止。</span><span class="ci-zh2">心理学里有个相关的概念叫<a href="https://en.wikipedia.org/wiki/Idiosyncrasy_credit">**特异性信用**</a>：社会上的其他人只会给你有限额度的、偏离社会规范的空间。你靠融入群体、做圈内人该做的事来积攒信用，然后可以把它花在那些本来会让人挑眉的古怪行为上。换句话说，证明你是“自己人里的好人”之后，你就有资格亮出自己的怪旗，但也只能亮到一定程度。</span></p>
 </aside>
-<p>Anytime you add something new to your language that other languages don&rsquo;t have,
+<p><span class="ci-en2">Anytime you add something new to your language that other languages don&rsquo;t have,
 or anytime your language does something other languages do in a different way,
 you spend some of that budget. That&rsquo;s OK<span class="em">&mdash;</span>you <em>need</em> to spend it to make your
 language compelling. But your goal is to spend it <em>wisely</em>. For each feature or
 difference, ask yourself how much compelling power it adds to your language and
 then evaluate critically whether it pays its way. Is the change so valuable that
-it is worth blowing some of your novelty budget?</p>
-<p>In practice, I find this means that you end up being pretty conservative with
+it is worth blowing some of your novelty budget?</span><span class="ci-zh2">每当你给语言加上别的语言没有的新东西，或者你的语言用不同的方式去做别的语言也做的事，你都在花掉一部分预算。这没关系——为了让你的语言有吸引力，你<em>必须</em>花这笔预算。但你的目标是要花得<em>明智</em>。对每一个特性或差异，问问自己它给语言增加了多少让人信服的能力，然后严格评估它是否值回票价。这个改动真的重要到值得烧掉一部分新鲜感预算吗？</span></p>
+<p><span class="ci-en2">In practice, I find this means that you end up being pretty conservative with
 syntax and more adventurous with semantics. As fun as it is to put on a new
 change of clothes, swapping out curly braces with some other block delimiter is
 very unlikely to add much real power to the language, but it does spend some
-novelty. It&rsquo;s hard for syntax differences to carry their weight.</p>
-<p>On the other hand, new semantics can significantly increase the power of the
+novelty. It&rsquo;s hard for syntax differences to carry their weight.</span><span class="ci-zh2">在实践中，我发现这意味着你最终会在语法上相当保守，而在语义上更敢冒险。换一身新衣服固然有趣，但把花括号换成别的代码块分隔符，几乎不可能给语言增加多少实际能力，却要花掉一部分新鲜感。语法上的差异很难值回票价。</span></p>
+<p><span class="ci-en2">On the other hand, new semantics can significantly increase the power of the
 language. Multimethods, mixins, traits, reflection, dependent types, runtime
 metaprogramming, etc. can radically level up what a user can do with the
-language.</p>
-<p>Alas, being conservative like this is not as fun as just changing everything.
+language.</span><span class="ci-zh2">另一方面，新的语义能显著提升语言的能力。多方法、mixin、trait、反射、依赖类型、运行时元编程等等，都能让用户用这门语言做到的事有质的飞跃。</span></p>
+<p><span class="ci-en2">Alas, being conservative like this is not as fun as just changing everything.
 But it&rsquo;s up to you to decide whether you want to chase mainstream success or not
 in the first place. We don&rsquo;t all need to be radio-friendly pop bands. If you
 want your language to be like free jazz or drone metal and are happy with the
-proportionally smaller (but likely more devoted) audience size, go for it.</p>
+proportionally smaller (but likely more devoted) audience size, go for it.</span><span class="ci-zh2">唉，像这样保持保守，可不如把一切都改个遍来得痛快。不过，你首先要决定自己到底想不想追逐主流意义上的成功。我们并不都得当电台友好的流行乐队。如果你想让你的语言像自由爵士或嗡鸣金属那样，并且满足于按比例算更小（但可能更忠诚）的听众规模，那就放手去做吧。</span></p>
 </div>
 <div class="design-note">
 <p>我还记得我第一次在TRS-8上写了一个小小的BASIC程序，让电脑做了一些它以前没有做过的事。这感觉就像是一种超能力。我第一次组装出一个解析器和解释器，能够让我使用<em>自己的语言</em>写一个小程序，让计算机做了一件事，就像某种更高阶的超能力。这种感觉过去是美妙的，现在仍然是。</p>

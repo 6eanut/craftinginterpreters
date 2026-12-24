@@ -1,20 +1,28 @@
 // Language switch for the translated site.
 //
-// The head of every page already set the mode class (ci-zh-only or ci-en-zh)
-// before first paint. "仅中文" drops the English half of every block.
-// "中英对照" shows the Chinese half and reveals the English above it when the
-// block is clicked. This file builds the button, keeps the choice in
-// localStorage, parks the aside anchors in the Chinese half and handles the
-// click-to-reveal.
+// The head of every page already set the mode class before first paint:
+//   ci-zh-only  仅中文     the English half of every block is dropped
+//   ci-en-zh    中英对照   Chinese shows; a click reveals the English above it
+//   ci-new      新版中文   the new translation replaces the old one; the
+//                          English half behaves as in 中英对照
+// This file builds the button, keeps the choice in localStorage, parks the
+// aside anchors in whichever Chinese half is showing, and handles the clicks.
 (function () {
   var KEY = 'ci-lang-mode';
+  var MODES = ['zh-only', 'en-zh', 'new'];
   var root = document.documentElement;
+  var parked = [];
+
+  function forEach(list, fn) {
+    Array.prototype.forEach.call(list, fn);
+  }
 
   function read() {
     try {
-      return localStorage.getItem(KEY);
+      var mode = localStorage.getItem(KEY);
+      return MODES.indexOf(mode) === -1 ? 'zh-only' : mode;
     } catch (e) {
-      return null;
+      return 'zh-only';
     }
   }
 
@@ -31,15 +39,36 @@
     if (typeof window.refreshAsides === 'function') window.refreshAsides();
   }
 
-  // Asides are positioned next to <span name="..."> anchors. The English half
-  // is hidden by default in both modes, so an anchor inside it has no box:
-  // park it at the start of the Chinese half, and put it back, words and all,
-  // while that block's English is showing.
+  // Asides are positioned next to <span name="..."> anchors. An anchor inside
+  // a hidden English half has no box, so it is parked at the start of the
+  // Chinese half that is showing, and put back, words and all, when that
+  // English is revealed.
+  function partnerOf(english) {
+    var wantNew = root.classList.contains('ci-new');
+    var node = english.nextElementSibling;
+    while (node) {
+      var isNew = node.classList.contains('ci-zh2');
+      if ((node.classList.contains('ci-zh') || isNew) && isNew === wantNew) {
+        return node;
+      }
+      node = node.nextElementSibling;
+    }
+    return null;
+  }
+
+  function hidden(english) {
+    // The English half of an already translated block is hidden in every mode;
+    // the English of a block that had no translation is hidden in 新版中文 only.
+    return !english.classList.contains('ci-en2') ||
+      root.classList.contains('ci-new');
+  }
+
   function park(span) {
     if (span.ciParked) return;
-    var english = span.closest('span.ci-en');
-    var chinese = english && english.nextElementSibling;
-    if (!chinese || !chinese.classList.contains('ci-zh')) return;
+    var english = span.closest('span.ci-en, .ci-en2');
+    if (!english || !hidden(english)) return;
+    var chinese = partnerOf(english);
+    if (!chinese) return;
     var holder = document.createComment('ci-anchor');
     span.parentNode.insertBefore(holder, span);
     var children = Array.prototype.slice.call(span.childNodes);
@@ -47,79 +76,78 @@
     span.appendChild(document.createTextNode(' '));
     chinese.insertBefore(span, chinese.firstChild);
     span.ciParked = { holder: holder, children: children };
+    parked.push(span);
   }
 
   function unpark(span) {
-    var parked = span.ciParked;
-    if (!parked) return;
-    parked.holder.parentNode.insertBefore(span, parked.holder);
-    parked.holder.parentNode.removeChild(parked.holder);
+    var info = span.ciParked;
+    if (!info) return;
+    info.holder.parentNode.insertBefore(span, info.holder);
+    info.holder.parentNode.removeChild(info.holder);
     while (span.firstChild) span.removeChild(span.firstChild);
-    parked.children.forEach(function (child) { span.appendChild(child); });
+    info.children.forEach(function (child) { span.appendChild(child); });
     span.ciParked = null;
   }
 
   function parkAll() {
-    Array.prototype.forEach.call(document.querySelectorAll('span.ci-en span[name]'),
-      park);
+    var selector = root.classList.contains('ci-new')
+      ? 'span.ci-en span[name], .ci-en2 span[name]'
+      : 'span.ci-en span[name]';
+    forEach(document.querySelectorAll(selector), park);
   }
 
   function anchorsIn(block, parkNow) {
-    Array.prototype.forEach.call(block.querySelectorAll('span[name]'),
-      function (span) {
-        if (parkNow) {
-          if (!span.ciParked && span.closest('span.ci-en')) park(span);
-        } else if (span.ciParked) {
-          unpark(span);
-        }
-      });
+    forEach(block.querySelectorAll('span[name]'), parkNow ? park : unpark);
   }
 
-  // Mark what can be clicked: the block that holds a Chinese half, and the
-  // Chinese paragraph of a chapter epigraph (whose English is a paragraph of
-  // its own rather than a span).
+  // Mark what can be clicked: a block that holds an English half, and the
+  // paragraphs of a chapter epigraph (whose English is a paragraph of its own
+  // rather than a span).
   function markToggles() {
-    Array.prototype.forEach.call(document.querySelectorAll('span.ci-zh'),
-      function (span) {
-        var block = span.parentElement;
-        if (!block || span.closest('nav')) return;
-        if (block.querySelector(':scope > span.ci-en')) {
-          block.classList.add('ci-toggle');
+    forEach(document.querySelectorAll('span.ci-zh, span.ci-zh2'), function (span) {
+      var block = span.parentElement;
+      if (!block || span.closest('nav')) return;
+      if (block.querySelector(':scope > span.ci-en') ||
+          block.querySelector(':scope > .ci-en2')) {
+        block.classList.add('ci-toggle');
+      }
+    });
+    forEach(document.querySelectorAll('p.ci-en'), function (english) {
+      english.classList.add('ci-toggle');
+      forEach(english.parentElement.querySelectorAll(':scope > p'), function (p) {
+        if (p.classList.contains('ci-zh') || p.classList.contains('ci-zh2')) {
+          p.classList.add('ci-toggle');
         }
       });
-    Array.prototype.forEach.call(document.querySelectorAll('p.ci-en'),
-      function (english) {
-        var chinese = english.nextElementSibling;
-        if (chinese) chinese.classList.add('ci-toggle');
-        english.classList.add('ci-toggle');
-      });
+    });
   }
 
   function toggle(event) {
-    if (!root.classList.contains('ci-en-zh')) return;
+    if (!root.classList.contains('ci-en-zh') && !root.classList.contains('ci-new')) {
+      return;
+    }
     var target = event.target;
     if (!target || !target.closest || target.closest('nav')) return;
     if (window.getSelection && String(window.getSelection())) return;
     var link = target.closest('a[href]');
     if (link && link.getAttribute('href').charAt(0) !== '#') return;
 
-    var half = target.closest('span.ci-zh, span.ci-en');
+    var half = target.closest('span.ci-zh, span.ci-zh2, span.ci-en, .ci-en2');
     if (half) {
       var block = half.parentElement;
-      if (block && block.querySelector(':scope > span.ci-en')) {
-        var open = block.classList.toggle('ci-open');
-        anchorsIn(block, !open);
+      if (block && (block.querySelector(':scope > span.ci-en') ||
+                    block.querySelector(':scope > .ci-en2'))) {
+        anchorsIn(block, !block.classList.toggle('ci-open'));
         refreshAsides();
         return;
       }
     }
 
-    // Epigraph: the English quotation is the paragraph before the Chinese one.
     var quote = target.closest('p.ci-toggle');
     if (!quote) return;
     var english = quote.classList.contains('ci-en')
-      ? quote : quote.previousElementSibling;
-    if (english && english.classList.contains('ci-en')) {
+      ? quote : quote.parentElement.querySelector(':scope > p.ci-en');
+    if (english) {
       english.classList.toggle('ci-open');
       refreshAsides();
     }
@@ -128,14 +156,16 @@
   function apply(mode) {
     root.classList.toggle('ci-zh-only', mode === 'zh-only');
     root.classList.toggle('ci-en-zh', mode === 'en-zh');
+    root.classList.toggle('ci-new', mode === 'new');
 
     // Every block starts closed, and the English half is hidden either way.
-    Array.prototype.forEach.call(document.querySelectorAll('.ci-open'),
-      function (element) { element.classList.remove('ci-open'); });
+    forEach(document.querySelectorAll('.ci-open'), function (element) {
+      element.classList.remove('ci-open');
+    });
+    while (parked.length) unpark(parked.pop());
     parkAll();
 
-    var buttons = document.querySelectorAll('#ci-lang button');
-    Array.prototype.forEach.call(buttons, function (button) {
+    forEach(document.querySelectorAll('#ci-lang button'), function (button) {
       button.setAttribute('aria-pressed',
         String(button.getAttribute('data-mode') === mode));
     });
@@ -149,7 +179,8 @@
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', '显示语言');
     [['zh-only', '仅中文', '只显示中文'],
-     ['en-zh', '中英对照', '显示中文，点击段落可展开或收起对应的英文']
+     ['en-zh', '中英对照', '显示中文，点击段落可展开或收起对应的英文'],
+     ['new', '新版中文', '用新译文替换现有中文，点击段落可展开或收起对应的英文']
     ].forEach(function (item) {
       var button = document.createElement('button');
       button.type = 'button';
@@ -169,7 +200,7 @@
   function start() {
     markToggles();
     build();
-    apply(read() === 'en-zh' ? 'en-zh' : 'zh-only');
+    apply(read());
   }
 
   if (document.readyState === 'loading') {

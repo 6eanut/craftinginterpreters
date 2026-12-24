@@ -93,7 +93,7 @@
     <blockquote>
 <p class="ci-en">The evening&rsquo;s the best part of the day. You&rsquo;ve done your day&rsquo;s work. Now you
 can put your feet up and enjoy it.</p>
-<p>夜晚是一天中最美好的时光。你已经完成了一天的工作，现在你可以双腿搁平，享受一下。</p>
+<p class="ci-zh">夜晚是一天中最美好的时光。你已经完成了一天的工作，现在你可以双腿搁平，享受一下。</p><p class="ci-zh2">一天里最好的时光是傍晚。你已经干完了一天的活儿，现在可以把脚翘起来，好好享受了。</p>
 <p><cite>Kazuo Ishiguro, <em>The Remains of the Day</em></cite>
 <cite>石黑一雄, <em>长日将尽</em></cite></p>
 </blockquote>
@@ -103,7 +103,7 @@ complete virtual machine already, but I want you to have some more fun hacking
 on clox. This time, we&rsquo;re going for pure performance. We&rsquo;ll apply two very
 different optimizations to our virtual machine.  In the process, you&rsquo;ll get a
 feel for measuring and improving the performance of a language implementation<span class="em">&mdash;</span>or any program, really.
-</span><span class="ci-zh">如果我还住在新奥尔良，我会把这一章称为<em>lagniappe</em>（小赠品），即免费送给顾客的一点额外的东西。你已经有了一整本书和一个完整的虚拟机，但我希望你能在clox上获得更多的乐趣。这一次，我们要追求的是纯粹的性能。我们将对虚拟机应用两种截然不同的优化。在这个过程中，你将了解如何测量和提高语言实现的性能<span class="em">&mdash;</span>或者说任何程序的性能，真的。</span></p>
+</span><span class="ci-zh">如果我还住在新奥尔良，我会把这一章称为<em>lagniappe</em>（小赠品），即免费送给顾客的一点额外的东西。你已经有了一整本书和一个完整的虚拟机，但我希望你能在clox上获得更多的乐趣。这一次，我们要追求的是纯粹的性能。我们将对虚拟机应用两种截然不同的优化。在这个过程中，你将了解如何测量和提高语言实现的性能<span class="em">&mdash;</span>或者说任何程序的性能，真的。</span><span class="ci-zh2">如果我还住在新奥尔良，我会把这一章叫作 <em>lagniappe</em>——店里白送给顾客的一点额外小东西。你已经读完了整本书，手里也有一台完整的虚拟机了，但我还想让你在 clox 上再过一把瘾。这一次，我们只追求纯粹的性能。我们要给虚拟机做两项风格迥异的优化。在这个过程中，你会对如何测量并改进一门语言实现——其实任何程序都一样——的性能有切身的体会。</span></p>
 <h2><a href="#测量性能" id="测量性能"><small>30&#8202;.&#8202;1</small>测量性能</a></h2>
 <p><span class="ci-en"><strong>Optimization</strong> means taking a working application and improving its
 performance. An optimized program does the same thing, it just takes less
@@ -112,39 +112,39 @@ speed, but it can also be important to reduce memory usage, startup time,
 persistent storage size, or network bandwidth. All physical resources have some
 cost<span class="em">&mdash;</span>even if the cost is mostly in wasted human time<span class="em">&mdash;</span>so optimization work
 often pays off.
-<strong></strong></span><span class="ci-zh"><strong>优化</strong>是指拿到一个基本可用的应用程序并提高其性能。一个优化后的程序能做到同样的事情，只是需要更少的资源。我们在优化时通常考虑的资源是运行时速度，但减少内存使用、启动时间、持久化存储大小或网络带宽也很重要。所有的物理资源都有一定的成本<span class="em">&mdash;</span>即使成本主要是浪费人力时间，所以优化工作通常都能得到回报。</span></p>
+<strong></strong></span><span class="ci-zh"><strong>优化</strong>是指拿到一个基本可用的应用程序并提高其性能。一个优化后的程序能做到同样的事情，只是需要更少的资源。我们在优化时通常考虑的资源是运行时速度，但减少内存使用、启动时间、持久化存储大小或网络带宽也很重要。所有的物理资源都有一定的成本<span class="em">&mdash;</span>即使成本主要是浪费人力时间，所以优化工作通常都能得到回报。</span><span class="ci-zh2"><strong>优化</strong>指的是拿一个已经能跑的程序，改进它的性能。优化过的程序做的事一模一样，只是花更少的资源。我们谈优化时首先想到的资源是运行速度，但降低内存占用、启动时间、持久存储体积或网络带宽同样可能很重要。所有物理资源都有成本——哪怕这个成本主要体现为人类时间的浪费——所以优化工作往往是值得的。****</span></p>
 <p><span class="ci-en">There was a time in the early days of computing that a skilled programmer could
 hold the entire hardware architecture and compiler pipeline in their head and
 understand a program&rsquo;s performance just by thinking real hard. Those days are
 long gone, separated from the present by microcode, cache lines, branch
 prediction, deep compiler pipelines, and mammoth instruction sets. We like to
 pretend C is a &ldquo;low-level&rdquo; language, but the stack of technology between
-</span><span class="ci-zh">在计算机早期，曾经有一段时间，一个熟练的程序员可以把整个硬件架构和编译器管道记在脑子里，只需要认真思考就可以了解程序的性能。那些日子早已一去不复返了，现在已经被微码、缓存线、分支预测、深层编译器管道和庞大的指令集所分隔。我们喜欢假装C语言是一种“低级”语言，但在</span></p>
+</span><span class="ci-zh">在计算机早期，曾经有一段时间，一个熟练的程序员可以把整个硬件架构和编译器管道记在脑子里，只需要认真思考就可以了解程序的性能。那些日子早已一去不复返了，现在已经被微码、缓存线、分支预测、深层编译器管道和庞大的指令集所分隔。我们喜欢假装C语言是一种“低级”语言，但在</span><span class="ci-zh2">在计算发展的早期，曾有那么一个年代：一个熟练的程序员可以把整套硬件体系和编译流水线都装在脑子里，只要拼命动脑，就能想明白一个程序的性能。那些日子早已远去，把它们和今天隔开的，是微码、缓存行、分支预测、深不见底的编译器流水线，还有庞大无比的指令集。我们喜欢假装 C 是一门“低级”语言，可是从</span></p>
 <div class="codehilite"><pre><span class="i">printf</span>(<span class="s">&quot;Hello, world!&quot;</span>);
 </pre></div>
 <p><span class="ci-en">and a greeting appearing on screen is now perilously tall.
-</span><span class="ci-zh">和屏幕上出现的问候语之间的技术栈现在已经很高了。</span></p>
+</span><span class="ci-zh">和屏幕上出现的问候语之间的技术栈现在已经很高了。</span><span class="ci-zh2">到屏幕上蹦出一行问候语之间的技术栈，如今已经高得吓人了。</span></p>
 <p><span class="ci-en">Optimization today is an empirical science. Our program is a border collie
 sprinting through the hardware&rsquo;s obstacle course. If we want her to reach the
 end faster, we can&rsquo;t just sit and ruminate on canine physiology until
 enlightenment strikes. Instead, we need to <em>observe</em> her performance, see where
 she stumbles, and then find faster paths for her to take.
-</span><span class="ci-zh">今天的优化是一门经验科学。我们的程序是一只在硬件障碍赛中冲刺的边牧。如果我们想让她更快地到达终点，我们不能只是坐在那里思考犬类的生理机能，等着灵光乍现。相反，我们需要<em>观察</em>她的表现，看看她在那里出错，然后为她找到更快的路径。</span></p>
+</span><span class="ci-zh">今天的优化是一门经验科学。我们的程序是一只在硬件障碍赛中冲刺的边牧。如果我们想让她更快地到达终点，我们不能只是坐在那里思考犬类的生理机能，等着灵光乍现。相反，我们需要<em>观察</em>她的表现，看看她在那里出错，然后为她找到更快的路径。</span><span class="ci-zh2">今天的优化是一门经验科学。我们的程序是一条在硬件障碍赛里飞奔的边境牧羊犬。如果我们想让它更快冲过终点，就不能只是坐在那里苦思犬类生理学，直到灵感降临。相反，我们得<em>观察</em>它的表现，看它在哪里绊倒，再为它找一条更快的路线。</span></p>
 <p><span class="ci-en">Much like agility training is particular to one dog and one obstacle course, we
 can&rsquo;t assume that our virtual machine optimizations will make <em>all</em> Lox programs
 run faster on <em>all</em> hardware. Different Lox programs stress different areas of
 the VM, and different architectures have their own strengths and weaknesses.
-</span><span class="ci-zh">就像敏捷训练要真的一只狗和一项障碍赛，我们不能假设我们的虚拟机优化会使所有的Lox程序在所有硬件上运行得更快。不同的Lox程序侧重虚拟机的不同领域，不同的架构也有其自身的优势和劣势。</span></p>
+</span><span class="ci-zh">就像敏捷训练要真的一只狗和一项障碍赛，我们不能假设我们的虚拟机优化会使所有的Lox程序在所有硬件上运行得更快。不同的Lox程序侧重虚拟机的不同领域，不同的架构也有其自身的优势和劣势。</span><span class="ci-zh2">就像敏捷训练只针对某一条狗、某一条赛道一样，我们不能假定对虚拟机做的优化能让<em>所有</em> Lox 程序在<em>所有</em>硬件上都跑得更快。不同的 Lox 程序压的是 VM 的不同部位，不同的体系结构也各有长短。</span></p>
 <h3><a href="#基准" id="基准"><small>30&#8202;.&#8202;1&#8202;.&#8202;1</small>基准</a></h3>
 <p><span class="ci-en">When we add new functionality, we validate correctness by writing tests<span class="em">&mdash;</span>Lox
 programs that use a feature and validate the VM&rsquo;s behavior. Tests pin down
 semantics and ensure we don&rsquo;t break existing features when we add new ones. We
 have similar needs when it comes to performance:
-</span><span class="ci-zh">当我们添加新功能时，我们通过编写测试来验证正确性<span class="em">&mdash;</span>使用某个特性并验证虚拟机行为的Lox程序。测试可以约束语义，并确保在添加新功能时，不会破坏现有的特性。在性能方面，我们也有类似的需求：</span></p>
+</span><span class="ci-zh">当我们添加新功能时，我们通过编写测试来验证正确性<span class="em">&mdash;</span>使用某个特性并验证虚拟机行为的Lox程序。测试可以约束语义，并确保在添加新功能时，不会破坏现有的特性。在性能方面，我们也有类似的需求：</span><span class="ci-zh2">每当我们加入新功能，都会写测试来验证正确性——写一些用到该特性的 Lox 程序，检验 VM 的行为。测试把语义钉死，保证我们加新东西时不会弄坏已有的功能。在性能这件事上，我们也有类似的需求：</span></p>
 <ol>
-<li>How do we validate that an optimization <em>does</em> improve performance, and by
-how much?</li>
-<li>How do we ensure that other unrelated changes don&rsquo;t <em>regress</em> performance?</li>
+<li><span class="ci-en2">How do we validate that an optimization <em>does</em> improve performance, and by
+how much?</span><span class="ci-zh2">我们怎么验证一项优化<em>确实</em>提升了性能，又提升了多少？</span></li>
+<li><span class="ci-en2">How do we ensure that other unrelated changes don&rsquo;t <em>regress</em> performance?</span><span class="ci-zh2">我们怎么保证其它不相关的改动不会让性能<em>倒退</em>？</span></li>
 </ol>
 <ol>
 <li>我们如何验证一项优化确实提高了性能，以及提高了多少？</li>
@@ -154,37 +154,37 @@ how much?</li>
 are carefully crafted programs that stress some part of the language
 implementation. They measure not <em>what</em> the program does, but how <span
 name="much"><em>long</em></span> it takes to do it.
-</span><span class="ci-zh">我们为实现这些目标而编写的Lox程序就是<strong>基准</strong>。这些都是精心设计的程序，侧重于语言实现的某些部分。它们测量的不是程序<em>做了什么</em>，而是做完这些需要<em>多久</em>。</span></p>
+</span><span class="ci-zh">我们为实现这些目标而编写的Lox程序就是<strong>基准</strong>。这些都是精心设计的程序，侧重于语言实现的某些部分。它们测量的不是程序<em>做了什么</em>，而是做完这些需要<em>多久</em>。</span><span class="ci-zh2">为了达到这些目的而写的 Lox 程序，就是<strong>基准测试</strong>。它们是精心构造的程序，专门去压语言实现的某一个部分。它们测量的不是程序做了<em>什么</em>，而是做这件事要花<em>多久</em>。</span></p>
 <aside name="much">
 <p><span class="ci-en">Most benchmarks measure running time. But, of course, you&rsquo;ll eventually find
 yourself needing to write benchmarks that measure memory allocation, how much
 time is spent in the garbage collector, startup time, etc.
-</span><span class="ci-zh">大多数基准程序测量的是运行时间。但是，当然，你最终会发现自己需要编写基准测试来测量内存分配、垃圾回收器花费的时间、启动时间等等。</span></p>
+</span><span class="ci-zh">大多数基准程序测量的是运行时间。但是，当然，你最终会发现自己需要编写基准测试来测量内存分配、垃圾回收器花费的时间、启动时间等等。</span><span class="ci-zh2">大多数基准测试量的是运行时间。但你迟早会需要写一些基准测试，去量内存分配、垃圾回收器里花掉多少时间、启动时间等等。</span></p>
 </aside>
 <p><span class="ci-en">By measuring the performance of a benchmark before and after a change, you can
 see what your change does. When you land an optimization, all of the tests
 should behave exactly the same as they did before, but hopefully the benchmarks
 run faster.
-</span><span class="ci-zh">通过测量修改前后的基准性能，你可以看到修改的效果。当你完成优化时，所有测试都应该与之前的行为完全一样，只是希望基准程序运行更快一点。</span></p>
+</span><span class="ci-zh">通过测量修改前后的基准性能，你可以看到修改的效果。当你完成优化时，所有测试都应该与之前的行为完全一样，只是希望基准程序运行更快一点。</span><span class="ci-zh2">在改动前后各测一次基准测试的性能，你就能看出这次改动带来了什么。做完一项优化后，所有测试的行为应当和之前完全一样，而基准测试最好能跑得更快。</span></p>
 <p><span class="ci-en">Once you have an entire <span name="js"><em>suite</em></span> of benchmarks, you can
 measure not just <em>that</em> an optimization changes performance, but on which
 <em>kinds</em> of code. Often you&rsquo;ll find that some benchmarks get faster while others
 get slower. Then you have to make hard decisions about what kinds of code your
 language implementation optimizes for.
-</span><span class="ci-zh">一旦你有了一整套的基准测试，你不仅可以衡量某个优化是否改变了性能，而且可以衡量改变了哪类代码的性能。通常，你会发现一些基准测试变得更快，而另一些则变得更慢。然后你必须作出艰难的决策：你的语言实现要对哪种代码进行优化。</span></p>
+</span><span class="ci-zh">一旦你有了一整套的基准测试，你不仅可以衡量某个优化是否改变了性能，而且可以衡量改变了哪类代码的性能。通常，你会发现一些基准测试变得更快，而另一些则变得更慢。然后你必须作出艰难的决策：你的语言实现要对哪种代码进行优化。</span><span class="ci-zh2">等你有了<em>一整套</em>基准测试，测出来的就不只是“某项优化改变了性能”，而是它改变了<em>哪一类</em>代码的性能。你常常会发现有些基准测试变快了，另一些却变慢了。这时你就得做艰难的决定：你的语言实现要为哪一类代码做优化。</span></p>
 <p><span class="ci-en">The suite of benchmarks you choose to write is a key part of that decision. In
 the same way that your tests encode your choices around what correct behavior
 looks like, your benchmarks are the embodiment of your priorities when it comes
 to performance. They will guide which optimizations you implement, so choose
 your benchmarks carefully, and don&rsquo;t forget to periodically reflect on whether
 they are helping you reach your larger goals.
-</span><span class="ci-zh">你选择编写的基准套件是该决策的一部分。就像你的测试代码编码了关于正确代码行为的选择，你的基准测试是你在性能方面侧重点的体现。它们将指导你实现哪些优化，所以要仔细选择你的基准测试，并且不要忘记定期反思它们是否能帮助你实现更大的目标。</span></p>
+</span><span class="ci-zh">你选择编写的基准套件是该决策的一部分。就像你的测试代码编码了关于正确代码行为的选择，你的基准测试是你在性能方面侧重点的体现。它们将指导你实现哪些优化，所以要仔细选择你的基准测试，并且不要忘记定期反思它们是否能帮助你实现更大的目标。</span><span class="ci-zh2">你选择写哪些基准测试，是这个决定里很关键的一环。测试把你的选择编码成“什么算正确的行为”，基准测试同样是你在性能上优先级的体现。它们会引导你去实现哪些优化，所以要认真挑选基准测试，也别忘了定期回头想想：它们是否真的在帮你达成更大的目标。</span></p>
 <aside name="js">
 <p><span class="ci-en">In the early proliferation of JavaScript VMs, the first widely used benchmark
 suite was SunSpider from WebKit. During the browser wars, marketing folks used
 SunSpider results to claim their browser was fastest. That highly incentivized
 VM hackers to optimize to those benchmarks.
-</span><span class="ci-zh">在JavaScript虚拟机的早期扩散中，第一个广泛使用的基准测试套件是WebKit的SunSpider。在浏览器大战期间，营销人员利用SunSpider的结果来宣称他们的浏览器是最快的。这极大地激励了虚拟机专家们根据这些基准进行优化。</span></p>
+</span><span class="ci-zh">在JavaScript虚拟机的早期扩散中，第一个广泛使用的基准测试套件是WebKit的SunSpider。在浏览器大战期间，营销人员利用SunSpider的结果来宣称他们的浏览器是最快的。这极大地激励了虚拟机专家们根据这些基准进行优化。</span><span class="ci-zh2">在 JavaScript 虚拟机刚开始百花齐放的那几年，第一个被广泛使用的基准测试套件是 WebKit 的 SunSpider。浏览器大战期间，市场人员拿 SunSpider 的成绩来宣称自家的浏览器最快。这让 VM 黑客们有了极强的动力去针对这些基准测试做优化。</span></p>
 <p><span class="ci-en">Unfortunately, SunSpider programs often didn&rsquo;t match real-world JavaScript. They
 were mostly microbenchmarks<span class="em">&mdash;</span>tiny toy programs that completed quickly. Those
 benchmarks penalize complex just-in-time compilers that start off slower but get
@@ -192,15 +192,15 @@ benchmarks penalize complex just-in-time compilers that start off slower but get
 code paths. This put VM hackers in the unfortunate position of having to choose
 between making the SunSpider numbers get better, or actually optimizing the
 kinds of programs real users ran.
-</span><span class="ci-zh">不幸的是，SunSpider程序往往与真实世界的JavaScript不匹配。它们大多是微基准测试<span class="em">&mdash;</span>快速结束的小玩具程序。这些基准测试对复杂的即时编译器不利，因为它们一开始速度比较慢，但一旦JIT有足够的时间来优化并重新编译热点代码，就会变得快 <em>很</em> 多。这将虚拟机专家们置于一个不幸的境地：要么让SubSpider的数字变得更好，要么实际优化真实用户运行的程序类型。</span></p>
+</span><span class="ci-zh">不幸的是，SunSpider程序往往与真实世界的JavaScript不匹配。它们大多是微基准测试<span class="em">&mdash;</span>快速结束的小玩具程序。这些基准测试对复杂的即时编译器不利，因为它们一开始速度比较慢，但一旦JIT有足够的时间来优化并重新编译热点代码，就会变得快 <em>很</em> 多。这将虚拟机专家们置于一个不幸的境地：要么让SubSpider的数字变得更好，要么实际优化真实用户运行的程序类型。</span><span class="ci-zh2">可惜的是，SunSpider 里的程序往往和真实世界里的 JavaScript 对不上。它们大多是微基准测试——很快就跑完的小型玩具程序。这类基准测试对复杂的即时编译器很不利：这种编译器起步慢，但只要给 JIT 足够的时间去优化并重新编译热点代码路径，速度就会快<em>得多</em>。这让 VM 黑客陷入了一个尴尬的处境：要么让 SunSpider 的分数变好看，要么真的去优化真实用户跑的那类程序。</span></p>
 <p><span class="ci-en">Google&rsquo;s V8 team responded by sharing their Octane benchmark suite, which was
 closer to real-world code at the time. Years later, as JavaScript use patterns
 continued to evolve, even Octane outlived its usefulness. Expect that your
 benchmarks will evolve as your language&rsquo;s ecosystem does.
-</span><span class="ci-zh">谷歌的V8团队分享了他们的Octane基准测试套件，这在当时更接近于真实世界的代码。多年以后，随着JavaScript使用模式的不断发展，甚至Octane也失去了作用。期待你的基准测试随着你的语言生态系统的发展而发展。</span></p>
+</span><span class="ci-zh">谷歌的V8团队分享了他们的Octane基准测试套件，这在当时更接近于真实世界的代码。多年以后，随着JavaScript使用模式的不断发展，甚至Octane也失去了作用。期待你的基准测试随着你的语言生态系统的发展而发展。</span><span class="ci-zh2">Google 的 V8 团队给出的回应，是公开了他们的 Octane 基准测试套件，在当时它更接近真实世界的代码。多年以后，JavaScript 的使用方式还在不断演变，连 Octane 也渐渐失去了用处。要预料到，你的基准测试会随着你的语言生态一起演进。</span></p>
 <p><span class="ci-en">Remember, the ultimate goal is to make <em>user programs</em> faster, and benchmarks
 are only a proxy for that.
-</span><span class="ci-zh">记住，最终目标是使<em>用户程序</em>更快，而基准测试只是实现这个目标的一个代替物。</span></p>
+</span><span class="ci-zh">记住，最终目标是使<em>用户程序</em>更快，而基准测试只是实现这个目标的一个代替物。</span><span class="ci-zh2">记住，最终目标是让<em>用户程序</em>跑得更快，基准测试只是它的一个代理指标。</span></p>
 </aside>
 <p><span class="ci-en">Benchmarking is a subtle art. Like tests, you need to balance not overfitting to
 your implementation while ensuring that the benchmark does actually tickle the
@@ -208,7 +208,7 @@ code paths that you care about. When you measure performance, you need to
 compensate for variance caused by CPU throttling, caching, and other weird
 hardware and operating system quirks. I won&rsquo;t give you a whole sermon here,
 but treat benchmarking as its own skill that improves with practice.
-</span><span class="ci-zh">基准测试是一门微妙的艺术。就像测试一样，你需要在不过度拟合语言实现的同时，确保基准测试确实适合你所关心的代码路径。在测量性能时，你需要补偿由CPU节流、缓存和其它奇怪的硬件和操作系统特性造成的差异。我不会在这里给你一个完整的说教，但请把基准测试当作可以通过实践来提高的一门技能。</span></p>
+</span><span class="ci-zh">基准测试是一门微妙的艺术。就像测试一样，你需要在不过度拟合语言实现的同时，确保基准测试确实适合你所关心的代码路径。在测量性能时，你需要补偿由CPU节流、缓存和其它奇怪的硬件和操作系统特性造成的差异。我不会在这里给你一个完整的说教，但请把基准测试当作可以通过实践来提高的一门技能。</span><span class="ci-zh2">基准测试是一门微妙的技艺。和测试一样，你要把握好平衡：既不要过度拟合自己的实现，又要保证基准测试确实触到了你关心的那些代码路径。测量性能时，你还得抵消 CPU 降频、缓存以及其它古怪的硬件和操作系统脾气带来的波动。我不打算在这里长篇大论，但请把基准测试当成一门独立的本领，它靠练习而精进。</span></p>
 <h3><a href="#剖析" id="剖析"><small>30&#8202;.&#8202;1&#8202;.&#8202;2</small>剖析</a></h3>
 <p><span class="ci-en">OK, so you&rsquo;ve got a few benchmarks now. You want to make them go faster. Now
 what? First of all, let&rsquo;s assume you&rsquo;ve done all the obvious, easy work. You are
@@ -216,7 +216,7 @@ using the right algorithms and data structures<span class="em">&mdash;</span>or,
 ones that are aggressively wrong. I don&rsquo;t consider using a hash table instead of
 a linear search through a huge unsorted array &ldquo;optimization&rdquo; so much as &ldquo;good
 software engineering&rdquo;.
-</span><span class="ci-zh">好的，现在你已经有了一些基准测试。你想让它们走得更快，现在怎么办呢？首先，我们假设你已经完成了所有明显的、简单的工作。你使用了正确的算法和数据结构<span class="em">&mdash;</span>或者，至少你没有使用那些严重错误的算法和数据结构。我认为使用哈希表代替巨大的无序数组进行线性搜索不是“优化”，而是“良好的软件工程实现”。</span></p>
+</span><span class="ci-zh">好的，现在你已经有了一些基准测试。你想让它们走得更快，现在怎么办呢？首先，我们假设你已经完成了所有明显的、简单的工作。你使用了正确的算法和数据结构<span class="em">&mdash;</span>或者，至少你没有使用那些严重错误的算法和数据结构。我认为使用哈希表代替巨大的无序数组进行线性搜索不是“优化”，而是“良好的软件工程实现”。</span><span class="ci-zh2">好，现在你手上有几个基准测试了。你想让它们跑得更快。接下来呢？首先，假设那些显而易见、轻而易举的工作你都已经做完了。你用的是正确的算法和数据结构——或者至少没有用错得离谱的。相对于在一个巨大的无序数组里线性查找，改用哈希表在我看来算不上“优化”，而是“良好的软件工程”。</span></p>
 <p><span class="ci-en">Since the hardware is too complex to reason about our program&rsquo;s performance from
 first principles, we have to go out into the field. That means <em>profiling</em>. A
 <strong>profiler</strong>, if you&rsquo;ve never used one, is a tool that runs your <span
@@ -224,36 +224,36 @@ name="program">program</span> and tracks hardware resource use as the code
 executes. Simple ones show you how much time was spent in each function in your
 program. Sophisticated ones log data cache misses, instruction cache misses,
 branch mispredictions, memory allocations, and all sorts of other metrics.
-</span><span class="ci-zh">由于硬件太过复杂，无法从基本原理推断出程序的性能，所以我们必须深入实地。这意味着<em>剖析</em>。<strong>剖析器</strong>（如果你从未使用过）是一种工具，可以运行你的程序并在代码执行过程中跟踪硬件资源的使用情况。简单的剖析器可以向你展示程序中每个函数花费了多少时间。复杂的剖析器则会记录数据缓存缺失、指令缓存缺失、分支预测错误、内存分配和其它各种指标。</span></p>
+</span><span class="ci-zh">由于硬件太过复杂，无法从基本原理推断出程序的性能，所以我们必须深入实地。这意味着<em>剖析</em>。<strong>剖析器</strong>（如果你从未使用过）是一种工具，可以运行你的程序并在代码执行过程中跟踪硬件资源的使用情况。简单的剖析器可以向你展示程序中每个函数花费了多少时间。复杂的剖析器则会记录数据缓存缺失、指令缓存缺失、分支预测错误、内存分配和其它各种指标。</span><span class="ci-zh2">既然硬件复杂到无法从第一性原理推演出程序的性能，我们就得走进现场。那意味着<em>性能剖析</em>。<strong>剖析器</strong>（profiler）这种东西，如果你还没用过，是一种运行你的程序、并在代码执行过程中跟踪硬件资源使用情况的工具。简单的会告诉你程序里每个函数花了多少时间，复杂的则会记录数据缓存未命中、指令缓存未命中、分支预测失败、内存分配以及各种其它指标。</span></p>
 <aside name="program">
 <p><span class="ci-en">&ldquo;Your program&rdquo; here means the Lox VM itself running some <em>other</em> Lox program. We
 are trying to optimize clox, not the user&rsquo;s Lox script. Of course, the choice of
 which Lox program to load into our VM will highly affect which parts of clox get
 stressed, which is why benchmarks are so important.
-</span><span class="ci-zh">这里的“你的程序”是指运行其它Lox程序的Lox虚拟机本身。我们要优化的是clox，而不是用户的Lox脚本。当然，选择哪一个Lox程序加载到虚拟机中会极大地影响clox的哪些部分会受到压力，这就是基准测试如此重要的原因。</span></p>
+</span><span class="ci-zh">这里的“你的程序”是指运行其它Lox程序的Lox虚拟机本身。我们要优化的是clox，而不是用户的Lox脚本。当然，选择哪一个Lox程序加载到虚拟机中会极大地影响clox的哪些部分会受到压力，这就是基准测试如此重要的原因。</span><span class="ci-zh2">这里的“你的程序”指的是 Lox VM 本身，它在跑的是<em>另一个</em> Lox 程序。我们要优化的是 clox，而不是用户的 Lox 脚本。当然，往 VM 里装哪个 Lox 程序，会极大影响 clox 的哪些部分被压到，这正是基准测试如此重要的原因。</span></p>
 <p><span class="ci-en">A profiler <em>won&rsquo;t</em> show us how much time is spent in each <em>Lox</em> function in the
 script being run. We&rsquo;d have to write our own &ldquo;Lox profiler&rdquo; to do that, which is
 slightly out of scope for this book.
-</span><span class="ci-zh">剖析器 <em>不会</em> 告诉我们正在运行的脚本中每个Lox函数花费了多少时间。我们必须编写自己的“Lox剖析器”才能做到这一点，这有点超出了本书的范围。</span></p>
+</span><span class="ci-zh">剖析器 <em>不会</em> 告诉我们正在运行的脚本中每个Lox函数花费了多少时间。我们必须编写自己的“Lox剖析器”才能做到这一点，这有点超出了本书的范围。</span><span class="ci-zh2">剖析器<em>不会</em>告诉我们正在运行的那个脚本里，每个 <em>Lox</em> 函数花了多少时间。要做到这一点，我们得自己写一个“Lox 剖析器”，这已经稍稍超出本书的范围了。</span></p>
 </aside>
 <p><span class="ci-en">There are many profilers out there for various operating systems and languages.
 On whatever platform you program, it&rsquo;s worth getting familiar with a decent
 profiler. You don&rsquo;t need to be a master. I have learned things within minutes of
 throwing a program at a profiler that would have taken me <em>days</em> to discover on
 my own through trial and error. Profilers are wonderful, magical tools.
-</span><span class="ci-zh">现在有很多针对不同操作系统和语言的剖析器。无论你在什么平台上编程，熟悉一个像样的剖析器都是值得的。你不需要称为大师。我在把程序扔给剖析器的几分钟内就学到了很多东西，而这些东西是我自己通过反复试验<em>好几天</em>才发现的。剖析器是一种绝妙、神奇的工具。</span></p>
+</span><span class="ci-zh">现在有很多针对不同操作系统和语言的剖析器。无论你在什么平台上编程，熟悉一个像样的剖析器都是值得的。你不需要称为大师。我在把程序扔给剖析器的几分钟内就学到了很多东西，而这些东西是我自己通过反复试验<em>好几天</em>才发现的。剖析器是一种绝妙、神奇的工具。</span><span class="ci-zh2">市面上的剖析器很多，针对各种操作系统和语言都有。不管你在哪个平台上编程，都值得去熟悉一款像样的剖析器。你不必成为高手。我就曾把程序丢给剖析器，几分钟内就学到了一些东西，靠自己反复试错要花上<em>好几天</em>才能发现。剖析器是美妙又神奇的工具。</span></p>
 <h2><a href="#更快的哈希表探测" id="更快的哈希表探测"><small>30&#8202;.&#8202;2</small>更快的哈希表探测</a></h2>
 <p><span class="ci-en">Enough pontificating, let&rsquo;s get some performance charts going up and to the
 right. The first optimization we&rsquo;ll do, it turns out, is about the <em>tiniest</em>
 possible change we could make to our VM.
-</span><span class="ci-zh">废话说得够多了，我们来让性能图表趋向右上方（提升性能）。我们要做的第一个优化，事实证明也是我们可以对虚拟机所做出的最微小的改变。</span></p>
+</span><span class="ci-zh">废话说得够多了，我们来让性能图表趋向右上方（提升性能）。我们要做的第一个优化，事实证明也是我们可以对虚拟机所做出的最微小的改变。</span><span class="ci-zh2">高谈阔论就到此为止，让性能曲线开始向右上角爬吧。事实证明，我们要做的第一项优化，大概是我们能给 VM 做的<em>最小</em>的改动。</span></p>
 <p><span class="ci-en">When I first got the bytecode virtual machine that clox is descended from
 working, I did what any self-respecting VM hacker would do. I cobbled together a
 couple of benchmarks, fired up a profiler, and ran those scripts through my
 interpreter. In a dynamically typed language like Lox, a large fraction of user
 code is field accesses and method calls, so one of my benchmarks looked
 something like this:
-</span><span class="ci-zh">当我第一次让clox派生的字节码虚拟机工作时，我做了任何有自尊心的虚拟机黑客都会做的事情。我拼凑了几个基准测试，启动了一个剖析器，并通过我的解释器运行了这些脚本。在Lox这样的动态类型语言中，用户代码的很大一部分是字段访问和方法调用，所以我的其中一个基准测试看起来是这样的：</span></p>
+</span><span class="ci-zh">当我第一次让clox派生的字节码虚拟机工作时，我做了任何有自尊心的虚拟机黑客都会做的事情。我拼凑了几个基准测试，启动了一个剖析器，并通过我的解释器运行了这些脚本。在Lox这样的动态类型语言中，用户代码的很大一部分是字段访问和方法调用，所以我的其中一个基准测试看起来是这样的：</span><span class="ci-zh2">当初我第一次让 clox 的前身——那台字节码虚拟机——跑起来时，我做了任何有自尊的 VM 黑客都会做的事：我拼凑出几个基准测试，启动剖析器，把那些脚本丢进我的解释器里跑。在 Lox 这种动态类型语言里，用户代码里很大一部分是字段访问和方法调用，所以我的一个基准测试大致长这样：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Zoo</span> {
   <span class="i">init</span>() {
     <span class="k">this</span>.<span class="i">aardvark</span> = <span class="n">1</span>;
@@ -292,11 +292,11 @@ executes. By calculating a rolling sum and printing the result, we ensure the VM
 <em>must</em> execute all that Lox code. This is an important habit. Unlike our simple
 Lox VM, many compilers do aggressive dead code elimination and are smart enough
 to discard a computation whose result is never used.
-</span><span class="ci-zh">这个基准测试的另一个注意点是要<em>使用</em>所执行的代码的结果。通过计算滚动求和与打印结果，我们确保虚拟机<em>必须</em>执行所有的Lox代码。这是一个重要的习惯。与我们这个简单的Lox虚拟机不同，很多编译器都做了积极的死码消除，并且聪明到会丢弃那些结果未被使用的计算逻辑。</span></p>
+</span><span class="ci-zh">这个基准测试的另一个注意点是要<em>使用</em>所执行的代码的结果。通过计算滚动求和与打印结果，我们确保虚拟机<em>必须</em>执行所有的Lox代码。这是一个重要的习惯。与我们这个简单的Lox虚拟机不同，很多编译器都做了积极的死码消除，并且聪明到会丢弃那些结果未被使用的计算逻辑。</span><span class="ci-zh2">这个基准测试还刻意做了一件事：<em>使用</em>它所执行代码的结果。通过累加一个滚动求和值并把结果打印出来，我们确保 VM <em>必须</em>把那些 Lox 代码全都执行掉。这是个很重要的习惯。和我们这个简单的 Lox VM 不同，许多编译器会做激进的死代码消除，聪明到足以把结果从未被用到的计算整个丢掉。</span></p>
 <p><span class="ci-en">Many a programming language hacker has been impressed by the blazing performance
 of a VM on some benchmark, only to realize that it&rsquo;s because the compiler
 optimized the entire benchmark program away to nothing.
-</span><span class="ci-zh">许多编程语言黑客都会对虚拟机在某些基准测试上的惊人表现印象深刻，最后才意识到这是因为编译器将整个基准测试程序优化到不存在了。</span></p>
+</span><span class="ci-zh">许多编程语言黑客都会对虚拟机在某些基准测试上的惊人表现印象深刻，最后才意识到这是因为编译器将整个基准测试程序优化到不存在了。</span><span class="ci-zh2">不知有多少编程语言黑客，曾为某台 VM 在某个基准测试上的惊人性能赞叹不已，最后才发现那是因为编译器把整个基准测试程序优化得什么都不剩了。</span></p>
 </aside>
 <p><span class="ci-en">If you&rsquo;ve never seen a benchmark before, this might seem ludicrous. <em>What</em> is
 going on here? The program itself doesn&rsquo;t intend to <span name="sum">do</span>
@@ -306,44 +306,44 @@ and methods live in hash tables, so it takes care to populate at least a <span
 name="more"><em>few</em></span> interesting keys in those tables. That is all wrapped
 in a big loop to ensure our profiler has enough execution time to dig in and see
 where the cycles are going.
-</span><span class="ci-zh">如果你以前从未见过基准测试，那这个看起来可能会很好笑。这是怎么回事？这个程序本身并不打算做任何有用的事情。它所做的就是调用一堆方法和访问一堆字段，因为这些是语言中我们感兴趣的部分。字段和方法都在哈希表中，因此需要小心地在这些表中至少填入几个有趣的键。这一切都包装在一个大循环中，以确保我们的剖析器有足够的执行时间来挖掘和查看循环的走向。</span></p>
+</span><span class="ci-zh">如果你以前从未见过基准测试，那这个看起来可能会很好笑。这是怎么回事？这个程序本身并不打算做任何有用的事情。它所做的就是调用一堆方法和访问一堆字段，因为这些是语言中我们感兴趣的部分。字段和方法都在哈希表中，因此需要小心地在这些表中至少填入几个有趣的键。这一切都包装在一个大循环中，以确保我们的剖析器有足够的执行时间来挖掘和查看循环的走向。</span><span class="ci-zh2">如果你以前从没见过基准测试，这段代码可能看起来荒唐可笑。这里到底在干<em>什么</em>？这个程序本身并不打算做任何有用的事。它做的只是调用一大堆方法、访问一大堆字段，因为那正是我们感兴趣的语言部分。字段和方法都住在哈希表里，所以它特意往这些表里至少塞了<em>几个</em>有意思的键。外面再套一个大循环，好让剖析器有足够的执行时间钻进去看清周期都花在哪儿。</span></p>
 <aside name="more">
 <p><span class="ci-en">If you really want to benchmark hash table performance, you should use many
 tables of different sizes. The six keys we add to each table here aren&rsquo;t even
 enough to get over our hash table&rsquo;s eight-element minimum threshold. But I
 didn&rsquo;t want to throw an enormous benchmark script at you. Feel free to add more
 critters and treats if you like.
-</span><span class="ci-zh">如果你真的想要对哈希表的性能进行基准测试，那你应该使用许多不同大小的表。我们在这里给每个表添加的6个键甚至都没有超过哈希表中8个元素的最小阈值。但我不想向你抛出一个庞大的基准测试脚本。如果你喜欢，可以随意添加更多的小动物和食物。</span></p>
+</span><span class="ci-zh">如果你真的想要对哈希表的性能进行基准测试，那你应该使用许多不同大小的表。我们在这里给每个表添加的6个键甚至都没有超过哈希表中8个元素的最小阈值。但我不想向你抛出一个庞大的基准测试脚本。如果你喜欢，可以随意添加更多的小动物和食物。</span><span class="ci-zh2">如果你真的想给哈希表的性能做基准测试，应该用很多张大小不一的表。这里每张表只加了六个键，连我们哈希表八个元素的最小阈值都没超过。但我不想甩给你一个巨大的基准测试脚本。你要是愿意，尽管多加点小动物和零食。</span></p>
 </aside>
 <p><span class="ci-en">Before I tell you what my profiler showed me, spend a minute taking a few
 guesses. Where in clox&rsquo;s codebase do you think the VM spent most of its time? Is
 there any code we&rsquo;ve written in previous chapters that you suspect is
 particularly slow?
-</span><span class="ci-zh">在我告诉你剖析器显示了什么之前，先花点时间猜一下。你认为在clox的代码库中，虚拟机的大部分时间都花在了哪里？我们在前几章所写的代码中，有没有你怀疑特别慢的？</span></p>
+</span><span class="ci-zh">在我告诉你剖析器显示了什么之前，先花点时间猜一下。你认为在clox的代码库中，虚拟机的大部分时间都花在了哪里？我们在前几章所写的代码中，有没有你怀疑特别慢的？</span><span class="ci-zh2">在我告诉你剖析器显示了什么之前，先花一分钟猜一猜。你觉得 VM 把大部分时间花在了 clox 代码库的哪个地方？前面几章我们写过的代码里，有没有哪段你怀疑特别慢？</span></p>
 <p><span class="ci-en">Here&rsquo;s what I found: Naturally, the function with the greatest inclusive time is
 <code>run()</code>. (<strong>Inclusive time</strong> means the total time spent in some function and all
 other functions it calls<span class="em">&mdash;</span>the total time between when you enter the function
 and when it returns.) Since <code>run()</code> is the main bytecode execution loop, it
 drives everything.
-</span><span class="ci-zh">下面是我的发现：自然，非独占时间最大的函数是<code>run()</code>。（ <strong>非独占时间(Inclusive time)</strong> 是指在某个函数及其调用的所有其它函数中所花费的总时间<span class="em">&mdash;</span>即从你进入函数到函数返回之间的总时间。）因为<code>run()</code>是主要的字节码执行循环，它驱动着一切。</span></p>
+</span><span class="ci-zh">下面是我的发现：自然，非独占时间最大的函数是<code>run()</code>。（ <strong>非独占时间(Inclusive time)</strong> 是指在某个函数及其调用的所有其它函数中所花费的总时间<span class="em">&mdash;</span>即从你进入函数到函数返回之间的总时间。）因为<code>run()</code>是主要的字节码执行循环，它驱动着一切。</span><span class="ci-zh2">我的发现是这样的：不出所料，包含时间最长的函数是 <code>run()</code>。（<strong>包含时间</strong>指在某个函数以及它调用的所有其它函数里花费的总时间——也就是从进入这个函数到它返回之间的全部时间。）因为 <code>run()</code> 是字节码执行的主循环，一切都由它驱动。</span></p>
 <p><span class="ci-en">Inside <code>run()</code>, there are small chunks of time sprinkled in various cases in the
 bytecode switch for common instructions like <code>OP_POP</code>, <code>OP_RETURN</code>, and
 <code>OP_ADD</code>. The big heavy instructions are <code>OP_GET_GLOBAL</code> with 17% of the
 execution time, <code>OP_GET_PROPERTY</code> at 12%, and <code>OP_INVOKE</code> which takes a whopping
 42% of the total running time.
-</span><span class="ci-zh">在<code>run()</code>内部，有小块的时间视不同情况分散在如<code>OP_POP</code>、<code>OP_RETURN</code>、<code>OP_ADD</code>等常见指令中。较大的重磅指令是占执行时间17%的<code>OP_GET_GLOBAL</code>，占12%的<code>OP_GET_PROPERTY</code>，还有占总运行时间的42%的<code>OP_INVOKE</code>。</span></p>
+</span><span class="ci-zh">在<code>run()</code>内部，有小块的时间视不同情况分散在如<code>OP_POP</code>、<code>OP_RETURN</code>、<code>OP_ADD</code>等常见指令中。较大的重磅指令是占执行时间17%的<code>OP_GET_GLOBAL</code>，占12%的<code>OP_GET_PROPERTY</code>，还有占总运行时间的42%的<code>OP_INVOKE</code>。</span><span class="ci-zh2">在 <code>run()</code> 内部，字节码 switch 的各个分支里零星散落着一些时间小块，集中在 <code>OP_POP</code>、<code>OP_RETURN</code> 和 <code>OP_ADD</code> 这类常见指令上。真正的大块头是 <code>OP_GET_GLOBAL</code>，占了执行时间的 17%；<code>OP_GET_PROPERTY</code> 占 12%；以及 <code>OP_INVOKE</code>，它一个人就吞掉了总运行时间的 42%。</span></p>
 <p><span class="ci-en">So we&rsquo;ve got three hotspots to optimize? Actually, no. Because it turns out
 those three instructions spend almost all of their time inside calls to the same
 function: <code>tableGet()</code>. That function claims a whole 72% of the execution time
 (again, inclusive). Now, in a dynamically typed language, we expect to spend a
 fair bit of time looking stuff up in hash tables<span class="em">&mdash;</span>it&rsquo;s sort of the price of
 dynamism. But, still, <em>wow.</em>
-</span><span class="ci-zh">所以我们有三个热点需要优化？事实上，并不是。因为事实证明，这三条指令几乎所有的时间都花在了调用同一个函数上：<code>tableGet()</code>。这个函数占用了整整72%的执行时间（同样的，非独占时间）。现在，在一个动态类型语言中，我们预想到会花费相当多的时间在哈希表中查找内容<span class="em">&mdash;</span>这算是动态的代价，但是，仍旧让人惊叹。</span></p>
+</span><span class="ci-zh">所以我们有三个热点需要优化？事实上，并不是。因为事实证明，这三条指令几乎所有的时间都花在了调用同一个函数上：<code>tableGet()</code>。这个函数占用了整整72%的执行时间（同样的，非独占时间）。现在，在一个动态类型语言中，我们预想到会花费相当多的时间在哈希表中查找内容<span class="em">&mdash;</span>这算是动态的代价，但是，仍旧让人惊叹。</span><span class="ci-zh2">所以我们有三个热点要优化？其实不是。因为事实证明，这三条指令几乎把所有时间都花在调用同一个函数上：<code>tableGet()</code>。这个函数足足占掉了执行时间的 72%（同样是包含时间）。当然，在动态类型语言里，我们本来就预期要在哈希表查找上花不少时间——这算是动态性的代价。可即便如此，还是让人<em>哇</em>的一声。</span></p>
 <h3><a href="#缓慢的键包装" id="缓慢的键包装"><small>30&#8202;.&#8202;2&#8202;.&#8202;1</small>缓慢的键包装</a></h3>
 <p><span class="ci-en">If you take a look at <code>tableGet()</code>, you&rsquo;ll see it&rsquo;s mostly a wrapper around a
 call to <code>findEntry()</code> where the actual hash table lookup happens. To refresh
 your memory, here it is in full:
-</span><span class="ci-zh">如果查看一下<code>tableGet()</code>，你会发现它主要是对<code>findEntry()</code>调用的一个包装，而<code>findEntry()</code>是真正进行哈希表查找的地方。为了唤起你的记忆，下面是它的全部内容：</span></p>
+</span><span class="ci-zh">如果查看一下<code>tableGet()</code>，你会发现它主要是对<code>findEntry()</code>调用的一个包装，而<code>findEntry()</code>是真正进行哈希表查找的地方。为了唤起你的记忆，下面是它的全部内容：</span><span class="ci-zh2">看看 <code>tableGet()</code>，你会发现它基本上只是对 <code>findEntry()</code> 的一层包装，真正的哈希表查找发生在后者里。为了帮你回忆，这里把它的完整代码贴出来：</span></p>
 <div class="codehilite"><pre><span class="k">static</span> <span class="t">Entry</span>* <span class="i">findEntry</span>(<span class="t">Entry</span>* <span class="i">entries</span>, <span class="t">int</span> <span class="i">capacity</span>,
                         <span class="t">ObjString</span>* <span class="i">key</span>) {
   <span class="t">uint32_t</span> <span class="i">index</span> = <span class="i">key</span>-&gt;<span class="i">hash</span> % <span class="i">capacity</span>;
@@ -371,53 +371,53 @@ your memory, here it is in full:
 <p><span class="ci-en">When running that previous benchmark<span class="em">&mdash;</span>on my machine, at least<span class="em">&mdash;</span>the VM spends
 70% of the total execution time on <em>one line</em> in this function. Any guesses as
 to which one? No? It&rsquo;s this:
-</span><span class="ci-zh">在运行之前的基准测试时<span class="em">&mdash;</span>至少在我的机器上是这样<span class="em">&mdash;</span>虚拟机将总执行时间的70%花费在这个函数的<em>一行</em>代码上。能猜到是哪一行吗？猜不到？是这一行：</span></p>
+</span><span class="ci-zh">在运行之前的基准测试时<span class="em">&mdash;</span>至少在我的机器上是这样<span class="em">&mdash;</span>虚拟机将总执行时间的70%花费在这个函数的<em>一行</em>代码上。能猜到是哪一行吗？猜不到？是这一行：</span><span class="ci-zh2">跑前面那个基准测试时——至少在我的机器上是——VM 把总执行时间的 70% 花在了这个函数的<em>一行</em>代码上。猜猜是哪一行？猜不出？是这一行：</span></p>
 <div class="codehilite"><pre>  <span class="t">uint32_t</span> <span class="i">index</span> = <span class="i">key</span>-&gt;<span class="i">hash</span> % <span class="i">capacity</span>;
 </pre></div>
 <p><span class="ci-en">That pointer dereference isn&rsquo;t the problem. It&rsquo;s the little <code>%</code>. It turns out
 the modulo operator is <em>really</em> slow. Much slower than other <span
 name="division">arithmetic</span> operators. Can we do something better?
-</span><span class="ci-zh">问题不在于指针解引用，而是那个小小的<code>%</code>。事实证明，取模操作符<em>真的</em>很慢。比其它算术运算符慢得多。我们能做得更好吗？</span></p>
+</span><span class="ci-zh">问题不在于指针解引用，而是那个小小的<code>%</code>。事实证明，取模操作符<em>真的</em>很慢。比其它算术运算符慢得多。我们能做得更好吗？</span><span class="ci-zh2">问题不在那次指针解引用，而在于那个小小的 <code>%</code>。事实证明，取模运算符<em>非常</em>慢，比其它算术运算符慢得多。我们能不能做得更好？</span></p>
 <aside name="division">
 <p><span class="ci-en">Pipelining makes it hard to talk about the performance of an individual CPU
 instruction, but to give you a feel for things, division and modulo are about
 30-50 <em>times</em> slower than addition and subtraction on x86.
-</span><span class="ci-zh">流水线使得我们很难讨论单个CPU指令的性能，但可以给你一个直观感受，在x86上，除法和模运算比加法和减法运算慢30-50 <em>倍</em>。</span></p>
+</span><span class="ci-zh">流水线使得我们很难讨论单个CPU指令的性能，但可以给你一个直观感受，在x86上，除法和模运算比加法和减法运算慢30-50 <em>倍</em>。</span><span class="ci-zh2">有了流水线，谈单条 CPU 指令的性能就变得很难了，不过为了让你有个直观感受：在 x86 上，除法和取模大约比加法和减法慢 30-50 <em>倍</em>。</span></p>
 </aside>
 <p><span class="ci-en">In the general case, it&rsquo;s really hard to re-implement a fundamental arithmetic
 operator in user code in a way that&rsquo;s faster than what the CPU itself can do.
 After all, our C code ultimately compiles down to the CPU&rsquo;s own arithmetic
 operations. If there were tricks we could use to go faster, the chip would
 already be using them.
-</span><span class="ci-zh">在一般情况下，要想在用户代码中重新实现一个算术运算符，而且要比CPU本身的运算速度更快，这是非常难的。毕竟，我们的C代码最终会被编译为CPU自己的算术运算。如果有什么技巧可以加速运算，芯片早就在使用了。</span></p>
+</span><span class="ci-zh">在一般情况下，要想在用户代码中重新实现一个算术运算符，而且要比CPU本身的运算速度更快，这是非常难的。毕竟，我们的C代码最终会被编译为CPU自己的算术运算。如果有什么技巧可以加速运算，芯片早就在使用了。</span><span class="ci-zh2">一般来说，想在用户代码里重新实现一个基础算术运算符，并且比 CPU 本身做得更快，是非常难的。毕竟，我们的 C 代码最终就是编译成 CPU 自己的算术操作。要是真有什么能更快的技巧，芯片早就自己用上了。</span></p>
 <p><span class="ci-en">However, we can take advantage of the fact that we know more about our problem
 than the CPU does. We use modulo here to take a key string&rsquo;s hash code and
 wrap it to fit within the bounds of the table&rsquo;s entry array. That array starts
 out at eight elements and grows by a factor of two each time. We know<span class="em">&mdash;</span>and the
 CPU and C compiler do not<span class="em">&mdash;</span>that our table&rsquo;s size is always a power of two.
-</span><span class="ci-zh">然而，我们可以利用这一事实：我们比CPU更了解我们的问题。我们在这里使用取模将键字符串的哈希码包装到表的项数组的大小范围内。该数组开始时有8个元素，每次增加2倍。我们知道（CPU和C编译器都不知道）我们的表大小总是2的幂。</span></p>
+</span><span class="ci-zh">然而，我们可以利用这一事实：我们比CPU更了解我们的问题。我们在这里使用取模将键字符串的哈希码包装到表的项数组的大小范围内。该数组开始时有8个元素，每次增加2倍。我们知道（CPU和C编译器都不知道）我们的表大小总是2的幂。</span><span class="ci-zh2">不过，我们可以利用一点：对自己的问题，我们比 CPU 知道得更多。这里用取模，是把键字符串的哈希码折回到表的条目数组范围之内。这个数组一开始是八个元素，每次扩大一倍。我们知道——而 CPU 和 C 编译器不知道——我们表的大小永远是 2 的幂。</span></p>
 <p><span class="ci-en">Because we&rsquo;re clever bit twiddlers, we know a faster way to calculate the
 remainder of a number modulo a power of two: <strong>bit masking</strong>. Let&rsquo;s say we want
 to calculate 229 modulo 64. The answer is 37, which is not particularly apparent
 in decimal, but is clearer when you view those numbers in binary:
-</span><span class="ci-zh">因为我们是聪明的位操作者，我们知道一个更快的方法来计算一个数以2的幂为模的余数：<strong>位掩码</strong>。假设我们要计算229对64取模。答案是37，这在十进制中不是特别明显，但当你用二进制查看这些数字时，就会更清楚：</span></p><img src="image/optimization/mask.png" alt="The bit patterns resulting from 229 % 64 = 37 and 229 &amp; 63 = 37." />
+</span><span class="ci-zh">因为我们是聪明的位操作者，我们知道一个更快的方法来计算一个数以2的幂为模的余数：<strong>位掩码</strong>。假设我们要计算229对64取模。答案是37，这在十进制中不是特别明显，但当你用二进制查看这些数字时，就会更清楚：</span><span class="ci-zh2">作为聪明的位操作玩家，我们知道一种更快的办法来计算一个数对 2 的幂取余：<strong>位掩码</strong>。假设我们想算 229 对 64 取余。答案是 37，用十进制看不太明显，但把这两个数写成二进制就清楚多了：</span></p><img src="image/optimization/mask.png" alt="The bit patterns resulting from 229 % 64 = 37 and 229 &amp; 63 = 37." />
 <p><span class="ci-en">On the left side of the illustration, notice how the result (37) is simply the
 dividend (229) with the highest two bits shaved off? Those two highest bits are
 the bits at or to the left of the divisor&rsquo;s single 1 bit.
-</span><span class="ci-zh">在图的左侧，注意结果（37）是如何简单地将除数（229）的最高两位削除？这两个最高的位是被除数第一个1及其左侧的比特位。</span></p>
+</span><span class="ci-zh">在图的左侧，注意结果（37）是如何简单地将除数（229）的最高两位削除？这两个最高的位是被除数第一个1及其左侧的比特位。</span><span class="ci-zh2">在图的左边，注意到结果（37）就是把被除数（229）最高的两位削掉吗？那最高的两位，正是除数里那个唯一的 1 所在位及其左边的位。</span></p>
 <p><span class="ci-en">On the right side, we get the same result by taking 229 and bitwise <span
 class="small-caps">AND</span>-ing it with 63, which is one less than our
 original power of two divisor. Subtracting one from a power of two gives you a
 series of 1 bits. That is exactly the mask we need in order to strip out those
 two leftmost bits.
-</span><span class="ci-zh">在右边，我们将299和63（原来的2的幂除数减一）进行按位与操作，也可以得到同样的结果。2的幂减去1会得到一系列的1比特。这正是我们需要的掩码，以便剥离掉最左侧的两个比特。</span></p>
+</span><span class="ci-zh">在右边，我们将299和63（原来的2的幂除数减一）进行按位与操作，也可以得到同样的结果。2的幂减去1会得到一系列的1比特。这正是我们需要的掩码，以便剥离掉最左侧的两个比特。</span><span class="ci-zh2">在右边，我们把 229 和 63 做按位与，得到同样的结果；63 就是原来那个 2 的幂除数减一。一个 2 的幂减一，会得到一串 1 位。这正是我们需要的掩码，用来剥掉最左边那两位。</span></p>
 <p><span class="ci-en">In other words, you can calculate a number modulo any power of two by simply
 <span class="small-caps">AND</span>-ing it with that power of two minus one. I&rsquo;m
 not enough of a mathematician to <em>prove</em> to you that this works, but if you
 think it through, it should make sense. We can replace that slow modulo operator
 with a very fast decrement and bitwise <span class="small-caps">AND</span>. We
 simply change the offending line of code to this:
-</span><span class="ci-zh">换句话说，要计算某个数与任何2的幂的模数，你可以简单地将该数与2的幂减1进行位相与。我不是一个数学家，无法向你证明这一点，但如果你仔细想想，这应该是有道理的。我们可以用一个非常快的减法和按位与运算来替换那个缓慢的模运算。我们只是简单地将那行代码改为：</span></p>
+</span><span class="ci-zh">换句话说，要计算某个数与任何2的幂的模数，你可以简单地将该数与2的幂减1进行位相与。我不是一个数学家，无法向你证明这一点，但如果你仔细想想，这应该是有道理的。我们可以用一个非常快的减法和按位与运算来替换那个缓慢的模运算。我们只是简单地将那行代码改为：</span><span class="ci-zh2">换句话说，一个数对任意 2 的幂取余，只要把它和这个 2 的幂减一做按位与就行了。我的数学水平还不够向你<em>证明</em>这一定成立，但你自己琢磨一下，应该能想通。我们可以用一次非常快的减一加按位与，替换掉那个慢吞吞的取模运算符。只需把那一行惹事的代码改成这样：</span></p>
 <div class="codehilite"><pre class="insert-before">static Entry* findEntry(Entry* entries, int capacity,
                         ObjString* key) {
 </pre><div class="source-file"><em>table.c</em><br>
@@ -429,17 +429,17 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>table.c</em>, in <em>findEntry</em>(), replace 1 line</div>
 
 <p><span class="ci-en">CPUs love bitwise operators, so it&rsquo;s hard to <span name="sub">improve</span> on that. 
-</span><span class="ci-zh">CPU喜欢位运算，因此很难在此基础上进行改进。</span></p>
+</span><span class="ci-zh">CPU喜欢位运算，因此很难在此基础上进行改进。</span><span class="ci-zh2">CPU 最喜欢按位运算符了，这方面很难再改进。</span></p>
 <aside name="sub">
 <p><span class="ci-en">Another potential improvement is to eliminate the decrement by storing the bit
 mask directly instead of the capacity. In my tests, that didn&rsquo;t make a
 difference. Instruction pipelining makes some operations essentially free if the
 CPU is bottlenecked elsewhere.
-</span><span class="ci-zh">另一个潜在的改进是通过直接存储位掩码而不是存储容量值来消除减法。在我的测试中，这并没有什么区别。如果CPU在其它方面遇到瓶颈，指令流水线的存在使得一些操作基本上是无用的。</span></p>
+</span><span class="ci-zh">另一个潜在的改进是通过直接存储位掩码而不是存储容量值来消除减法。在我的测试中，这并没有什么区别。如果CPU在其它方面遇到瓶颈，指令流水线的存在使得一些操作基本上是无用的。</span><span class="ci-zh2">另一个可能的改进是直接存位掩码而不是容量，从而省掉那次减一。在我的测试里，这没有带来差别。如果 CPU 的瓶颈在别处，指令流水线会让某些操作几乎免费。</span></p>
 </aside>
 <p><span class="ci-en">Our linear probing search may need to wrap around the end of the array, so there
 is another modulo in <code>findEntry()</code> to update.
-</span><span class="ci-zh">我们的线性探测搜索可能需要在数组的末尾绕回起点，所以在<code>findEntry()</code>中还有一个模运算需要更新。</span></p>
+</span><span class="ci-zh">我们的线性探测搜索可能需要在数组的末尾绕回起点，所以在<code>findEntry()</code>中还有一个模运算需要更新。</span><span class="ci-zh2">我们的线性探测查找可能需要绕回数组开头，所以 <code>findEntry()</code> 里还有另一处取模要改。</span></p>
 <div class="codehilite"><pre class="insert-before">      // We found the key.
       return entry;
     }
@@ -453,13 +453,13 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>table.c</em>, in <em>findEntry</em>(), replace 1 line</div>
 
 <p><span class="ci-en">This line didn&rsquo;t show up in the profiler since most searches don&rsquo;t wrap.
-</span><span class="ci-zh">这一行没有出现在剖析器中，是因为大部分搜索都不需要绕回。</span></p>
+</span><span class="ci-zh">这一行没有出现在剖析器中，是因为大部分搜索都不需要绕回。</span><span class="ci-zh2">这一行在剖析器里没有露面，因为大多数查找都不会绕回。</span></p>
 <p><span class="ci-en">The <code>findEntry()</code> function has a sister function, <code>tableFindString()</code> that does
 a hash table lookup for interning strings. We may as well apply the same
 optimizations there too. This function is called only when interning strings,
 which wasn&rsquo;t heavily stressed by our benchmark. But a Lox program that created
 lots of strings might noticeably benefit from this change.
-<code>findEntry()</code></span><span class="ci-zh">函数有一个姊妹函数，<code>tableFindString()</code>，它为驻留的字符串做哈希表查询。我们不妨在这里也应用同样的优化。该函数只在对字符串进行驻留时才会被调用，我们的基准测试中没有特别侧重这一点。但是一个创建大量字符串的Lox程序可能会从这个调整中明显受益。</span></p>
+<code>findEntry()</code></span><span class="ci-zh">函数有一个姊妹函数，<code>tableFindString()</code>，它为驻留的字符串做哈希表查询。我们不妨在这里也应用同样的优化。该函数只在对字符串进行驻留时才会被调用，我们的基准测试中没有特别侧重这一点。但是一个创建大量字符串的Lox程序可能会从这个调整中明显受益。</span><span class="ci-zh2"><code>findEntry()</code> 还有一个姐妹函数 <code>tableFindString()</code>，它负责为字符串驻留做哈希表查找。我们不妨把同样的优化也用到那里。这个函数只在驻留字符串时才被调用，我们的基准测试并没有怎么压到它。但一个创建大量字符串的 Lox 程序，可能会从这个改动里明显受益。<code>findEntry()</code></span></p>
 <div class="codehilite"><pre class="insert-before">  if (table-&gt;count == 0) return NULL;
 
 </pre><div class="source-file"><em>table.c</em><br>
@@ -472,7 +472,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>table.c</em>, in <em>tableFindString</em>(), replace 1 line</div>
 
 <p><span class="ci-en">And also when the linear probing wraps around.
-</span><span class="ci-zh">当线性探索绕回起点时也是如此。</span></p>
+</span><span class="ci-zh">当线性探索绕回起点时也是如此。</span><span class="ci-zh2">线性探测绕回的时候也会调用它。</span></p>
 <div class="codehilite"><pre class="insert-before">      return entry-&gt;key;
     }
 
@@ -489,14 +489,14 @@ count how many <span name="batch">batches</span> of 10,000 calls it can run in
 ten seconds. More batches equals faster performance. On my machine using the
 unoptimized code, the benchmark gets through 3,192 batches. After this
 optimization, that jumps to 6,249.
-</span><span class="ci-zh">来看看我们的修补是否值得。我调整了前面的动物学基准测试，计算它能在10秒内运行多少批的10000次调用。处理批次越多，性能越快。在我的机器上，使用未优化的代码，基准测试可以执行3192个批次。经过优化之后，这个数字跃升到了6249。</span></p><img src="image/optimization/hash-chart.png" alt="Bar chart comparing the performance before and after the optimization." />
+</span><span class="ci-zh">来看看我们的修补是否值得。我调整了前面的动物学基准测试，计算它能在10秒内运行多少批的10000次调用。处理批次越多，性能越快。在我的机器上，使用未优化的代码，基准测试可以执行3192个批次。经过优化之后，这个数字跃升到了6249。</span><span class="ci-zh2">看看我们的修复值不值。我把那个动物园基准测试改了一下，让它数一数十秒内能跑完多少批、每批 10,000 次调用。批数越多，性能越快。在我的机器上，用未优化的代码，基准测试能跑完 3,192 批；做了这项优化后，这个数字跳到了 6,249。</span></p><img src="image/optimization/hash-chart.png" alt="Bar chart comparing the performance before and after the optimization." />
 <p><span class="ci-en">That&rsquo;s almost exactly twice as much work in the same amount of time. We made the
 VM twice as fast (usual caveat: on this benchmark). That is a massive win when
 it comes to optimization. Usually you feel good if you can claw a few percentage
 points here or there. Since methods, fields, and global variables are so
 prevalent in Lox programs, this tiny optimization improves performance across
 the board. Almost every Lox program benefits.
-</span><span class="ci-zh">在同样的时间内，工作量几乎是原来的两倍。我们让虚拟机的速度提高了一倍（警告：在这个基准测试中）。对于优化来说，这是一个巨大的胜利。通常情况下，如果你能在这里或那里提升几个百分点，你都会感觉很好。因为方法、字段和全局变量在Lox程序中非常普遍，因此这个微小的优化可以全面提高性能。几乎每个Lox程序都会受益。</span></p>
+</span><span class="ci-zh">在同样的时间内，工作量几乎是原来的两倍。我们让虚拟机的速度提高了一倍（警告：在这个基准测试中）。对于优化来说，这是一个巨大的胜利。通常情况下，如果你能在这里或那里提升几个百分点，你都会感觉很好。因为方法、字段和全局变量在Lox程序中非常普遍，因此这个微小的优化可以全面提高性能。几乎每个Lox程序都会受益。</span><span class="ci-zh2">同样的时间里多干了将近一倍的工作。我们让 VM 快了一倍（照例提醒：是在这个基准测试上）。在优化这件事上，这是一次巨大的胜利。通常能在这里那里抠出几个百分点，你就该高兴了。由于方法、字段和全局变量在 Lox 程序里如此常见，这项小小的优化全面提升了性能。几乎每一个 Lox 程序都能从中受益。</span></p>
 <aside name="batch">
 <p><span class="ci-en">Our original benchmark fixed the amount of <em>work</em> and then measured the <em>time</em>.
 Changing the script to count how many batches of calls it can do in ten seconds
@@ -505,19 +505,19 @@ latter measure because the reported number represents <em>speed</em>. You can di
 compare the numbers before and after an optimization. When measuring execution
 time, you have to do a little arithmetic to get to a good relative measure of
 performance.
-</span><span class="ci-zh">我们最初的基准测试是固定工作量，然后测量时间。修改后的脚本计算它在10秒内可以执行多少批次的调用，是固定时间并测量工作量。对于性能的比较，我喜欢后一种方法，因为报告的数字代表了速度。你可以直接比较优化前后的数字。当测量执行时间时，你必须进行一些计算，才能得到一个良好的相对性能测量。</span></p>
+</span><span class="ci-zh">我们最初的基准测试是固定工作量，然后测量时间。修改后的脚本计算它在10秒内可以执行多少批次的调用，是固定时间并测量工作量。对于性能的比较，我喜欢后一种方法，因为报告的数字代表了速度。你可以直接比较优化前后的数字。当测量执行时间时，你必须进行一些计算，才能得到一个良好的相对性能测量。</span><span class="ci-zh2">我们最初的基准测试是固定<em>工作量</em>，然后测<em>时间</em>。把脚本改成数十秒内能跑多少批调用，就是固定时间、测工作量。比较性能时，我更喜欢后一种量法，因为报出来的数字就是<em>速度</em>。你可以直接比较优化前后的数字。而测执行时间的话，你还得做点算术，才能得到一个像样的相对性能指标。</span></p>
 </aside>
 <p><span class="ci-en">Now, the point of this section is <em>not</em> that the modulo operator is profoundly
 evil and you should stamp it out of every program you ever write. Nor is it that
 micro-optimization is a vital engineering skill. It&rsquo;s rare that a performance
 problem has such a narrow, effective solution. We got lucky.
-</span><span class="ci-zh">现在，本节的重点部署说取模运算符非常邪恶，你要把它从你写的每个程序中剔除。也不是说微优化是一项重要的工程技能。很少有一个性能问题具有如此狭窄、有效的解决方案。我们很幸运。</span></p>
+</span><span class="ci-zh">现在，本节的重点部署说取模运算符非常邪恶，你要把它从你写的每个程序中剔除。也不是说微优化是一项重要的工程技能。很少有一个性能问题具有如此狭窄、有效的解决方案。我们很幸运。</span><span class="ci-zh2">这一节的重点<em>不是</em>说取模运算符十恶不赦、你该把它从自己写过的每个程序里都消灭掉；也不是说微优化是一项至关重要的工程技能。性能问题很少有这么狭窄而有效的解法。我们只是运气好。</span></p>
 <p><span class="ci-en">The point is that we didn&rsquo;t <em>know</em> that the modulo operator was a performance
 drain until our profiler told us so. If we had wandered around our VM&rsquo;s codebase
 blindly guessing at hotspots, we likely wouldn&rsquo;t have noticed it. What I want
 you to take away from this is how important it is to have a profiler in your
 toolbox.
-</span><span class="ci-zh">关键在于，直到剖析器告诉我们，我们才知道取模运算符是一个性能损耗。如果我们在虚拟机的代码库中盲目地猜测热点，我们可能不会注意到它。我想让你从中学到的是，在你的工具箱中拥有一个剖析器是多么重要。</span></p>
+</span><span class="ci-zh">关键在于，直到剖析器告诉我们，我们才知道取模运算符是一个性能损耗。如果我们在虚拟机的代码库中盲目地猜测热点，我们可能不会注意到它。我想让你从中学到的是，在你的工具箱中拥有一个剖析器是多么重要。</span><span class="ci-zh2">重点在于，在剖析器告诉我们之前，我们<em>并不知道</em>取模运算符是性能黑洞。如果我们在 VM 的代码库里四处游荡、瞎猜热点，多半根本注意不到它。我希望你从这里带走的是：工具箱里放一个剖析器有多么重要。</span></p>
 <p><span class="ci-en">To reinforce that point, let&rsquo;s go ahead and run the original benchmark in our
 now-optimized VM and see what the profiler shows us. On my machine, <code>tableGet()</code>
 is still a fairly large chunk of execution time. That&rsquo;s to be expected for a
@@ -526,87 +526,87 @@ time down to 35%. That&rsquo;s much more in line with what we&rsquo;d like to se
 that our optimization didn&rsquo;t just make the program faster, but made it faster
 <em>in the way we expected</em>. Profilers are as useful for verifying solutions as
 they are for discovering problems.
-</span><span class="ci-zh">为了强化这一点，我们继续在现在已优化的虚拟机中运行最初的基准测试，看看剖析器会显示什么。在我的机器上，<code>tableGet()</code>仍然占用了相当大的执行时间。对于动态类型的语言来说，这是可以预期的结果。但是它已经从72%下降到了35%。这更符合我们希望看到的情况，表明我们的优化不仅使程序更快，而且是以预期的方式使它更快。剖析器在验证解决方法时和发现问题时一样有用。</span></p>
+</span><span class="ci-zh">为了强化这一点，我们继续在现在已优化的虚拟机中运行最初的基准测试，看看剖析器会显示什么。在我的机器上，<code>tableGet()</code>仍然占用了相当大的执行时间。对于动态类型的语言来说，这是可以预期的结果。但是它已经从72%下降到了35%。这更符合我们希望看到的情况，表明我们的优化不仅使程序更快，而且是以预期的方式使它更快。剖析器在验证解决方法时和发现问题时一样有用。</span><span class="ci-zh2">为了印证这一点，我们把最初的基准测试放到现在已经优化过的 VM 上跑一遍，看看剖析器怎么说。在我的机器上，<code>tableGet()</code> 仍然占了相当大一块执行时间。对动态类型语言来说，这在意料之中。但它已经从总执行时间的 72% 降到了 35%。这就和我们希望看到的状况相当吻合了，也说明我们的优化不只是让程序变快，而且是以<em>我们预期的方式</em>变快的。剖析器在验证解决方案上，和在发现问题上一样有用。</span></p>
 <h2><a href="#nan装箱" id="nan装箱"><small>30&#8202;.&#8202;3</small>NaN装箱</a></h2>
 <p><span class="ci-en">This next optimization has a very different feel. Thankfully, despite the odd
 name, it does not involve punching your grandmother. It&rsquo;s different, but not,
 like, <em>that</em> different. With our previous optimization, the profiler told us
 where the problem was, and we merely had to use some ingenuity to come up with a
 solution.
-</span><span class="ci-zh">接下来的这个优化有着非常不同的感觉。值得庆幸的是，虽然它的名字很奇怪，但它并不会推翻一切。确实不同，但不会那么不同。在我们之前的优化中，剖析器会告诉我们问题出在哪里，而我们只需要发挥一些聪明才智就可以想出解决方案。</span></p>
+</span><span class="ci-zh">接下来的这个优化有着非常不同的感觉。值得庆幸的是，虽然它的名字很奇怪，但它并不会推翻一切。确实不同，但不会那么不同。在我们之前的优化中，剖析器会告诉我们问题出在哪里，而我们只需要发挥一些聪明才智就可以想出解决方案。</span><span class="ci-zh2">下一项优化的感觉完全不同。幸好，尽管名字古怪，它并不需要你去揍自己的奶奶。它是不一样，但也没<em>那么</em>不一样。上一项优化里，剖析器直接告诉我们问题在哪，我们只需要动点脑筋想出解法。</span></p>
 <p><span class="ci-en">This optimization is more subtle, and its performance effects more scattered
 across the virtual machine. The profiler won&rsquo;t help us come up with this.
 Instead, it was invented by <span name="someone">someone</span> thinking deeply
 about the lowest levels of machine architecture.
-</span><span class="ci-zh">这个优化更加微妙，它对性能的影响在虚拟机在更加分散。剖析器无法帮我们找到它。相反，它是由一个对机器架构底层进行深入思考的人发明的。</span></p>
+</span><span class="ci-zh">这个优化更加微妙，它对性能的影响在虚拟机在更加分散。剖析器无法帮我们找到它。相反，它是由一个对机器架构底层进行深入思考的人发明的。</span><span class="ci-zh2">这项优化更加微妙，它的性能影响也更分散在虚拟机的各个角落。剖析器帮不上我们想出它。相反，它是某个对机器体系结构最底层做过深入思考的人发明出来的。</span></p>
 <aside name="someone">
 <p><span class="ci-en">I&rsquo;m not sure who first came up with this trick. The earliest source I can find
 is David Gudeman&rsquo;s 1993 paper &ldquo;Representing Type Information in Dynamically
 Typed Languages&rdquo;. Everyone else cites that. But Gudeman himself says the paper
 isn&rsquo;t novel work, but instead &ldquo;gathers together a body of folklore&rdquo;.
-</span><span class="ci-zh">我不确定是谁首先提出了这个技巧。我能找到的最早的资料是David Gudeman在1993年发表的论文 《在动态类型语言中表示类型信息（Representing Type Information in Dynamically Typed Languages）》。其他人都在引用这篇文章。但是Gudeman自己说这篇论文并不是什么新颖的工作，而是 &ldquo;收集了大量的民间传说&ldquo;。</span></p>
+</span><span class="ci-zh">我不确定是谁首先提出了这个技巧。我能找到的最早的资料是David Gudeman在1993年发表的论文 《在动态类型语言中表示类型信息（Representing Type Information in Dynamically Typed Languages）》。其他人都在引用这篇文章。但是Gudeman自己说这篇论文并不是什么新颖的工作，而是 &ldquo;收集了大量的民间传说&ldquo;。</span><span class="ci-zh2">我不确定最早是谁想出了这个技巧。我能找到的最早来源，是 David Gudeman 1993 年的论文“Representing Type Information in Dynamically Typed Languages”。其他人都是引它。但 Gudeman 自己说，这篇论文并不是原创工作，而只是“把一批口口相传的经验汇总在一起”。</span></p>
 <p><span class="ci-en">Maybe the inventor has been lost to the mists of time, or maybe it&rsquo;s been
 reinvented a number of times. Anyone who ruminates on IEEE 754 long enough
 probably starts thinking about trying to stuff something useful into all those
 unused NaN bits.
-</span><span class="ci-zh">也许发明者已经消失在时间的迷雾中，也许它已经被重新发明了很多次。任何人对IEEE 754进行了足够长时间的思考，都可能会开始考虑在那些未使用的NaN中加入一些有用的信息。</span></p>
+</span><span class="ci-zh">也许发明者已经消失在时间的迷雾中，也许它已经被重新发明了很多次。任何人对IEEE 754进行了足够长时间的思考，都可能会开始考虑在那些未使用的NaN中加入一些有用的信息。</span><span class="ci-zh2">也许发明者已经湮没在时间的迷雾里，也许这个技巧被重新发明过很多次。任何一个对着 IEEE 754 琢磨得够久的人，大概都会开始想：能不能往那些没用的 NaN 位里塞点有用的东西。</span></p>
 </aside>
 <p><span class="ci-en">Like the heading says, this optimization is called <strong>NaN boxing</strong> or sometimes
 <strong>NaN tagging</strong>. Personally I like the latter name because &ldquo;boxing&rdquo; tends to imply
 some kind of heap-allocated representation, but the former seems to be the more
 widely used term. This technique changes how we represent values in the VM.
-</span><span class="ci-zh">正如标题所说，这种优化称为<strong>NaN装箱</strong>，有时也被称为<strong>NaN标记</strong>。我个人更喜欢后者，因为“装箱”往往意味着某种堆分配的表示形式，但前者似乎是使用广泛的术语。这种技术改变了我们在虚拟机中表示值的方式。</span></p>
+</span><span class="ci-zh">正如标题所说，这种优化称为<strong>NaN装箱</strong>，有时也被称为<strong>NaN标记</strong>。我个人更喜欢后者，因为“装箱”往往意味着某种堆分配的表示形式，但前者似乎是使用广泛的术语。这种技术改变了我们在虚拟机中表示值的方式。</span><span class="ci-zh2">正如标题所说，这项优化叫作 <strong>NaN 装箱</strong>，有时也叫 <strong>NaN 标记</strong>。我个人更喜欢后一个名字，因为“装箱”往往暗示着某种堆上分配的表示形式，不过前一个似乎是更通用的说法。这项技术改变的是我们在 VM 里表示值的方式。</span></p>
 <p><span class="ci-en">On a 64-bit machine, our Value type takes up 16 bytes. The struct has two
 fields, a type tag and a union for the payload. The largest fields in the union
 are an Obj pointer and a double, which are both 8 bytes. To keep the union field
 aligned to an 8-byte boundary, the compiler adds padding after the tag too:
-</span><span class="ci-zh">在64位机器上，我们的Value类型占用了16个字节。该结构体中有两个字段，一个类型标签和一个存储有效载荷的联合体。联合体中最大的字段是一个Obj指针和一个double值，都是8字节。为了使联合体字段与8字节边界对齐，编译器也在标签后面添加了填充：</span></p><img src="image/optimization/union.png" alt="Byte layout of the 16-byte tagged union Value." />
+</span><span class="ci-zh">在64位机器上，我们的Value类型占用了16个字节。该结构体中有两个字段，一个类型标签和一个存储有效载荷的联合体。联合体中最大的字段是一个Obj指针和一个double值，都是8字节。为了使联合体字段与8字节边界对齐，编译器也在标签后面添加了填充：</span><span class="ci-zh2">在 64 位机器上，我们的 Value 类型占 16 字节。这个结构体有两个字段：一个类型标签，和一个存放载荷的联合体。联合体里最大的字段是一个 Obj 指针和一个 double，都是 8 字节。为了让联合体字段对齐到 8 字节边界，编译器在标签后面也补上了填充：</span></p><img src="image/optimization/union.png" alt="Byte layout of the 16-byte tagged union Value." />
 <p><span class="ci-en">That&rsquo;s pretty big. If we could cut that down, then the VM could pack more values
 into the same amount of memory. Most computers have plenty of RAM these days, so
 the direct memory savings aren&rsquo;t a huge deal. But a smaller representation means
 more Values fit in a cache line. That means fewer cache misses, which affects
 <em>speed</em>.
-</span><span class="ci-zh">真可真够大的。如果我们能把它减少，那虚拟机就能在相同的内存中装入更多的值。现在大多数计算机都有足够的RAM，所以节省直接内存不是什么大问题。但是更小的表示方式意味着有更多的值可以放入缓存行中。这意味着更少的缓存失误，从而影响<em>速度</em>。</span></p>
+</span><span class="ci-zh">真可真够大的。如果我们能把它减少，那虚拟机就能在相同的内存中装入更多的值。现在大多数计算机都有足够的RAM，所以节省直接内存不是什么大问题。但是更小的表示方式意味着有更多的值可以放入缓存行中。这意味着更少的缓存失误，从而影响<em>速度</em>。</span><span class="ci-zh2">这可不小。要是能把它压下来，VM 就能在同样多的内存里塞进更多的值。如今大多数电脑内存都很充裕，直接省下的那点内存不算什么大事。但更小的表示意味着一条缓存行里能装下更多 Value，也就是缓存未命中更少，而这会影响<em>速度</em>。</span></p>
 <p><span class="ci-en">If Values need to be aligned to their largest payload size, and a Lox number or
 Obj pointer needs a full 8 bytes, how can we get any smaller? In a dynamically
 typed language like Lox, each value needs to carry not just its payload, but
 enough additional information to determine the value&rsquo;s type at runtime. If a Lox
 number is already using the full 8 bytes, where could we squirrel away a couple
 of extra bits to tell the runtime &ldquo;this is a number&rdquo;?
-</span><span class="ci-zh">既然Value需要与最大的有效载荷对齐，而且Lox数值或Obj指针需要完整的8个字节，那我们如何才能变得更小呢？在Lox这样的动态类型语言中，每个值不仅需要携带其有效载荷，还需要携带足够多的附加信息，以便在运行时确定值的类型。如果一个Lox的数字已经用了整整8个字节，那我们可以在哪里偷取两个额外的比特来告诉运行时“这是一个数字”？</span></p>
+</span><span class="ci-zh">既然Value需要与最大的有效载荷对齐，而且Lox数值或Obj指针需要完整的8个字节，那我们如何才能变得更小呢？在Lox这样的动态类型语言中，每个值不仅需要携带其有效载荷，还需要携带足够多的附加信息，以便在运行时确定值的类型。如果一个Lox的数字已经用了整整8个字节，那我们可以在哪里偷取两个额外的比特来告诉运行时“这是一个数字”？</span><span class="ci-zh2">如果 Value 必须对齐到它最大的载荷尺寸，而一个 Lox 数字或 Obj 指针需要整整 8 字节，我们还能怎么再缩小？在 Lox 这样的动态类型语言里，每个值不只要带上载荷，还得带上足够多的额外信息，好让运行时判断出它的类型。如果一个 Lox 数字已经把 8 字节全占满了，我们还能把那几个额外的位藏到哪儿，好告诉运行时“这是个数字”？</span></p>
 <p><span class="ci-en">This is one of the perennial problems for dynamic language hackers. It
 particularly bugs them because statically typed languages don&rsquo;t generally have
 this problem. The type of each value is known at compile time, so no extra
 memory is needed at runtime to track it. When your C compiler compiles a 32-bit
 int, the resulting variable gets <em>exactly</em> 32 bits of storage.
-</span><span class="ci-zh">这是动态语言黑客长期面临的问题之一。因为静态类型语言通常不存在这个问题，所以这让他们特别困扰。每个值的类型在编译时就已经知道了，所以在运行时不需要额外的内存来记录这些信息。当你的C语言编译器编译一个32位的int时，产生的变量会得到<em>正好</em>32位的存储空间。</span></p>
+</span><span class="ci-zh">这是动态语言黑客长期面临的问题之一。因为静态类型语言通常不存在这个问题，所以这让他们特别困扰。每个值的类型在编译时就已经知道了，所以在运行时不需要额外的内存来记录这些信息。当你的C语言编译器编译一个32位的int时，产生的变量会得到<em>正好</em>32位的存储空间。</span><span class="ci-zh2">这是动态语言黑客们的一个老大难问题。它尤其让人心烦，因为静态类型语言通常没有这个麻烦。每个值的类型在编译期就已知，运行时不需要额外的内存来记录它。当你的 C 编译器编译一个 32 位 int 时，得到的变量<em>正好</em>占用 32 位存储。</span></p>
 <p><span class="ci-en">Dynamic language folks hate losing ground to the static camp, so they&rsquo;ve come up
 with a number of very clever ways to pack type information and a payload into a
 small number of bits. NaN boxing is one of those. It&rsquo;s a particularly good fit
 for languages like JavaScript and Lua, where all numbers are double-precision
 floating point. Lox is in that same boat.
-</span><span class="ci-zh">动态语言的人讨厌输给静态阵营，所以他们想出了许多非常聪明的方法，将类型信息和有效载荷打包到少量的比特中。NaN装箱就是其中之一。它特别适合于像JavaScript和Lua这样的语言，在这些语言中，所有数字都是双精度浮点数。Lox也是如此。</span></p>
+</span><span class="ci-zh">动态语言的人讨厌输给静态阵营，所以他们想出了许多非常聪明的方法，将类型信息和有效载荷打包到少量的比特中。NaN装箱就是其中之一。它特别适合于像JavaScript和Lua这样的语言，在这些语言中，所有数字都是双精度浮点数。Lox也是如此。</span><span class="ci-zh2">动态语言阵营的人不甘心在静态阵营面前落后，于是想出了许多非常巧妙的办法，把类型信息和载荷一起塞进很少的位数里。NaN 装箱就是其中之一。它特别适合 JavaScript 和 Lua 这类语言，因为它们的所有数字都是双精度浮点数。Lox 也是同一条船上的人。</span></p>
 <h3><a href="#什么是（以及不是）数值？" id="什么是（以及不是）数值？"><small>30&#8202;.&#8202;3&#8202;.&#8202;1</small>什么是（以及不是）数值？</a></h3>
 <p><span class="ci-en">Before we start optimizing, we need to really understand how our friend the CPU
 represents floating-point numbers. Almost all machines today use the same
 scheme, encoded in the venerable scroll <a href="https://en.wikipedia.org/wiki/IEEE_754">IEEE 754</a>, known to mortals as the
 &ldquo;IEEE Standard for Floating-Point Arithmetic&rdquo;.
-</span><span class="ci-zh">在开始优化之前，我们需要真正了解我们的朋友CPU是如何表示浮点数的。现在几乎所有的机器都使用相同的方案，编码在古老的卷轴<a href="https://en.wikipedia.org/wiki/IEEE_754">IEEE 754</a>中，凡人们称之为“IEEE浮点运算标准”。</span></p>
+</span><span class="ci-zh">在开始优化之前，我们需要真正了解我们的朋友CPU是如何表示浮点数的。现在几乎所有的机器都使用相同的方案，编码在古老的卷轴<a href="https://en.wikipedia.org/wiki/IEEE_754">IEEE 754</a>中，凡人们称之为“IEEE浮点运算标准”。</span><span class="ci-zh2">在动手优化之前，我们得真正搞清楚我们的朋友 CPU 是怎么表示浮点数的。今天几乎所有机器用的都是同一套方案，它被编码在那卷古老的经卷 <a href="https://en.wikipedia.org/wiki/IEEE_754">IEEE 754</a> 里，凡人管它叫“IEEE 浮点运算标准”。</span></p>
 <p><span class="ci-en">In the eyes of your computer, a <span name="hyphen">64-bit</span>,
 double-precision, IEEE floating-point number looks like this:
-</span><span class="ci-zh">在你的计算机看来，一个64位、双精度的IEEE浮点数是这样的：</span></p>
+</span><span class="ci-zh">在你的计算机看来，一个64位、双精度的IEEE浮点数是这样的：</span><span class="ci-zh2">在你的电脑眼里，一个 64 位、双精度、IEEE 浮点数是这个样子的：</span></p>
 <aside name="hyphen">
 <p><span class="ci-en">That&rsquo;s a lot of hyphens for one sentence.
-</span><span class="ci-zh">一句话用了这么多的连字符。</span></p>
+</span><span class="ci-zh">一句话用了这么多的连字符。</span><span class="ci-zh2">一句话里塞了这么多连字符。</span></p>
 </aside><img src="image/optimization/double.png" alt="Bit representation of an IEEE 754 double." />
 <ul>
-<li>Starting from the right, the first 52 bits are the <strong>fraction</strong>,
+<li><span class="ci-en2">Starting from the right, the first 52 bits are the <strong>fraction</strong>,
 <strong>mantissa</strong>, or <strong>significand</strong> bits. They represent the significant digits
-of the number, as a binary integer.</li>
-<li>Next to that are 11 <strong>exponent</strong> bits. These tell you how far the mantissa
-is shifted away from the decimal (well, binary) point.</li>
-<li>The highest bit is the <span name="sign"><strong>sign bit</strong></span>, which
-indicates whether the number is positive or negative.</li>
+of the number, as a binary integer.</span><span class="ci-zh2">从右边数起，前 52 位是<strong>小数</strong>位，也叫<strong>尾数</strong>位或<strong>有效数</strong>位。它们以二进制整数的形式表示这个数的有效数字。</span></li>
+<li><span class="ci-en2">Next to that are 11 <strong>exponent</strong> bits. These tell you how far the mantissa
+is shifted away from the decimal (well, binary) point.</span><span class="ci-zh2">紧挨着它们的是 11 位<strong>指数</strong>位。它们告诉你尾数相对小数点（嗯，二进制小数点）偏移了多远。</span></li>
+<li><span class="ci-en2">The highest bit is the <span name="sign"><strong>sign bit</strong></span>, which
+indicates whether the number is positive or negative.</span><span class="ci-zh2">最高的那一位是<strong>符号位</strong>，表示这个数是正还是负。</span></li>
 </ul>
 <ul>
 <li>从右边开始，前52位是<strong>分数</strong>、<strong>尾数</strong>或<strong>有效位</strong>。它们以二进制整数形式表示数值的有效数字。</li>
@@ -617,19 +617,19 @@ indicates whether the number is positive or negative.</li>
 floating point representation. If you want to know how the exponent and mantissa
 play together, there are already better explanations out there than I could
 write.
-</span><span class="ci-zh">我知道这有一点模糊，但这一章并不是对浮点数表示法的深入探讨。如果你想知道指数和尾数是如何互相作用的，外面已经有比我写得更好的解释了。</span></p>
+</span><span class="ci-zh">我知道这有一点模糊，但这一章并不是对浮点数表示法的深入探讨。如果你想知道指数和尾数是如何互相作用的，外面已经有比我写得更好的解释了。</span><span class="ci-zh2">我知道这说得有点含糊，但这一章并不是要深入探讨浮点数表示。如果你想知道指数和尾数是怎么配合的，外面已经有比我写得更清楚的解释了。</span></p>
 <aside name="sign">
 <p><span class="ci-en">Since the sign bit is always present, even if the number is zero, that implies
 that &ldquo;positive zero&rdquo; and &ldquo;negative zero&rdquo; have different bit representations, and
 indeed, IEEE 754 does distinguish those.
-</span><span class="ci-zh">因为符号位一直存在，即使数字是零，这意味着“正零”和“负零”有不同的位表示形式，事实上，IEEE 754确实区分了它们。</span></p>
+</span><span class="ci-zh">因为符号位一直存在，即使数字是零，这意味着“正零”和“负零”有不同的位表示形式，事实上，IEEE 754确实区分了它们。</span><span class="ci-zh2">既然符号位总是存在，哪怕是零也一样，那就意味着“正零”和“负零”有不同的位表示；IEEE 754 确实也把它们区分开来。</span></p>
 </aside>
 <p><span class="ci-en">The important part for our purposes is that the spec carves out a special case
 exponent. When all of the exponent bits are set, then instead of just
 representing a really big number, the value has a different meaning. These
 values are &ldquo;Not a Number&rdquo; (hence, <strong>NaN</strong>) values. They represent concepts like
 infinity or the result of division by zero.
-</span><span class="ci-zh">对于我们的目的来说，重要的部分是该规范列出了一个特殊情况下的指数。当指数位全部置为1，这个值就不再表示一个非常大的数字了，而是有着不同的含义。这些值是“非数字”（Not a Number，即<strong>NaN</strong>）值。它们代表了像无穷或除0结果这样的概念。</span></p>
+</span><span class="ci-zh">对于我们的目的来说，重要的部分是该规范列出了一个特殊情况下的指数。当指数位全部置为1，这个值就不再表示一个非常大的数字了，而是有着不同的含义。这些值是“非数字”（Not a Number，即<strong>NaN</strong>）值。它们代表了像无穷或除0结果这样的概念。</span><span class="ci-zh2">对我们来说重要的部分是，这个标准专门划出了一个特殊的指数取值。当指数位全被置位时，这个值就不再只是表示一个特别大的数，而有了别的含义。这些值就是“非数”（Not a Number，简称 <strong>NaN</strong>）。它们表示像无穷大，或者除以零的结果这样的概念。</span></p>
 <p><span class="ci-en"><em>Any</em> double whose exponent bits are all set is a NaN, regardless of the
 mantissa bits. That means there&rsquo;s lots and lots of <em>different</em> NaN bit patterns.
 IEEE 754 divides those into two categories. Values where the highest mantissa
@@ -638,74 +638,74 @@ Signalling NaNs are intended to be the result of erroneous computations, like
 division by zero. A chip <span name="abort">may</span> detect when one of these
 values is produced and abort a program completely. They may self-destruct if you
 try to read one.
-</span><span class="ci-zh">任何指数位全部被置为1的double数都是NaN，无论尾数位是什么。这意味着有很多<em>不同</em>的NaN模式。IEEE 754将其分为两类。最高尾数位为0的值被称为<strong>信号NaN</strong>，其它的是<strong>静默NaN</strong>。信号NaN是错误计算的结果，如除以0。当这些值被生成时，芯片可以检测到并完全中止程序。如果你试图读取这些值，它们可能会自毁。</span></p>
+</span><span class="ci-zh">任何指数位全部被置为1的double数都是NaN，无论尾数位是什么。这意味着有很多<em>不同</em>的NaN模式。IEEE 754将其分为两类。最高尾数位为0的值被称为<strong>信号NaN</strong>，其它的是<strong>静默NaN</strong>。信号NaN是错误计算的结果，如除以0。当这些值被生成时，芯片可以检测到并完全中止程序。如果你试图读取这些值，它们可能会自毁。</span><span class="ci-zh2">指数位全被置位的 double，<em>无论</em>尾数位是什么，都是 NaN。这意味着 NaN 的位模式有<em>很多很多</em>种。IEEE 754 把它们分成两类：最高尾数位为 0 的叫<strong>信号 NaN</strong>，其余的叫<strong>安静 NaN</strong>。信号 NaN 本意是用来表示出错的计算结果，比如除以零。芯片可能会在这样的值产生时检测到它，并直接中止整个程序。你要是试图去读它，它甚至可能自我销毁。</span></p>
 <aside name="abort">
 <p><span class="ci-en">I don&rsquo;t know if any CPUs actually <em>do</em> trap signalling NaNs and abort. The spec
 just says they <em>could</em>.
-</span><span class="ci-zh">我不知道是否有CPU真正做到了捕获信号NaN并中止，规范中只是说它们 <em>可以</em>。</span></p>
+</span><span class="ci-zh">我不知道是否有CPU真正做到了捕获信号NaN并中止，规范中只是说它们 <em>可以</em>。</span><span class="ci-zh2">我不知道有没有 CPU 真的会对信号 NaN 陷入并中止程序。标准只是说它们<em>可以</em>这么做。</span></p>
 </aside>
 <p><span class="ci-en">Quiet NaNs are supposed to be safer to use. They don&rsquo;t represent useful numeric
 values, but they should at least not set your hand on fire if you touch them.
-</span><span class="ci-zh">静默NaN使用起来更安全。它们不代表有用的数值，但它们至少不会一碰就着。</span></p>
+</span><span class="ci-zh">静默NaN使用起来更安全。它们不代表有用的数值，但它们至少不会一碰就着。</span><span class="ci-zh2">安静 NaN 按理说用起来更安全。它们不表示有用的数值，但至少你碰它一下，它不该把你的手点着。</span></p>
 <p><span class="ci-en">Every double with all of its exponent bits set and its highest mantissa bit set
 is a quiet NaN. That leaves 52 bits unaccounted for. We&rsquo;ll avoid one of those so
 that we don&rsquo;t step on Intel&rsquo;s &ldquo;QNaN Floating-Point Indefinite&rdquo; value, leaving us
 51 bits. Those remaining bits can be anything. We&rsquo;re talking
 2,251,799,813,685,248 unique quiet NaN bit patterns.
-</span><span class="ci-zh">每一个所有指数位置1、最高尾数位置1的double都是一个静默NaN。这就留下了52个未解释的位。我们会避开其中一个，这样我们就不会踩到Intel的“QNaN浮点不确定”值，剩下51位。这些剩余的比特可以是任何东西。我们现在说的是2,251,799,813,685,248独一无二的静默NaN位模式。</span></p><img src="image/optimization/nan.png" alt="The bits in a double that make it a quiet NaN." />
+</span><span class="ci-zh">每一个所有指数位置1、最高尾数位置1的double都是一个静默NaN。这就留下了52个未解释的位。我们会避开其中一个，这样我们就不会踩到Intel的“QNaN浮点不确定”值，剩下51位。这些剩余的比特可以是任何东西。我们现在说的是2,251,799,813,685,248独一无二的静默NaN位模式。</span><span class="ci-zh2">任何一个指数位全置位、且最高尾数位也置位的 double，都是安静 NaN。这样还剩 52 位没着落。我们会避开其中一种，免得踩到 Intel 的“QNaN 浮点不定值”，于是还剩 51 位。这些剩下的位可以是任意值。也就是说，一共有 2,251,799,813,685,248 种互不相同的安静 NaN 位模式。</span></p><img src="image/optimization/nan.png" alt="The bits in a double that make it a quiet NaN." />
 <p><span class="ci-en">This means a 64-bit double has enough room to store all of the various different
 numeric floating-point values and <em>also</em> has room for another 51 bits of data
 that we can use however we want. That&rsquo;s plenty of room to set aside a couple of
 bit patterns to represent Lox&rsquo;s <code>nil</code>, <code>true</code>, and <code>false</code> values. But what
 about Obj pointers? Don&rsquo;t pointers need a full 64 bits too?
-</span><span class="ci-zh">这意味着一个64位的double有足够的框架存储所有不同的浮点数值，<em>还</em>有52位的数据空间供我们随意使用。这样就有足够的空间来预留几个位来表示Lox的<code>nil</code>、<code>true</code>和<code>false</code>值。但是Obj的指针呢？指针不是也需要64位吗？</span></p>
+</span><span class="ci-zh">这意味着一个64位的double有足够的框架存储所有不同的浮点数值，<em>还</em>有52位的数据空间供我们随意使用。这样就有足够的空间来预留几个位来表示Lox的<code>nil</code>、<code>true</code>和<code>false</code>值。但是Obj的指针呢？指针不是也需要64位吗？</span><span class="ci-zh2">这意味着一个 64 位 double 有足够的空间装下各种不同的浮点数值，<em>同时</em>还多出 51 位数据可以随我们怎么用。这点空间足够留出几个位模式，来表示 Lox 的 <code>nil</code>、<code>true</code> 和 <code>false</code> 值。可 Obj 指针呢？指针不是也需要整整 64 位吗？</span></p>
 <p><span class="ci-en">Fortunately, we have another trick up our other sleeve. Yes, technically
 pointers on a 64-bit architecture are 64 bits. But, no architecture I know of
 actually uses that entire address space. Instead, most widely used chips today
 only ever use the low <span name="48">48</span> bits. The remaining 16 bits are
 either unspecified or always zero.
-</span><span class="ci-zh">幸运的是，我们还有另一个妙招。是的，从技术上讲，64位架构上的指针是64位的。但是，我所知道的架构中没有一个真正使用了整个地址空间。相反，如今大多数广泛使用的芯片只使用低48位。剩余16位要么未指定，要么始终为零。</span></p>
+</span><span class="ci-zh">幸运的是，我们还有另一个妙招。是的，从技术上讲，64位架构上的指针是64位的。但是，我所知道的架构中没有一个真正使用了整个地址空间。相反，如今大多数广泛使用的芯片只使用低48位。剩余16位要么未指定，要么始终为零。</span><span class="ci-zh2">幸好，我们另一只袖子里还藏着一招。没错，严格说来 64 位体系结构上的指针就是 64 位。但据我所知，没有哪种体系结构真的用满了整个地址空间。相反，如今大多数主流芯片只会用到低 48 位。剩下的 16 位要么未作规定，要么恒为零。</span></p>
 <aside name="48">
 <p><span class="ci-en">48 bits is enough to address 262,144 gigabytes of memory. Modern operating
 systems also give each process its own address space, so that should be plenty.
-</span><span class="ci-zh">48比特位足以对262,114GB的内存进行寻找。现代操作系统也为每个进程提供了自己的地址空间，所以这应该足够了。</span></p>
+</span><span class="ci-zh">48比特位足以对262,114GB的内存进行寻找。现代操作系统也为每个进程提供了自己的地址空间，所以这应该足够了。</span><span class="ci-zh2">48 位足以寻址 262,144 GB 的内存。现代操作系统还会给每个进程分配独立的地址空间，所以这应该绰绰有余了。</span></p>
 </aside>
 <p><span class="ci-en">If we&rsquo;ve got 51 bits, we can stuff a 48-bit pointer in there with three bits to
 spare. Those three bits are just enough to store tiny type tags to distinguish
 between <code>nil</code>, Booleans, and Obj pointers.
-</span><span class="ci-zh">如果我们有51比特位，可以把一个48位的指针塞进去，还有3比特位的空闲。这三个比特位刚好可以用来存储微小的类型标记来区分<code>nil</code>、布尔值和Obj指针。</span></p>
+</span><span class="ci-zh">如果我们有51比特位，可以把一个48位的指针塞进去，还有3比特位的空闲。这三个比特位刚好可以用来存储微小的类型标记来区分<code>nil</code>、布尔值和Obj指针。</span><span class="ci-zh2">既然有 51 位，我们就能把一个 48 位的指针塞进去，还剩三位富余。这三位刚好够存下很小的类型标签，用来区分 <code>nil</code>、布尔值和 Obj 指针。</span></p>
 <p><span class="ci-en">That&rsquo;s NaN boxing. Within a single 64-bit double, you can store all of the
 different floating-point numeric values, a pointer, or any of a couple of other
 special sentinel values. Half the memory usage of our current Value struct,
 while retaining all of the fidelity.
-</span><span class="ci-zh">这就是NaN装箱。在一个64位的double中，你可以存储所有不同的浮点数值、一个指针或其它一些特殊的标示值。这比我们当前Value结构体少了一半的内存占用量，同时保留了所有的精确性。</span></p>
+</span><span class="ci-zh">这就是NaN装箱。在一个64位的double中，你可以存储所有不同的浮点数值、一个指针或其它一些特殊的标示值。这比我们当前Value结构体少了一半的内存占用量，同时保留了所有的精确性。</span><span class="ci-zh2">这就是 NaN 装箱。在一个 64 位 double 里，你可以存下所有不同的浮点数值、一个指针，或者另外几个特殊哨兵值中的任意一个。内存占用只有我们现在 Value 结构体的一半，同时什么信息都不丢。</span></p>
 <p><span class="ci-en">What&rsquo;s particularly nice about this representation is that there is no need to
 <em>convert</em> a numeric double value into a &ldquo;boxed&rdquo; form. Lox numbers <em>are</em> just
 normal, 64-bit doubles. We still need to <em>check</em> their type before we use them,
 since Lox is dynamically typed, but we don&rsquo;t need to do any bit shifting or
 pointer indirection to go from &ldquo;value&rdquo; to &ldquo;number&rdquo;.
-</span><span class="ci-zh">这种表示方法的特别之处在于，不需要将数值类型的double值<em>转换</em>为一个“装箱后的”形式。Lox中的数字只是普通的64位double。在使用之前，我们仍然需要<em>检查</em>它们的类型，因为Lox是动态类型的，但我们不需要做任何的数位偏移或指针引用来完成从“值”到“数”的转换。</span></p>
+</span><span class="ci-zh">这种表示方法的特别之处在于，不需要将数值类型的double值<em>转换</em>为一个“装箱后的”形式。Lox中的数字只是普通的64位double。在使用之前，我们仍然需要<em>检查</em>它们的类型，因为Lox是动态类型的，但我们不需要做任何的数位偏移或指针引用来完成从“值”到“数”的转换。</span><span class="ci-zh2">这种表示法特别妙的一点是，不需要把一个数值 double <em>转换</em>成某种“装箱”形式。Lox 数字<em>本身就是</em>普通的 64 位 double。因为 Lox 是动态类型的，我们在使用它们之前仍然需要<em>检查</em>类型，但从“值”变成“数字”，不需要任何位移或指针间接寻址。</span></p>
 <p><span class="ci-en">For the other value types, there is a conversion step, of course. But,
 fortunately, our VM hides all of the mechanism to go from values to raw types
 behind a handful of macros. Rewrite those to implement NaN boxing, and the rest
 of the VM should just work.
-</span><span class="ci-zh">对于其它的值类型，当然有一个转换步骤。但幸运的是，我们的虚拟机将从值到原始类型的所有机制都隐藏在少数几个宏后面。重写这些宏来实现NaN装箱，虚拟机的其它部分就可以正常工作了。</span></p>
+</span><span class="ci-zh">对于其它的值类型，当然有一个转换步骤。但幸运的是，我们的虚拟机将从值到原始类型的所有机制都隐藏在少数几个宏后面。重写这些宏来实现NaN装箱，虚拟机的其它部分就可以正常工作了。</span><span class="ci-zh2">其它值类型当然都有一个转换步骤。不过好在，我们的 VM 把从值到原始类型的全部机制都藏在了几个宏后面。把这些宏改写成实现 NaN 装箱，VM 的其余部分应该照常工作。</span></p>
 <h3><a href="#有条件地支持" id="有条件地支持"><small>30&#8202;.&#8202;3&#8202;.&#8202;2</small>有条件地支持</a></h3>
 <p><span class="ci-en">I know the details of this new representation aren&rsquo;t clear in your head yet.
 Don&rsquo;t worry, they will crystallize as we work through the implementation. Before
 we get to that, we&rsquo;re going to put some compile-time scaffolding in place.
-</span><span class="ci-zh">我知道这个新表示形式的细节在你的脑子里还不清晰。不用担心，它们会在我们的实现过程中逐步具现化。在此之前，我们要放置一些编译时的脚手架。</span></p>
+</span><span class="ci-zh">我知道这个新表示形式的细节在你的脑子里还不清晰。不用担心，它们会在我们的实现过程中逐步具现化。在此之前，我们要放置一些编译时的脚手架。</span><span class="ci-zh2">我知道这种新表示法的细节在你脑子里还不太清楚。别担心，随着我们一步步实现，它们会逐渐清晰起来。在动手之前，我们先搭好一些编译期的脚手架。</span></p>
 <p><span class="ci-en">For our previous optimization, we rewrote the previous slow code and called it
 done. This one is a little different. NaN boxing relies on some very low-level
 details of how a chip represents floating-point numbers and pointers. It
 <em>probably</em> works on most CPUs you&rsquo;re likely to encounter, but you can never be
 totally sure.
-</span><span class="ci-zh">对于我们之前的优化，我们重写之前的慢代码就可以宣告完成了。这一次则有点不同。NaN装箱依赖于芯片如何表示浮点数和指针等一些非常底层的细节。它也许适用于你可能遇到的大多数CPU，但你永远无法完全确定。</span></p>
+</span><span class="ci-zh">对于我们之前的优化，我们重写之前的慢代码就可以宣告完成了。这一次则有点不同。NaN装箱依赖于芯片如何表示浮点数和指针等一些非常底层的细节。它也许适用于你可能遇到的大多数CPU，但你永远无法完全确定。</span><span class="ci-zh2">上一项优化里，我们把原来那段慢代码重写掉就完事了。这一次略有不同。NaN 装箱依赖芯片如何表示浮点数和指针的一些非常底层的细节。它在你可能遇到的大多数 CPU 上<em>大概</em>都能工作，但你永远没法完全确定。</span></p>
 <p><span class="ci-en">It would suck if our VM completely lost support for an architecture just because
 of its value representation. To avoid that, we&rsquo;ll maintain support for <em>both</em>
 the old tagged union implementation of Value and the new NaN-boxed form. We
 select which representation we want at compile time using this flag:
-</span><span class="ci-zh">如果我们的虚拟机仅仅因为某个架构的值表示形式而完全失去对它的支持，那就太糟糕了。为了避免这种情况，我们会保留对Value的旧的带标记联合体实现方式以及新的NaN装箱形式的支持。我们在编译时使用这个标志来选择我们想要的方法：</span></p>
+</span><span class="ci-zh">如果我们的虚拟机仅仅因为某个架构的值表示形式而完全失去对它的支持，那就太糟糕了。为了避免这种情况，我们会保留对Value的旧的带标记联合体实现方式以及新的NaN装箱形式的支持。我们在编译时使用这个标志来选择我们想要的方法：</span><span class="ci-zh2">如果仅仅因为值的表示方式，就让我们的 VM 彻底失去对某种体系结构的支持，那可太糟了。为了避免这种情况，我们会同时保留对旧的带标签联合体 Value 实现和新的 NaN 装箱形式的支持。用下面这个开关，在编译期选择我们想要哪种表示：</span></p>
 <div class="codehilite"><pre class="insert-before">#include &lt;stdint.h&gt;
 
 </pre><div class="source-file"><em>common.h</em></div>
@@ -719,10 +719,10 @@ style. The few pieces of code that care about the details of the value
 representation<span class="em">&mdash;</span>mainly the handful of macros for wrapping and unwrapping
 Values<span class="em">&mdash;</span>vary based on whether this flag is set. The rest of the VM can
 continue along its merry way.
-</span><span class="ci-zh">如果定义了这个值，虚拟机就会使用新的形式。否则，它就会恢复旧的风格。少数关心值表示形式细节的几段代码<span class="em">&mdash;</span>主要是用于包装和解包Value的少数几个宏<span class="em">&mdash;</span>会根据这个标志是否被设置而有所不同。虚拟机的其它部分可以继续快乐的旅程。</span></p>
+</span><span class="ci-zh">如果定义了这个值，虚拟机就会使用新的形式。否则，它就会恢复旧的风格。少数关心值表示形式细节的几段代码<span class="em">&mdash;</span>主要是用于包装和解包Value的少数几个宏<span class="em">&mdash;</span>会根据这个标志是否被设置而有所不同。虚拟机的其它部分可以继续快乐的旅程。</span><span class="ci-zh2">如果它被定义了，VM 就用新的形式；否则退回旧写法。少数几处关心值表示细节的代码——主要是那几个用来包装和解包 Value 的宏——会根据这个开关是否设置而有所区别。VM 的其余部分可以继续快活地照常运转。</span></p>
 <p><span class="ci-en">Most of the work happens in the &ldquo;value&rdquo; module where we add a section for the
 new type.
-</span><span class="ci-zh">大部分工作都发生在“value”模块中，我们在其中为新类型添加一些代码。</span></p>
+</span><span class="ci-zh">大部分工作都发生在“value”模块中，我们在其中为新类型添加一些代码。</span><span class="ci-zh2">大部分工作都在“value”模块里做，我们在那里为新类型加一节。</span></p>
 <div class="codehilite"><pre class="insert-before">typedef struct ObjString ObjString;
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -741,10 +741,10 @@ new type.
 dealing with Lox numbers a little simpler. But all of the other macros need to
 do bitwise operations and uint64_t is a much friendlier type for that. Outside
 of this module, the rest of the VM doesn&rsquo;t really care one way or the other.
-</span><span class="ci-zh">当启用NaN装箱时，Value的实际类型是一个扁平的、无符号的64位整数。我们可以用double代替，这会使处理Lox数字的宏更简单一些。但所有其它宏都需要进行位操作，而uint_64是一个更友好的类型。在这个模块之外，虚拟机的其它部分并不真正关心这一点。</span></p>
+</span><span class="ci-zh">当启用NaN装箱时，Value的实际类型是一个扁平的、无符号的64位整数。我们可以用double代替，这会使处理Lox数字的宏更简单一些。但所有其它宏都需要进行位操作，而uint_64是一个更友好的类型。在这个模块之外，虚拟机的其它部分并不真正关心这一点。</span><span class="ci-zh2">启用 NaN 装箱后，Value 的实际类型是一个扁平的 64 位无符号整数。我们也可以改用 double，那样处理 Lox 数字的宏会简单一点。但其它所有宏都需要做位运算，而 uint64_t 在这方面是个友好得多的类型。出了这个模块，VM 的其余部分并不在乎用哪一个。</span></p>
 <p><span class="ci-en">Before we start re-implementing those macros, we close the <code>#else</code> branch of the
 <code>#ifdef</code> at the end of the definitions for the old representation.
-</span><span class="ci-zh">在我们开始重新实现这些宏之前，我们先关闭旧表示形式的定义末尾的<code>#ifdef</code>的<code>#else</code>分支。</span></p>
+</span><span class="ci-zh">在我们开始重新实现这些宏之前，我们先关闭旧表示形式的定义末尾的<code>#ifdef</code>的<code>#else</code>分支。</span><span class="ci-zh2">在开始重新实现那些宏之前，我们先在旧表示的定义末尾，关闭 <code>#ifdef</code> 的 <code>#else</code> 分支。</span></p>
 <div class="codehilite"><pre class="insert-before">#define OBJ_VAL(object)   ((Value){VAL_OBJ, {.obj = (Obj*)object}})
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -759,43 +759,43 @@ typedef struct {
 <p><span class="ci-en">Our remaining task is simply to fill in that first <code>#ifdef</code> section with new
 implementations of all the stuff already in the <code>#else</code> side. We&rsquo;ll work through
 it one value type at a time, from easiest to hardest.
-</span><span class="ci-zh">我们剩下的任务只是在第一个<code>#ifdef</code>部分中填入已经在<code>#else</code>部分存在的所有内容的新实现。我们会从最简单到最难，依次完成每个值类型的工作。</span></p>
+</span><span class="ci-zh">我们剩下的任务只是在第一个<code>#ifdef</code>部分中填入已经在<code>#else</code>部分存在的所有内容的新实现。我们会从最简单到最难，依次完成每个值类型的工作。</span><span class="ci-zh2">剩下的任务很简单：把 <code>#else</code> 那一边已有的所有东西，在第一个 <code>#ifdef</code> 区段里重新实现一遍。我们一种值类型一种值类型地来，从最简单的到最难的。</span></p>
 <h3><a href="#数字" id="数字"><small>30&#8202;.&#8202;3&#8202;.&#8202;3</small>数字</a></h3>
 <p><span class="ci-en">We&rsquo;ll start with numbers since they have the most direct representation under
 NaN boxing. To &ldquo;convert&rdquo; a C double to a NaN-boxed clox Value, we don&rsquo;t need to
 touch a single bit<span class="em">&mdash;</span>the representation is exactly the same. But we do need to
 convince our C compiler of that fact, which we made harder by defining Value to
 be uint64_t.
-</span><span class="ci-zh">我们会从数字开始，因为它们在NaN装箱方式中有最直接的表示形式。要将C语言中的double“转换”为一个NaN装箱后的clox Value，我们不需要改动任何一个比特<span class="em">&mdash;</span>其表示方式是完全相同的。但我们确实需要说服我们的C编译器相信这一事实，我们将Value定义为uint64_t使之变得更加困难。</span></p>
+</span><span class="ci-zh">我们会从数字开始，因为它们在NaN装箱方式中有最直接的表示形式。要将C语言中的double“转换”为一个NaN装箱后的clox Value，我们不需要改动任何一个比特<span class="em">&mdash;</span>其表示方式是完全相同的。但我们确实需要说服我们的C编译器相信这一事实，我们将Value定义为uint64_t使之变得更加困难。</span><span class="ci-zh2">我们从数字开始，因为在 NaN 装箱下它们的表示最直接。要把一个 C double“转换”成 NaN 装箱的 clox Value，我们一个位都不用动——表示方式完全一样。但我们得让 C 编译器相信这一点，而把 Value 定义成 uint64_t 让这件事变得更麻烦了。</span></p>
 <p><span class="ci-en">We need to get the compiler to take a set of bits that it thinks are a double
 and use those same bits as a uint64_t, or vice versa. This is called <strong>type
 punning</strong>. C and C++ programmers have been doing this since the days of bell
 bottoms and 8-tracks, but the language specifications have <span
 name="hesitate">hesitated</span> to say which of the many ways to do this is
 officially sanctioned.
-</span><span class="ci-zh">我们需要让编译器接受一组它认为是double的比特，并作为uint64_t来使用，反之亦然。这就是所谓的<strong>类型双关</strong>。C和C++程序员早在喇叭裤和8音轨的时代就开始这样做了，但语言规范却一直犹豫不决，不知道哪种方法是官方认可的。</span></p>
+</span><span class="ci-zh">我们需要让编译器接受一组它认为是double的比特，并作为uint64_t来使用，反之亦然。这就是所谓的<strong>类型双关</strong>。C和C++程序员早在喇叭裤和8音轨的时代就开始这样做了，但语言规范却一直犹豫不决，不知道哪种方法是官方认可的。</span><span class="ci-zh2">我们要让编译器把一组它认为是 double 的位，当作 uint64_t 来用，反之亦然。这叫作<strong>类型双关</strong>。早在喇叭裤和八轨磁带的年代，C 和 C++ 程序员就在干这件事了，但语言规范一直迟迟不肯明说，这么多种做法里究竟哪一种是官方认可的。</span></p>
 <aside name="hesitate" class="bottom">
 <p><span class="ci-en">Spec authors don&rsquo;t like type punning because it makes optimization harder. A key
 optimization technique is reordering instructions to fill the CPU&rsquo;s execution
 pipelines. A compiler can reorder code only when doing so doesn&rsquo;t have a
 user-visible effect, obviously.
-</span><span class="ci-zh">规范的作者不喜欢类型双关，因为它使得优化变得更加困难。一个关键的优化技术是对指令进行重新排序，以填充CPU的执行管道。显然，编译器只有在重排序不会产生用户可见的影响时才可以这样做。</span></p>
+</span><span class="ci-zh">规范的作者不喜欢类型双关，因为它使得优化变得更加困难。一个关键的优化技术是对指令进行重新排序，以填充CPU的执行管道。显然，编译器只有在重排序不会产生用户可见的影响时才可以这样做。</span><span class="ci-zh2">规范作者不喜欢类型双关，因为它让优化变难了。一项关键的优化技术是重排指令，把 CPU 的执行流水线填满。显然，只有在重排不会产生用户可见的效果时，编译器才能重排代码。</span></p>
 <p><span class="ci-en">Pointers make that harder. If two pointers point to the same value, then a write
 through one and a read through the other cannot be reordered. But what about two
 pointers of <em>different</em> types? If those could point to the same object, then
 basically <em>any</em> two pointers could be aliases to the same value. That
 drastically limits the amount of code the compiler is free to rearrange.
-</span><span class="ci-zh">指针使得这一点更加困难。如果两个指针指向同一个值，那么通过一个指针进行的写操作和通过另一个指针进行的读操作就不能被重新排序。但是，如果是两个 <em>不同</em> 类型的指针呢？如果这些指针可以指向同一个对象，那么基本上 <em>任意</em> 两个指针都可以成为同一个值的别名。这极大地限制了编译器可以自由地重新排列的代码量。</span></p>
+</span><span class="ci-zh">指针使得这一点更加困难。如果两个指针指向同一个值，那么通过一个指针进行的写操作和通过另一个指针进行的读操作就不能被重新排序。但是，如果是两个 <em>不同</em> 类型的指针呢？如果这些指针可以指向同一个对象，那么基本上 <em>任意</em> 两个指针都可以成为同一个值的别名。这极大地限制了编译器可以自由地重新排列的代码量。</span><span class="ci-zh2">指针让这件事更难。如果两个指针指向同一个值，那么通过其中一个写入、通过另一个读取就不能重排。可要是两个<em>不同</em>类型的指针呢？如果它们也可能指向同一个对象，那基本上<em>任意</em>两个指针都可能是同一个值的别名。这会大幅限制编译器可以自由重排的代码量。</span></p>
 <p><span class="ci-en">To avoid that, compilers want to assume <strong>strict aliasing</strong><span class="em">&mdash;</span>pointers of
 incompatible types cannot point to the same value. Type punning, by nature,
 breaks that assumption.
-</span><span class="ci-zh">为了避免这种情况，编译器希望采用 <strong>严格别名</strong><span class="em">&mdash;</span>不兼容类型的指针不能指向相同的值。类型双关，从本质上来说，打破了这种假设。</span></p>
+</span><span class="ci-zh">为了避免这种情况，编译器希望采用 <strong>严格别名</strong><span class="em">&mdash;</span>不兼容类型的指针不能指向相同的值。类型双关，从本质上来说，打破了这种假设。</span><span class="ci-zh2">为了避免这一点，编译器希望假定<strong>严格别名</strong>——类型不兼容的指针不可能指向同一个值。而类型双关天生就打破了这个假定。</span></p>
 </aside>
 <p><span class="ci-en">I know one way to convert a <code>double</code> to <code>Value</code> and back that I believe is
 supported by both the C and C++ specs. Unfortunately, it doesn&rsquo;t fit in a single
 expression, so the conversion macros have to call out to helper functions.
 Here&rsquo;s the first macro:
-</span><span class="ci-zh">我知道一种将<code>double</code>转换为<code>Value</code>并反向转换的方法，我相信C和C++规范都支持该方法。不幸的是，它不适合在一个表达式中使用，因此转换宏必须调用辅助函数。下面是第一个宏：</span></p>
+</span><span class="ci-zh">我知道一种将<code>double</code>转换为<code>Value</code>并反向转换的方法，我相信C和C++规范都支持该方法。不幸的是，它不适合在一个表达式中使用，因此转换宏必须调用辅助函数。下面是第一个宏：</span><span class="ci-zh2">我知道一种在 <code>double</code> 和 <code>Value</code> 之间来回转换的方法，我相信 C 和 C++ 的规范都支持它。可惜它没法写进一个表达式里，所以转换宏只能去调用辅助函数。这是第一个宏：</span></p>
 <div class="codehilite"><pre class="insert-before">typedef uint64_t Value;
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -808,7 +808,7 @@ Here&rsquo;s the first macro:
 <div class="source-file-narrow"><em>value.h</em></div>
 
 <p><span class="ci-en">That macro passes the double here:
-</span><span class="ci-zh">这个宏会将double传递到这里：</span></p>
+</span><span class="ci-zh">这个宏会将double传递到这里：</span><span class="ci-zh2">这个宏把 double 传给了这里：</span></p>
 <div class="codehilite"><pre class="insert-before">#define NUMBER_VAL(num) numToValue(num)
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -831,9 +831,9 @@ a syscall to copy a few bytes. Then return the result, which is the exact same
 bytes as the input. Thankfully, because this <em>is</em> the supported idiom for type
 punning, most compilers recognize the pattern and optimize away the <code>memcpy()</code>
 entirely.
-</span><span class="ci-zh">我知道，很奇怪，对吗？在不改变值的情况下，将一系列字节视为具有不同类型的方式是<code>memcpy()</code>？这看起来慢的可怕：创建一个局部变量；通过系统调用 将其地址传递给操作系统，以复制几个字节；然后返回结果，这个结果与输入的字节完全相同。值得庆幸的是，由于这是类型双关的习惯用法，大部分编译器都能识别这种模式，并完全优化掉<code>memcpy()</code>。</span></p>
+</span><span class="ci-zh">我知道，很奇怪，对吗？在不改变值的情况下，将一系列字节视为具有不同类型的方式是<code>memcpy()</code>？这看起来慢的可怕：创建一个局部变量；通过系统调用 将其地址传递给操作系统，以复制几个字节；然后返回结果，这个结果与输入的字节完全相同。值得庆幸的是，由于这是类型双关的习惯用法，大部分编译器都能识别这种模式，并完全优化掉<code>memcpy()</code>。</span><span class="ci-zh2">我知道，很怪对吧？想要把一串字节当作另一种类型来处理、同时一个字节的值都不改，办法竟然是 <code>memcpy()</code>？这看起来慢得可怕：创建一个局部变量；通过系统调用把它的地址传给操作系统去拷贝几个字节；然后返回结果，而结果和输入是完全相同的字节。幸好，因为这<em>正是</em>类型双关的受支持写法，大多数编译器都能识别这个模式，把 <code>memcpy()</code> 整个优化掉。</span></p>
 <p><span class="ci-en">&ldquo;Unwrapping&rdquo; a Lox number is the mirror image.
-</span><span class="ci-zh">“拆包”一个Lox数字就是镜像操作。</span></p>
+</span><span class="ci-zh">“拆包”一个Lox数字就是镜像操作。</span><span class="ci-zh2">“解包”一个 Lox 数字就是它的镜像。</span></p>
 <div class="codehilite"><pre class="insert-before">typedef uint64_t Value;
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -846,7 +846,7 @@ entirely.
 <div class="source-file-narrow"><em>value.h</em></div>
 
 <p><span class="ci-en">That macro calls this function:
-</span><span class="ci-zh">这个宏会调用下面的函数：</span></p>
+</span><span class="ci-zh">这个宏会调用下面的函数：</span><span class="ci-zh2">这个宏调用的是下面这个函数：</span></p>
 <div class="codehilite"><pre class="insert-before">#define NUMBER_VAL(num) numToValue(num)
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -866,11 +866,11 @@ static inline Value numToValue(double num) {
 eliminate all of it. Even though those calls to
 <code>memcpy()</code> will disappear, we still need to show the compiler <em>which</em> <code>memcpy()</code>
 we&rsquo;re calling so we also need an <span name="union">include</span>.
-</span><span class="ci-zh">它的工作原理完全一样，只是交换了类型。同样，编译器会消除所有这些。尽管对<code>memcpy()</code>的那些调用会消失，我们仍然需要向编译器显示我们正在调用<em>哪个</em><code>memcpy()</code>，因此我们也需要引入一下。</span></p>
+</span><span class="ci-zh">它的工作原理完全一样，只是交换了类型。同样，编译器会消除所有这些。尽管对<code>memcpy()</code>的那些调用会消失，我们仍然需要向编译器显示我们正在调用<em>哪个</em><code>memcpy()</code>，因此我们也需要引入一下。</span><span class="ci-zh2">它的做法完全一样，只是把类型对调了一下。同样，编译器会把这一切都消除掉。尽管那些对 <code>memcpy()</code> 的调用最终会消失，我们仍然得告诉编译器我们调用的是<em>哪一个</em> <code>memcpy()</code>，所以还需要一个 include。</span></p>
 <aside name="union" class="bottom">
 <p><span class="ci-en">If you find yourself with a compiler that does not optimize the <code>memcpy()</code> away,
 try this instead:
-</span><span class="ci-zh">如果你发现自己的编译器没有对<code>memcpy()</code>进行优化，可以试试这个：</span></p>
+</span><span class="ci-zh">如果你发现自己的编译器没有对<code>memcpy()</code>进行优化，可以试试这个：</span><span class="ci-zh2">如果你手上的编译器没能把 <code>memcpy()</code> 优化掉，那就试试这个：</span></p>
 <div class="codehilite"><pre><span class="t">double</span> <span class="i">valueToNum</span>(<span class="t">Value</span> <span class="i">value</span>) {
   <span class="k">union</span> {
     <span class="t">uint64_t</span> <span class="i">bits</span>;
@@ -896,7 +896,7 @@ try this instead:
 Doing a runtime type <em>test</em> on a Lox number is a little more interesting. If all
 we have are exactly the bits for a double, how do we tell that it <em>is</em> a double?
 It&rsquo;s time to get bit twiddling.
-</span><span class="ci-zh">其中是大量的代码，最终除了让C语言类型检查器保持沉默之外，什么也没做。对一个Lox数字进行运行时类型<em>测试</em>就比较有趣了。如果我们拿到的所有比特位正好是一个double，如何判断它是一个double呢？是时候玩一些位操作技巧了。</span></p>
+</span><span class="ci-zh">其中是大量的代码，最终除了让C语言类型检查器保持沉默之外，什么也没做。对一个Lox数字进行运行时类型<em>测试</em>就比较有趣了。如果我们拿到的所有比特位正好是一个double，如何判断它是一个double呢？是时候玩一些位操作技巧了。</span><span class="ci-zh2">折腾了这么多代码，到头来什么也没干，只是让 C 的类型检查器闭嘴了。对 Lox 数字做运行时类型<em>测试</em>就有意思一点了。如果我们手上只有一位不差的 double 位模式，怎么判断它<em>确实</em>是个 double？是时候玩点位操作了。</span></p>
 <div class="codehilite"><pre class="insert-before">typedef uint64_t Value;
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -912,23 +912,23 @@ It&rsquo;s time to get bit twiddling.
 representation. And we presume we have correctly avoided any of the meaningful
 NaN representations that may actually be produced by doing arithmetic on
 numbers.
-</span><span class="ci-zh">我们知道，每个<em>不是</em>数字的Value都会使用一个特殊的静默NaN表示形式。而且假定我们已经正确地避免了任何有意义的NaN表示形式（这些实际上可能是通过对数字进行算术运算产生的）。</span></p>
+</span><span class="ci-zh">我们知道，每个<em>不是</em>数字的Value都会使用一个特殊的静默NaN表示形式。而且假定我们已经正确地避免了任何有意义的NaN表示形式（这些实际上可能是通过对数字进行算术运算产生的）。</span><span class="ci-zh2">我们知道，每一个<em>不是</em>数字的 Value 都会用某种特殊的安静 NaN 表示。而且我们假定，自己已经正确避开了那些真正可能由数值运算产生的、有实际意义的 NaN 表示。</span></p>
 <p><span class="ci-en">If the double has all of its NaN bits set, and the quiet NaN bit set, and one
 more for good measure, we can be <span name="certain">pretty certain</span> it
 is one of the bit patterns we ourselves have set aside for other types. To check
 that, we mask out all of the bits except for our set of quiet NaN bits. If <em>all</em>
 of those bits are set, it must be a NaN-boxed value of some other Lox type.
 Otherwise, it is actually a number.
-</span><span class="ci-zh">如果某个double值的NaN比特位置为1，而且静默NaN比特位也置为1，还有一个比特位也被置为1，那我们就可以非常肯定它是我们为其它类型预留的比特模式之一。为了验证这一点，我们屏蔽掉除静默NaN置为1的比特之外的所有其它比特位，如果这些位都被置为1了，那它一定是某个其它Lox类型的已NaN装箱的值。否则，它就是一个数字。</span></p>
+</span><span class="ci-zh">如果某个double值的NaN比特位置为1，而且静默NaN比特位也置为1，还有一个比特位也被置为1，那我们就可以非常肯定它是我们为其它类型预留的比特模式之一。为了验证这一点，我们屏蔽掉除静默NaN置为1的比特之外的所有其它比特位，如果这些位都被置为1了，那它一定是某个其它Lox类型的已NaN装箱的值。否则，它就是一个数字。</span><span class="ci-zh2">如果这个 double 的所有 NaN 位都置位了，安静 NaN 位也置位了，还多置了一位以防万一，那我们就可以相当确定，它是我们自己划给其它类型的位模式之一。要检查这一点，我们把除了那组安静 NaN 位之外的所有位都掩掉。如果那些位<em>全部</em>置位，它就一定是某个其它 Lox 类型的 NaN 装箱值；否则，它就是一个数字。</span></p>
 <aside name="certain">
 <p><span class="ci-en">Pretty certain, but not strictly guaranteed. As far as I know, there is nothing
 preventing a CPU from producing a NaN value as the result of some operation
 whose bit representation collides with ones we have claimed. But in my tests
 across a number of architectures, I haven&rsquo;t seen it happen.
-</span><span class="ci-zh">非常肯定，但不是严格保证。据我所知，没有什么可以阻止CPU产生一个NaN值，作为某些操作的结果，而且这些操作的位表示形式会与我们声明的位表示形式相冲突。但在我跨多个架构的测试中，还没有看到这种情况发生。</span></p>
+</span><span class="ci-zh">非常肯定，但不是严格保证。据我所知，没有什么可以阻止CPU产生一个NaN值，作为某些操作的结果，而且这些操作的位表示形式会与我们声明的位表示形式相冲突。但在我跨多个架构的测试中，还没有看到这种情况发生。</span><span class="ci-zh2">是相当确定，但不是严格保证。据我所知，没有什么能阻止 CPU 在某次运算中产生一个位表示恰好和我们占用的模式相撞的 NaN 值。但我在若干种体系结构上测试过，还没见过这种情况发生。</span></p>
 </aside>
 <p><span class="ci-en">The set of quiet NaN bits are declared like this:
-</span><span class="ci-zh">静默NaN的比特集合是这样声明的：</span></p>
+</span><span class="ci-zh">静默NaN的比特集合是这样声明的：</span><span class="ci-zh2">这组安静 NaN 位是这样声明的：</span></p>
 <div class="codehilite"><pre class="insert-before">#ifdef NAN_BOXING
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -942,21 +942,21 @@ typedef uint64_t Value;
 
 <p><span class="ci-en">It would be nice if C supported binary literals. But if you do the conversion,
 you&rsquo;ll see that value is the same as this:
-</span><span class="ci-zh">如果C支持二进制字面量就好了。但如果你做了转换，你会看到那个值是这样的：</span></p><img src="image/optimization/qnan.png" alt="The quiet NaN bits." />
+</span><span class="ci-zh">如果C支持二进制字面量就好了。但如果你做了转换，你会看到那个值是这样的：</span><span class="ci-zh2">要是 C 支持二进制字面量就好了。不过你自己换算一下就会发现，那个值和这个是一样的：</span></p><img src="image/optimization/qnan.png" alt="The quiet NaN bits." />
 <p><span class="ci-en">This is exactly all of the exponent bits, plus the quiet NaN bit, plus one extra
 to dodge that Intel value.
-</span><span class="ci-zh">这正是所有的指数位，加上静默NaN比特位，再加上一个额外的用来规避英特尔值的比特位。</span></p>
+</span><span class="ci-zh">这正是所有的指数位，加上静默NaN比特位，再加上一个额外的用来规避英特尔值的比特位。</span><span class="ci-zh2">这正好是所有的指数位，加上安静 NaN 位，再加上多出来的那一位，用来躲开 Intel 的那个值。</span></p>
 <h3><a href="#nil、true和false" id="nil、true和false"><small>30&#8202;.&#8202;3&#8202;.&#8202;4</small>Nil、true和false</a></h3>
 <p><span class="ci-en">The next type to handle is <code>nil</code>. That&rsquo;s pretty simple since there&rsquo;s only one
 <code>nil</code> value and thus we need only a single bit pattern to represent it. There
 are two other singleton values, the two Booleans, <code>true</code> and <code>false</code>. This calls
 for three total unique bit patterns.
-</span><span class="ci-zh">下一个要处理的类型是<code>nil</code>。这非常简单，因为只有一个<code>nil</code>值，因此我们只需要1 个比特位模式来表示它。还有另外两个单例值，即两个布尔值，<code>true</code>和<code>false</code>。这总共需要三种唯一的比特位模式。</span></p>
+</span><span class="ci-zh">下一个要处理的类型是<code>nil</code>。这非常简单，因为只有一个<code>nil</code>值，因此我们只需要1 个比特位模式来表示它。还有另外两个单例值，即两个布尔值，<code>true</code>和<code>false</code>。这总共需要三种唯一的比特位模式。</span><span class="ci-zh2">接下来要处理的类型是 <code>nil</code>。这很简单，因为 <code>nil</code> 只有一个值，所以只需要一个位模式来表示它。另外还有两个单例值，也就是两个布尔值 <code>true</code> 和 <code>false</code>。这总共需要三种互不相同的位模式。</span></p>
 <p><span class="ci-en">Two bits give us four different combinations, which is plenty. We claim the two
 lowest bits of our unused mantissa space as a &ldquo;type tag&rdquo; to determine which of
 these three singleton values we&rsquo;re looking at. The three type tags are defined
 like so:
-</span><span class="ci-zh">两个比特可以得到四种不同的组合，这已经足够了。我们要求将未使用的尾数中的两个最低位作为“类型标签”，以确定我们正面对的是这三个单例值中的哪一个。这三个类型标签定义如下：</span></p>
+</span><span class="ci-zh">两个比特可以得到四种不同的组合，这已经足够了。我们要求将未使用的尾数中的两个最低位作为“类型标签”，以确定我们正面对的是这三个单例值中的哪一个。这三个类型标签定义如下：</span><span class="ci-zh2">两位能给出四种不同的组合，绰绰有余。我们把没用到的尾数空间里最低的两位占作“类型标签”，用来判断眼前的是这三个单例值中的哪一个。三个类型标签是这样定义的：</span></p>
 <div class="codehilite"><pre class="insert-before">#define QNAN     ((uint64_t)0x7ffc000000000000)
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert">
@@ -972,9 +972,9 @@ typedef uint64_t Value;
 
 <p><span class="ci-en">Our representation of <code>nil</code> is thus all of the bits required to define our
 quiet NaN representation along with the <code>nil</code> type tag bits:
-</span><span class="ci-zh">因此，我们的<code>nil</code>表示形式的所有比特位就是定义静默NaN表示形式所需的所有比特位，以及<code>nil</code>类型的标记位：</span></p><img src="image/optimization/nil.png" alt="The bit representation of the nil value." />
+</span><span class="ci-zh">因此，我们的<code>nil</code>表示形式的所有比特位就是定义静默NaN表示形式所需的所有比特位，以及<code>nil</code>类型的标记位：</span><span class="ci-zh2">因此，我们对 <code>nil</code> 的表示，就是定义安静 NaN 表示所需的全部位，再加上 <code>nil</code> 的类型标签位：</span></p><img src="image/optimization/nil.png" alt="The bit representation of the nil value." />
 <p><span class="ci-en">In code, we check the bits like so:
-</span><span class="ci-zh">在代码中，我们这样来检查：</span></p>
+</span><span class="ci-zh">在代码中，我们这样来检查：</span><span class="ci-zh2">在代码里，我们是这样检查这些位的：</span></p>
 <div class="codehilite"><pre class="insert-before">#define AS_NUMBER(value)    valueToNum(value)
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -986,10 +986,10 @@ quiet NaN representation along with the <code>nil</code> type tag bits:
 <p><span class="ci-en">We simply bitwise <span class="small-caps">OR</span> the quiet NaN bits and the
 type tag, and then do a little cast dance to teach the C compiler what we want
 those bits to mean.
-</span><span class="ci-zh">我们只是将静默NaN比特位与类型标签进行按位或运算，然后做一点强制转换来告诉C编译器我们希望这些位表示什么意思。</span></p>
+</span><span class="ci-zh">我们只是将静默NaN比特位与类型标签进行按位或运算，然后做一点强制转换来告诉C编译器我们希望这些位表示什么意思。</span><span class="ci-zh2">我们只是把安静 NaN 位和类型标签做按位或，然后跳一小段类型转换舞，教教 C 编译器我们希望这些位表示什么。</span></p>
 <p><span class="ci-en">Since <code>nil</code> has only a single bit representation, we can use equality on
 uint64_t to see if a Value is <code>nil</code>.
-</span><span class="ci-zh">由于<code>nil</code>只有一个比特表示形式，我们可以对uint64_t使用等号来判断某个Value是否是<code>nil</code>。</span></p>
+</span><span class="ci-zh">由于<code>nil</code>只有一个比特表示形式，我们可以对uint64_t使用等号来判断某个Value是否是<code>nil</code>。</span><span class="ci-zh2">既然 <code>nil</code> 只有一种位表示，我们就可以在 uint64_t 上做相等比较，来判断一个 Value 是不是 <code>nil</code>。</span></p>
 <p><span name="equal"></span></p>
 <div class="codehilite"><pre class="insert-before">typedef uint64_t Value;
 
@@ -1000,7 +1000,7 @@ uint64_t to see if a Value is <code>nil</code>.
 <div class="source-file-narrow"><em>value.h</em></div>
 
 <p><span class="ci-en">You can guess how we define the <code>true</code> and <code>false</code> values.
-</span><span class="ci-zh">你可以猜到我们如何定义<code>true</code>和<code>false</code>值。</span></p>
+</span><span class="ci-zh">你可以猜到我们如何定义<code>true</code>和<code>false</code>值。</span><span class="ci-zh2">我们怎么定义 <code>true</code> 和 <code>false</code> 值，你大概猜得到。</span></p>
 <div class="codehilite"><pre class="insert-before">#define AS_NUMBER(value)    valueToNum(value)
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -1011,10 +1011,10 @@ uint64_t to see if a Value is <code>nil</code>.
 <div class="source-file-narrow"><em>value.h</em></div>
 
 <p><span class="ci-en">The bits look like this:
-</span><span class="ci-zh">比特位看起来是这样的：</span></p><img src="image/optimization/bools.png" alt="The bit representation of the true and false values." />
+</span><span class="ci-zh">比特位看起来是这样的：</span><span class="ci-zh2">这些位长这样：</span></p><img src="image/optimization/bools.png" alt="The bit representation of the true and false values." />
 <p><span class="ci-en">To convert a C bool into a Lox Boolean, we rely on these two singleton values
 and the good old conditional operator.
-</span><span class="ci-zh">为了将C语言bool转换为Lox的Boolean，我们依靠这两个单例值和古老的条件运算符。</span></p>
+</span><span class="ci-zh">为了将C语言bool转换为Lox的Boolean，我们依靠这两个单例值和古老的条件运算符。</span><span class="ci-zh2">要把一个 C 的 bool 转换成 Lox 的布尔值，我们靠的是这两个单例值和老当益壮的条件运算符。</span></p>
 <div class="codehilite"><pre class="insert-before">#define AS_NUMBER(value)    valueToNum(value)
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -1026,7 +1026,7 @@ and the good old conditional operator.
 <p><span class="ci-en">There&rsquo;s probably a cleverer bitwise way to do this, but my hunch is that the
 compiler can figure one out faster than I can. Going the other direction is
 simpler.
-</span><span class="ci-zh">可能有更聪明的位运算方式来实现这一点，但我的直觉是，编译器可以比我更快地找到一个方法。反过来就简单多了。</span></p>
+</span><span class="ci-zh">可能有更聪明的位运算方式来实现这一点，但我的直觉是，编译器可以比我更快地找到一个方法。反过来就简单多了。</span><span class="ci-zh2">大概有更巧妙的位运算写法，但我直觉编译器能比我更快地想出来。反方向就简单多了。</span></p>
 <div class="codehilite"><pre class="insert-before">#define IS_NUMBER(value)    (((value) &amp; QNAN) != QNAN)
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -1039,7 +1039,7 @@ simpler.
 in C where any non-zero value can be considered &ldquo;true&rdquo;<span class="em">&mdash;</span>if it ain&rsquo;t <code>true</code>, it
 must be <code>false</code>. This macro does assume you call it only on a Value that you
 know <em>is</em> a Lox Boolean. To check that, there&rsquo;s one more macro.
-</span><span class="ci-zh">因为我们知道在Lox中正好有两个Boolean的位表示形式<span class="em">&mdash;</span>不像C语言中，任何非零值都可以被认为是“true”<span class="em">&mdash;</span>如果它不是<code>true</code>，就一定是<code>false</code>。这个宏假设你只会在明知是Lox布尔值类型的Value上调用该方法。为了检查这一点，还有一个宏。</span></p>
+</span><span class="ci-zh">因为我们知道在Lox中正好有两个Boolean的位表示形式<span class="em">&mdash;</span>不像C语言中，任何非零值都可以被认为是“true”<span class="em">&mdash;</span>如果它不是<code>true</code>，就一定是<code>false</code>。这个宏假设你只会在明知是Lox布尔值类型的Value上调用该方法。为了检查这一点，还有一个宏。</span><span class="ci-zh2">既然我们知道 Lox 里恰好只有两种布尔位表示——不像 C 里任何非零值都能算作“true”——那么它要不是 <code>true</code>，就一定是 <code>false</code>。这个宏假定你只在已知<em>是</em> Lox 布尔值的 Value 上调用它。要检查这一点，还需要一个宏。</span></p>
 <div class="codehilite"><pre class="insert-before">typedef uint64_t Value;
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -1049,21 +1049,21 @@ know <em>is</em> a Lox Boolean. To check that, there&rsquo;s one more macro.
 <div class="source-file-narrow"><em>value.h</em></div>
 
 <p><span class="ci-en">That looks a little strange. A more obvious macro would look like this:
-</span><span class="ci-zh">这里看起来有点奇怪。一个更直观的宏看起来应该是这样的：</span></p>
+</span><span class="ci-zh">这里看起来有点奇怪。一个更直观的宏看起来应该是这样的：</span><span class="ci-zh2">这看起来有点怪。更直白的写法应该是这样：</span></p>
 <div class="codehilite"><pre><span class="a">#define IS_BOOL(v) ((v) == TRUE_VAL || (v) == FALSE_VAL)</span>
 </pre></div>
 <p><span class="ci-en">Unfortunately, that&rsquo;s not safe. The expansion mentions <code>v</code> twice, which means if
 that expression has any side effects, they will be executed twice. We could have
 the macro call out to a separate function, but, ugh, what a chore.
-</span><span class="ci-zh">不幸的是，这并不安全。展开式中两次使用了<code>v</code>，这意味着如果表达式有任何副作用，它们将被执行两次。我们可以让宏调用到一个单独的函数，但是，唉，真麻烦。</span></p>
+</span><span class="ci-zh">不幸的是，这并不安全。展开式中两次使用了<code>v</code>，这意味着如果表达式有任何副作用，它们将被执行两次。我们可以让宏调用到一个单独的函数，但是，唉，真麻烦。</span><span class="ci-zh2">可惜那样并不安全。展开后的代码里 <code>v</code> 出现了两次，这意味着如果那个表达式有副作用，副作用就会执行两次。我们也可以让宏去调用一个单独的函数，但唉，那多麻烦。</span></p>
 <p><span class="ci-en">Instead, we bitwise <span class="small-caps">OR</span> a 1 onto the value to
 merge the only two valid Boolean bit patterns. That leaves three potential
 states the value can be in:
-</span><span class="ci-zh">相反，我们在值上按位或1，来合并仅有的两个有效的Boolean比特位模式。这样，值就剩下了三种可能的状态：</span></p>
+</span><span class="ci-zh">相反，我们在值上按位或1，来合并仅有的两个有效的Boolean比特位模式。这样，值就剩下了三种可能的状态：</span><span class="ci-zh2">换个办法：我们给这个值按位或上一个 1，把仅有的两种合法布尔位模式合并起来。这样这个值就可能处于三种状态：</span></p>
 <ol>
-<li>It was <code>FALSE_VAL</code> and has now been converted to <code>TRUE_VAL</code>.</li>
-<li>It was <code>TRUE_VAL</code> and the <code>| 1</code> did nothing and it&rsquo;s still <code>TRUE_VAL</code>.</li>
-<li>It&rsquo;s some other, non-Boolean value.</li>
+<li><span class="ci-en2">It was <code>FALSE_VAL</code> and has now been converted to <code>TRUE_VAL</code>.</span><span class="ci-zh2">它原本是 <code>FALSE_VAL</code>，现在被转换成了 <code>TRUE_VAL</code>。</span></li>
+<li><span class="ci-en2">It was <code>TRUE_VAL</code> and the <code>| 1</code> did nothing and it&rsquo;s still <code>TRUE_VAL</code>.</span><span class="ci-zh2">它原本就是 <code>TRUE_VAL</code>，<code>| 1</code> 什么也没做，它仍然是 <code>TRUE_VAL</code>。</span></li>
+<li><span class="ci-en2">It&rsquo;s some other, non-Boolean value.</span><span class="ci-zh2">它是别的什么非布尔值。</span></li>
 </ol>
 <ol>
 <li>之前是<code>FALSE_VAL</code>，现在转换为<code>TRUE_VAL</code>。</li>
@@ -1072,13 +1072,13 @@ states the value can be in:
 </ol>
 <p><span class="ci-en">At that point, we can simply compare the result to <code>TRUE_VAL</code> to see if we&rsquo;re
 in the first two states or the third.
-</span><span class="ci-zh">在此基础上，我们可以简单地将结果与<code>TRUE_VAL</code>进行比较，看看我们是处于前两个状态还是第三个状态。</span></p>
+</span><span class="ci-zh">在此基础上，我们可以简单地将结果与<code>TRUE_VAL</code>进行比较，看看我们是处于前两个状态还是第三个状态。</span><span class="ci-zh2">到这一步，我们只要把结果和 <code>TRUE_VAL</code> 比较一下，就能知道我们处在前两种状态里，还是第三种。</span></p>
 <h3><a href="#对象" id="对象"><small>30&#8202;.&#8202;3&#8202;.&#8202;5</small>对象</a></h3>
 <p><span class="ci-en">The last value type is the hardest. Unlike the singleton values, there are
 billions of different pointer values we need to box inside a NaN. This means we
 need both some kind of tag to indicate that these particular NaNs <em>are</em> Obj
 pointers, and room for the addresses themselves.
-</span><span class="ci-zh">最后一种值类型是最难的。与单例值不同，我们需要在NaN中包含数十亿个不同的指针值。这意味着我们既需要某种标签来表明这些特定的NaN<em>是</em>Obj指针，也需要为这些地址本身留出空间。</span></p>
+</span><span class="ci-zh">最后一种值类型是最难的。与单例值不同，我们需要在NaN中包含数十亿个不同的指针值。这意味着我们既需要某种标签来表明这些特定的NaN<em>是</em>Obj指针，也需要为这些地址本身留出空间。</span><span class="ci-zh2">最后一种值类型是最难的。和单例值不同，我们需要把几十亿个不同的指针值装箱进 NaN 里。这意味着我们既需要某种标签来表明这些特定的 NaN <em>是</em> Obj 指针，又需要留出存放地址本身的空间。</span></p>
 <p><span class="ci-en">The tag bits we used for the singleton values are in the region where I decided
 to store the pointer itself, so we can&rsquo;t easily use a different <span
 name="ptr">bit</span> there to indicate that the value is an object reference.
@@ -1087,7 +1087,7 @@ numbers<span class="em">&mdash;</span>it&rsquo;s right there in the name<span cl
 We&rsquo;ll go ahead and use that as the type tag for objects. If one of our quiet
 NaNs has its sign bit set, then it&rsquo;s an Obj pointer. Otherwise, it must be one
 of the previous singleton values.
-</span><span class="ci-zh">我们用于单例值的标签比特位处于我决定存储指针本身的区域，所以我们不能轻易地在那里使用不同的位来表明该值是一个对象引用。不过，还有一个位我们没有用到。因为所有的NaN值都不是数字<span class="em">&mdash;</span>正如其名<span class="em">&mdash;</span>符号位没有任何用途。我们会继续使用它来作为对象的类型标签。如果某个静默NaN的符号位被置为1，那么它就是一个Obj指针。否则，它一定是前面的单例值之一。</span></p>
+</span><span class="ci-zh">我们用于单例值的标签比特位处于我决定存储指针本身的区域，所以我们不能轻易地在那里使用不同的位来表明该值是一个对象引用。不过，还有一个位我们没有用到。因为所有的NaN值都不是数字<span class="em">&mdash;</span>正如其名<span class="em">&mdash;</span>符号位没有任何用途。我们会继续使用它来作为对象的类型标签。如果某个静默NaN的符号位被置为1，那么它就是一个Obj指针。否则，它一定是前面的单例值之一。</span><span class="ci-zh2">我们给单例值用的标签位，正好落在我决定用来存放指针本身的那片区域里，所以没法轻巧地在那里另挑一位来表示这个值是个对象引用。不过，还有一位我们没用上。既然我们这些 NaN 值都不是数字——名字里就写着呢——符号位也就派不上什么用场。我们干脆拿它来当对象的类型标签。如果我们的某个安静 NaN 的符号位被置位，它就是一个 Obj 指针；否则，它一定是前面那几种单例值之一。</span></p>
 <aside name="ptr">
 <p><span class="ci-en">We actually <em>could</em> use the lowest bits to store the type tag even when the
 value is an Obj pointer. That&rsquo;s because Obj pointers are always aligned to an
@@ -1095,16 +1095,16 @@ value is an Obj pointer. That&rsquo;s because Obj pointers are always aligned to
 the three lowest bits of an Obj pointer will always be zero. We could store
 whatever we wanted in there and just mask it off before dereferencing the
 pointer.
-</span><span class="ci-zh">实际上，即使该值是一个Obj指针，我们也<em>可以</em>使用最低位来存储类型标签。这是因为Obj指针总是被对齐到8字节边界，因为Obj包含一个64位的字段。这反过来意味着Obj指针的最低三位始终是0。我们可以在其中存储任何我们想要的东西，只是在解引用指针之前要将这些屏蔽掉。</span></p>
+</span><span class="ci-zh">实际上，即使该值是一个Obj指针，我们也<em>可以</em>使用最低位来存储类型标签。这是因为Obj指针总是被对齐到8字节边界，因为Obj包含一个64位的字段。这反过来意味着Obj指针的最低三位始终是0。我们可以在其中存储任何我们想要的东西，只是在解引用指针之前要将这些屏蔽掉。</span><span class="ci-zh2">其实即使值是 Obj 指针，我们<em>也可以</em>用最低的几位来存类型标签。因为 Obj 里有一个 64 位字段，所以 Obj 指针总是对齐到 8 字节边界。这又意味着，一个 Obj 指针的最低三位永远是零。我们可以在那里存任何想存的东西，只要在解引用指针之前把它掩掉就行。</span></p>
 <p><span class="ci-en">This is another value representation optimization called <strong>pointer tagging</strong>.
-</span><span class="ci-zh">这是另一种被称为<strong>指针标记</strong>的值表示形式优化方案。</span></p>
+</span><span class="ci-zh">这是另一种被称为<strong>指针标记</strong>的值表示形式优化方案。</span><span class="ci-zh2">这是另一种值表示优化，叫作<strong>指针标记</strong>。</span></p>
 </aside>
 <p><span class="ci-en">If the sign bit is set, then the remaining low bits store the pointer to the
 Obj:
-</span><span class="ci-zh">如果符号位被置1，那么剩余的低比特位会存储Obj指针：</span></p><img src="image/optimization/obj.png" alt="Bit representation of an Obj* stored in a Value." />
+</span><span class="ci-zh">如果符号位被置1，那么剩余的低比特位会存储Obj指针：</span><span class="ci-zh2">如果符号位被置位，那么剩下的低位存放的就是指向 Obj 的指针：</span></p><img src="image/optimization/obj.png" alt="Bit representation of an Obj* stored in a Value." />
 <p><span class="ci-en">To convert a raw Obj pointer to a Value, we take the pointer and set all of the
 quiet NaN bits and the sign bit.
-</span><span class="ci-zh">为了将一个原生Obj指针转换为Value，我们会接受指针并将所有的静默NaN比特位和符号位置1。</span></p>
+</span><span class="ci-zh">为了将一个原生Obj指针转换为Value，我们会接受指针并将所有的静默NaN比特位和符号位置1。</span><span class="ci-zh2">要把一个原始的 Obj 指针转换成 Value，我们取这个指针，然后把所有安静 NaN 位和符号位都置上。</span></p>
 <div class="codehilite"><pre class="insert-before">#define NUMBER_VAL(num) numToValue(num)
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert"><span class="a">#define OBJ_VAL(obj) \</span>
@@ -1121,19 +1121,19 @@ practice, at least on the architectures I&rsquo;ve tested, everything above the 
 bit in a pointer is always zero. There&rsquo;s a lot of casting going on here, which
 I&rsquo;ve found is necessary to satisfy some of the pickiest C compilers, but the
 end result is just jamming some bits together.
-</span><span class="ci-zh">指针本身是一个完整的64位，原则上，它可能因此与某些静默NaN和符号位冲突。但实际上，至少在我测试过的架构中，指针中48位以上的所有内容都是零。这里进行了大量的类型转换。我们发现这对于满足一些最挑剔的C语言编译器来说是必要的，但最终的结果只是将这些比特位塞在一起。</span></p>
+</span><span class="ci-zh">指针本身是一个完整的64位，原则上，它可能因此与某些静默NaN和符号位冲突。但实际上，至少在我测试过的架构中，指针中48位以上的所有内容都是零。这里进行了大量的类型转换。我们发现这对于满足一些最挑剔的C语言编译器来说是必要的，但最终的结果只是将这些比特位塞在一起。</span><span class="ci-zh2">指针本身是整整 64 位，原则上讲，它确实可能和那些安静 NaN 位、符号位重叠。但实际上，至少在我测过的那些体系结构上，指针里第 48 位以上的部分永远是零。这里有大量的类型转换，我发现这是为了伺候某些最挑剔的 C 编译器所必需的，但最终的结果无非是把一堆位硬塞到一起。</span></p>
 <aside name="safe">
 <p><span class="ci-en">I try to follow the letter of the law when it comes to the code in this book, so
 this paragraph is dubious. There comes a point when optimizing where you push
 the boundary of not just what the <em>spec says</em> you can do, but what a real
 compiler and chip let you get away with.
-</span><span class="ci-zh">在涉及到本书中的代码时，我都试图遵循法律条文，所以这一段是值得怀疑的。在优化的时候，你会遇到一个问题，那就是你不仅要突破<em>规范所规定</em>的边界，还有突破真正的编译器和芯片所允许的边界。</span></p>
+</span><span class="ci-zh">在涉及到本书中的代码时，我都试图遵循法律条文，所以这一段是值得怀疑的。在优化的时候，你会遇到一个问题，那就是你不仅要突破<em>规范所规定</em>的边界，还有突破真正的编译器和芯片所允许的边界。</span><span class="ci-zh2">本书的代码我尽量严格依法办事，所以这一段是有问题的。做优化做到某个时候，你探到的边界就不只是<em>规范说</em>你能做什么，还有真实的编译器和芯片肯放你一马到什么程度。</span></p>
 <p><span class="ci-en">There are risks when stepping outside of the spec, but there are rewards in that
 lawless territory too. It&rsquo;s up to you to decide if the gains are worth it.
-</span><span class="ci-zh">超出规范之外是有风险的，但在这个无法无天的领域也会有回报。这样做是否值得，取决于你自己。</span></p>
+</span><span class="ci-zh">超出规范之外是有风险的，但在这个无法无天的领域也会有回报。这样做是否值得，取决于你自己。</span><span class="ci-zh2">越出规范是有风险的，但那片无法无天的地带也有回报。收益值不值得，由你自己判断。</span></p>
 </aside>
 <p><span class="ci-en">We define the sign bit like so:
-</span><span class="ci-zh">我们这样定义符号位：</span></p>
+</span><span class="ci-zh">我们这样定义符号位：</span><span class="ci-zh2">符号位是这样定义的：</span></p>
 <div class="codehilite"><pre class="insert-before">#ifdef NAN_BOXING
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -1144,7 +1144,7 @@ lawless territory too. It&rsquo;s up to you to decide if the gains are worth it.
 <div class="source-file-narrow"><em>value.h</em></div>
 
 <p><span class="ci-en">To get the Obj pointer back out, we simply mask off all of those extra bits.
-</span><span class="ci-zh">为了取出Obj指针，我们只需把所有这些额外的比特位屏蔽掉。</span></p>
+</span><span class="ci-zh">为了取出Obj指针，我们只需把所有这些额外的比特位屏蔽掉。</span><span class="ci-zh2">要把 Obj 指针取出来，我们只需把那些多出来的位掩掉。</span></p>
 <div class="codehilite"><pre class="insert-before">#define AS_NUMBER(value)    valueToNum(value)
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert"><span class="a">#define AS_OBJ(value) \</span>
@@ -1159,9 +1159,9 @@ lawless territory too. It&rsquo;s up to you to decide if the gains are worth it.
 before, is bitwise <span class="small-caps">NOT</span>. It toggles all ones and
 zeroes in its operand. By masking the value with the bitwise negation of the
 quiet NaN and sign bits, we <em>clear</em> those bits and let the pointer bits remain.
-</span><span class="ci-zh">如果你没有做过足够多的位运算就可能没有遇到过，波浪号（<code>~</code>）是位运算中的NOT（按位取非）。它会切换操作数中所有的1和0。使用静默NaN和符号位按位取非的值作为掩码，对值进行屏蔽，我们可以<em>清除</em>这些比特位，并将指针比特保留下来。</span></p>
+</span><span class="ci-zh">如果你没有做过足够多的位运算就可能没有遇到过，波浪号（<code>~</code>）是位运算中的NOT（按位取非）。它会切换操作数中所有的1和0。使用静默NaN和符号位按位取非的值作为掩码，对值进行屏蔽，我们可以<em>清除</em>这些比特位，并将指针比特保留下来。</span><span class="ci-zh2">波浪号（<code>~</code>），如果你之前位操作做得还不够多、还没遇到过它，它是按位取反。它会把操作数里的 0 和 1 全部翻转。用安静 NaN 位和符号位的按位取反结果去掩这个值，我们就<em>清掉</em>了那些位，只留下指针的位。</span></p>
 <p><span class="ci-en">One last macro:
-</span><span class="ci-zh">最后一个宏：</span></p>
+</span><span class="ci-zh">最后一个宏：</span><span class="ci-zh2">最后一个宏：</span></p>
 <div class="codehilite"><pre class="insert-before">#define IS_NUMBER(value)    (((value) &amp; QNAN) != QNAN)
 </pre><div class="source-file"><em>value.h</em></div>
 <pre class="insert"><span class="a">#define IS_OBJ(value) \</span>
@@ -1177,17 +1177,17 @@ number. To tell if a Value is an Obj pointer, we need to check that both the
 sign bit and all of the quiet NaN bits are set. This is similar to how we detect
 the type of the singleton values, except this time we use the sign bit as the
 tag.
-</span><span class="ci-zh">存储Obj指针的Value的符号位被置1，但任意负数也是如此。为了判断Value是否为Obj指针，我们需要同时检查符号位和所有的静默NaN比特位。这与我们检测单例值类型的方法类似，这不过这次我们使用符号位作为标签。</span></p>
+</span><span class="ci-zh">存储Obj指针的Value的符号位被置1，但任意负数也是如此。为了判断Value是否为Obj指针，我们需要同时检查符号位和所有的静默NaN比特位。这与我们检测单例值类型的方法类似，这不过这次我们使用符号位作为标签。</span><span class="ci-zh2">存着 Obj 指针的 Value 符号位是置位的，但任何负数的符号位也是置位的。要判断一个 Value 是不是 Obj 指针，我们得同时检查符号位和所有安静 NaN 位是否都置位了。这和我们检测单例值类型的做法类似，只不过这一次我们拿符号位当标签。</span></p>
 <h3><a href="#value函数" id="value函数"><small>30&#8202;.&#8202;3&#8202;.&#8202;6</small>Value函数</a></h3>
 <p><span class="ci-en">The rest of the VM usually goes through the macros when working with Values, so
 we are almost done. However, there are a couple of functions in the &ldquo;value&rdquo;
 module that peek inside the otherwise black box of Value and work with its
 encoding directly. We need to fix those too.
-</span><span class="ci-zh">VM的其余部分在处理Value时通常都是通过宏，所以我们基本上已经完成了。但是，在“value”模块中，有几个函数会窥探Value黑匣子内部，并直接处理器编码。我们也需要修复这些问题。</span></p>
+</span><span class="ci-zh">VM的其余部分在处理Value时通常都是通过宏，所以我们基本上已经完成了。但是，在“value”模块中，有几个函数会窥探Value黑匣子内部，并直接处理器编码。我们也需要修复这些问题。</span><span class="ci-zh2">VM 的其余部分处理 Value 时通常都走宏，所以我们差不多完成了。不过“value”模块里还有几个函数，会窥探 Value 这个平时当作黑盒的东西，直接操作它的编码。这些也得改。</span></p>
 <p><span class="ci-en">The first is <code>printValue()</code>. It has separate code for each value type. We no
 longer have an explicit type enum we can switch on, so instead we use a series
 of type tests to handle each kind of value.
-</span><span class="ci-zh">第一个是<code>printValue()</code>。它针对每个值类型都有单独的代码。我们不再有一个明确的类型枚举进行switch，因此我们使用一系列的类型检查来处理每一种值。</span></p>
+</span><span class="ci-zh">第一个是<code>printValue()</code>。它针对每个值类型都有单独的代码。我们不再有一个明确的类型枚举进行switch，因此我们使用一系列的类型检查来处理每一种值。</span><span class="ci-zh2">第一个是 <code>printValue()</code>。它为每种值类型都准备了各自的代码。现在我们已经没有可以用来 switch 的显式类型枚举了，所以改用一连串类型测试来处理每一种值。</span></p>
 <div class="codehilite"><pre class="insert-before">void printValue(Value value) {
 </pre><div class="source-file"><em>value.c</em><br>
 in <em>printValue</em>()</div>
@@ -1208,10 +1208,10 @@ in <em>printValue</em>()</div>
 
 <p><span class="ci-en">This is technically a tiny bit slower than a switch, but compared to the
 overhead of actually writing to a stream, it&rsquo;s negligible.
-</span><span class="ci-zh">从技术上讲，这比switch语句稍微慢一点点，但是与实际写入流的开销相比，它可以忽略不计。</span></p>
+</span><span class="ci-zh">从技术上讲，这比switch语句稍微慢一点点，但是与实际写入流的开销相比，它可以忽略不计。</span><span class="ci-zh2">严格说来，这比 switch 稍微慢一点点，但和真正往流里写东西的开销相比，这点差别可以忽略不计。</span></p>
 <p><span class="ci-en">We still support the original tagged union representation, so we keep the old
 code and enclose it in the <code>#else</code> conditional section.
-</span><span class="ci-zh">我们仍然支持原先的带标签联合体表示形式，因此我们保留旧代码，并将其包含在<code>#else</code>条件部分。</span></p>
+</span><span class="ci-zh">我们仍然支持原先的带标签联合体表示形式，因此我们保留旧代码，并将其包含在<code>#else</code>条件部分。</span><span class="ci-zh2">我们仍然支持原来的带标签联合体表示，所以把旧代码留着，放进 <code>#else</code> 条件编译区段里。</span></p>
 <div class="codehilite"><pre class="insert-before">  }
 </pre><div class="source-file"><em>value.c</em><br>
 in <em>printValue</em>()</div>
@@ -1221,7 +1221,7 @@ in <em>printValue</em>()</div>
 <div class="source-file-narrow"><em>value.c</em>, in <em>printValue</em>()</div>
 
 <p><span class="ci-en">The other operation is testing two values for equality.
-</span><span class="ci-zh">另一个操作是测试两个值是否相等。</span></p>
+</span><span class="ci-zh">另一个操作是测试两个值是否相等。</span><span class="ci-zh2">另一项操作是判断两个值是否相等。</span></p>
 <div class="codehilite"><pre class="insert-before">bool valuesEqual(Value a, Value b) {
 </pre><div class="source-file"><em>value.c</em><br>
 in <em>valuesEqual</em>()</div>
@@ -1238,7 +1238,7 @@ values since each has a unique bit representation and they are only equal to
 themselves. It also does the right thing for Obj pointers, since objects use
 identity for equality<span class="em">&mdash;</span>two Obj references are equal only if they point to the
 exact same object.
-</span><span class="ci-zh">没有比这更简单的了！如果两个比特表示形式是相同的，则值就是相等的。这对于单例值来说是正确的，因为每个单例值都有唯一的位表示形式，而且它们只等于自己。对于Obj指针，它也做了正确的事情，因为对象使用本体来判断相等<span class="em">&mdash;</span>只有当两个Obj指向完全相同的对象时，它们才相等。</span></p>
+</span><span class="ci-zh">没有比这更简单的了！如果两个比特表示形式是相同的，则值就是相等的。这对于单例值来说是正确的，因为每个单例值都有唯一的位表示形式，而且它们只等于自己。对于Obj指针，它也做了正确的事情，因为对象使用本体来判断相等<span class="em">&mdash;</span>只有当两个Obj指向完全相同的对象时，它们才相等。</span><span class="ci-zh2">没有比这更简单的了！只要两个位表示完全相同，这两个值就相等。这对单例值来说是正确的，因为它们各自只有一种位表示，只和它们自己相等。这对 Obj 指针来说也是正确的，因为对象用同一性来判断相等——两个 Obj 引用只有在指向完全相同的对象时才相等。</span></p>
 <p><span class="ci-en">It&rsquo;s <em>mostly</em> correct for numbers too. Most floating-point numbers with
 different bit representations are distinct numeric values. Alas, IEEE 754
 contains a pothole to trip us up. For reasons that aren&rsquo;t entirely clear to me,
@@ -1247,7 +1247,7 @@ problem for the special quiet NaNs that we are using for our own purposes. But
 it&rsquo;s possible to produce a &ldquo;real&rdquo; arithmetic NaN in Lox, and if we want to
 correctly implement IEEE 754 numbers, then the resulting value is not supposed
 to be equal to itself. More concretely:
-</span><span class="ci-zh">对于数字来说，也<em>基本</em>是正确的。大多数具有不同位表示形式的浮点数是不同的数值。然而，IEEE 754中有一个坑，会让我们陷入困境。由于我不太清楚的原因，该规范规定NaN值<em>不</em>等于<em>自身</em>。对于我们自己使用的特殊的静默NaN来说，这不是问题。但是在Lox中产生一个“真正的”算术型NaN是有可能的，如果我们想正确地实现IEEE 754数字，那么产生的结果值就不等于它自身。更具体地说：</span></p>
+</span><span class="ci-zh">对于数字来说，也<em>基本</em>是正确的。大多数具有不同位表示形式的浮点数是不同的数值。然而，IEEE 754中有一个坑，会让我们陷入困境。由于我不太清楚的原因，该规范规定NaN值<em>不</em>等于<em>自身</em>。对于我们自己使用的特殊的静默NaN来说，这不是问题。但是在Lox中产生一个“真正的”算术型NaN是有可能的，如果我们想正确地实现IEEE 754数字，那么产生的结果值就不等于它自身。更具体地说：</span><span class="ci-zh2">对数字来说，这也<em>大体上</em>正确。位表示不同的浮点数，大多数是不同的数值。可惜，IEEE 754 里有个坑等着我们绊一跤。出于我并不完全清楚的原因，规范规定 NaN 值和<em>它自己</em>也<em>不</em>相等。这对我们自己拿来做特殊用途的那些安静 NaN 不是问题。但在 Lox 里有可能产生一个“真正的”算术 NaN，如果我们想正确实现 IEEE 754 数字，那得到的这个值就不应该等于它自己。说得具体一点：</span></p>
 <div class="codehilite"><pre><span class="k">var</span> <span class="i">nan</span> = <span class="n">0</span>/<span class="n">0</span>;
 <span class="k">print</span> <span class="i">nan</span> == <span class="i">nan</span>;
 </pre></div>
@@ -1255,10 +1255,10 @@ to be equal to itself. More concretely:
 with our old tagged union representation because the <code>VAL_NUMBER</code> case applies
 <code>==</code> to two values that the C compiler knows are doubles. Thus the compiler
 generates the right CPU instruction to perform an IEEE floating-point equality.
-</span><span class="ci-zh">IEEE 754表明，这个程序应该打印“false”。对于我们原先的带标签联合体表示形式来说，它是正确的，因为<code>VAL_NUMBER</code>将<code>==</code>应用于两个C编译器知道是double的值。因此，编译器会生成正确的CPU指令来执行IEEE浮点运算。</span></p>
+</span><span class="ci-zh">IEEE 754表明，这个程序应该打印“false”。对于我们原先的带标签联合体表示形式来说，它是正确的，因为<code>VAL_NUMBER</code>将<code>==</code>应用于两个C编译器知道是double的值。因此，编译器会生成正确的CPU指令来执行IEEE浮点运算。</span><span class="ci-zh2">IEEE 754 认为这个程序应该打印“false”。用我们旧的带标签联合体表示时，它的行为是正确的，因为在 <code>VAL_NUMBER</code> 分支里，<code>==</code> 作用在两个 C 编译器明知是 double 的值上，于是编译器会生成正确的 CPU 指令来执行 IEEE 浮点数相等比较。</span></p>
 <p><span class="ci-en">Our new representation breaks that by defining Value to be a uint64_t. If we
 want to be <em>fully</em> compliant with IEEE 754, we need to handle this case.
-</span><span class="ci-zh">我们的新表示形式由于将Value定义为uint64_t而打破了这一点。如果我们想完全符合IEEE 754的要求，就需要处理这种情况。</span></p>
+</span><span class="ci-zh">我们的新表示形式由于将Value定义为uint64_t而打破了这一点。如果我们想完全符合IEEE 754的要求，就需要处理这种情况。</span><span class="ci-zh2">我们把 Value 定义成 uint64_t 的新表示打破了这一点。如果我们想<em>完全</em>符合 IEEE 754，就得处理这种情况。</span></p>
 <div class="codehilite"><pre class="insert-before">#ifdef NAN_BOXING
 </pre><div class="source-file"><em>value.c</em><br>
 in <em>valuesEqual</em>()</div>
@@ -1274,16 +1274,16 @@ every time we check two Lox values for equality. If we are willing to sacrifice
 a little <span name="java">compatibility</span><span class="em">&mdash;</span>who <em>really</em> cares if NaN is
 not equal to itself?<span class="em">&mdash;</span>we could leave this off. I&rsquo;ll leave it up to you to
 decide how pedantic you want to be.
-</span><span class="ci-zh">我知道，这很奇怪。而且每次我们检查两个Lox值是否相等时，都要进行这种类型测试，这是有性能代价的。如果我们愿意牺牲一点兼容性<span class="em">&mdash;</span>谁会<em>真正</em>关心NaN是否等于其本身呢？<span class="em">&mdash;</span>我们可以忽略它。我把这个问题留给你，看看你想要有多“迂腐”。</span></p>
+</span><span class="ci-zh">我知道，这很奇怪。而且每次我们检查两个Lox值是否相等时，都要进行这种类型测试，这是有性能代价的。如果我们愿意牺牲一点兼容性<span class="em">&mdash;</span>谁会<em>真正</em>关心NaN是否等于其本身呢？<span class="em">&mdash;</span>我们可以忽略它。我把这个问题留给你，看看你想要有多“迂腐”。</span><span class="ci-zh2">我知道，这很怪。而且每次判断两个 Lox 值是否相等时都做这个类型测试，是有性能代价的。如果我们愿意牺牲一点点兼容性——NaN 不等于它自己，又有谁<em>真的</em>在乎呢？——大可以不加这段。要较真到什么程度，就交给你自己决定了。</span></p>
 <aside name="java">
 <p><span class="ci-en">In fact, jlox gets NaN equality wrong. Java does the right thing when you
 compare primitive doubles using <code>==</code>, but not if you box those to Double or
 Object and compare them using <code>equals()</code>, which is how jlox implements equality.
-</span><span class="ci-zh">事实上，jlox把NaN相等性搞错了。当你使用<code>==</code>来比较基本类型double时，Java做的是正确的，但如果你把这些值包装在Double或Object中，并使用<code>equals()</code>来比较它们时，就是错的，而这正是jlox中使用相等性的方式。</span></p>
+</span><span class="ci-zh">事实上，jlox把NaN相等性搞错了。当你使用<code>==</code>来比较基本类型double时，Java做的是正确的，但如果你把这些值包装在Double或Object中，并使用<code>equals()</code>来比较它们时，就是错的，而这正是jlox中使用相等性的方式。</span><span class="ci-zh2">事实上，jlox 在 NaN 相等性上就搞错了。在 Java 里，用 <code>==</code> 比较原始 double 时行为是对的，但如果把它们装箱成 Double 或 Object 再用 <code>equals()</code> 比较就不对了，而 jlox 正是这样实现相等判断的。</span></p>
 </aside>
 <p><span class="ci-en">Finally, we close the conditional compilation section around the old
 implementation.
-</span><span class="ci-zh">最后，我们关闭旧实现中的条件编译部分。</span></p>
+</span><span class="ci-zh">最后，我们关闭旧实现中的条件编译部分。</span><span class="ci-zh2">最后，我们把旧实现外面的条件编译区段收尾。</span></p>
 <div class="codehilite"><pre class="insert-before">  }
 </pre><div class="source-file"><em>value.c</em><br>
 in <em>valuesEqual</em>()</div>
@@ -1294,19 +1294,19 @@ in <em>valuesEqual</em>()</div>
 
 <p><span class="ci-en">And that&rsquo;s it. This optimization is complete, as is our clox virtual machine.
 That was the last line of new code in the book.
-</span><span class="ci-zh">就是这样。这个优化完成了，我们的clox虚拟机也完成了。这是本书中最后一行新代码。</span></p>
+</span><span class="ci-zh">就是这样。这个优化完成了，我们的clox虚拟机也完成了。这是本书中最后一行新代码。</span><span class="ci-zh2">就这样。这项优化完成了，我们的 clox 虚拟机也完成了。这是本书里最后一行新代码。</span></p>
 <h3><a href="#评估性能" id="评估性能"><small>30&#8202;.&#8202;3&#8202;.&#8202;7</small>评估性能</a></h3>
 <p><span class="ci-en">The code is done, but we still need to figure out if we actually made anything
 better with these changes. Evaluating an optimization like this is very
 different from the previous one. There, we had a clear hotspot visible in the
 profiler. We fixed that part of the code and could instantly see the hotspot
 get faster.
-</span><span class="ci-zh">代码完成了，但我们仍然需要弄清楚，我们是否真的通过这些修改获得了一些改进。评估这样的优化与之前的优化有很大不同。之前，我们可以在剖析器中看到一个明显的热点。我们修复了这部分代码，并立即看到热点部分变快了。</span></p>
+</span><span class="ci-zh">代码完成了，但我们仍然需要弄清楚，我们是否真的通过这些修改获得了一些改进。评估这样的优化与之前的优化有很大不同。之前，我们可以在剖析器中看到一个明显的热点。我们修复了这部分代码，并立即看到热点部分变快了。</span><span class="ci-zh2">代码写完了，但我们还得弄清楚，这些改动是不是真的让什么东西变好了。评估这样一项优化，和评估上一项非常不同。上一次，我们在剖析器里看到了一个清晰的热点；我们把那段代码修好，马上就能看到热点变快了。</span></p>
 <p><span class="ci-en">The effects of changing the value representation are more diffused. The macros
 are expanded in place wherever they are used, so the performance changes are
 spread across the codebase in a way that&rsquo;s hard for many profilers to track
 well, especially in an <span name="opt">optimized</span> build.
-</span><span class="ci-zh">改变值表示形式的影响更加分散。在宏的任何地方都会进行对应的扩展，所以性能的变化会分散到整个代码库中，这对很多剖析器来说是很难跟踪的，尤其是在优化的构建中。</span></p>
+</span><span class="ci-zh">改变值表示形式的影响更加分散。在宏的任何地方都会进行对应的扩展，所以性能的变化会分散到整个代码库中，这对很多剖析器来说是很难跟踪的，尤其是在优化的构建中。</span><span class="ci-zh2">改变值表示带来的影响更加弥散。这些宏在使用处就地展开，所以性能变化散布在整个代码库里，许多剖析器都很难追踪好这种情况，在优化构建里尤其如此。</span></p>
 <aside name="opt">
 <p><span class="ci-en">When doing profiling work, you almost always want to profile an optimized
 &ldquo;release&rdquo; build of your program since that reflects the performance story your
@@ -1314,10 +1314,10 @@ end users experience. Compiler optimizations, like inlining, can dramatically
 affect which parts of the code are performance hotspots. Hand-optimizing a debug
 build risks sending you off &ldquo;fixing&rdquo; problems that the optimizing compiler will
 already solve for you.
-</span><span class="ci-zh">在做剖析工作时，你基本总是想剖析程序的优化后的“发布”构建版本，因为这反映了最终用户体验的性能情况。编译器的优化（如内联）会极大地影响代码中哪些部分是性能热点。手工优化一个调试构建版本，可能会让你去“修复”那些优化编译器本来就会为你解决的问题。</span></p>
+</span><span class="ci-zh">在做剖析工作时，你基本总是想剖析程序的优化后的“发布”构建版本，因为这反映了最终用户体验的性能情况。编译器的优化（如内联）会极大地影响代码中哪些部分是性能热点。手工优化一个调试构建版本，可能会让你去“修复”那些优化编译器本来就会为你解决的问题。</span><span class="ci-zh2">做剖析工作时，你几乎总是想剖析程序的优化过的“发布”构建，因为那才反映了最终用户实际体验到的性能。编译器优化，比如内联，会极大影响代码的哪些部分是性能热点。手工去优化调试构建，很可能会让你跑去“修复”那些优化编译器本来就替你解决掉的问题。</span></p>
 <p><span class="ci-en">Make sure you don&rsquo;t accidentally benchmark and optimize your debug build. I seem
 to make that mistake at least once a year.
-</span><span class="ci-zh">请确保你不会意外地对调试构建版本进行基准测试和优化。我似乎每年都至少要犯一次这样的错误。</span></p>
+</span><span class="ci-zh">请确保你不会意外地对调试构建版本进行基准测试和优化。我似乎每年都至少要犯一次这样的错误。</span><span class="ci-zh2">千万小心，别不小心拿调试构建来做基准测试和优化。这个错误我似乎每年至少犯一次。</span></p>
 </aside>
 <p><span class="ci-en">We also can&rsquo;t easily <em>reason</em> about the effects of our change. We&rsquo;ve made values
 smaller, which reduces cache misses all across the VM. But the actual real-world
@@ -1325,33 +1325,33 @@ performance effect of that change is highly dependent on the memory use of the
 Lox program being run. A tiny Lox microbenchmark may not have enough values
 scattered around in memory for the effect to be noticeable, and even things like
 the addresses handed out to us by the C memory allocator can impact the results.
-</span><span class="ci-zh">我们也无法轻易推断出我们的改变所带来的影响。我们让Value变得更小，这就减少了虚拟机中的缓存丢失。但是，这一改变在真实世界中的实际性能影响在很大程序上取决于正在运行的Lox程序的内存使用情况。一个很小的Lox微基准测试可能没有足够的值分散在内存中，因此效果也许不明显，甚至类似C语言地址分配器为我们提供的地址这样的东西也会影响结果。</span></p>
+</span><span class="ci-zh">我们也无法轻易推断出我们的改变所带来的影响。我们让Value变得更小，这就减少了虚拟机中的缓存丢失。但是，这一改变在真实世界中的实际性能影响在很大程序上取决于正在运行的Lox程序的内存使用情况。一个很小的Lox微基准测试可能没有足够的值分散在内存中，因此效果也许不明显，甚至类似C语言地址分配器为我们提供的地址这样的东西也会影响结果。</span><span class="ci-zh2">我们也没法轻易<em>推理</em>出这次改动的效果。我们把值变小了，这让整个 VM 里的缓存未命中都减少了。但这个改动在实际中的性能效果，高度取决于所运行的 Lox 程序的内存使用情况。一个很小的 Lox 微基准测试，内存里散落的值可能不够多，效果根本看不出来；甚至连 C 内存分配器分给我们的地址这种因素，都可能影响结果。</span></p>
 <p><span class="ci-en">If we did our job right, basically everything gets a little faster, especially
 on larger, more complex Lox programs. But it is possible that the extra bitwise
 operations we do when NaN-boxing values nullify the gains from the better
 memory use. Doing performance work like this is unnerving because you can&rsquo;t
 easily <em>prove</em> that you&rsquo;ve made the VM better. You can&rsquo;t point to a single
 surgically targeted microbenchmark and say, &ldquo;There, see?&rdquo;
-</span><span class="ci-zh">如果我们的工作做对了，基本上所有东西都会变快一点，尤其是在更大、更复杂的Lox程序上。但是，我们对NaN装箱值执行的位操作可能会抵消更高效的内存使用所带来的收益。做这样的性能工作是令人不安的，因为你无法轻易地证明你已经使虚拟机变得更好了。你不能指着一个特定的微基准测试说：“看到了吗？”</span></p>
+</span><span class="ci-zh">如果我们的工作做对了，基本上所有东西都会变快一点，尤其是在更大、更复杂的Lox程序上。但是，我们对NaN装箱值执行的位操作可能会抵消更高效的内存使用所带来的收益。做这样的性能工作是令人不安的，因为你无法轻易地证明你已经使虚拟机变得更好了。你不能指着一个特定的微基准测试说：“看到了吗？”</span><span class="ci-zh2">如果我们的活儿干对了，那基本上所有东西都会快一点，在更大、更复杂的 Lox 程序上尤其明显。但也有可能，我们在 NaN 装箱时多做的那点位运算，把内存使用改善带来的收益抵消掉了。做这种性能工作让人心里没底，因为你没法轻易<em>证明</em>自己让 VM 变好了。你没法指着某一个手术刀般精准的微基准测试说：“喏，看见没？”</span></p>
 <p><span class="ci-en">Instead, what we really need is a <em>suite</em> of larger benchmarks. Ideally, they
 would be distilled from real-world applications<span class="em">&mdash;</span>not that such a thing exists
 for a toy language like Lox. Then we can measure the aggregate performance
 changes across all of those. I did my best to cobble together a handful of
 larger Lox programs. On my machine, the new value representation seems to make
 everything roughly 10% faster across the board.
-</span><span class="ci-zh">相反，我们真正需要的是一套更大的基准测试。理想情况下，这些基准测试应该是从真实世界的应用程序中提炼出来的<span class="em">&mdash;</span>对于Lox这样的玩具语言来说，不存在这样的东西。然后我们可以测量所有这些测试的总体性能变化。我尽力拼凑了几个较大的Lox程序。在我的机器是，新的值表示形式似乎使所有的代码都全面提高了大约10%。</span></p>
+</span><span class="ci-zh">相反，我们真正需要的是一套更大的基准测试。理想情况下，这些基准测试应该是从真实世界的应用程序中提炼出来的<span class="em">&mdash;</span>对于Lox这样的玩具语言来说，不存在这样的东西。然后我们可以测量所有这些测试的总体性能变化。我尽力拼凑了几个较大的Lox程序。在我的机器是，新的值表示形式似乎使所有的代码都全面提高了大约10%。</span><span class="ci-zh2">相反，我们真正需要的是一<em>套</em>更大的基准测试。理想情况下，它们应该从真实世界的应用里提炼出来——当然，对 Lox 这样的玩具语言来说，这种东西并不存在。于是我们可以测量所有这些程序加起来的总体性能变化。我尽了最大努力，拼凑出几个大一点的 Lox 程序。在我的机器上，新的值表示似乎让所有东西普遍快了大约 10%。</span></p>
 <p><span class="ci-en">That&rsquo;s not a huge improvement, especially compared to the profound effect of
 making hash table lookups faster. I added this optimization in large part
 because it&rsquo;s a good example of a certain <em>kind</em> of performance work you may
 experience, and honestly, because I think it&rsquo;s technically really cool. It might
 not be the first thing I would reach for if I were seriously trying to make clox
 faster. There is probably other, lower-hanging fruit.
-</span><span class="ci-zh">这并不是一个巨大的改进，尤其是与哈希查找加速的深远影响相比。我添加这个优化，很大程度上是因为它是关于你可能遇到的<em>某种</em>性能工作的一个很好的例子，而且说实话，我认为它在技术上真的很酷。如果我真的想让clox变得更快的话，这应该不是我首先要做的事情。可能还有其它更容易实现的目标。</span></p>
+</span><span class="ci-zh">这并不是一个巨大的改进，尤其是与哈希查找加速的深远影响相比。我添加这个优化，很大程度上是因为它是关于你可能遇到的<em>某种</em>性能工作的一个很好的例子，而且说实话，我认为它在技术上真的很酷。如果我真的想让clox变得更快的话，这应该不是我首先要做的事情。可能还有其它更容易实现的目标。</span><span class="ci-zh2">这不是多大的提升，尤其是和加快哈希表查找带来的深远影响相比。我加入这项优化，很大程度上是因为它是你可能会遇到的那<em>一类</em>性能工作的一个好例子；老实说，也是因为我觉得它在技术上真的很酷。如果我是认真想让 clox 更快，它大概不会是我第一个伸手去拿的东西。应该还有其它更容易摘到的果子。</span></p>
 <p><span class="ci-en">But, if you find yourself working on a program where all of the easy wins have
 been taken, then at some point you may want to think about tuning your value
 representation. I hope this chapter has shined a light on some of the options
 you have in that area.
-</span><span class="ci-zh">但是，如果你发现自己正在处理的程序中，所有容易赢得的东西都已经被拿走了，那么在某些时候，你可能要考虑调整一下值表示形式。我希望这一章能对你在这方面的一些选择有所启发。</span></p>
+</span><span class="ci-zh">但是，如果你发现自己正在处理的程序中，所有容易赢得的东西都已经被拿走了，那么在某些时候，你可能要考虑调整一下值表示形式。我希望这一章能对你在这方面的一些选择有所启发。</span><span class="ci-zh2">不过，如果你发现自己在做的那个程序，所有容易拿到的胜利都已经被人拿走了，那么到某个时候，你可能会想考虑调优一下值的表示方式。我希望这一章已经照亮了你在这一领域的一些可选方案。</span></p>
 <h2><a href="#下一步做什么" id="下一步做什么"><small>30&#8202;.&#8202;4</small>下一步做什么</a></h2>
 <p><span class="ci-en">We&rsquo;ll stop here with the Lox language and our two interpreters. We could tinker
 on it forever, adding new language features and clever speed improvements. But,
@@ -1360,7 +1360,7 @@ I won&rsquo;t rehash everything we&rsquo;ve learned in the past many pages. You 
 with me and you remember. Instead, I&rsquo;d like to take a minute to talk about where
 you might go from here. What is the next step in your programming language
 journey?
-</span><span class="ci-zh">关于Lox语言和我们的两个解释器，就到此为止了。我们可以一直对它进行修补，添加新的语言功能和巧妙的速度改进。但是，对于本书来说，我认为我们已经达到了一个可以宣告工作完成的状态。我不会重述我们在过去的许多章节中所学到的一切。你和我一起从那里过来，你都记得。相反，我想花点时间谈谈你今后的发展方向。你的编程语言之旅的下一步是什么？</span></p>
+</span><span class="ci-zh">关于Lox语言和我们的两个解释器，就到此为止了。我们可以一直对它进行修补，添加新的语言功能和巧妙的速度改进。但是，对于本书来说，我认为我们已经达到了一个可以宣告工作完成的状态。我不会重述我们在过去的许多章节中所学到的一切。你和我一起从那里过来，你都记得。相反，我想花点时间谈谈你今后的发展方向。你的编程语言之旅的下一步是什么？</span><span class="ci-zh2">关于 Lox 语言和我们的两台解释器，我们就走到这里。我们本可以永远在上面修修补补，加新的语言特性，加巧妙的提速手段。但就这本书而言，我觉得我们到了一个自然的节点，可以把工作宣告完成了。过去这么多页里学到的所有东西，我不打算再复述一遍。你一路跟着我走过来，都还记得。相反，我想花一分钟聊聊你接下来可以往哪儿走。你的编程语言之旅，下一步是什么？</span></p>
 <p><span class="ci-en">Most of you probably won&rsquo;t spend a significant part of your career working in
 compilers or interpreters. It&rsquo;s a pretty small slice of the computer science
 academia pie, and an even smaller segment of software engineering in industry.
@@ -1368,28 +1368,28 @@ That&rsquo;s OK. Even if you never work on a compiler again in your life, you wi
 certainly <em>use</em> one, and I hope this book has equipped you with a better
 understanding of how the programming languages you use are designed and
 implemented.
-</span><span class="ci-zh">你们中的大多数人可能不会把职业生涯的大部分时间花在编译器或解释器上。这在计算机科学学术界中的一个相当小的部分，在工业软件工程中则是一个更小的部分。这也没关系。即使你一生中不再从事编译器工作，你也一定会使用它，而我希望这本书能让你更好地理解你所使用的编程语言是如何设计与实现的。</span></p>
+</span><span class="ci-zh">你们中的大多数人可能不会把职业生涯的大部分时间花在编译器或解释器上。这在计算机科学学术界中的一个相当小的部分，在工业软件工程中则是一个更小的部分。这也没关系。即使你一生中不再从事编译器工作，你也一定会使用它，而我希望这本书能让你更好地理解你所使用的编程语言是如何设计与实现的。</span><span class="ci-zh2">你们大多数人大概不会把职业生涯中很大一部分时间花在编译器或解释器上。它在计算机科学学术圈里只占很小的一块，在工业界的软件工程里占的就更小了。这没关系。哪怕你这一辈子再也不会去写编译器，你肯定还会<em>用</em>编译器；我希望这本书让你更好地理解了你所用的那些编程语言是如何设计和实现的。</span></p>
 <p><span class="ci-en">You have also learned a handful of important, fundamental data structures and
 gotten some practice doing low-level profiling and optimization work. That kind
 of expertise is helpful no matter what domain you program in.
-</span><span class="ci-zh">你还学习了一些重要的、基本的数据结构，并进行了一些底层剖析和优化工作的实践。无论你在哪个领域编程，这种专业知识都是有帮助的。</span></p>
+</span><span class="ci-zh">你还学习了一些重要的、基本的数据结构，并进行了一些底层剖析和优化工作的实践。无论你在哪个领域编程，这种专业知识都是有帮助的。</span><span class="ci-zh2">你还学到了一些重要的基础数据结构，也练了练底层的性能剖析和优化工作。不管你在哪个领域编程，这类本领都用得上。</span></p>
 <p><span class="ci-en">I also hope I gave you a new way of <span name="domain">looking</span> at and
 solving problems. Even if you never work on a language again, you may be
 surprised to discover how many programming problems can be seen as
 language-<em>like</em>. Maybe that report generator you need to write can be modeled as
 a series of stack-based &ldquo;instructions&rdquo; that the generator &ldquo;executes&rdquo;. That user
 interface you need to render looks an awful lot like traversing an AST.
-</span><span class="ci-zh">我也希望我为你们提供了一种看待问题和解决问题的新方法。即使你不再从事语言工作，你也可能会惊讶地发现，有多少编程问题可以被视为<em>类似于</em>语言的问题。也许你需要编写的报告生成器可以被建模为一系列由生成器“执行”的、基于堆栈的“指令”。你需要渲染的用户界面看起来非常像遍历AST。</span></p>
+</span><span class="ci-zh">我也希望我为你们提供了一种看待问题和解决问题的新方法。即使你不再从事语言工作，你也可能会惊讶地发现，有多少编程问题可以被视为<em>类似于</em>语言的问题。也许你需要编写的报告生成器可以被建模为一系列由生成器“执行”的、基于堆栈的“指令”。你需要渲染的用户界面看起来非常像遍历AST。</span><span class="ci-zh2">我也希望我给了你一种看待和解决问题的新方式。哪怕你再也不碰语言实现，你可能会惊讶地发现，有多少编程问题都可以看作某种<em>像</em>语言的东西。也许你要写的那个报表生成器，可以建模成一串基于栈的“指令”，由生成器来“执行”；你要渲染的那个用户界面，看起来非常像是在遍历一棵 AST。</span></p>
 <aside name="domain">
 <p><span class="ci-en">This goes for other domains too. I don&rsquo;t think there&rsquo;s a single topic I&rsquo;ve
 learned in programming<span class="em">&mdash;</span>or even outside of programming<span class="em">&mdash;</span>that I haven&rsquo;t ended
 up finding useful in other areas. One of my favorite aspects of software
 engineering is how much it rewards those with eclectic interests.
-</span><span class="ci-zh">这也适用于其它领域。我认为我在编程中所学到的任何一个主题<span class="em">&mdash;</span>甚至在编程之外<span class="em">&mdash;</span>最终都发现在其它领域中是有用的。我最喜欢软件工程的一个方面正是它对那些兴趣广泛的人的助益。</span></p>
+</span><span class="ci-zh">这也适用于其它领域。我认为我在编程中所学到的任何一个主题<span class="em">&mdash;</span>甚至在编程之外<span class="em">&mdash;</span>最终都发现在其它领域中是有用的。我最喜欢软件工程的一个方面正是它对那些兴趣广泛的人的助益。</span><span class="ci-zh2">别的领域也一样。我想不出有哪个我在编程里学过的课题——甚至编程之外的——最后没在别的领域派上用场。软件工程最让我喜欢的一点，就是它对兴趣广泛的人回报丰厚。</span></p>
 </aside>
 <p><span class="ci-en">If you do want to go further down the programming language rabbit hole, here
 are some suggestions for which branches in the tunnel to explore:
-</span><span class="ci-zh">如果你确实想在编程语言领域中走得更远，这里有一些关于哪些方面可以探索的建议：</span></p>
+</span><span class="ci-zh">如果你确实想在编程语言领域中走得更远，这里有一些关于哪些方面可以探索的建议：</span><span class="ci-zh2">如果你确实想顺着编程语言这个兔子洞再往下走，下面是一些建议，告诉你可以探索洞里的哪些岔道：</span></p>
 <ul>
 <li>
 <p><span class="ci-en">Our simple, single-pass bytecode compiler pushed us towards mostly runtime
@@ -1399,16 +1399,16 @@ incredibly rich. Grab a classic <span name="cooper">compilers</span> book,
 and rebuild the front end of clox or jlox to be a sophisticated compilation
 pipeline with some interesting intermediate representations and optimization
 passes.
-</span><span class="ci-zh">我们这个简单的、单遍字节码编译器将我们推向了运行时优化。在一个成熟的语言实现中，编译时优化通常更重要，而且编译器优化的领域也非常丰富。找一本经典的编译器书籍，将clox或jlox的前端重构为一个复杂的编译管道，其中要包含一些有趣的中间表示形式和优化遍历。</span></p>
+</span><span class="ci-zh">我们这个简单的、单遍字节码编译器将我们推向了运行时优化。在一个成熟的语言实现中，编译时优化通常更重要，而且编译器优化的领域也非常丰富。找一本经典的编译器书籍，将clox或jlox的前端重构为一个复杂的编译管道，其中要包含一些有趣的中间表示形式和优化遍历。</span><span class="ci-zh2">我们这个简单的单遍字节码编译器，把我们推向了以运行时优化为主的路线。在一门成熟的语言实现里，编译期优化通常更重要，而编译器优化这个领域极其丰富。找一本经典的编译器书，把 clox 或 jlox 的前端重建成一条精密的编译流水线，带上一些有意思的中间表示和优化遍。</span></p>
 <p><span class="ci-en">Dynamic typing will place some restrictions on how far you can go, but there
 is still a lot you can do. Or maybe you want to take a big leap and add
 static types and a type checker to Lox. That will certainly give your front
 end a lot more to chew on.
-</span><span class="ci-zh">动态类型会对你能走多远加以限制，但你仍然可以做很多事情。或者你想要来个大跃进，给Lox添加静态类型和类型检查器。这肯定会让你的前端有更多的东西可以细细咀嚼。</span></p>
+</span><span class="ci-zh">动态类型会对你能走多远加以限制，但你仍然可以做很多事情。或者你想要来个大跃进，给Lox添加静态类型和类型检查器。这肯定会让你的前端有更多的东西可以细细咀嚼。</span><span class="ci-zh2">动态类型会限制你能走多远，但仍然有大量可做之事。又或者你想迈一大步，给 Lox 加上静态类型和类型检查器。那肯定会让你的前端有更多东西可嚼。</span></p>
 <aside name="cooper">
 <p><span class="ci-en">I like Cooper and Torczon&rsquo;s <em>Engineering a Compiler</em> for this. Appel&rsquo;s
 <em>Modern Compiler Implementation</em> books are also well regarded.
-</span><span class="ci-zh">在这方面，我喜欢Cooper和Torczon的《<em>编译器工程，Engineering a Compiler</em>》。Appel的《<em>现代编译器实现，Modern Compiler Implementation</em>》一书也广受好评。</span></p>
+</span><span class="ci-zh">在这方面，我喜欢Cooper和Torczon的《<em>编译器工程，Engineering a Compiler</em>》。Appel的《<em>现代编译器实现，Modern Compiler Implementation</em>》一书也广受好评。</span><span class="ci-zh2">这方面我喜欢 Cooper 和 Torczon 的 <em>Engineering a Compiler</em>。Appel 的 <em>Modern Compiler Implementation</em> 系列也很受推崇。</span></p>
 </aside></li>
 <li>
 <p><span class="ci-en">In this book, I aim to be correct, but not particularly rigorous. My goal is
@@ -1419,24 +1419,24 @@ before we even had computers, so there is no shortage of books and papers on
 parser theory, type systems, semantics, and formal logic. Going down this
 path will also teach you how to read CS papers, which is a valuable skill in
 its own right.
-</span><span class="ci-zh">在本书中，我的目标是正确，但不是特别严谨。我的目标主要是给你一个<em>直观感受</em>和做语言工作的感觉。如果你想要更精确的感觉，那么整个编程语言学术界都在等着你。在我们拥有计算机之前，语言和编译器就已经被正式研究过了，因此在解析器理论、类型系统、语义学和形式逻辑方面并不缺乏书籍和论文。沿着这条路走下去也会教你如何阅读CS论文，这本身就是一项有价值的技能。</span></p>
+</span><span class="ci-zh">在本书中，我的目标是正确，但不是特别严谨。我的目标主要是给你一个<em>直观感受</em>和做语言工作的感觉。如果你想要更精确的感觉，那么整个编程语言学术界都在等着你。在我们拥有计算机之前，语言和编译器就已经被正式研究过了，因此在解析器理论、类型系统、语义学和形式逻辑方面并不缺乏书籍和论文。沿着这条路走下去也会教你如何阅读CS论文，这本身就是一项有价值的技能。</span><span class="ci-zh2">在这本书里，我力求正确，但并不特别追求严谨。我的主要目标是让你对做语言工作有<em>直觉</em>和体感。如果你想要更精确的东西，那么整个编程语言学术世界都在等着你。早在我们拥有计算机之前，语言和编译器就已经被形式化地研究过了，所以关于解析器理论、类型系统、语义学和形式逻辑的书籍与论文从来不缺。走这条路还会教会你怎么读计算机科学论文，这本身就是一项宝贵的技能。</span></p>
 </li>
 <li>
 <p><span class="ci-en">Or, if you just really enjoy hacking on and making languages, you can take
 Lox and turn it into your own <span name="license">plaything</span>. Change
 the syntax to something that delights your eye. Add missing features or
 remove ones you don&rsquo;t like. Jam new optimizations in there.
-</span><span class="ci-zh">或者，如果你真的喜欢钻研和制造语言，你可以把Lox变成你自己的玩物。把语法改成能让你满意的东西。增加缺失的功能或删除你不喜欢的功能。在其中添加新的优化。</span></p>
+</span><span class="ci-zh">或者，如果你真的喜欢钻研和制造语言，你可以把Lox变成你自己的玩物。把语法改成能让你满意的东西。增加缺失的功能或删除你不喜欢的功能。在其中添加新的优化。</span><span class="ci-zh2">又或者，如果你只是特别喜欢动手折腾语言、创造语言，你可以拿 Lox 把它变成你自己的玩具。把语法改成你看着顺眼的样子，加上缺失的特性，删掉你不喜欢的，再往里面塞进新的优化。</span></p>
 <aside name="license">
 <p><span class="ci-en">The <em>text</em> of this book is copyrighted to me, but the <em>code</em> and the
 implementations of jlox and clox use the very permissive <a href="https://en.wikipedia.org/wiki/MIT_License">MIT license</a>.
 You are more than welcome to <a href="https://github.com/munificent/craftinginterpreters">take either of those interpreters</a> and
 do whatever you want with them. Go to town.
-</span><span class="ci-zh">本书的文本版权归我所有，但jlox和clox的代码和实现采用了非常宽松的<a href="https://en.wikipedia.org/wiki/MIT_License">MIT许可</a>。我非常欢迎你使用<a href="https://github.com/munificent/craftinginterpreters">这些解释器</a>中的任何一个，对它们做任何你想做的事。去吧。</span></p>
+</span><span class="ci-zh">本书的文本版权归我所有，但jlox和clox的代码和实现采用了非常宽松的<a href="https://en.wikipedia.org/wiki/MIT_License">MIT许可</a>。我非常欢迎你使用<a href="https://github.com/munificent/craftinginterpreters">这些解释器</a>中的任何一个，对它们做任何你想做的事。去吧。</span><span class="ci-zh2">这本书的<em>正文</em>版权归我所有，但<em>代码</em>以及 jlox 和 clox 的实现采用的是非常宽松的 <a href="https://en.wikipedia.org/wiki/MIT_License">MIT 许可证</a>。非常欢迎你<a href="https://github.com/munificent/craftinginterpreters">拿走这两个解释器中的任意一个</a>，想怎么用就怎么用。尽情折腾吧。</span></p>
 <p><span class="ci-en">If you make significant changes to the language, it would be good to also
 change the name, mostly to avoid confusing people about what the name &ldquo;Lox&rdquo;
 represents.
-</span><span class="ci-zh">如果你对语言做了重大改动，最好也能改一下名字，主要是为了避免人们对“Lox”这个名字的含义感到困惑。</span></p>
+</span><span class="ci-zh">如果你对语言做了重大改动，最好也能改一下名字，主要是为了避免人们对“Lox”这个名字的含义感到困惑。</span><span class="ci-zh2">如果你对这门语言做了重大改动，最好连名字也一起换掉，主要是为了避免让人对“Lox”这个名字代表什么产生困惑。</span></p>
 </aside>
 <p><span class="ci-en">Eventually you may get to a point where you have something you think others
 could use as well. That gets you into the very distinct world of programming
@@ -1446,7 +1446,7 @@ languages vying for users. To thrive in that space you&rsquo;ll have to put on
 your marketing hat and <em>sell</em>. Not everyone enjoys that kind of
 public-facing work, but if you do, it can be incredibly gratifying to see
 people use your language to express themselves.
-</span><span class="ci-zh">最终，你会达到某个境地，有了一些你认为其他人也可以使用的东西。这会带你进入非常独特的编程语言<em>流行度</em>的世界。预计你将花费大量的时间来编写文档、示例程序、工具和有用的库。这个领域充斥着很多争夺用户的语言。要想在这个领域取得成功，你将必须带上营销的帽子，进行销售。不是每个人都喜欢这种面对公众的工作，但如果你喜欢，能够看到人们使用你的语言来表达自己，你会感到无比欣慰。</span></p>
+</span><span class="ci-zh">最终，你会达到某个境地，有了一些你认为其他人也可以使用的东西。这会带你进入非常独特的编程语言<em>流行度</em>的世界。预计你将花费大量的时间来编写文档、示例程序、工具和有用的库。这个领域充斥着很多争夺用户的语言。要想在这个领域取得成功，你将必须带上营销的帽子，进行销售。不是每个人都喜欢这种面对公众的工作，但如果你喜欢，能够看到人们使用你的语言来表达自己，你会感到无比欣慰。</span><span class="ci-zh2">最终你可能会走到这一步：你做出了一个觉得别人也能用的东西。那会把你带进一个截然不同的世界——编程语言的<em>流行度</em>。准备好花大量时间写文档、示例程序、工具和有用的库。这个领域里挤满了争抢用户的语言。要在那里立足，你得戴上营销的帽子去<em>推销</em>。不是每个人都喜欢这种抛头露面的工作，但如果你喜欢，看到别人用你的语言表达自己，会带来难以置信的满足感。</span></p>
 </li>
 </ul>
 <p><span class="ci-en">Or maybe this book has satisfied your craving and you&rsquo;ll stop here. Whichever
@@ -1455,17 +1455,17 @@ I was, you may have initially been intimidated by programming languages. But in
 these chapters, you&rsquo;ve seen that even really challenging material can be tackled
 by us mortals if we get our hands dirty and take it a step at a time. If you can
 handle compilers and interpreters, you can do anything you put your mind to.
-</span><span class="ci-zh">或者，也许这本书已经满足了你的需求，你会在这里停下来。无论你走哪条路，或者不走哪条路，我都希望能把这个教训留在你心里。像我一样，你可能一开始就被编程语言吓到了。但在这些章节中，你已经看到，即使是真正具有挑战性的事情，只要亲自动手，一步一步来，我们这些凡人也可以解决。如果你能处理好编译器和解释器，你就可以做到任何你想做的事情。</span></p>
+</span><span class="ci-zh">或者，也许这本书已经满足了你的需求，你会在这里停下来。无论你走哪条路，或者不走哪条路，我都希望能把这个教训留在你心里。像我一样，你可能一开始就被编程语言吓到了。但在这些章节中，你已经看到，即使是真正具有挑战性的事情，只要亲自动手，一步一步来，我们这些凡人也可以解决。如果你能处理好编译器和解释器，你就可以做到任何你想做的事情。</span><span class="ci-zh2">也可能这本书已经满足了你的渴望，你就此停下。无论你走哪条路，或者哪条都不走，有一课我希望你能记在心里。和我当初一样，你可能一开始也被编程语言吓住了。但在这些章节里，你已经看到，哪怕再难啃的材料，只要我们这些凡人肯下手、一步一个脚印，也是能拿下的。编译器和解释器你都能搞定，那只要下定决心，什么事你都能做成。</span></p>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <p><span class="ci-en">Assigning homework on the last day of school seems cruel but if you really want
 something to do during your summer vacation:
-</span><span class="ci-zh">在学校的最后一天布置家庭作业似乎很残酷，但如果你真的想在暑假做点什么的话：</span></p>
+</span><span class="ci-zh">在学校的最后一天布置家庭作业似乎很残酷，但如果你真的想在暑假做点什么的话：</span><span class="ci-zh2">在放假的最后一天布置作业似乎有点残忍，不过如果你暑假里真的想找点事做：</span></p>
 <ol>
 <li>
 <p><span class="ci-en">Fire up your profiler, run a couple of benchmarks, and look for other
 hotspots in the VM. Do you see anything in the runtime that you can improve?
-</span><span class="ci-zh">启动你的剖析器，运行几个基准测试，并查找虚拟机中的其它热点。你在运行时中看到什么可以改进的地方吗？</span></p>
+</span><span class="ci-zh">启动你的剖析器，运行几个基准测试，并查找虚拟机中的其它热点。你在运行时中看到什么可以改进的地方吗？</span><span class="ci-zh2">启动你的剖析器，跑几个基准测试，在 VM 里找找其它热点。运行时里有没有什么是你可以改进的？</span></p>
 </li>
 <li>
 <p><span class="ci-en">Many strings in real-world user programs are small, often only a character
@@ -1476,21 +1476,21 @@ pointer to that array is wasteful. Often, the pointer is larger than the
 string&rsquo;s characters. A classic trick is to have a separate value
 representation for small strings that stores the characters inline in the
 value.
-</span><span class="ci-zh">在现实世界的用户程序中，许多字符串都很小，通常只有一两个字符。这种clox中不太需要考虑，因为我们会驻留字符串，但大树下虚拟机不会这样做。对于那些不这样做的虚拟机来说，为每个小字符串在堆上分配一个很小的字符数组，然后用一个指向该数组的指针来表示该值是很浪费的。通常情况下，这个指针要比字符串的字符大。一个经典的技巧是为小字符串设置一个单独的值表示形式，该形式会将字符内联存储在值中。</span></p>
+</span><span class="ci-zh">在现实世界的用户程序中，许多字符串都很小，通常只有一两个字符。这种clox中不太需要考虑，因为我们会驻留字符串，但大树下虚拟机不会这样做。对于那些不这样做的虚拟机来说，为每个小字符串在堆上分配一个很小的字符数组，然后用一个指向该数组的指针来表示该值是很浪费的。通常情况下，这个指针要比字符串的字符大。一个经典的技巧是为小字符串设置一个单独的值表示形式，该形式会将字符内联存储在值中。</span><span class="ci-zh2">真实世界的用户程序里，很多字符串都很小，往往只有一两个字符。在 clox 里这个问题没那么严重，因为我们做了字符串驻留，但大多数 VM 并没有。对那些不驻留的 VM 来说，为每个小字符串在堆上分配一个极小的字符数组，再用一个指向该数组的指针来表示这个值，是很浪费的。很多时候，指针比字符串的字符本身还大。一个经典的技巧是给小字符串单独准备一种值表示，把字符直接内联存在值里面。</span></p>
 <p><span class="ci-en">Starting from clox&rsquo;s original tagged union representation, implement that
 optimization. Write a couple of relevant benchmarks and see if it helps.
-</span><span class="ci-zh">从clox最初的带标签联合体表示形式开始，实现这一优化。写几个相关的基准测试，看看是否有帮助。</span></p>
+</span><span class="ci-zh">从clox最初的带标签联合体表示形式开始，实现这一优化。写几个相关的基准测试，看看是否有帮助。</span><span class="ci-zh2">从 clox 最初的带标签联合体表示出发，实现这项优化。写几个相关的基准测试，看看有没有用。</span></p>
 </li>
 <li>
 <p><span class="ci-en">Reflect back on your experience with this book. What parts of it worked well
 for you? What didn&rsquo;t? Was it easier for you to learn bottom-up or top-down?
 Did the illustrations help or distract? Did the analogies clarify or
 confuse?
-</span><span class="ci-zh">回顾一下你在这本书中的经历。哪些部分对你来说很有用？哪些没有？对你来说，自下而上的学习更容易，还是自上而下的学习更简单？插图有帮助还是分散了注意力？类比是澄清了还是混淆了？</span></p>
+</span><span class="ci-zh">回顾一下你在这本书中的经历。哪些部分对你来说很有用？哪些没有？对你来说，自下而上的学习更容易，还是自上而下的学习更简单？插图有帮助还是分散了注意力？类比是澄清了还是混淆了？</span><span class="ci-zh2">回顾一下你读这本书的经历。哪些部分对你很管用？哪些不管用？对你来说，是自底向上学起来更容易，还是自顶向下？插图是帮了忙还是分了心？那些类比是让你更清楚，还是更糊涂？</span></p>
 <p><span class="ci-en">The more you understand your personal learning style, the more effectively
 you can upload knowledge into your head. You can specifically target
 material that teaches you the way you learn best.
-</span><span class="ci-zh">你越了解你的个人学习风格，你就能越有效地将知识输入你的大脑中。你可以有针对性地选择用你最擅长的方式进行教学的材料。</span></p>
+</span><span class="ci-zh">你越了解你的个人学习风格，你就能越有效地将知识输入你的大脑中。你可以有针对性地选择用你最擅长的方式进行教学的材料。</span><span class="ci-zh2">你越了解自己的学习方式，就越能高效地把知识上传到自己的脑子里。你可以专门去找那些用最适合你的方式来教的材料。</span></p>
 </li>
 </ol>
 </div>

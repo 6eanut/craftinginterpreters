@@ -1,0 +1,726 @@
+{
+ "page": "global-variables.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "If only there could be an invention that bottled up a memory, like scent. And\nit never faded, and it never got stale. And then, when one wanted it, the\nbottle could be uncorked, and it would be like living the moment all over\nagain."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "The [previous chapter](hash-tables.html) was a long exploration of one big, deep,\nfundamental computer science data structure. Heavy on theory and concept. There\nmay have been some discussion of big-O notation and algorithms. This chapter has\nfewer intellectual pretensions. There are no large ideas to learn. Instead, it’s\na handful of straightforward engineering tasks. Once we’ve completed them, our\nvirtual machine will support variables."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Actually, it will support only *global* variables. Locals are coming in the\n[next chapter](local-variables.html). In jlox, we managed to cram them both into a single chapter\nbecause we used the same implementation technique for all variables. We built a\nchain of environments, one for each scope, all the way up to the top. That was a\nsimple, clean way to learn how to manage state."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "But it’s also *slow*. Allocating a new hash table each time you enter a block or\ncall a function is not the road to a fast VM. Given how much code is concerned\nwith using variables, if variables go slow, everything goes slow. For clox,\nwe’ll improve that by using a much more efficient strategy for local variables, but globals aren’t as easily optimized."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "This is a common meta-strategy in sophisticated language implementations. Often,\nthe same language feature will have multiple implementation techniques, each\ntuned for different use patterns. For example, JavaScript VMs often have a\nfaster representation for objects that are used more like instances of classes\ncompared to other objects whose set of properties is more freely modified. C and\nC++ compilers usually have a variety of ways to compile `switch` statements\nbased on the number of cases and how densely packed the case values are."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "A quick refresher on Lox semantics: Global variables in Lox are “late bound”, or\nresolved dynamically. This means you can compile a chunk of code that refers to\na global variable before it’s defined. As long as the code doesn’t *execute*\nbefore the definition happens, everything is fine. In practice, that means you\ncan refer to later variables inside the body of functions."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "Code like this might seem odd, but it’s handy for defining mutually recursive\nfunctions. It also plays nicer with the REPL. You can write a little function in\none line, then define the variable it uses in the next."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Local variables work differently. Since a local variable’s declaration *always*\noccurs before it is used, the VM can resolve them at compile time, even in a\nsimple single-pass compiler. That will let us use a smarter representation for\nlocals. But that’s for the next chapter. Right now, let’s just worry about\nglobals."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "Variables come into being using variable declarations, which means now is also\nthe time to add support for statements to our compiler. If you recall, Lox\nsplits statements into two categories. “Declarations” are those statements that\nbind a new name to a value. The other kinds of statements—control flow,\nprint, etc.—are just called “statements”. We disallow declarations directly\ninside control flow statements, like this:"
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Allowing it would raise confusing questions around the scope of the variable.\nSo, like other languages, we prohibit it syntactically by having a separate\ngrammar rule for the subset of statements that *are* allowed inside a control\nflow body."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "Then we use a separate rule for the top level of a script and inside a block."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "The `declaration` rule contains the statements that declare names, and also\nincludes `statement` so that all statement types are allowed. Since `block`\nitself is in `statement`, you can put declarations inside a control flow construct by nesting them inside a\nblock.\n`declaration`"
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Blocks work sort of like parentheses do for expressions. A block lets you put\nthe “lower-precedence” declaration statements in places where only a\n“higher-precedence” non-declaring statement is allowed."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "In this chapter, we’ll cover only a couple of statements and one\ndeclaration."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "Up to now, our VM considered a “program” to be a single expression since that’s\nall we could parse and compile. In a full Lox implementation, a program is a\nsequence of declarations. We’re ready to support that now."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "We keep compiling declarations until we hit the end of the source file. We\ncompile a single declaration using this:"
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "We’ll get to variable declarations later in the chapter, so for now, we simply\nforward to `statement()`."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "Blocks can contain declarations, and control flow statements can contain other\nstatements. That means these two functions will eventually be recursive. We may\nas well write out the forward declarations now."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "We have two statement types to support in this chapter. Let’s start with `print`\nstatements, which begin, naturally enough, with a `print` token. We detect that\nusing this helper function:"
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "You may recognize it from jlox. If the current token has the given type, we\nconsume the token and return `true`. Otherwise we leave the token alone and\nreturn `false`. This helper function is implemented\nin terms of this other helper:"
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "It’s helpers all the way down!"
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "The `check()` function returns `true` if the current token has the given type.\nIt seems a little silly to wrap this in a function, but\nwe’ll use it more later, and I think short verb-named functions like this make\nthe parser easier to read."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "This sounds trivial, but handwritten parsers for non-toy languages get pretty\nbig. When you have thousands of lines of code, a utility function that turns two\nlines into one and makes the result a little more readable easily earns its\nkeep."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "If we did match the `print` token, then we compile the rest of the statement\nhere:"
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "A `print` statement evaluates an expression and prints the result, so we first\nparse and compile that expression. The grammar expects a semicolon after that,\nso we consume it. Finally, we emit a new instruction to print the result.\n`print`"
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "At runtime, we execute this instruction like so:"
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "When the interpreter reaches this instruction, it has already executed the code\nfor the expression, leaving the result value on top of the stack. Now we simply\npop and print it."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Note that we don’t push anything else after that. This is a key difference\nbetween expressions and statements in the VM. Every bytecode instruction has a\n**stack effect** that describes how the instruction\nmodifies the stack. For example, `OP_ADD` pops two values and pushes one,\nleaving the stack one element smaller than before."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "The stack is one element shorter after an `OP_ADD`, so its effect is -1:\n`OP_ADD`"
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "You can sum the stack effects of a series of instructions to get their total\neffect. When you add the stack effects of the series of instructions compiled\nfrom any complete expression, it will total one. Each expression leaves one\nresult value on the stack."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "The bytecode for an entire statement has a total stack effect of zero. Since a\nstatement produces no values, it ultimately leaves the stack unchanged, though\nit of course uses the stack while it’s doing its thing. This is important\nbecause when we get to control flow and looping, a program might execute a long\nseries of statements. If each statement grew or shrank the stack, it might\neventually overflow or underflow."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "While we’re in the interpreter loop, we should delete a bit of code."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "When the VM only compiled and evaluated a single expression, we had some\ntemporary code in `OP_RETURN` to output the value. Now that we have statements\nand `print`, we don’t need that anymore. We’re one step closer to the complete implementation of clox."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "We’re only one step closer, though. We will revisit `OP_RETURN` again when we\nadd functions. Right now, it exits the entire interpreter loop."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "As usual, a new instruction needs support in the disassembler."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "That’s our `print` statement. If you want, give it a whirl:"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "Exciting! OK, maybe not thrilling, but we can build scripts that contain as many\nstatements as we want now, which feels like progress."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "Wait until you see the next statement. If we *don’t* see a `print` keyword, then\nwe must be looking at an expression statement."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "It’s parsed like so:"
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "An “expression statement” is simply an expression followed by a semicolon.\nThey’re how you write an expression in a context where a statement is expected.\nUsually, it’s so that you can call a function or evaluate an assignment for its\nside effect, like this:"
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "Semantically, an expression statement evaluates the expression and discards the\nresult. The compiler directly encodes that behavior. It compiles the expression,\nand then emits an `OP_POP` instruction."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "As the name implies, that instruction pops the top value off the stack and\nforgets it."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "We can disassemble it too."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Expression statements aren’t very useful yet since we can’t create any\nexpressions that have side effects, but they’ll be essential when we\n[add functions later](calls-and-functions.html). The majority of\nstatements in real-world code in languages like C are expression statements."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "By my count, 80 of the 149 statements, in the version of “compiler.c” that we\nhave at the end of this chapter are expression statements."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "While we’re getting this initial work done in the compiler, we can tie off a\nloose end we left [several chapters back](compiling-expressions.html#handling-syntax-errors). Like jlox, clox uses panic\nmode error recovery to minimize the number of cascaded compile errors that it\nreports. The compiler exits panic mode when it reaches a synchronization point.\nFor Lox, we chose statement boundaries as that point. Now that we have\nstatements, we can implement synchronization."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "If we hit a compile error while parsing the previous statement, we enter panic\nmode. When that happens, after the statement we start synchronizing."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "We skip tokens indiscriminately until we reach something that looks like a\nstatement boundary. We recognize the boundary by looking for a preceding token\nthat can end a statement, like a semicolon. Or we’ll look for a subsequent token\nthat begins a statement, usually one of the control flow or declaration\nkeywords."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Merely being able to *print* doesn’t win your language any prizes at the\nprogramming language fair, so let’s move on to\nsomething a little more ambitious and get variables going. There are three\noperations we need to support:"
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "I can’t help but imagine a “language fair” like some country 4H thing. Rows of\nstraw-lined stalls full of baby languages *moo*ing and *baa*ing at each other."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Declaring a new variable using a `var` statement."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Accessing the value of a variable using an identifier expression."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Storing a new value in an existing variable using an assignment expression."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "We can’t do either of the last two until we have some variables, so we start\nwith declarations."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "The placeholder parsing function we sketched out for the declaration grammar\nrule has an actual production now. If we match a `var` token, we jump here:"
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "The keyword is followed by the variable name. That’s compiled by\n`parseVariable()`, which we’ll get to in a second. Then we look for an `=`\nfollowed by an initializer expression. If the user doesn’t initialize the\nvariable, the compiler implicitly initializes it to `nil` by emitting an `OP_NIL` instruction. Either way, we\nexpect the statement to be terminated with a semicolon."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "Essentially, the compiler desugars a variable declaration like:"
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "into:"
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "The code it generates for the former is identical to what it produces for the\nlatter."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "There are two new functions here for working with variables and identifiers.\nHere is the first:"
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "It requires the next token to be an identifier, which it consumes and sends\nhere:"
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "This function takes the given token and adds its lexeme to the chunk’s constant\ntable as a string. It then returns the index of that constant in the constant\ntable."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "Global variables are looked up *by name* at runtime. That means the VM—the\nbytecode interpreter loop—needs access to the name. A whole string is too big\nto stuff into the bytecode stream as an operand. Instead, we store the string in\nthe constant table and the instruction then refers to the name by its index in\nthe table."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "This function returns that index all the way to `varDeclaration()` which later\nhands it over to here:"
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "This outputs the bytecode instruction that defines\nthe new variable and stores its initial value. The index of the variable’s name\nin the constant table is the instruction’s operand. As usual in a stack-based\nVM, we emit this instruction last. At runtime, we execute the code for the\nvariable’s initializer first. That leaves the value on the stack. Then this\ninstruction takes that value and stores it away for later."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "I know some of these functions seem pretty pointless right now. But we’ll get\nmore mileage out of them as we add more language features for working with\nnames. Function and class declarations both declare new variables, and variable\nand assignment expressions access them."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "Over in the runtime, we begin with this new instruction:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "Thanks to our handy-dandy hash table, the implementation isn’t too hard."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "We get the name of the variable from the constant table. Then we take the value from the top of the stack and store it in a\nhash table with that name as the key."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "Note that we don’t *pop* the value until *after* we add it to the hash table.\nThat ensures the VM can still find the value if a garbage collection is\ntriggered right in the middle of adding it to the hash table. That’s a distinct\npossibility since the hash table requires dynamic allocation when it resizes."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "This code doesn’t check to see if the key is already in the table. Lox is pretty\nlax with global variables and lets you redefine them without error. That’s\nuseful in a REPL session, so the VM supports that by simply overwriting the\nvalue if the key happens to already be in the hash table."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "There’s another little helper macro:"
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "It reads a one-byte operand from the bytecode chunk. It treats that as an index\ninto the chunk’s constant table and returns the string at that index. It doesn’t\ncheck that the value *is* a string—it just indiscriminately casts it. That’s\nsafe because the compiler never emits an instruction that refers to a non-string\nconstant."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "Because we care about lexical hygiene, we also undefine this macro at the end of\nthe interpret function."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "I keep saying “the hash table”, but we don’t actually have one yet. We need a\nplace to store these globals. Since we want them to persist as long as clox is\nrunning, we store them right in the VM."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "As we did with the string table, we need to initialize the hash table to a valid\nstate when the VM boots up."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "And we tear it down when we exit."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "The process will free everything on exit, but it feels undignified to require\nthe operating system to clean up our mess."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "As usual, we want to be able to disassemble the new instruction too."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "And with that, we can define global variables. Not that users can *tell* that\nthey’ve done so, because they can’t actually *use* them. So let’s fix that next."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "As in every programming language ever, we access a variable’s value using its\nname. We hook up identifier tokens to the expression parser here:"
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "That calls this new parser function:"
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Like with declarations, there are a couple of tiny helper functions that seem\npointless now but will become more useful in later chapters. I promise."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "This calls the same `identifierConstant()` function from before to take the\ngiven identifier token and add its lexeme to the chunk’s constant table as a\nstring. All that remains is to emit an instruction that loads the global\nvariable with that name. Here’s the instruction:"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "Over in the interpreter, the implementation mirrors `OP_DEFINE_GLOBAL`."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "We pull the constant table index from the instruction’s operand and get the\nvariable name. Then we use that as a key to look up the variable’s value in the\nglobals hash table."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "If the key isn’t present in the hash table, it means that global variable has\nnever been defined. That’s a runtime error in Lox, so we report it and exit the\ninterpreter loop if that happens. Otherwise, we take the value and push it\nonto the stack."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "A little bit of disassembling, and we’re done. Our interpreter is now able to\nrun code like this:"
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "There’s only one operation left."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "Throughout this book, I’ve tried to keep you on a fairly safe and easy path. I\ndon’t avoid hard *problems*, but I try to not make the *solutions* more complex\nthan they need to be. Alas, other design choices in our bytecode compiler make assignment annoying to implement."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "If you recall, assignment was pretty easy in jlox."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "Our bytecode VM uses a single-pass compiler. It parses and generates bytecode\non the fly without any intermediate AST. As soon as it recognizes a piece of\nsyntax, it emits code for it. Assignment doesn’t naturally fit that. Consider:"
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "In this code, the parser doesn’t realize `menu.brunch(sunday).beverage` is the\ntarget of an assignment and not a normal expression until it reaches `=`, many\ntokens after the first `menu`. By then, the compiler has already emitted\nbytecode for the whole thing."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "The problem is not as dire as it might seem, though. Look at how the parser sees that example:"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "Even though the `.beverage` part must not be compiled as a get expression,\neverything to the left of the `.` is an expression, with the normal expression\nsemantics. The `menu.brunch(sunday)` part can be compiled and executed as usual."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "Fortunately for us, the only semantic differences on the left side of an\nassignment appear at the very right-most end of the tokens, immediately\npreceding the `=`. Even though the receiver of a setter may be an arbitrarily\nlong expression, the part whose behavior differs from a get expression is only\nthe trailing identifier, which is right before the `=`. We don’t need much\nlookahead to realize `beverage` should be compiled as a set expression and not a\ngetter."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Variables are even easier since they are just a single bare identifier before an\n`=`. The idea then is that right *before* compiling an expression that can also\nbe used as an assignment target, we look for a subsequent `=` token. If we see\none, we compile it as an assignment or setter instead of a variable access or\ngetter."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "We don’t have setters to worry about yet, so all we need to handle are variables."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "In the parse function for identifier expressions, we look for an equals sign\nafter the identifier. If we find one, instead of emitting code for a variable\naccess, we compile the assigned value and then emit an assignment instruction."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "That’s the last instruction we need to add in this chapter."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "As you’d expect, its runtime behavior is similar to defining a new variable."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "The main difference is what happens when the key doesn’t already exist in the\nglobals hash table. If the variable hasn’t been defined yet, it’s a runtime\nerror to try to assign to it. Lox [doesn’t do implicit variable\ndeclaration](statements-and-state.html#design-note)."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "The call to `tableSet()` stores the value in the global variable table even if\nthe variable wasn’t previously defined. That fact is visible in a REPL session,\nsince it keeps running even after the runtime error is reported. So we also take\ncare to delete that zombie value from the table."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "The other difference is that setting a variable doesn’t pop the value off the\nstack. Remember, assignment is an expression, so it needs to leave that value\nthere in case the assignment is nested inside some larger expression."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "Add a dash of disassembly:"
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "So we’re done, right? Well . . . not quite. We’ve made a mistake! Take a gander at:"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "According to Lox’s grammar, `=` has the lowest precedence, so this should be\nparsed roughly like:"
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Obviously, `a * b` isn’t a valid assignment target, so\nthis should be a syntax error. But here’s what our parser does:"
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Wouldn’t it be wild if `a * b` *was* a valid assignment target, though? You\ncould imagine some algebra-like language that tried to divide the assigned value\nup in some reasonable way and distribute it to `a` and `b` . . . that’s probably\na terrible idea."
+  },
+  {
+   "id": 110,
+   "kind": "plain",
+   "en": "First, `parsePrecedence()` parses `a` using the `variable()` prefix parser."
+  },
+  {
+   "id": 111,
+   "kind": "plain",
+   "en": "After that, it enters the infix parsing loop."
+  },
+  {
+   "id": 112,
+   "kind": "plain",
+   "en": "It reaches the `*` and calls `binary()`."
+  },
+  {
+   "id": 113,
+   "kind": "plain",
+   "en": "That recursively calls `parsePrecedence()` to parse the right-hand operand."
+  },
+  {
+   "id": 114,
+   "kind": "plain",
+   "en": "That calls `variable()` again for parsing `b`."
+  },
+  {
+   "id": 115,
+   "kind": "plain",
+   "en": "Inside that call to `variable()`, it looks for a trailing `=`. It sees one\nand thus parses the rest of the line as an assignment."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "In other words, the parser sees the above code like:"
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "We’ve messed up the precedence handling because `variable()` doesn’t take into\naccount the precedence of the surrounding expression that contains the variable.\nIf the variable happens to be the right-hand side of an infix operator, or the\noperand of a unary operator, then that containing expression is too high\nprecedence to permit the `=`."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "To fix this, `variable()` should look for and consume the `=` only if it’s in\nthe context of a low-precedence expression. The code that knows the current\nprecedence is, logically enough, `parsePrecedence()`. The `variable()` function\ndoesn’t need to know the actual level. It just cares that the precedence is low\nenough to allow assignment, so we pass that fact in as a Boolean."
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "Since assignment is the lowest-precedence expression, the only time we allow an\nassignment is when parsing an assignment expression or top-level expression like\nin an expression statement. That flag makes its way to the parser function here:"
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Which passes it through a new parameter:"
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "And then finally uses it here:"
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "That’s a lot of plumbing to get literally one bit of data to the right place in\nthe compiler, but arrived it has. If the variable is nested inside some\nexpression with higher precedence, `canAssign` will be `false` and this will\nignore the `=` even if there is one there. Then `namedVariable()` returns, and\nexecution eventually makes its way back to `parsePrecedence()`."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "Then what? What does the compiler do with our broken example from before? Right\nnow, `variable()` won’t consume the `=`, so that will be the current token. The\ncompiler returns back to `parsePrecedence()` from the `variable()` prefix parser\nand then tries to enter the infix parsing loop. There is no parsing function\nassociated with `=`, so it skips that loop."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "Then `parsePrecedence()` silently returns back to the caller. That also isn’t\nright. If the `=` doesn’t get consumed as part of the expression, nothing else\nis going to consume it. It’s an error and we should report it."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "With that, the previous bad program correctly gets an error at compile time. OK,\n*now* are we done? Still not quite. See, we’re passing an argument to one of the\nparse functions. But those functions are stored in a table of function pointers,\nso all of the parse functions need to have the same type. Even though most parse\nfunctions don’t support being used as an assignment target—setters are the\nonly other one—our friendly C compiler requires\nthem *all* to accept the parameter."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "If Lox had arrays and subscript operators like `array[index]` then an infix `[`\nwould also allow assignment to support `array[index] = value`."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "So we’re going to finish off this chapter with some grunt work. First, let’s go\nahead and pass the flag to the infix parse functions."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "We’ll need that for setters eventually. Then we’ll fix the typedef for the\nfunction type."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "And some completely tedious code to accept this parameter in all of our existing\nparse functions. Here:"
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "And here:"
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "And here:"
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "And here:"
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "And here too:"
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "And, finally:"
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "Phew! We’re back to a C program we can compile. Fire it up and now you can run\nthis:"
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "It’s starting to look like real code for an actual language!"
+  },
+  {
+   "id": 137,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "The compiler adds a global variable’s name to the constant table as a string\nevery time an identifier is encountered. It creates a new constant each\ntime, even if that variable name is already in a previous slot in the\nconstant table. That’s wasteful in cases where the same variable is\nreferenced multiple times by the same function. That, in turn, increases the\nodds of filling up the constant table and running out of slots since we\nallow only 256 constants in a single chunk."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "Optimize this. How does your optimization affect the performance of the\ncompiler compared to the runtime? Is this the right trade-off?"
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "Looking up a global variable by name in a hash table each time it is used\nis pretty slow, even with a good hash table. Can you come up with a more\nefficient way to store and access global variables without changing the\nsemantics?"
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "When running in the REPL, a user might write a function that references an\nunknown global variable. Then, in the next line, they declare the variable.\nLox should handle this gracefully by not reporting an “unknown variable”\ncompile error when the function is first defined."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "But when a user runs a Lox *script*, the compiler has access to the full\ntext of the entire program before any code is run. Consider this program:"
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Here, we can tell statically that `oops` will not be defined because there\nis *no* declaration of that global anywhere in the program. Note that\n`useVar()` is never called either, so even though the variable isn’t\ndefined, no runtime error will occur because it’s never used either."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "We could report mistakes like this as compile errors, at least when running\nfrom a script. Do you think we should? Justify your answer. What do other\nscripting languages you know do?"
+  }
+ ]
+}

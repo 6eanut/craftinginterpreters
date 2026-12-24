@@ -1,0 +1,146 @@
+{
+ "page": "hash-tables.html",
+ "part": 2,
+ "units": [
+  {
+   "id": 153,
+   "kind": "split",
+   "en": "In this way, you know that each sequence of characters is represented by only\none string in memory. This makes value equality trivial. If two strings point\nto the same address in memory, they are obviously the same string and must be\nequal. And, because we know strings are unique, if two strings point to\ndifferent addresses, they must be distinct strings."
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "Thus, pointer equality exactly matches value equality. Which in turn means that\nour existing `==` in `findEntry()` does the right thing. Or, at least, it will\nonce we intern all the strings. In order to reliably deduplicate all strings,\nthe VM needs to be able to find every string that’s created. We do that by\ngiving it a hash table to store them all."
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "As usual, we need an include."
+  },
+  {
+   "id": 156,
+   "kind": "split",
+   "en": "When we spin up a new VM, the string table is empty."
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "And when we shut down the VM, we clean up any resources used by the table."
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "Some languages have a separate type or an explicit step to intern a string. For\nclox, we’ll automatically intern every one. That means whenever we create a new\nunique string, we add it to the table."
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "We’re using the table more like a hash *set* than a hash *table*. The keys are\nthe strings and those are all we care about, so we just use `nil` for the\nvalues."
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "This gets a string into the table assuming that it’s unique, but we need to\nactually check for duplication before we get here. We do that in the two\nhigher-level functions that call `allocateString()`. Here’s one:"
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "When copying a string into a new LoxString, we look it up in the string table\nfirst. If we find it, instead of “copying”, we just return a reference to that\nstring. Otherwise, we fall through, allocate a new string, and store it in the\nstring table."
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "Taking ownership of a string is a little different."
+  },
+  {
+   "id": 163,
+   "kind": "split",
+   "en": "Again, we look up the string in the string table first. If we find it, before we\nreturn it, we free the memory for the string that was passed in. Since ownership\nis being passed to this function and we no longer need the duplicate string,\nit’s up to us to free it."
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "Before we get to the new function we need to write, there’s one more include."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "To look for a string in the table, we can’t use the normal `tableGet()` function\nbecause that calls `findEntry()`, which has the exact problem with duplicate\nstrings that we’re trying to fix right now. Instead, we use this new function:"
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "The implementation looks like so:"
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "It appears we have copy-pasted `findEntry()`. There is a lot of redundancy, but\nalso a couple of key differences. First, we pass in the raw character array of\nthe key we’re looking for instead of an ObjString. At the point that we call\nthis, we haven’t created an ObjString yet."
+  },
+  {
+   "id": 168,
+   "kind": "split",
+   "en": "Second, when checking to see if we found the key, we look at the actual strings.\nWe first see if they have matching lengths and hashes. Those are quick to check\nand if they aren’t equal, the strings definitely aren’t the same."
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "If there is a hash collision, we do an actual character-by-character string\ncomparison. This is the one place in the VM where we actually test strings for\ntextual equality. We do it here to deduplicate strings and then the rest of the\nVM can take for granted that any two strings at different addresses in memory\nmust have different contents."
+  },
+  {
+   "id": 170,
+   "kind": "split",
+   "en": "In fact, now that we’ve interned all the strings, we can take advantage of it in\nthe bytecode interpreter. When a user does `==` on two objects that happen to be\nstrings, we don’t need to test the characters any more."
+  },
+  {
+   "id": 171,
+   "kind": "split",
+   "en": "We’ve added a little overhead when creating strings to intern them. But in\nreturn, at runtime, the equality operator on strings is much faster. With that,\nwe have a full-featured hash table ready for us to use for tracking variables,\ninstances, or any other key-value pairs that might show up."
+  },
+  {
+   "id": 172,
+   "kind": "split",
+   "en": "We also sped up testing strings for equality. This is nice for when the user\ndoes `==` on strings. But it’s even more critical in a dynamically typed\nlanguage like Lox where method calls and instance fields are looked up by name\nat runtime. If testing a string for equality is slow, then that means looking up\na method by name is slow. And if *that’s* slow in your object-oriented language,\nthen *everything* is slow."
+  },
+  {
+   "id": 173,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 174,
+   "kind": "split",
+   "en": "In clox, we happen to only need keys that are strings, so the hash table we\nbuilt is hardcoded for that key type. If we exposed hash tables to Lox users\nas a first-class collection, it would be useful to support different kinds\nof keys."
+  },
+  {
+   "id": 175,
+   "kind": "split",
+   "en": "Add support for keys of the other primitive types: numbers, Booleans, and\n`nil`. Later, clox will support user-defined classes. If we want to support\nkeys that are instances of those classes, what kind of complexity does that\nadd?"
+  },
+  {
+   "id": 176,
+   "kind": "split",
+   "en": "Hash tables have a lot of knobs you can tweak that affect their performance.\nYou decide whether to use separate chaining or open addressing. Depending on\nwhich fork in that road you take, you can tune how many entries are stored\nin each node, or the probing strategy you use. You control the hash\nfunction, load factor, and growth rate."
+  },
+  {
+   "id": 177,
+   "kind": "split",
+   "en": "All of this variety wasn’t created just to give CS doctoral candidates\nsomething to publish theses on: each has its\nuses in the many varied domains and hardware scenarios where hashing comes\ninto play. Look up a few hash table implementations in different open source\nsystems, research the choices they made, and try to figure out why they did\nthings that way."
+  },
+  {
+   "id": 178,
+   "kind": "plain",
+   "en": "Well, at least that wasn’t the *only* reason they were created. Whether that\nwas the *main* reason is up for debate."
+  },
+  {
+   "id": 179,
+   "kind": "split",
+   "en": "Benchmarking a hash table is notoriously difficult. A hash table\nimplementation may perform well with some keysets and poorly with others. It\nmay work well at small sizes but degrade as it grows, or vice versa. It may\nchoke when deletions are common, but fly when they aren’t. Creating\nbenchmarks that accurately represent how your users will use the hash table\nis a challenge."
+  },
+  {
+   "id": 180,
+   "kind": "split",
+   "en": "Write a handful of different benchmark programs to validate our hash table\nimplementation. How does the performance vary between them? Why did you\nchoose the specific test cases you chose?"
+  }
+ ]
+}

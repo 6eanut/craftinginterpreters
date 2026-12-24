@@ -1,0 +1,785 @@
+{
+ "page": "functions.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "And that is also the way the human mind works—by the compounding of old\nideas into new structures that become new ideas that can themselves be used in\ncompounds, and round and round endlessly, growing ever more remote from the\nbasic earthbound imagery that is each language’s soil."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "This chapter marks the culmination of a lot of hard work. The previous chapters\nadd useful functionality in their own right, but each also supplies a piece of a\npuzzle. We’ll take those pieces—expressions,\nstatements, variables, control flow, and lexical scope—add a couple more, and\nassemble them all into support for real user-defined functions and function\ncalls."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "You’re certainly familiar with C-style function call syntax, but the grammar is\nmore subtle than you may realize. Calls are typically to named functions like:"
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "But the name of the function being called isn’t\nactually part of the call syntax. The thing being called—the **callee**—can be any expression that evaluates to a function. (Well, it does have to be a\npretty *high precedence* expression, but parentheses take care of that.) For\nexample:"
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "The name *is* part of the call syntax in Pascal. You can call only named\nfunctions or functions stored directly in variables."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "There are two call expressions here. The first pair of parentheses has\n`getCallback` as its callee. But the second call has the entire `getCallback()`\nexpression as its callee. It is the parentheses following an expression that\nindicate a function call. You can think of a call as sort of like a postfix\noperator that starts with `(`."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "This “operator” has higher precedence than any other operator, even the unary\nones. So we slot it into the grammar by having the `unary` rule bubble up to a\nnew `call` rule."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "This rule matches a primary expression followed by zero or more function calls.\nIf there are no parentheses, this parses a bare primary expression. Otherwise,\neach call is recognized by a pair of parentheses with an optional list of\narguments inside. The argument list grammar is:"
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "The rule uses `*` to allow matching a series of calls like `fn(1)(2)(3)`. Code\nlike that isn’t common in C-style languages, but it is in the family of\nlanguages derived from ML. There, the normal way of defining a function that\ntakes multiple arguments is as a series of nested functions. Each function takes\none argument and returns a new function. That function consumes the next\nargument, returns yet another function, and so on. Eventually, once all of the\narguments are consumed, the last function completes the operation."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "This style, called **currying**, after Haskell Curry (the same guy whose first\nname graces that *other* well-known functional language), is baked directly into\nthe language syntax so it’s not as weird looking as it would be here."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "This rule requires at least one argument expression, followed by zero or more\nother expressions, each preceded by a comma. To handle zero-argument calls, the\n`call` rule itself considers the entire `arguments` production to be optional."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "I admit, this seems more grammatically awkward than you’d expect for the\nincredibly common “zero or more comma-separated things” pattern. There are some\nsophisticated metasyntaxes that handle this better, but in our BNF and in many\nlanguage specs I’ve seen, it is this cumbersome."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Over in our syntax tree generator, we add a new\nnode."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "The generated code for the new node is in [Appendix II](appendix-ii.html#call-expression)."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "It stores the callee expression and a list of expressions for the arguments. It\nalso stores the token for the closing parenthesis. We’ll use that token’s\nlocation when we report a runtime error caused by a function call."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "Crack open the parser. Where `unary()` used to jump straight to `primary()`,\nchange it to call, well, `call()`."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "Its definition is:"
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "The code here doesn’t quite line up with the grammar rules. I moved a few things\naround to make the code cleaner—one of the luxuries we have with a\nhandwritten parser. But it’s roughly similar to how we parse infix operators.\nFirst, we parse a primary expression, the “left operand” to the call. Then, each\ntime we see a `(`, we call `finishCall()` to parse the call expression using the\npreviously parsed expression as the callee. The returned expression becomes the\nnew `expr` and we loop to see if the result is itself called."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "This code would be simpler as `while (match(LEFT_PAREN))` instead of the silly\n`while (true)` and `break`. Don’t worry, it will make sense when we expand the\nparser later to handle properties on objects."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "The code to parse the argument list is in this helper:"
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "This is more or less the `arguments` grammar rule translated to code, except\nthat we also handle the zero-argument case. We check for that case first by\nseeing if the next token is `)`. If it is, we don’t try to parse any arguments."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "Otherwise, we parse an expression, then look for a comma indicating that there\nis another argument after that. We keep doing that as long as we find commas\nafter each expression. When we don’t find a comma, then the argument list must\nbe done and we consume the expected closing parenthesis. Finally, we wrap the\ncallee and those arguments up into a call AST node."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "Right now, the loop where we parse arguments has no bound. If you want to call a\nfunction and pass a million arguments to it, the parser would have no problem\nwith it. Do we want to limit that?"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Other languages have various approaches. The C standard says a conforming\nimplementation has to support *at least* 127 arguments to a function, but\ndoesn’t say there’s any upper limit. The Java specification says a method can\naccept *no more than* 255 arguments."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "The limit is 25*4* arguments if the method is an instance method. That’s because\n`this`—the receiver of the method—works like an argument that is\nimplicitly passed to the method, so it claims one of the slots."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Our Java interpreter for Lox doesn’t really need a limit, but having a maximum\nnumber of arguments will simplify our bytecode interpreter in [Part III](a-bytecode-virtual-machine.html). We\nwant our two interpreters to be compatible with each other, even in weird corner\ncases like this, so we’ll add the same limit to jlox."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Note that the code here *reports* an error if it encounters too many arguments,\nbut it doesn’t *throw* the error. Throwing is how we kick into panic mode which\nis what we want if the parser is in a confused state and doesn’t know where it\nis in the grammar anymore. But here, the parser is still in a perfectly valid\nstate—it just found too many arguments. So it reports the error and keeps on\nkeepin’ on."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "We don’t have any functions we can call, so it seems weird to start implementing\ncalls first, but we’ll worry about that when we get there. First, our\ninterpreter needs a new import."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "As always, interpretation starts with a new visit method for our new call\nexpression node."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "First, we evaluate the expression for the callee. Typically, this expression is\njust an identifier that looks up the function by its name, but it could be\nanything. Then we evaluate each of the argument expressions in order and store\nthe resulting values in a list."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "This is another one of those subtle semantic choices. Since argument expressions\nmay have side effects, the order they are evaluated could be user visible. Even\nso, some languages like Scheme and C don’t specify an order. This gives\ncompilers freedom to reorder them for efficiency, but means users may be\nunpleasantly surprised if arguments aren’t evaluated in the order they expect."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "Once we’ve got the callee and the arguments ready, all that remains is to\nperform the call. We do that by casting the callee to a LoxCallable and then invoking a `call()` method on it.\nThe Java representation of any Lox object that can be called like a function\nwill implement this interface. That includes user-defined functions, naturally,\nbut also class objects since classes are “called” to construct new instances.\nWe’ll also use it for one more purpose shortly."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "I stuck “Lox” before the name to distinguish it from the Java standard library’s\nown Callable interface. Alas, all the good simple names are already taken."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "There isn’t too much to this new interface."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "We pass in the interpreter in case the class implementing `call()` needs it. We\nalso give it the list of evaluated argument values. The implementer’s job is\nthen to return the value that the call expression produces."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "Before we get to implementing LoxCallable, we need to make the visit method a\nlittle more robust. It currently ignores a couple of failure modes that we can’t\npretend won’t occur. First, what happens if the callee isn’t actually something\nyou can call? What if you try to do this:"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "Strings aren’t callable in Lox. The runtime representation of a Lox string is a\nJava string, so when we cast that to LoxCallable, the JVM will throw a\nClassCastException. We don’t want our interpreter to vomit out some nasty Java\nstack trace and die. Instead, we need to check the type ourselves first."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "We still throw an exception, but now we’re throwing our own exception type, one\nthat the interpreter knows to catch and report gracefully."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "The other problem relates to the function’s **arity**. Arity is the fancy term\nfor the number of arguments a function or operation expects. Unary operators\nhave arity one, binary operators two, etc. With functions, the arity is\ndetermined by the number of parameters it declares."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "This function defines three parameters, `a`, `b`, and `c`, so its arity is\nthree and it expects three arguments. So what if you try to call it like this:"
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "Different languages take different approaches to this problem. Of course, most\nstatically typed languages check this at compile time and refuse to compile the\ncode if the argument count doesn’t match the function’s arity. JavaScript\ndiscards any extra arguments you pass. If you don’t pass enough, it fills in the\nmissing parameters with the magic sort-of-like-null-but-not-really value\n`undefined`. Python is stricter. It raises a runtime error if the argument list\nis too short or too long."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "I think the latter is a better approach. Passing the wrong number of arguments\nis almost always a bug, and it’s a mistake I do make in practice. Given that,\nthe sooner the implementation draws my attention to it, the better. So for Lox,\nwe’ll take Python’s approach. Before invoking the callable, we check to see if\nthe argument list’s length matches the callable’s arity."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "That requires a new method on the LoxCallable interface to ask it its arity."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "We *could* push the arity checking into the concrete implementation of `call()`.\nBut, since we’ll have multiple classes implementing LoxCallable, that would end\nup with redundant validation spread across a few classes. Hoisting it up into\nthe visit method lets us do it in one place."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "We can theoretically call functions, but we have no functions to call yet.\nBefore we get to user-defined functions, now is a good time to introduce a vital\nbut often overlooked facet of language implementations—**native functions**. These are functions that the\ninterpreter exposes to user code but that are implemented in the host language\n(in our case Java), not the language being implemented (Lox)."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "Sometimes these are called **primitives**, **external functions**, or **foreign\nfunctions**. Since these functions can be called while the user’s program is\nrunning, they form part of the implementation’s runtime. A lot of programming\nlanguage books gloss over these because they aren’t conceptually interesting.\nThey’re mostly grunt work."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "Curiously, two names for these functions—“native” and “foreign”—are\nantonyms. Maybe it depends on the perspective of the person choosing the term.\nIf you think of yourself as “living” within the runtime’s implementation (in our\ncase, Java) then functions written in that are “native”. But if you have the\nmindset of a *user* of your language, then the runtime is implemented in some\nother “foreign” language."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "Or it may be that “native” refers to the machine code language of the underlying\nhardware. In Java, “native” methods are ones implemented in C or C++ and\ncompiled to native machine code."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "But when it comes to making your language actually good at doing useful stuff,\nthe native functions your implementation provides are key. They provide access\nto the fundamental services that all programs are defined in terms of. If you\ndon’t provide native functions to access the file system, a user’s going to have\na hell of a time writing a program that reads and displays a file."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "A classic native function almost every language provides is one to print text to\nstdout. In Lox, I made `print` a built-in statement so that we could get stuff\non screen in the chapters before this one."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Once we have functions, we could simplify the language by tearing out the old\nprint syntax and replacing it with a native function. But that would mean that\nexamples early in the book wouldn’t run on the interpreter from later chapters\nand vice versa. So, for the book, I’ll leave it alone."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "If you’re building an interpreter for your *own* language, though, you may want\nto consider it."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Many languages also allow users to provide their own native functions. The\nmechanism for doing so is called a **foreign function interface** (**FFI**),\n**native extension**, **native interface**, or something along those lines.\nThese are nice because they free the language implementer from providing access\nto every single capability the underlying platform supports. We won’t define an\nFFI for jlox, but we will add one native function to give you an idea of what it\nlooks like."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "When we get to [Part III](a-bytecode-virtual-machine.html) and start working on a much more efficient\nimplementation of Lox, we’re going to care deeply about performance. Performance\nwork requires measurement, and that in turn means **benchmarks**. These are\nprograms that measure the time it takes to exercise some corner of the\ninterpreter."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "We could measure the time it takes to start up the interpreter, run the\nbenchmark, and exit, but that adds a lot of overhead—JVM startup time, OS\nshenanigans, etc. That stuff does matter, of course, but if you’re just trying\nto validate an optimization to some piece of the interpreter, you don’t want\nthat overhead obscuring your results."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "A nicer solution is to have the benchmark script itself measure the time elapsed\nbetween two points in the code. To do that, a Lox program needs to be able to\ntell time. There’s no way to do that now—you can’t implement a useful clock\n“from scratch” without access to the underlying clock on the computer."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "So we’ll add `clock()`, a native function that returns the number of seconds\nthat have passed since some fixed point in time. The difference between two\nsuccessive invocations tells you how much time elapsed between the two calls.\nThis function is defined in the global scope, so let’s ensure the interpreter\nhas access to that."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "The `environment` field in the interpreter changes as we enter and exit local\nscopes. It tracks the *current* environment. This new `globals` field holds a\nfixed reference to the outermost global environment."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "When we instantiate an Interpreter, we stuff the native function in that global\nscope."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "This defines a variable named “clock”. Its value is a\nJava anonymous class that implements LoxCallable. The `clock()` function takes\nno arguments, so its arity is zero. The implementation of `call()` calls the\ncorresponding Java function and converts the result to a double value in\nseconds."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "In Lox, functions and variables occupy the same namespace. In Common Lisp, the\ntwo live in their own worlds. A function and variable with the same name don’t\ncollide. If you call the name, it looks up the function. If you refer to it, it\nlooks up the variable. This does require jumping through some hoops when you do\nwant to refer to a function as a first-class value."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Richard P. Gabriel and Kent Pitman coined the terms “Lisp-1” to refer to\nlanguages like Scheme that put functions and variables in the same namespace,\nand “Lisp-2” for languages like Common Lisp that partition them. Despite being\ntotally opaque, those names have since stuck. Lox is a Lisp-1."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "If we wanted to add other native functions—reading input from the user,\nworking with files, etc.—we could add them each as their own anonymous class\nthat implements LoxCallable. But for the book, this one is really all we need."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "Let’s get ourselves out of the function-defining business and let our users\ntake over . . ."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "We finally get to add a new production to the `declaration` rule we introduced\nback when we added variables. Function declarations, like variables, bind a new\nname. That means they are allowed only in places where\na declaration is permitted."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "A named function declaration isn’t really a single primitive operation. It’s\nsyntactic sugar for two distinct steps: (1) creating a new function object, and\n(2) binding a new variable to it. If Lox had syntax for anonymous functions, we\nwouldn’t need function declaration statements. You could just do:"
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "However, since named functions are the common case, I went ahead and gave Lox\nnice syntax for them."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "The updated `declaration` rule references this new rule:"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "The main `funDecl` rule uses a separate helper rule `function`. A function\n*declaration statement* is the `fun` keyword followed by the actual function-y\nstuff. When we get to classes, we’ll reuse that `function` rule for declaring\nmethods. Those look similar to function declarations, but aren’t preceded by\n`fun`."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "Methods are too classy to have fun."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "The function itself is a name followed by the parenthesized parameter list and\nthe body. The body is always a braced block, using the same grammar rule that\nblock statements use. The parameter list uses this rule:"
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "It’s like the earlier `arguments` rule, except that each parameter is an\nidentifier, not an expression. That’s a lot of new syntax for the parser to chew\nthrough, but the resulting AST node isn’t too bad."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "The generated code for the new node is in [Appendix II](appendix-ii.html#function-statement)."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "A function node has a name, a list of parameters (their names), and then the\nbody. We store the body as the list of statements contained inside the curly\nbraces."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "Over in the parser, we weave in the new declaration."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Like other statements, a function is recognized by the leading keyword. When we\nencounter `fun`, we call `function`. That corresponds to the `function` grammar\nrule since we already matched and consumed the `fun` keyword. We’ll build the\nmethod up a piece at a time, starting with this:"
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "Right now, it only consumes the identifier token for the function’s name. You\nmight be wondering about that funny little `kind` parameter. Just like we reuse\nthe grammar rule, we’ll reuse the `function()` method later to parse methods\ninside classes. When we do that, we’ll pass in “method” for `kind` so that the\nerror messages are specific to the kind of declaration being parsed."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Next, we parse the parameter list and the pair of parentheses wrapped around it."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "This is like the code for handling arguments in a call, except not split out\ninto a helper method. The outer `if` statement handles the zero parameter case,\nand the inner `while` loop parses parameters as long as we find commas to\nseparate them. The result is the list of tokens for each parameter’s name."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "Just like we do with arguments to function calls, we validate at parse time\nthat you don’t exceed the maximum number of parameters a function is allowed to\nhave."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "Finally, we parse the body and wrap it all up in a function node."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "Note that we consume the `{` at the beginning of the body here before calling\n`block()`. That’s because `block()` assumes the brace token has already been\nmatched. Consuming it here lets us report a more precise error message if the\n`{` isn’t found since we know it’s in the context of a function declaration."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "We’ve got some syntax parsed so usually we’re ready to interpret, but first we\nneed to think about how to represent a Lox function in Java. We need to keep\ntrack of the parameters so that we can bind them to argument values when the\nfunction is called. And, of course, we need to keep the code for the body of the\nfunction so that we can execute it."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "That’s basically what the Stmt.Function class is. Could we just use that?\nAlmost, but not quite. We also need a class that implements LoxCallable so that\nwe can call it. We don’t want the runtime phase of the interpreter to bleed into\nthe front end’s syntax classes so we don’t want Stmt.Function itself to\nimplement that. Instead, we wrap it in a new class."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "We implement the `call()` of LoxCallable like so:"
+  },
+  {
+   "id": 86,
+   "kind": "plain",
+   "en": "This handful of lines of code is one of the most fundamental, powerful pieces of\nour interpreter. As we saw in [the chapter on statements and state](statements-and-state.html), managing name environments is a core part\nof a language implementation. Functions are deeply tied to that."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "We’ll dig even deeper into environments in the [next chapter](resolving-and-binding.html)."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "Parameters are core to functions, especially the fact that a function\n*encapsulates* its parameters—no other code outside of the function can see\nthem. This means each function gets its own environment where it stores those\nvariables."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "Further, this environment must be created dynamically. Each function *call* gets\nits own environment. Otherwise, recursion would break. If there are multiple\ncalls to the same function in play at the same time, each needs its *own*\nenvironment, even though they are all calls to the same function."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "For example, here’s a convoluted way to count to three:"
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Imagine we pause the interpreter right at the point where it’s about to print 1\nin the innermost nested call. The outer calls to print 2 and 3 haven’t printed\ntheir values yet, so there must be environments somewhere in memory that still\nstore the fact that `n` is bound to 3 in one context, 2 in another, and 1 in the\ninnermost, like:"
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "That’s why we create a new environment at each *call*, not at the function\n*declaration*. The `call()` method we saw earlier does that. At the beginning of\nthe call, it creates a new environment. Then it walks the parameter and argument\nlists in lockstep. For each pair, it creates a new variable with the parameter’s\nname and binds it to the argument’s value."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "So, for a program like this:"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "At the point of the call to `add()`, the interpreter creates something like\nthis:"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "Then `call()` tells the interpreter to execute the body of the function in this\nnew function-local environment. Up until now, the current environment was the\nenvironment where the function was being called. Now, we teleport from there\ninside the new parameter space we’ve created for the function."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "This is all that’s required to pass data into the function. By using different\nenvironments when we execute the body, calls to the same function with the\nsame code can produce different results."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Once the body of the function has finished executing, `executeBlock()` discards\nthat function-local environment and restores the previous one that was active\nback at the callsite. Finally, `call()` returns `null`, which returns `nil` to\nthe caller. (We’ll add return values later.)"
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Mechanically, the code is pretty simple. Walk a couple of lists. Bind some new\nvariables. Call a method. But this is where the crystalline *code* of the\nfunction declaration becomes a living, breathing *invocation*. This is one of my\nfavorite snippets in this entire book. Feel free to take a moment to meditate on\nit if you’re so inclined."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Done? OK. Note when we bind the parameters, we assume the parameter and argument\nlists have the same length. This is safe because `visitCallExpr()` checks the\narity before calling `call()`. It relies on the function reporting its arity to\ndo that."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "That’s most of our object representation. While we’re in here, we may as well\nimplement `toString()`."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "This gives nicer output if a user decides to print a function value."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "We’ll come back and refine LoxFunction soon, but that’s enough to get started.\nNow we can visit a function declaration."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "This is similar to how we interpret other literal expressions. We take a\nfunction *syntax node*—a compile-time representation of the function—and\nconvert it to its runtime representation. Here, that’s a LoxFunction that wraps\nthe syntax node."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "Function declarations are different from other literal nodes in that the\ndeclaration *also* binds the resulting object to a new variable. So, after\ncreating the LoxFunction, we create a new binding in the current environment and\nstore a reference to it there."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "With that, we can define and call our own functions all within Lox. Give it a\ntry:"
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "I don’t know about you, but that looks like an honest-to-God programming\nlanguage to me."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "We can get data into functions by passing parameters, but we’ve got no way to\nget results back *out*. If Lox were an\nexpression-oriented language like Ruby or Scheme, the body would be an\nexpression whose value is implicitly the function’s result. But in Lox, the body\nof a function is a list of statements which don’t produce values, so we need\ndedicated syntax for emitting a result. In other words, `return` statements. I’m\nsure you can guess the grammar already."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "The Hotel California of data."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "We’ve got one more—the final, in fact—production under the venerable\n`statement` rule. A `return` statement is the `return` keyword followed by an\noptional expression and terminated with a semicolon."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "The return value is optional to support exiting early from a function that\ndoesn’t return a useful value. In statically typed languages, “void” functions\ndon’t return a value and non-void ones do. Since Lox is dynamically typed, there\nare no true void functions. The compiler has no way of preventing you from\ntaking the result value of a call to a function that doesn’t contain a `return`\nstatement."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "This means every Lox function must return *something*, even if it contains no\n`return` statements at all. We use `nil` for this, which is why LoxFunction’s\nimplementation of `call()` returns `null` at the end. In that same vein, if you\nomit the value in a `return` statement, we simply treat it as equivalent to:"
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "Over in our AST generator, we add a new node."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "The generated code for the new node is in [Appendix II](appendix-ii.html#return-statement)."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "It keeps the `return` keyword token so we can use its location for error\nreporting, and the value being returned, if any. We parse it like other\nstatements, first by recognizing the initial keyword."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "That branches out to:"
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "After snagging the previously consumed `return` keyword, we look for a value\nexpression. Since many different tokens can potentially start an expression,\nit’s hard to tell if a return value is *present*. Instead, we check if it’s\n*absent*. Since a semicolon can’t begin an expression, if the next token is\nthat, we know there must not be a value."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "Interpreting a `return` statement is tricky. You can return from anywhere within\nthe body of a function, even deeply nested inside other statements. When the\nreturn is executed, the interpreter needs to jump all the way out of whatever\ncontext it’s currently in and cause the function call to complete, like some\nkind of jacked up control flow construct."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "For example, say we’re running this program and we’re about to execute the\n`return` statement:"
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "The Java call stack currently looks roughly like this:"
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "We need to get from the top of the stack all the way back to `call()`. I don’t\nknow about you, but to me that sounds like exceptions. When we execute a\n`return` statement, we’ll use an exception to unwind the interpreter past the\nvisit methods of all of the containing statements back to the code that began\nexecuting the body."
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "The visit method for our new AST node looks like this:"
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "If we have a return value, we evaluate it, otherwise, we use `nil`. Then we take\nthat value and wrap it in a custom exception class and throw it."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "This class wraps the return value with the accoutrements Java requires for a\nruntime exception class. The weird super constructor call with those `null` and\n`false` arguments disables some JVM machinery that we don’t need. Since we’re\nusing our exception class for control flow and not\nactual error handling, we don’t need overhead like stack traces."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "For the record, I’m not generally a fan of using exceptions for control flow.\nBut inside a heavily recursive tree-walk interpreter, it’s the way to go. Since\nour own syntax tree evaluation is so heavily tied to the Java call stack, we’re\npressed to do some heavyweight call stack manipulation occasionally, and\nexceptions are a handy tool for that."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "We want this to unwind all the way to where the function call began, the\n`call()` method in LoxFunction."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "We wrap the call to `executeBlock()` in a try-catch block. When it catches a\nreturn exception, it pulls out the value and makes that the return value from\n`call()`. If it never catches one of these exceptions, it means the function\nreached the end of its body without hitting a `return` statement. In that case,\nit implicitly returns `nil`."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "Let’s try it out. We finally have enough power to support this classic\nexample—a recursive function to calculate Fibonacci numbers:"
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "This tiny program exercises almost every language feature we have spent the past\nseveral chapters implementing—expressions, arithmetic, branching, looping,\nvariables, functions, function calls, parameter binding, and returns."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "You might notice this is pretty slow. Obviously, recursion isn’t the most\nefficient way to calculate Fibonacci numbers, but as a microbenchmark, it does\na good job of stress testing how fast our interpreter implements function calls."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "As you can see, the answer is “not very fast”. That’s OK. Our C interpreter will\nbe faster."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "Our functions are pretty full featured, but there is one hole to patch. In fact,\nit’s a big enough gap that we’ll spend most of the [next chapter](resolving-and-binding.html) sealing it\nup, but we can get started here."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "LoxFunction’s implementation of `call()` creates a new environment where it\nbinds the function’s parameters. When I showed you that code, I glossed over one\nimportant point: What is the *parent* of that environment?"
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "Right now, it is always `globals`, the top-level global environment. That way,\nif an identifier isn’t defined inside the function body itself, the interpreter\ncan look outside the function in the global scope to find it. In the Fibonacci\nexample, that’s how the interpreter is able to look up the recursive call to\n`fib` inside the function’s own body—`fib` is a global variable."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "But recall that in Lox, function declarations are allowed *anywhere* a name can\nbe bound. That includes the top level of a Lox script, but also the inside of\nblocks or other functions. Lox supports **local functions** that are defined\ninside another function, or nested inside a block."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "Consider this classic example:"
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "Here, `count()` uses `i`, which is declared outside of itself in the containing\nfunction `makeCounter()`. `makeCounter()` returns a reference to the `count()`\nfunction and then its own body finishes executing completely."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "Meanwhile, the top-level code invokes the returned `count()` function. That\nexecutes the body of `count()`, which assigns to and reads `i`, even though the\nfunction where `i` was defined has already exited."
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "If you’ve never encountered a language with nested functions before, this might\nseem crazy, but users do expect it to work. Alas, if you run it now, you get an\nundefined variable error in the call to `counter()` when the body of `count()`\ntries to look up `i`. That’s because the environment chain in effect looks like\nthis:"
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "When we call `count()` (through the reference to it stored in `counter`), we\ncreate a new empty environment for the function body. The parent of that is the\nglobal environment. We lost the environment for `makeCounter()` where `i` is\nbound."
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "Let’s go back in time a bit. Here’s what the environment chain looked like right\nwhen we declared `count()` inside the body of `makeCounter()`:"
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "So at the point where the function is declared, we can see `i`. But when we\nreturn from `makeCounter()` and exit its body, the interpreter discards that\nenvironment. Since the interpreter doesn’t keep the environment surrounding\n`count()` around, it’s up to the function object itself to hang on to it."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "This data structure is called a **closure** because\nit “closes over” and holds on to the surrounding variables where the function is\ndeclared. Closures have been around since the early Lisp days, and language\nhackers have come up with all manner of ways to implement them. For jlox, we’ll\ndo the simplest thing that works. In LoxFunction, we add a field to store an\nenvironment."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "“Closure” is yet another term coined by Peter J. Landin. I assume before he came\nalong that computer scientists communicated with each other using only primitive\ngrunts and pawing hand gestures."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "We initialize that in the constructor."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "When we create a LoxFunction, we capture the current environment."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "This is the environment that is active when the function is *declared* not when\nit’s *called*, which is what we want. It represents the lexical scope\nsurrounding the function declaration. Finally, when we call the function, we use\nthat environment as the call’s parent instead of going straight to `globals`."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "This creates an environment chain that goes from the function’s body out through\nthe environments where the function is declared, all the way out to the global\nscope. The runtime environment chain matches the textual nesting of the source\ncode like we want. The end result when we call that function looks like this:"
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "Now, as you can see, the interpreter can still find `i` when it needs to because\nit’s in the middle of the environment chain. Try running that `makeCounter()`\nexample now. It works!"
+  },
+  {
+   "id": 149,
+   "kind": "split",
+   "en": "Functions let us abstract over, reuse, and compose code. Lox is much more\npowerful than the rudimentary arithmetic calculator it used to be. Alas, in our\nrush to cram closures in, we have let a tiny bit of dynamic scoping leak into\nthe interpreter. In the [next chapter](resolving-and-binding.html), we will explore deeper into lexical\nscope and close that hole."
+  },
+  {
+   "id": 150,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "Our interpreter carefully checks that the number of arguments passed to a\nfunction matches the number of parameters it expects. Since this check is\ndone at runtime on every call, it has a performance cost. Smalltalk\nimplementations don’t have that problem. Why not?"
+  },
+  {
+   "id": 152,
+   "kind": "plain",
+   "en": "Lox’s function declaration syntax performs two independent operations. It\ncreates a function and also binds it to a name. This improves usability for\nthe common case where you do want to associate a name with the function.\nBut in functional-styled code, you often want to create a function to\nimmediately pass it to some other function or return it. In that case, it\ndoesn’t need a name."
+  },
+  {
+   "id": 153,
+   "kind": "plain",
+   "en": "Languages that encourage a functional style usually support **anonymous\nfunctions** or **lambdas**—an expression syntax that creates a function\nwithout binding it to a name. Add anonymous function syntax to Lox so that\nthis works:"
+  },
+  {
+   "id": 154,
+   "kind": "plain",
+   "en": "How do you handle the tricky case of an anonymous function expression\noccurring in an expression statement:"
+  },
+  {
+   "id": 155,
+   "kind": "plain",
+   "en": "Is this program valid?"
+  },
+  {
+   "id": 156,
+   "kind": "plain",
+   "en": "In other words, are a function’s parameters in the *same* scope as its local\nvariables, or in an outer scope? What does Lox do? What about other\nlanguages you are familiar with? What do you think a language *should* do?"
+  }
+ ]
+}

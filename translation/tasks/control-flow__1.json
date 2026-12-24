@@ -1,0 +1,576 @@
+{
+ "page": "control-flow.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Logic, like whiskey, loses its beneficial effect when taken in too large\nquantities."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "Compared to [last chapter’s](statements-and-state.html) grueling marathon, today is a\nlighthearted frolic through a daisy meadow. But while the work is easy, the\nreward is surprisingly large."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Right now, our interpreter is little more than a calculator. A Lox program can\nonly do a fixed amount of work before completing. To make it run twice as long\nyou have to make the source code twice as lengthy. We’re about to fix that. In\nthis chapter, our interpreter takes a big step towards the programming\nlanguage major leagues: *Turing-completeness*."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "In the early part of last century, mathematicians stumbled into a series of\nconfusing paradoxes that led them to doubt the\nstability of the foundation they had built their work upon. To address that\n[crisis](https://en.wikipedia.org/wiki/Foundations_of_mathematics#Foundational_crisis), they went back to square one. Starting from a handful of axioms,\nlogic, and set theory, they hoped to rebuild mathematics on top of an\nimpervious foundation."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "The most famous is [**Russell’s paradox**](https://en.wikipedia.org/wiki/Russell%27s_paradox). Initially, set theory\nallowed you to define any sort of set. If you could describe it in English, it\nwas valid. Naturally, given mathematicians’ predilection for self-reference,\nsets can contain other sets. So Russell, rascal that he was, came up with:"
+  },
+  {
+   "id": 6,
+   "kind": "plain",
+   "en": "*R is the set of all sets that do not contain themselves.*"
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "Does R contain itself? If it doesn’t, then according to the second half of the\ndefinition it should. But if it does, then it no longer meets the definition.\nCue mind exploding."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "They wanted to rigorously answer questions like, “Can all true statements be\nproven?”, “Can we [compute](https://en.wikipedia.org/wiki/Computable_function) all functions that we can define?”, or even the\nmore general question, “What do we mean when we claim a function is\n‘computable’?”"
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "They presumed the answer to the first two questions would be “yes”. All that\nremained was to prove it. It turns out that the answer to both is “no”, and\nastonishingly, the two questions are deeply intertwined. This is a fascinating\ncorner of mathematics that touches fundamental questions about what brains are\nable to do and how the universe works. I can’t do it justice here."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "What I do want to note is that in the process of proving that the answer to the\nfirst two questions is “no”, Alan Turing and Alonzo Church devised a precise\nanswer to the last question—a definition of what kinds of functions are computable. They each crafted a tiny system with a\nminimum set of machinery that is still powerful enough to compute any of a\n(very) large class of functions."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "They proved the answer to the first question is “no” by showing that the\nfunction that returns the truth value of a given statement is *not* a computable\none."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "These are now considered the “computable functions”. Turing’s system is called a\n**Turing machine**. Church’s is the **lambda\ncalculus**. Both are still widely used as the basis for models of computation\nand, in fact, many modern functional programming languages use the lambda\ncalculus at their core."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Turing called his inventions “a-machines” for “automatic”. He wasn’t so\nself-aggrandizing as to put his *own* name on them. Later mathematicians did\nthat for him. That’s how you get famous while still retaining some modesty."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "Turing machines have better name recognition—there’s no Hollywood film about\nAlonzo Church yet—but the two formalisms are [equivalent in power](https://en.wikipedia.org/wiki/Church%E2%80%93Turing_thesis).\nIn fact, any programming language with some minimal level of expressiveness is\npowerful enough to compute *any* computable function."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "You can prove that by writing a simulator for a Turing machine in your language.\nSince Turing proved his machine can compute any computable function, by\nextension, that means your language can too. All you need to do is translate the\nfunction into a Turing machine, and then run that on your simulator."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "If your language is expressive enough to do that, it’s considered\n**Turing-complete**. Turing machines are pretty dang simple, so it doesn’t take\nmuch power to do this. You basically need arithmetic, a little control flow,\nand the ability to allocate and use (theoretically) arbitrary amounts of memory.\nWe’ve got the first. By the end of this chapter, we’ll have the second."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "We *almost* have the third too. You can create and concatenate strings of\narbitrary size, so you can *store* unbounded memory. But we don’t have any way\nto access parts of a string."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "Enough history, let’s jazz up our language. We can divide control flow roughly\ninto two kinds:"
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "**Conditional** or **branching control flow** is used to *not* execute\nsome piece of code. Imperatively, you can think of it as jumping *ahead*\nover a region of code."
+  },
+  {
+   "id": 20,
+   "kind": "plain",
+   "en": "**Looping control flow** executes a chunk of code more than once. It jumps\n*back* so that you can do something again. Since you don’t usually want\n*infinite* loops, it typically has some conditional logic to know when to\nstop looping as well."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "Branching is simpler, so we’ll start there. C-derived languages have two main\nconditional execution features, the `if` statement and the perspicaciously named\n“conditional” operator (`?:`). An `if` statement\nlets you conditionally execute statements and the conditional operator lets you\nconditionally execute expressions."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "The conditional operator is also called the “ternary” operator because it’s the\nonly operator in C that takes three operands."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "For simplicity’s sake, Lox doesn’t have a conditional operator, so let’s get our\n`if` statement on. Our statement grammar gets a new production."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "The semicolons in the rules aren’t quoted, which means they are part of the\ngrammar metasyntax, not Lox’s syntax. A block does not have a `;` at the end and\nan `if` statement doesn’t either, unless the then or else statement happens to\nbe one that ends in a semicolon."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "An `if` statement has an expression for the condition, then a statement to execute\nif the condition is truthy. Optionally, it may also have an `else` keyword and a\nstatement to execute if the condition is falsey. The syntax\ntree node has fields for each of those three pieces."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "The generated code for the new node is in [Appendix II](appendix-ii.html#if-statement)."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Like other statements, the parser recognizes an `if` statement by the leading\n`if` keyword."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "When it finds one, it calls this new method to parse the rest:"
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "The parentheses around the condition are only half useful. You need some kind of\ndelimiter *between* the condition and the then statement, otherwise the parser\ncan’t tell when it has reached the end of the condition expression. But the\n*opening* parenthesis after `if` doesn’t do anything useful. Dennis Ritchie put\nit there so he could use `)` as the ending delimiter without having unbalanced\nparentheses."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "Other languages like Lua and some BASICs use a keyword like `then` as the ending\ndelimiter and don’t have anything before the condition. Go and Swift instead\nrequire the statement to be a braced block. That lets them use the `{` at the\nbeginning of the statement to tell when the condition is done."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "As usual, the parsing code hews closely to the grammar. It detects an else\nclause by looking for the preceding `else` keyword. If there isn’t one, the\n`elseBranch` field in the syntax tree is `null`."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "That seemingly innocuous optional else has, in fact, opened up an ambiguity in\nour grammar. Consider:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "Here’s the riddle: Which `if` statement does that else clause belong to? This\nisn’t just a theoretical question about how we notate our grammar. It actually\naffects how the code executes:"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "If we attach the else to the first `if` statement, then `whenFalse()` is\ncalled if `first` is falsey, regardless of what value `second` has."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "If we attach it to the second `if` statement, then `whenFalse()` is only\ncalled if `first` is truthy and `second` is falsey."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "Since else clauses are optional, and there is no explicit delimiter marking the\nend of the `if` statement, the grammar is ambiguous when you nest `if`s in this\nway. This classic pitfall of syntax is called the **[dangling else](https://en.wikipedia.org/wiki/Dangling_else)** problem."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "Here, formatting highlights the two ways the else could be parsed. But note that\nsince whitespace characters are ignored by the parser, this is only a guide to\nthe human reader."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "It *is* possible to define a context-free grammar that avoids the ambiguity\ndirectly, but it requires splitting most of the statement rules into pairs, one\nthat allows an `if` with an `else` and one that doesn’t. It’s annoying."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "Instead, most languages and parsers avoid the problem in an ad hoc way. No\nmatter what hack they use to get themselves out of the trouble, they always\nchoose the same interpretation—the `else` is bound to the nearest `if` that\nprecedes it."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Our parser conveniently does that already. Since `ifStatement()` eagerly looks\nfor an `else` before returning, the innermost call to a nested series will claim\nthe else clause for itself before returning to the outer `if` statements."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "Syntax in hand, we are ready to interpret."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "The interpreter implementation is a thin wrapper around the self-same Java code.\nIt evaluates the condition. If truthy, it executes the then branch. Otherwise,\nif there is an else branch, it executes that."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "If you compare this code to how the interpreter handles other syntax we’ve\nimplemented, the part that makes control flow special is that Java `if`\nstatement. Most other syntax trees always evaluate their subtrees. Here, we may\nnot evaluate the then or else statement. If either of those has a side effect,\nthe choice not to evaluate it becomes user visible."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Since we don’t have the conditional operator, you might think we’re done with\nbranching, but no. Even without the ternary operator, there are two other\noperators that are technically control flow constructs—the logical operators\n`and` and `or`."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "These aren’t like other binary operators because they **short-circuit**. If,\nafter evaluating the left operand, we know what the result of the logical\nexpression must be, we don’t evaluate the right operand. For example:"
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "For an `and` expression to evaluate to something truthy, both operands must be\ntruthy. We can see as soon as we evaluate the left `false` operand that that\nisn’t going to be the case, so there’s no need to evaluate `sideEffect()` and it\ngets skipped."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "This is why we didn’t implement the logical operators with the other binary\noperators. Now we’re ready. The two new operators are low in the precedence\ntable. Similar to `||` and `&&` in C, they each have their own precedence with `or` lower than `and`. We slot them\nright between `assignment` and `equality`."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "I’ve always wondered why they don’t have the same precedence, like the various\ncomparison or equality operators do."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Instead of falling back to `equality`, `assignment` now cascades to `logic_or`.\nThe two new rules, `logic_or` and `logic_and`, are similar to other binary operators. Then `logic_and` calls\nout to `equality` for its operands, and we chain back to the rest of the\nexpression rules.\n`assignment`"
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "The *syntax* doesn’t care that they short-circuit. That’s a semantic concern."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "We could reuse the existing Expr.Binary class for these two new expressions\nsince they have the same fields. But then `visitBinaryExpr()` would have to\ncheck to see if the operator is one of the logical operators and use a different\ncode path to handle the short circuiting. I think it’s cleaner to define a new class for these operators so that they get their\nown visit method."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "The generated code for the new node is in [Appendix II](appendix-ii.html#logical-expression)."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "To weave the new expressions into the parser, we first change the parsing code\nfor assignment to call `or()`."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "The code to parse a series of `or` expressions mirrors other binary operators."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Its operands are the next higher level of precedence, the new `and` expression."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "That calls `equality()` for its operands, and with that, the expression parser\nis all tied back together again. We’re ready to interpret."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "If you compare this to the [earlier chapter’s](evaluating-expressions.html) `visitBinaryExpr()`\nmethod, you can see the difference. Here, we evaluate the left operand first. We\nlook at its value to see if we can short-circuit. If not, and only then, do we\nevaluate the right operand."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "The other interesting piece here is deciding what actual value to return. Since\nLox is dynamically typed, we allow operands of any type and use truthiness to\ndetermine what each operand represents. We apply similar reasoning to the\nresult. Instead of promising to literally return `true` or `false`, a logic\noperator merely guarantees it will return a value with appropriate truthiness."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Fortunately, we have values with proper truthiness right at hand—the results\nof the operands themselves. So we use those. For example:"
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "On the first line, `\"hi\"` is truthy, so the `or` short-circuits and returns\nthat. On the second line, `nil` is falsey, so it evaluates and returns the\nsecond operand, `\"yes\"`."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "That covers all of the branching primitives in Lox. We’re ready to jump ahead to\nloops. You see what I did there? *Jump. Ahead.* Get it? See, it’s like a\nreference to . . . oh, forget it."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Lox features two looping control flow statements, `while` and `for`. The `while`\nloop is the simpler one, so we’ll start there. Its grammar is the same as in C."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "We add another clause to the statement rule that points to the new rule for\nwhile. It takes a `while` keyword, followed by a parenthesized condition\nexpression, then a statement for the body. That new grammar rule gets a syntax tree node."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "The generated code for the new node is in [Appendix II](appendix-ii.html#while-statement)."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "The node stores the condition and body. Here you can see why it’s nice to have\nseparate base classes for expressions and statements. The field declarations\nmake it clear that the condition is an expression and the body is a statement."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "Over in the parser, we follow the same process we used for `if` statements.\nFirst, we add another case in `statement()` to detect and match the leading\nkeyword."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "That delegates the real work to this method:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "The grammar is dead simple and this is a straight translation of it to Java.\nSpeaking of translating straight to Java, here’s how we execute the new syntax:"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "Like the visit method for `if`, this visitor uses the corresponding Java\nfeature. This method isn’t complex, but it makes Lox much more powerful. We can\nfinally write a program whose running time isn’t strictly bound by the length of\nthe source code."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "We’re down to the last control flow construct, Ye Olde\nC-style `for` loop. I probably don’t need to remind you, but it looks like this:"
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "In grammarese, that’s:"
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "Most modern languages have a higher-level looping statement for iterating over\narbitrary user-defined sequences. C# has `foreach`, Java has “enhanced for”,\neven C++ has range-based `for` statements now. Those offer cleaner syntax than\nC’s `for` statement by implicitly calling into an iteration protocol that the\nobject being looped over supports."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "I love those. For Lox, though, we’re limited by building up the interpreter a\nchapter at a time. We don’t have objects and methods yet, so we have no way of\ndefining an iteration protocol that the `for` loop could use. So we’ll stick\nwith the old school C `for` loop. Think of it as “vintage”. The fixie of control\nflow statements."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "Inside the parentheses, you have three clauses separated by semicolons:"
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "The first clause is the *initializer*. It is executed exactly once, before\nanything else. It’s usually an expression, but for convenience, we also\nallow a variable declaration. In that case, the variable is scoped to the\nrest of the `for` loop—the other two clauses and the body."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Next is the *condition*. As in a `while` loop, this expression controls when\nto exit the loop. It’s evaluated once at the beginning of each iteration,\nincluding the first. If the result is truthy, it executes the loop body.\nOtherwise, it bails."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "The last clause is the *increment*. It’s an arbitrary expression that does\nsome work at the end of each loop iteration. The result of the expression is\ndiscarded, so it must have a side effect to be useful. In practice, it\nusually increments a variable."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Any of these clauses can be omitted. Following the closing parenthesis is a\nstatement for the body, which is typically a block."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "That’s a lot of machinery, but note that none of it does anything you couldn’t\ndo with the statements we already have. If `for` loops didn’t support\ninitializer clauses, you could just put the initializer expression before the\n`for` statement. Without an increment clause, you could simply put the increment\nexpression at the end of the body yourself."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "In other words, Lox doesn’t *need* `for` loops, they just make some common code\npatterns more pleasant to write. These kinds of features are called **syntactic sugar**. For example, the previous `for` loop\ncould be rewritten like so:"
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "This delightful turn of phrase was coined by Peter J. Landin in 1964 to describe\nhow some of the nice expression forms supported by languages like ALGOL were a\nsweetener sprinkled over the more fundamental—but presumably less palatable—lambda calculus underneath."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "This script has the exact same semantics as the previous one, though it’s not as\neasy on the eyes. Syntactic sugar features like Lox’s `for` loop make a language\nmore pleasant and productive to work in. But, especially in sophisticated\nlanguage implementations, every language feature that requires back-end support\nand optimization is expensive."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "We can have our cake and eat it too by **desugaring**. That funny word describes a process where\nthe front end takes code using syntax sugar and translates it to a more\nprimitive form that the back end already knows how to execute."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Oh, how I wish the accepted term for this was “caramelization”. Why introduce a\nmetaphor if you aren’t going to stick with it?"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "We’re going to desugar `for` loops to the `while` loops and other statements the\ninterpreter already handles. In our simple interpreter, desugaring really\ndoesn’t save us much work, but it does give me an excuse to introduce you to the\ntechnique. So, unlike the previous statements, we *won’t* add a new syntax tree\nnode. Instead, we go straight to parsing. First, add an import we’ll need soon."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "Like every statement, we start parsing a `for` loop by matching its keyword."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Here is where it gets interesting. The desugaring is going to happen here, so\nwe’ll build this method a piece at a time, starting with the opening parenthesis\nbefore the clauses."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "The first clause following that is the initializer."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "If the token following the `(` is a semicolon then the initializer has been\nomitted. Otherwise, we check for a `var` keyword to see if it’s a variable declaration. If neither of those matched, it\nmust be an expression. We parse that and wrap it in an expression statement so\nthat the initializer is always of type Stmt."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "In a previous chapter, I said we can split expression and statement syntax trees\ninto two separate class hierarchies because there’s no single place in the\ngrammar that allows both an expression and a statement. That wasn’t *entirely*\ntrue, I guess."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Next up is the condition."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "Again, we look for a semicolon to see if the clause has been omitted. The last\nclause is the increment."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "It’s similar to the condition clause except this one is terminated by the\nclosing parenthesis. All that remains is the body."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "Is it just me or does that sound morbid? “All that remained . . . was the *body*”."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "We’ve parsed all of the various pieces of the `for` loop and the resulting AST\nnodes are sitting in a handful of Java local variables. This is where the\ndesugaring comes in. We take those and use them to synthesize syntax tree nodes\nthat express the semantics of the `for` loop, like the hand-desugared example I\nshowed you earlier."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "The code is a little simpler if we work backward, so we start with the increment\nclause."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "The increment, if there is one, executes after the body in each iteration of the\nloop. We do that by replacing the body with a little block that contains the\noriginal body followed by an expression statement that evaluates the increment."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Next, we take the condition and the body and build the loop using a primitive\n`while` loop. If the condition is omitted, we jam in `true` to make an infinite\nloop."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Finally, if there is an initializer, it runs once before the entire loop. We do\nthat by, again, replacing the whole statement with a block that runs the\ninitializer and then executes the loop."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "That’s it. Our interpreter now supports C-style `for` loops and we didn’t have\nto touch the Interpreter class at all. Since we desugared to nodes the\ninterpreter already knows how to visit, there is no more work to do."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "Finally, Lox is powerful enough to entertain us, at least for a few minutes.\nHere’s a tiny program to print the first 21 elements in the Fibonacci\nsequence:"
+  },
+  {
+   "id": 102,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "A few chapters from now, when Lox supports first-class functions and dynamic\ndispatch, we technically won’t *need* branching statements built into the\nlanguage. Show how conditional execution can be implemented in terms of\nthose. Name a language that uses this technique for its control flow."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "Likewise, looping can be implemented using those same tools, provided our\ninterpreter supports an important optimization. What is it, and why is it\nnecessary? Name a language that uses this technique for iteration."
+  },
+  {
+   "id": 105,
+   "kind": "plain",
+   "en": "Unlike Lox, most other C-style languages also support `break` and `continue`\nstatements inside loops. Add support for `break` statements."
+  },
+  {
+   "id": 106,
+   "kind": "plain",
+   "en": "The syntax is a `break` keyword followed by a semicolon. It should be a\nsyntax error to have a `break` statement appear outside of any enclosing\nloop. At runtime, a `break` statement causes execution to jump to the end of\nthe nearest enclosing loop and proceeds from there. Note that the `break`\nmay be nested inside other blocks and `if` statements that also need to be\nexited."
+  },
+  {
+   "id": 107,
+   "kind": "plain",
+   "en": "When you design your own language, you choose how much syntactic sugar to pour\ninto the grammar. Do you make an unsweetened health food where each semantic\noperation maps to a single syntactic unit, or some decadent dessert where every\nbit of behavior can be expressed ten different ways? Successful languages\ninhabit all points along this continuum."
+  },
+  {
+   "id": 108,
+   "kind": "plain",
+   "en": "On the extreme acrid end are those with ruthlessly minimal syntax like Lisp,\nForth, and Smalltalk. Lispers famously claim their language “has no syntax”,\nwhile Smalltalkers proudly show that you can fit the entire grammar on an index\ncard. This tribe has the philosophy that the *language* doesn’t need syntactic\nsugar. Instead, the minimal syntax and semantics it provides are powerful enough\nto let library code be as expressive as if it were part of the language itself."
+  },
+  {
+   "id": 109,
+   "kind": "plain",
+   "en": "Near these are languages like C, Lua, and Go. They aim for simplicity and\nclarity over minimalism. Some, like Go, deliberately eschew both syntactic sugar\nand the kind of syntactic extensibility of the previous category. They want the\nsyntax to get out of the way of the semantics, so they focus on keeping both the\ngrammar and libraries simple. Code should be obvious more than beautiful."
+  },
+  {
+   "id": 110,
+   "kind": "plain",
+   "en": "Somewhere in the middle you have languages like Java, C#, and Python. Eventually\nyou reach Ruby, C++, Perl, and D—languages which have stuffed so much syntax\ninto their grammar, they are running out of punctuation characters on the\nkeyboard."
+  },
+  {
+   "id": 111,
+   "kind": "plain",
+   "en": "To some degree, location on the spectrum correlates with age. It’s relatively\neasy to add bits of syntactic sugar in later releases. New syntax is a crowd\npleaser, and it’s less likely to break existing programs than mucking with the\nsemantics. Once added, you can never take it away, so languages tend to sweeten\nwith time. One of the main benefits of creating a new language from scratch is\nit gives you an opportunity to scrape off those accumulated layers of frosting\nand start over."
+  },
+  {
+   "id": 112,
+   "kind": "plain",
+   "en": "Syntactic sugar has a bad rap among the PL intelligentsia. There’s a real fetish\nfor minimalism in that crowd. There is some justification for that. Poorly\ndesigned, unneeded syntax raises the cognitive load without adding enough\nexpressiveness to carry its weight. Since there is always pressure to cram new\nfeatures into the language, it takes discipline and a focus on simplicity to\navoid bloat. Once you add some syntax, you’re stuck with it, so it’s smart to be\nparsimonious."
+  },
+  {
+   "id": 113,
+   "kind": "plain",
+   "en": "At the same time, most successful languages do have fairly complex grammars, at\nleast by the time they are widely used. Programmers spend a ton of time in their\nlanguage of choice, and a few niceties here and there really can improve the\ncomfort and efficiency of their work."
+  },
+  {
+   "id": 114,
+   "kind": "plain",
+   "en": "Striking the right balance—choosing the right level of sweetness for your\nlanguage—relies on your own sense of taste."
+  }
+ ]
+}

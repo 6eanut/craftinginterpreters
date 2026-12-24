@@ -1,0 +1,885 @@
+{
+ "page": "representing-code.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "To dwellers in a wood, almost every species of tree has its voice as well as\nits feature."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "In the [last chapter](scanning.html), we took the raw source code as a string and\ntransformed it into a slightly higher-level representation: a series of tokens.\nThe parser we’ll write in the [next chapter](parsing-expressions.html) takes those tokens and\ntransforms them yet again, into an even richer, more complex representation."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Before we can produce that representation, we need to define it. That’s the\nsubject of this chapter. Along the way, we’ll cover\nsome theory around formal grammars, feel the difference between functional and\nobject-oriented programming, go over a couple of design patterns, and do some\nmetaprogramming."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "I was so worried about this being one of the most boring chapters in the book\nthat I kept stuffing more fun ideas into it until I ran out of room."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Before we do all that, let’s focus on the main goal—a representation for\ncode. It should be simple for the parser to produce and easy for the\ninterpreter to consume. If you haven’t written a parser or interpreter yet,\nthose requirements aren’t exactly illuminating. Maybe your intuition can help.\nWhat is your brain doing when you play the part of a *human* interpreter? How do\nyou mentally evaluate an arithmetic expression like this:"
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Because you understand the order of operations—the old “[Please Excuse My\nDear Aunt Sally](https://en.wikipedia.org/wiki/Order_of_operations#Mnemonics)” stuff—you know that the multiplication is evaluated\nbefore the addition or subtraction. One way to visualize that precedence is\nusing a tree. Leaf nodes are numbers, and interior nodes are operators with\nbranches for each of their operands."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "In order to evaluate an arithmetic node, you need to know the numeric values of\nits subtrees, so you have to evaluate those first. That means working your way\nfrom the leaves up to the root—a *post-order* traversal:"
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "A. Starting with the full tree, evaluate the bottom-most operation, `2 * 3`."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "B. Now we can evaluate the `+`."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "C. Next, the `-`."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "D. The final answer."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "If I gave you an arithmetic expression, you could draw one of these trees pretty\neasily. Given a tree, you can evaluate it without breaking a sweat. So it\nintuitively seems like a workable representation of our code is a tree that matches the grammatical structure—the operator\nnesting—of the language."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "That’s not to say a tree is the *only* possible representation of our code. In\n[Part III](a-bytecode-virtual-machine.html), we’ll generate bytecode, another representation that isn’t as\nhuman friendly but is closer to the machine."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "We need to get more precise about what that grammar is then. Like lexical\ngrammars in the last chapter, there is a long ton of theory around syntactic\ngrammars. We’re going into that theory a little more than we did when scanning\nbecause it turns out to be a useful tool throughout much of the interpreter.\nWe start by moving one level up the [Chomsky hierarchy](https://en.wikipedia.org/wiki/Chomsky_hierarchy) . . ."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "In the last chapter, the formalism we used for defining the lexical grammar—the rules for how characters get grouped into tokens—was called a *regular\nlanguage*. That was fine for our scanner, which emits a flat sequence of tokens.\nBut regular languages aren’t powerful enough to handle expressions which can\nnest arbitrarily deeply."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "We need a bigger hammer, and that hammer is a **context-free grammar**\n(**CFG**). It’s the next heaviest tool in the toolbox of\n**[formal grammars](https://en.wikipedia.org/wiki/Formal_grammar)**. A formal grammar takes a set of atomic pieces it calls\nits “alphabet”. Then it defines a (usually infinite) set of “strings” that are\n“in” the grammar. Each string is a sequence of “letters” in the alphabet."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "I’m using all those quotes because the terms get a little confusing as you move\nfrom lexical to syntactic grammars. In our scanner’s grammar, the alphabet\nconsists of individual characters and the strings are the valid lexemes—roughly “words”. In the syntactic grammar we’re talking about now, we’re at a\ndifferent level of granularity. Now each “letter” in the alphabet is an entire\ntoken and a “string” is a sequence of *tokens*—an entire expression."
+  },
+  {
+   "id": 18,
+   "kind": "plain",
+   "en": "Oof. Maybe a table will help:"
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "Terminology"
+  },
+  {
+   "id": 20,
+   "kind": "plain",
+   "en": "Lexical grammar"
+  },
+  {
+   "id": 21,
+   "kind": "plain",
+   "en": "Syntactic grammar"
+  },
+  {
+   "id": 22,
+   "kind": "plain",
+   "en": "The “alphabet” is . . ."
+  },
+  {
+   "id": 23,
+   "kind": "plain",
+   "en": "Characters"
+  },
+  {
+   "id": 24,
+   "kind": "plain",
+   "en": "Tokens"
+  },
+  {
+   "id": 25,
+   "kind": "plain",
+   "en": "A “string” is . . ."
+  },
+  {
+   "id": 26,
+   "kind": "plain",
+   "en": "Lexeme or token"
+  },
+  {
+   "id": 27,
+   "kind": "plain",
+   "en": "Expression"
+  },
+  {
+   "id": 28,
+   "kind": "plain",
+   "en": "It’s implemented by the . . ."
+  },
+  {
+   "id": 29,
+   "kind": "plain",
+   "en": "Scanner"
+  },
+  {
+   "id": 30,
+   "kind": "plain",
+   "en": "Parser"
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "A formal grammar’s job is to specify which strings are valid and which aren’t.\nIf we were defining a grammar for English sentences, “eggs are tasty for\nbreakfast” would be in the grammar, but “tasty breakfast for are eggs” would\nprobably not."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "How do we write down a grammar that contains an infinite number of valid\nstrings? We obviously can’t list them all out. Instead, we create a finite set\nof rules. You can think of them as a game that you can “play” in one of two\ndirections."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "If you start with the rules, you can use them to *generate* strings that are in\nthe grammar. Strings created this way are called **derivations** because each is\n*derived* from the rules of the grammar. In each step of the game, you pick a\nrule and follow what it tells you to do. Most of the lingo around formal\ngrammars comes from playing them in this direction. Rules are called\n**productions** because they *produce* strings in the grammar."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "Each production in a context-free grammar has a **head**—its name—and a **body**, which describes what it generates. In\nits pure form, the body is simply a list of symbols. Symbols come in two\ndelectable flavors:"
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "Restricting heads to a single symbol is a defining feature of context-free\ngrammars. More powerful formalisms like **[unrestricted grammars](https://en.wikipedia.org/wiki/Unrestricted_grammar)** allow a\nsequence of symbols in the head as well as in the body."
+  },
+  {
+   "id": 36,
+   "kind": "plain",
+   "en": "A **terminal** is a letter from the grammar’s alphabet. You can think of it\nlike a literal value. In the syntactic grammar we’re defining, the terminals\nare individual lexemes—tokens coming from the scanner like `if` or\n`1234`."
+  },
+  {
+   "id": 37,
+   "kind": "plain",
+   "en": "These are called “terminals”, in the sense of an “end point” because they\ndon’t lead to any further “moves” in the game. You simply produce that one\nsymbol."
+  },
+  {
+   "id": 38,
+   "kind": "plain",
+   "en": "A **nonterminal** is a named reference to another rule in the grammar. It\nmeans “play that rule and insert whatever it produces here”. In this way,\nthe grammar composes."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "There is one last refinement: you may have multiple rules with the same name.\nWhen you reach a nonterminal with that name, you are allowed to pick any of the\nrules for it, whichever floats your boat."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "To make this concrete, we need a way to write down\nthese production rules. People have been trying to crystallize grammar all the\nway back to Pāṇini’s *Ashtadhyayi*, which codified Sanskrit grammar a mere\ncouple thousand years ago. Not much progress happened until John Backus and\ncompany needed a notation for specifying ALGOL 58 and came up with\n[**Backus-Naur form**](https://en.wikipedia.org/wiki/Backus%E2%80%93Naur_form) (**BNF**). Since then, nearly everyone uses some\nflavor of BNF, tweaked to their own tastes."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "I tried to come up with something clean. Each rule is a name, followed by an\narrow (`→`), followed by a sequence of symbols, and finally ending with a\nsemicolon (`;`). Terminals are quoted strings, and nonterminals are lowercase\nwords."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "Yes, we need to define a syntax to use for the rules that define our syntax.\nShould we specify that *metasyntax* too? What notation do we use for *it?* It’s\nlanguages all the way down!"
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "Using that, here’s a grammar for breakfast menus:"
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Yes, I really am going to be using breakfast examples throughout this entire\nbook. Sorry."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "We can use this grammar to generate random breakfasts. Let’s play a round and\nsee how it works. By age-old convention, the game starts with the first rule in\nthe grammar, here `breakfast`. There are three productions for that, and we\nrandomly pick the first one. Our resulting string looks like:"
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "We need to expand that first nonterminal, `protein`, so we pick a production for\nthat. Let’s pick:"
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "Next, we need a production for `cooked`, and so we pick `\"poached\"`. That’s a\nterminal, so we add that. Now our string looks like:"
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "The next non-terminal is `breakfast` again. The first `breakfast` production we\nchose recursively refers back to the `breakfast` rule. Recursion in the grammar\nis a good sign that the language being defined is context-free instead of\nregular. In particular, recursion where the recursive nonterminal has\nproductions on both sides implies that the language is\nnot regular."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Imagine that we’ve recursively expanded the `breakfast` rule here several times,\nlike “bacon with bacon with bacon with . . . ” In order to complete the string\ncorrectly, we need to add an *equal* number of “on the side” bits to the end.\nTracking the number of required trailing parts is beyond the capabilities of a\nregular grammar. Regular grammars can express *repetition*, but they can’t *keep\ncount* of how many repetitions there are, which is necessary to ensure that the\nstring has the same number of `with` and `on the side` parts."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "We could keep picking the first production for `breakfast` over and over again\nyielding all manner of breakfasts like “bacon with sausage with scrambled eggs\nwith bacon . . . ” We won’t though. This time we’ll pick `bread`. There are three\nrules for that, each of which contains only a terminal. We’ll pick “English\nmuffin”."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "With that, every nonterminal in the string has been expanded until it finally\ncontains only terminals and we’re left with:"
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Throw in some ham and Hollandaise, and you’ve got eggs Benedict."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Any time we hit a rule that had multiple productions, we just picked one\narbitrarily. It is this flexibility that allows a short number of grammar rules\nto encode a combinatorially larger set of strings. The fact that a rule can\nrefer to itself—directly or indirectly—kicks it up even more, letting us\npack an infinite number of strings into a finite grammar."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "Stuffing an infinite set of strings in a handful of rules is pretty fantastic,\nbut let’s take it further. Our notation works, but it’s tedious. So, like any\ngood language designer, we’ll sprinkle a little syntactic sugar on top—some\nextra convenience notation. In addition to terminals and nonterminals, we’ll\nallow a few other kinds of expressions in the body of a rule:"
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Instead of repeating the rule name each time we want to add another\nproduction for it, we’ll allow a series of productions separated by a pipe\n(`|`)."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Further, we’ll allow parentheses for grouping and then allow `|` within that\nto select one from a series of options within the middle of a production."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "Using recursion to support repeated sequences of symbols has a certain\nappealing purity, but it’s kind of a chore to\nmake a separate named sub-rule each time we want to loop. So, we also use a\npostfix `*` to allow the previous symbol or group to be repeated zero or\nmore times."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "This is how the Scheme programming language works. It has no built-in looping\nfunctionality at all. Instead, *all* repetition is expressed in terms of\nrecursion."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "A postfix `+` is similar, but requires the preceding production to appear\nat least once."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "A postfix `?` is for an optional production. The thing before it can appear\nzero or one time, but not more."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "With all of those syntactic niceties, our breakfast grammar condenses down to:"
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Not too bad, I hope. If you’re used to grep or using [regular\nexpressions](https://en.wikipedia.org/wiki/Regular_expression#Standards) in your text editor, most of the punctuation should be\nfamiliar. The main difference is that symbols here represent entire tokens, not\nsingle characters."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "We’ll use this notation throughout the rest of the book to precisely describe\nLox’s grammar. As you work on programming languages, you’ll find that\ncontext-free grammars (using this or [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form) or some other notation) help you\ncrystallize your informal syntax design ideas. They are also a handy medium for\ncommunicating with other language hackers about syntax."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "The rules and productions we define for Lox are also our guide to the tree data\nstructure we’re going to implement to represent code in memory. Before we can do\nthat, we need an actual grammar for Lox, or at least enough of one for us to get\nstarted."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "In the previous chapter, we did Lox’s entire lexical grammar in one fell swoop.\nEvery keyword and bit of punctuation is there. The syntactic grammar is larger,\nand it would be a real bore to grind through the entire thing before we actually\nget our interpreter up and running."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "Instead, we’ll crank through a subset of the language in the next couple of\nchapters. Once we have that mini-language represented, parsed, and interpreted,\nthen later chapters will progressively add new features to it, including the new\nsyntax. For now, we are going to worry about only a handful of expressions:"
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "**Literals.** Numbers, strings, Booleans, and `nil`.\n****"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "**Unary expressions.** A prefix `!` to perform a logical not, and `-` to\nnegate a number.\n****"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "**Binary expressions.** The infix arithmetic (`+`, `-`, `*`, `/`) and logic\noperators (`==`, `!=`, `<`, `<=`, `>`, `>=`) we know and love.\n****"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "**Parentheses.** A pair of `(` and `)` wrapped around an expression.\n****"
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "That gives us enough syntax for expressions like:"
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "Using our handy dandy new notation, here’s a grammar for those:"
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "There’s one bit of extra metasyntax here. In addition\nto quoted strings for terminals that match exact lexemes, we `CAPITALIZE`\nterminals that are a single lexeme whose text representation may vary. `NUMBER`\nis any number literal, and `STRING` is any string literal. Later, we’ll do the\nsame for `IDENTIFIER`."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "This grammar is actually ambiguous, which we’ll see when we get to parsing it.\nBut it’s good enough for now."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "If you’re so inclined, try using this grammar to generate a few expressions like\nwe did with the breakfast grammar before. Do the resulting expressions look\nright to you? Can you make it generate anything wrong like `1 + / 3`?"
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Finally, we get to write some code. That little expression grammar is our\nskeleton. Since the grammar is recursive—note how `grouping`, `unary`, and\n`binary` all refer back to `expression`—our data structure will form a tree.\nSince this structure represents the syntax of our language, it’s called a **syntax tree**."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "In particular, we’re defining an **abstract syntax tree** (**AST**). In a\n**parse tree**, every single grammar production becomes a node in the tree. An\nAST elides productions that aren’t needed by later phases."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Our scanner used a single Token class to represent all kinds of lexemes. To\ndistinguish the different kinds—think the number `123` versus the string\n`\"123\"`—we included a simple TokenType enum. Syntax trees are not so homogeneous. Unary expressions have a single operand,\nbinary expressions have two, and literals have none."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "We *could* mush that all together into a single Expression class with an\narbitrary list of children. Some compilers do. But I like getting the most out\nof Java’s type system. So we’ll define a base class for expressions. Then, for\neach kind of expression—each production under `expression`—we create a\nsubclass that has fields for the nonterminals specific to that rule. This way,\nwe get a compile error if we, say, try to access the second operand of a unary\nexpression."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "Tokens aren’t entirely homogeneous either. Tokens for literals store the value,\nbut other kinds of lexemes don’t need that state. I have seen scanners that use\ndifferent classes for literals and other kinds of lexemes, but I figured I’d\nkeep things simpler."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "Something like this:"
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "I avoid abbreviations in my code because they trip up a reader who doesn’t know\nwhat they stand for. But in compilers I’ve looked at, “Expr” and “Stmt” are so\nubiquitous that I may as well start getting you used to them now."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Expr is the base class that all expression classes inherit from. As you can see\nfrom `Binary`, the subclasses are nested inside of it. There’s no technical need\nfor this, but it lets us cram all of the classes into a single Java file."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "You’ll note that, much like the Token class, there aren’t any methods here. It’s\na dumb structure. Nicely typed, but merely a bag of data. This feels strange in\nan object-oriented language like Java. Shouldn’t the class *do stuff*?"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "The problem is that these tree classes aren’t owned by any single domain. Should\nthey have methods for parsing since that’s where the trees are created? Or\ninterpreting since that’s where they are consumed? Trees span the border between\nthose territories, which means they are really owned by *neither*."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "In fact, these types exist to enable the parser and interpreter to\n*communicate*. That lends itself to types that are simply data with no\nassociated behavior. This style is very natural in functional languages like\nLisp and ML where *all* data is separate from behavior, but it feels odd in\nJava."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Functional programming aficionados right now are jumping up to exclaim “See!\nObject-oriented languages are a bad fit for an interpreter!” I won’t go that\nfar. You’ll recall that the scanner itself was admirably suited to\nobject-orientation. It had all of the mutable state to keep track of where it\nwas in the source code, a well-defined set of public methods, and a handful of\nprivate helpers."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "My feeling is that each phase or part of the interpreter works fine in an\nobject-oriented style. It is the data structures that flow between them that are\nstripped of behavior."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "Java can express behavior-less classes, but I wouldn’t say that it’s\nparticularly great at it. Eleven lines of code to stuff three fields in an\nobject is pretty tedious, and when we’re all done, we’re going to have 21 of\nthese classes."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "I don’t want to waste your time or my ink writing all that down. Really, what is\nthe essence of each subclass? A name, and a list of typed fields. That’s it.\nWe’re smart language hackers, right? Let’s automate."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Picture me doing an awkward robot dance when you read that. “AU-TO-MATE.”"
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "Instead of tediously handwriting each class definition, field declaration,\nconstructor, and initializer, we’ll hack together a script that does it for us. It has a description of each\ntree type—its name and fields—and it prints out the Java code needed to\ndefine a class with that name and state."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "This script is a tiny Java command-line app that generates a file named\n“Expr.java”:"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "I got the idea of scripting the syntax tree classes from Jim Hugunin, creator of\nJython and IronPython."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "An actual scripting language would be a better fit for this than Java, but I’m\ntrying not to throw too many languages at you."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "Note that this file is in a different package, `.tool` instead of `.lox`. This\nscript isn’t part of the interpreter itself. It’s a tool *we*, the people\nhacking on the interpreter, run ourselves to generate the syntax tree classes.\nWhen it’s done, we treat “Expr.java” like any other file in the implementation.\nWe are merely automating how that file gets authored."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "To generate the classes, it needs to have some description of each type and its\nfields."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "For brevity’s sake, I jammed the descriptions of the expression types into\nstrings. Each is the name of the class followed by `:` and the list of fields,\nseparated by commas. Each field has a type and a name."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "The first thing `defineAst()` needs to do is output the base Expr class.\n`defineAst()`"
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "When we call this, `baseName` is “Expr”, which is both the name of the class and\nthe name of the file it outputs. We pass this as an argument instead of\nhardcoding the name because we’ll add a separate family of classes later for\nstatements."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "Inside the base class, we define each subclass."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "This isn’t the world’s most elegant string manipulation code, but that’s fine.\nIt only runs on the exact set of class definitions we give it. Robustness ain’t\na priority."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "That code, in turn, calls:"
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "There we go. All of that glorious Java boilerplate is done. It declares each\nfield in the class body. It defines a constructor for the class with parameters\nfor each field and initializes them in the body."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "Compile and run this Java program now and it blasts\nout a new “.java” file containing a few dozen lines of code. That file’s\nabout to get even longer."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "[Appendix II](appendix-ii.html) contains the code generated by this script once we’ve finished\nimplementing jlox and defined all of its syntax tree nodes.\n[](appendix-ii.html)"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "Put on your imagination hat for a moment. Even though we aren’t there yet,\nconsider what the interpreter will do with the syntax trees. Each kind of\nexpression in Lox behaves differently at runtime. That means the interpreter\nneeds to select a different chunk of code to handle each expression type. With\ntokens, we can simply switch on the TokenType. But we don’t have a “type” enum\nfor the syntax trees, just a separate Java class for each one."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "We could write a long chain of type tests:"
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "But all of those sequential type tests are slow. Expression types whose names\nare alphabetically later would take longer to execute because they’d fall\nthrough more `if` cases before finding the right type. That’s not my idea of an\nelegant solution."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "We have a family of classes and we need to associate a chunk of behavior with\neach one. The natural solution in an object-oriented language like Java is to\nput those behaviors into methods on the classes themselves. We could add an\nabstract `interpret()` method on Expr\nwhich each subclass would then implement to interpret itself."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "This exact thing is literally called the [“Interpreter pattern”](https://en.wikipedia.org/wiki/Interpreter_pattern) in\n*Design Patterns: Elements of Reusable Object-Oriented Software*, by Erich\nGamma, et al."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "This works alright for tiny projects, but it scales poorly. Like I noted before,\nthese tree classes span a few domains. At the very least, both the parser and\ninterpreter will mess with them. As [you’ll see later](resolving-and-binding.html), we need to\ndo name resolution on them. If our language was statically typed, we’d have a\ntype checking pass."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "If we added instance methods to the expression classes for every one of those\noperations, that would smush a bunch of different domains together. That\nviolates [separation of concerns](https://en.wikipedia.org/wiki/Separation_of_concerns) and leads to hard-to-maintain code."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "This problem is more fundamental than it may seem at first. We have a handful of\ntypes, and a handful of high-level operations like “interpret”. For each pair of\ntype and operation, we need a specific implementation. Picture a table:"
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "Rows are types, and columns are operations. Each cell represents the unique\npiece of code to implement that operation on that type."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "An object-oriented language like Java assumes that all of the code in one row\nnaturally hangs together. It figures all the things you do with a type are\nlikely related to each other, and the language makes it easy to define them\ntogether as methods inside the same class."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "This makes it easy to extend the table by adding new rows. Simply define a new\nclass. No existing code has to be touched. But imagine if you want to add a new\n*operation*—a new column. In Java, that means cracking open each of those\nexisting classes and adding a method to it."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "Functional paradigm languages in the ML family flip that\naround. There, you don’t have classes with methods. Types and functions are\ntotally distinct. To implement an operation for a number of different types, you\ndefine a single function. In the body of that function, you use *pattern\nmatching*—sort of a type-based switch on steroids—to implement the\noperation for each type all in one place."
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "ML, short for “metalanguage” was created by Robin Milner and friends and forms\none of the main branches in the great programming language family tree. Its\nchildren include SML, Caml, OCaml, Haskell, and F#. Even Scala, Rust, and Swift\nbear a strong resemblance."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Much like Lisp, it is one of those languages that is so full of good ideas that\nlanguage designers today are still rediscovering them over forty years later."
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "This makes it trivial to add new operations—simply define another function\nthat pattern matches on all of the types."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "But, conversely, adding a new type is hard. You have to go back and add a new\ncase to all of the pattern matches in all of the existing functions."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "Each style has a certain “grain” to it. That’s what the paradigm name literally\nsays—an object-oriented language wants you to *orient* your code along the\nrows of types. A functional language instead encourages you to lump each\ncolumn’s worth of code together into a *function*."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "A bunch of smart language nerds noticed that neither style made it easy to add\n*both* rows and columns to the table. They called this\ndifficulty the “expression problem” because—like we are now—they first ran\ninto it when they were trying to figure out the best way to model expression\nsyntax tree nodes in a compiler."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "Languages with *multimethods*, like Common Lisp’s CLOS, Dylan, and Julia do\nsupport adding both new types and operations easily. What they typically\nsacrifice is either static type checking, or separate compilation."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "People have thrown all sorts of language features, design patterns, and\nprogramming tricks to try to knock that problem down but no perfect language has\nfinished it off yet. In the meantime, the best we can do is try to pick a\nlanguage whose orientation matches the natural architectural seams in the\nprogram we’re writing."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "Object-orientation works fine for many parts of our interpreter, but these tree\nclasses rub against the grain of Java. Fortunately, there’s a design pattern we\ncan bring to bear on it."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "The **Visitor pattern** is the most widely misunderstood pattern in all of\n*Design Patterns*, which is really saying something when you look at the\nsoftware architecture excesses of the past couple of decades.\n****"
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "The trouble starts with terminology. The pattern isn’t about “visiting”, and the\n“accept” method in it doesn’t conjure up any helpful imagery either. Many think\nthe pattern has to do with traversing trees, which isn’t the case at all. We\n*are* going to use it on a set of classes that are tree-like, but that’s a\ncoincidence. As you’ll see, the pattern works as well on a single object."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "The Visitor pattern is really about approximating the functional style within an\nOOP language. It lets us add new columns to that table easily. We can define all\nof the behavior for a new operation on a set of types in one place, without\nhaving to touch the types themselves. It does this the same way we solve almost\nevery problem in computer science: by adding a layer of indirection."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "Before we apply it to our auto-generated Expr classes, let’s walk through a\nsimpler example. Say we have two kinds of pastries: beignets and crullers."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "A beignet (pronounced “ben-yay”, with equal emphasis on both syllables) is a\ndeep-fried pastry in the same family as doughnuts. When the French colonized\nNorth America in the 1700s, they brought beignets with them. Today, in the US,\nthey are most strongly associated with the cuisine of New Orleans."
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "My preferred way to consume them is fresh out of the fryer at Café du Monde,\npiled high in powdered sugar, and washed down with a cup of café au lait while I\nwatch tourists staggering around trying to shake off their hangover from the\nprevious night’s revelry."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "We want to be able to define new pastry operations—cooking them, eating them,\ndecorating them, etc.—without having to add a new method to each class every\ntime. Here’s how we do it. First, we define a separate interface."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "In *Design Patterns*, both of these methods are confusingly named `visit()`, and\nthey rely on overloading to distinguish them. This leads some readers to think\nthat the correct visit method is chosen *at runtime* based on its parameter\ntype. That isn’t the case. Unlike over*riding*, over*loading* is statically\ndispatched at compile time."
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "Using distinct names for each method makes the dispatch more obvious, and also\nshows you how to apply this pattern in languages that don’t support overloading."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "Each operation that can be performed on pastries is a new class that implements\nthat interface. It has a concrete method for each type of pastry. That keeps the\ncode for the operation on both types all nestled snugly together in one class."
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "Given some pastry, how do we route it to the correct method on the visitor based\non its type? Polymorphism to the rescue! We add this method to Pastry:"
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "Each subclass implements it."
+  },
+  {
+   "id": 140,
+   "kind": "plain",
+   "en": "And:"
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "To perform an operation on a pastry, we call its `accept()` method and pass in\nthe visitor for the operation we want to execute. The pastry—the specific\nsubclass’s overriding implementation of `accept()`—turns around and calls the\nappropriate visit method on the visitor and passes *itself* to it."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "That’s the heart of the trick right there. It lets us use polymorphic dispatch\non the *pastry* classes to select the appropriate method on the *visitor* class.\nIn the table, each pastry class is a row, but if you look at all of the methods\nfor a single visitor, they form a *column*."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "We added one `accept()` method to each class, and we can use it for as many\nvisitors as we want without ever having to touch the pastry classes again. It’s\na clever pattern."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "OK, let’s weave it into our expression classes. We’ll also refine the pattern a little. In the pastry example, the\nvisit and `accept()` methods don’t return anything. In practice, visitors often\nwant to define operations that produce values. But what return type should\n`accept()` have? We can’t assume every visitor class wants to produce the same\ntype, so we’ll use generics to let each implementation fill in a return type."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "Another common refinement is an additional “context” parameter that is passed to\nthe visit methods and then sent back through as a parameter to `accept()`. That\nlets operations take an additional parameter. The visitors we’ll define in the\nbook don’t need that, so I omitted it."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "First, we define the visitor interface. Again, we nest it inside the base class\nso that we can keep everything in one file."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "That function generates the visitor interface."
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "Here, we iterate through all of the subclasses and declare a visit method for\neach one. When we define new expression types later, this will automatically\ninclude them."
+  },
+  {
+   "id": 149,
+   "kind": "split",
+   "en": "Inside the base class, we define the abstract `accept()` method."
+  },
+  {
+   "id": 150,
+   "kind": "split",
+   "en": "Finally, each subclass implements that and calls the right visit method for its\nown type."
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "There we go. Now we can define operations on expressions without having to muck\nwith the classes or our generator script. Compile and run this generator script\nto output an updated “Expr.java” file. It contains a generated Visitor\ninterface and a set of expression node classes that support the Visitor pattern\nusing it."
+  },
+  {
+   "id": 152,
+   "kind": "split",
+   "en": "Before we end this rambling chapter, let’s implement that Visitor interface and\nsee the pattern in action."
+  },
+  {
+   "id": 153,
+   "kind": "split",
+   "en": "When we debug our parser and interpreter, it’s often useful to look at a parsed\nsyntax tree and make sure it has the structure we expect. We could inspect it in\nthe debugger, but that can be a chore."
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "Instead, we’d like some code that, given a syntax tree, produces an unambiguous\nstring representation of it. Converting a tree to a string is sort of the\nopposite of a parser, and is often called “pretty printing” when the goal is to\nproduce a string of text that is valid syntax in the source language."
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "That’s not our goal here. We want the string to very explicitly show the nesting\nstructure of the tree. A printer that returned `1 + 2 * 3` isn’t super helpful\nif what we’re trying to debug is whether operator precedence is handled\ncorrectly. We want to know if the `+` or `*` is at the top of the tree."
+  },
+  {
+   "id": 156,
+   "kind": "split",
+   "en": "To that end, the string representation we produce isn’t going to be Lox syntax.\nInstead, it will look a lot like, well, Lisp. Each expression is explicitly\nparenthesized, and all of its subexpressions and tokens are contained in that."
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "Given a syntax tree like:"
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "It produces:"
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "Not exactly “pretty”, but it does show the nesting and grouping explicitly. To\nimplement this, we define a new class."
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "As you can see, it implements the visitor interface. That means we need visit\nmethods for each of the expression types we have so far."
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "Literal expressions are easy—they convert the value to a string with a little\ncheck to handle Java’s `null` standing in for Lox’s `nil`. The other expressions\nhave subexpressions, so they use this `parenthesize()` helper method:"
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "It takes a name and a list of subexpressions and wraps them all up in\nparentheses, yielding a string like:"
+  },
+  {
+   "id": 163,
+   "kind": "split",
+   "en": "Note that it calls `accept()` on each subexpression and passes in itself. This\nis the recursive step that lets us print an entire\ntree."
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "This recursion is also why people think the Visitor pattern itself has to do\nwith trees."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "We don’t have a parser yet, so it’s hard to see this in action. For now, we’ll\nhack together a little `main()` method that manually instantiates a tree and\nprints it."
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "If we did everything right, it prints:"
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "You can go ahead and delete this method. We won’t need it. Also, as we add new\nsyntax tree types, I won’t bother showing the necessary visit methods for them\nin AstPrinter. If you want to (and you want the Java compiler to not yell at\nyou), go ahead and add them yourself. It will come in handy in the next chapter\nwhen we start parsing Lox code into syntax trees. Or, if you don’t care to\nmaintain AstPrinter, feel free to delete it. We won’t need it again."
+  },
+  {
+   "id": 168,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "Earlier, I said that the `|`, `*`, and `+` forms we added to our grammar\nmetasyntax were just syntactic sugar. Take this grammar:"
+  },
+  {
+   "id": 170,
+   "kind": "split",
+   "en": "Produce a grammar that matches the same language but does not use any of\nthat notational sugar."
+  },
+  {
+   "id": 171,
+   "kind": "split",
+   "en": "*Bonus:* What kind of expression does this bit of grammar encode?"
+  },
+  {
+   "id": 172,
+   "kind": "split",
+   "en": "The Visitor pattern lets you emulate the functional style in an\nobject-oriented language. Devise a complementary pattern for a functional\nlanguage. It should let you bundle all of the operations on one type\ntogether and let you define new types easily."
+  },
+  {
+   "id": 173,
+   "kind": "split",
+   "en": "(SML or Haskell would be ideal for this exercise, but Scheme or another Lisp\nworks as well.)"
+  },
+  {
+   "id": 174,
+   "kind": "split",
+   "en": "In [reverse Polish notation](https://en.wikipedia.org/wiki/Reverse_Polish_notation) (RPN), the operands to an arithmetic\noperator are both placed before the operator, so `1 + 2` becomes `1 2 +`.\nEvaluation proceeds from left to right. Numbers are pushed onto an implicit\nstack. An arithmetic operator pops the top two numbers, performs the\noperation, and pushes the result. Thus, this:"
+  },
+  {
+   "id": 175,
+   "kind": "split",
+   "en": "in RPN becomes:"
+  },
+  {
+   "id": 176,
+   "kind": "split",
+   "en": "Define a visitor class for our syntax tree classes that takes an expression,\nconverts it to RPN, and returns the resulting string."
+  }
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "page": "optimization.html",
+ "part": 2,
+ "units": [
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "The effects of changing the value representation are more diffused. The macros\nare expanded in place wherever they are used, so the performance changes are\nspread across the codebase in a way that’s hard for many profilers to track\nwell, especially in an optimized build."
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "When doing profiling work, you almost always want to profile an optimized\n“release” build of your program since that reflects the performance story your\nend users experience. Compiler optimizations, like inlining, can dramatically\naffect which parts of the code are performance hotspots. Hand-optimizing a debug\nbuild risks sending you off “fixing” problems that the optimizing compiler will\nalready solve for you."
+  },
+  {
+   "id": 163,
+   "kind": "split",
+   "en": "Make sure you don’t accidentally benchmark and optimize your debug build. I seem\nto make that mistake at least once a year."
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "We also can’t easily *reason* about the effects of our change. We’ve made values\nsmaller, which reduces cache misses all across the VM. But the actual real-world\nperformance effect of that change is highly dependent on the memory use of the\nLox program being run. A tiny Lox microbenchmark may not have enough values\nscattered around in memory for the effect to be noticeable, and even things like\nthe addresses handed out to us by the C memory allocator can impact the results."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "If we did our job right, basically everything gets a little faster, especially\non larger, more complex Lox programs. But it is possible that the extra bitwise\noperations we do when NaN-boxing values nullify the gains from the better\nmemory use. Doing performance work like this is unnerving because you can’t\neasily *prove* that you’ve made the VM better. You can’t point to a single\nsurgically targeted microbenchmark and say, “There, see?”"
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "Instead, what we really need is a *suite* of larger benchmarks. Ideally, they\nwould be distilled from real-world applications—not that such a thing exists\nfor a toy language like Lox. Then we can measure the aggregate performance\nchanges across all of those. I did my best to cobble together a handful of\nlarger Lox programs. On my machine, the new value representation seems to make\neverything roughly 10% faster across the board."
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "That’s not a huge improvement, especially compared to the profound effect of\nmaking hash table lookups faster. I added this optimization in large part\nbecause it’s a good example of a certain *kind* of performance work you may\nexperience, and honestly, because I think it’s technically really cool. It might\nnot be the first thing I would reach for if I were seriously trying to make clox\nfaster. There is probably other, lower-hanging fruit."
+  },
+  {
+   "id": 168,
+   "kind": "split",
+   "en": "But, if you find yourself working on a program where all of the easy wins have\nbeen taken, then at some point you may want to think about tuning your value\nrepresentation. I hope this chapter has shined a light on some of the options\nyou have in that area."
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "We’ll stop here with the Lox language and our two interpreters. We could tinker\non it forever, adding new language features and clever speed improvements. But,\nfor this book, I think we’ve reached a natural place to call our work complete.\nI won’t rehash everything we’ve learned in the past many pages. You were there\nwith me and you remember. Instead, I’d like to take a minute to talk about where\nyou might go from here. What is the next step in your programming language\njourney?"
+  },
+  {
+   "id": 170,
+   "kind": "split",
+   "en": "Most of you probably won’t spend a significant part of your career working in\ncompilers or interpreters. It’s a pretty small slice of the computer science\nacademia pie, and an even smaller segment of software engineering in industry.\nThat’s OK. Even if you never work on a compiler again in your life, you will\ncertainly *use* one, and I hope this book has equipped you with a better\nunderstanding of how the programming languages you use are designed and\nimplemented."
+  },
+  {
+   "id": 171,
+   "kind": "split",
+   "en": "You have also learned a handful of important, fundamental data structures and\ngotten some practice doing low-level profiling and optimization work. That kind\nof expertise is helpful no matter what domain you program in."
+  },
+  {
+   "id": 172,
+   "kind": "split",
+   "en": "I also hope I gave you a new way of looking at and\nsolving problems. Even if you never work on a language again, you may be\nsurprised to discover how many programming problems can be seen as\nlanguage-*like*. Maybe that report generator you need to write can be modeled as\na series of stack-based “instructions” that the generator “executes”. That user\ninterface you need to render looks an awful lot like traversing an AST."
+  },
+  {
+   "id": 173,
+   "kind": "split",
+   "en": "This goes for other domains too. I don’t think there’s a single topic I’ve\nlearned in programming—or even outside of programming—that I haven’t ended\nup finding useful in other areas. One of my favorite aspects of software\nengineering is how much it rewards those with eclectic interests."
+  },
+  {
+   "id": 174,
+   "kind": "split",
+   "en": "If you do want to go further down the programming language rabbit hole, here\nare some suggestions for which branches in the tunnel to explore:"
+  },
+  {
+   "id": 175,
+   "kind": "split",
+   "en": "Our simple, single-pass bytecode compiler pushed us towards mostly runtime\noptimization. In a mature language implementation, compile-time optimization\nis generally more important, and the field of compiler optimizations is\nincredibly rich. Grab a classic compilers book,\nand rebuild the front end of clox or jlox to be a sophisticated compilation\npipeline with some interesting intermediate representations and optimization\npasses."
+  },
+  {
+   "id": 176,
+   "kind": "split",
+   "en": "Dynamic typing will place some restrictions on how far you can go, but there\nis still a lot you can do. Or maybe you want to take a big leap and add\nstatic types and a type checker to Lox. That will certainly give your front\nend a lot more to chew on."
+  },
+  {
+   "id": 177,
+   "kind": "split",
+   "en": "I like Cooper and Torczon’s *Engineering a Compiler* for this. Appel’s\n*Modern Compiler Implementation* books are also well regarded."
+  },
+  {
+   "id": 178,
+   "kind": "split",
+   "en": "In this book, I aim to be correct, but not particularly rigorous. My goal is\nmostly to give you an *intuition* and a feel for doing language work. If you\nlike more precision, then the whole world of programming language academia\nis waiting for you. Languages and compilers have been studied formally since\nbefore we even had computers, so there is no shortage of books and papers on\nparser theory, type systems, semantics, and formal logic. Going down this\npath will also teach you how to read CS papers, which is a valuable skill in\nits own right."
+  },
+  {
+   "id": 179,
+   "kind": "split",
+   "en": "Or, if you just really enjoy hacking on and making languages, you can take\nLox and turn it into your own plaything. Change\nthe syntax to something that delights your eye. Add missing features or\nremove ones you don’t like. Jam new optimizations in there."
+  },
+  {
+   "id": 180,
+   "kind": "split",
+   "en": "The *text* of this book is copyrighted to me, but the *code* and the\nimplementations of jlox and clox use the very permissive [MIT license](https://en.wikipedia.org/wiki/MIT_License).\nYou are more than welcome to [take either of those interpreters](https://github.com/munificent/craftinginterpreters) and\ndo whatever you want with them. Go to town."
+  },
+  {
+   "id": 181,
+   "kind": "split",
+   "en": "If you make significant changes to the language, it would be good to also\nchange the name, mostly to avoid confusing people about what the name “Lox”\nrepresents."
+  },
+  {
+   "id": 182,
+   "kind": "split",
+   "en": "Eventually you may get to a point where you have something you think others\ncould use as well. That gets you into the very distinct world of programming\nlanguage *popularity*. Expect to spend a ton of time writing documentation,\nexample programs, tools, and useful libraries. The field is crowded with\nlanguages vying for users. To thrive in that space you’ll have to put on\nyour marketing hat and *sell*. Not everyone enjoys that kind of\npublic-facing work, but if you do, it can be incredibly gratifying to see\npeople use your language to express themselves."
+  },
+  {
+   "id": 183,
+   "kind": "split",
+   "en": "Or maybe this book has satisfied your craving and you’ll stop here. Whichever\nway you go, or don’t go, there is one lesson I hope to lodge in your heart. Like\nI was, you may have initially been intimidated by programming languages. But in\nthese chapters, you’ve seen that even really challenging material can be tackled\nby us mortals if we get our hands dirty and take it a step at a time. If you can\nhandle compilers and interpreters, you can do anything you put your mind to."
+  },
+  {
+   "id": 184,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 185,
+   "kind": "split",
+   "en": "Assigning homework on the last day of school seems cruel but if you really want\nsomething to do during your summer vacation:"
+  },
+  {
+   "id": 186,
+   "kind": "split",
+   "en": "Fire up your profiler, run a couple of benchmarks, and look for other\nhotspots in the VM. Do you see anything in the runtime that you can improve?"
+  },
+  {
+   "id": 187,
+   "kind": "split",
+   "en": "Many strings in real-world user programs are small, often only a character\nor two. This is less of a concern in clox because we intern strings, but\nmost VMs don’t. For those that don’t, heap allocating a tiny character array\nfor each of those little strings and then representing the value as a\npointer to that array is wasteful. Often, the pointer is larger than the\nstring’s characters. A classic trick is to have a separate value\nrepresentation for small strings that stores the characters inline in the\nvalue."
+  },
+  {
+   "id": 188,
+   "kind": "split",
+   "en": "Starting from clox’s original tagged union representation, implement that\noptimization. Write a couple of relevant benchmarks and see if it helps."
+  },
+  {
+   "id": 189,
+   "kind": "split",
+   "en": "Reflect back on your experience with this book. What parts of it worked well\nfor you? What didn’t? Was it easier for you to learn bottom-up or top-down?\nDid the illustrations help or distract? Did the analogies clarify or\nconfuse?"
+  },
+  {
+   "id": 190,
+   "kind": "split",
+   "en": "The more you understand your personal learning style, the more effectively\nyou can upload knowledge into your head. You can specifically target\nmaterial that teaches you the way you learn best."
+  }
+ ]
+}

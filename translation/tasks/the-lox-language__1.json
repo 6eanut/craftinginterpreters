@@ -1,0 +1,801 @@
+{
+ "page": "the-lox-language.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "What nicer thing can you do for somebody than make them breakfast?"
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "We’ll spend the rest of this book illuminating every dark and sundry corner of\nthe Lox language, but it seems cruel to have you immediately start grinding out\ncode for the interpreter without at least a glimpse of what we’re going to end\nup with."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "At the same time, I don’t want to drag you through reams of language lawyering\nand specification-ese before you get to touch your text editor. So this will be a gentle, friendly introduction to\nLox. It will leave out a lot of details and edge cases. We’ve got plenty of time\nfor those later."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "A tutorial isn’t very fun if you can’t try the code out yourself. Alas, you\ndon’t have a Lox interpreter yet, since you haven’t built one!"
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Fear not. You can use [mine](https://github.com/munificent/craftinginterpreters)."
+  },
+  {
+   "id": 6,
+   "kind": "plain",
+   "en": "[3 . 1Hello, Lox](#hello-lox)"
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "Here’s your very first taste of Lox:"
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Your first taste of Lox, the language, that is. I don’t know if you’ve ever had\nthe cured, cold-smoked salmon before. If not, give it a try too."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "As that `//` line comment and the trailing semicolon imply, Lox’s syntax is a\nmember of the C family. (There are no parentheses around the string because\n`print` is a built-in statement, and not a library function.)"
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Now, I won’t claim that C has a *great* syntax. If we\nwanted something elegant, we’d probably mimic Pascal or Smalltalk. If we wanted\nto go full Scandinavian-furniture-minimalism, we’d do a Scheme. Those all have\ntheir virtues."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "I’m surely biased, but I think Lox’s syntax is pretty clean. C’s most egregious\ngrammar problems are around types. Dennis Ritchie had this idea called\n“[declaration reflects use](http://softwareengineering.stackexchange.com/questions/117024/why-was-the-c-syntax-for-arrays-pointers-and-functions-designed-this-way)”, where variable declarations mirror the\noperations you would have to perform on the variable to get to a value of the\nbase type. Clever idea, but I don’t think it worked out great in practice."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "Lox doesn’t have static types, so we avoid that."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "What C-like syntax has instead is something you’ll often find more valuable\nin a language: *familiarity*. I know you are already comfortable with that style\nbecause the two languages we’ll be using to *implement* Lox—Java and C—also inherit it. Using a similar syntax for Lox gives you one less thing to\nlearn."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "While this book ended up bigger than I was hoping, it’s still not big enough to\nfit a huge language like Java in it. In order to fit two complete\nimplementations of Lox in these pages, Lox itself has to be pretty compact."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "When I think of languages that are small but useful, what comes to mind are\nhigh-level “scripting” languages like JavaScript, Scheme,\nand Lua. Of those three, Lox looks most like JavaScript, mainly because most\nC-syntax languages do. As we’ll learn later, Lox’s approach to scoping hews\nclosely to Scheme. The C flavor of Lox we’ll build in [Part III](a-bytecode-virtual-machine.html) is heavily\nindebted to Lua’s clean, efficient implementation."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "Now that JavaScript has taken over the world and is used to build ginormous\napplications, it’s hard to think of it as a “little scripting language”. But\nBrendan Eich hacked the first JS interpreter into Netscape Navigator in *ten\ndays* to make buttons animate on web pages. JavaScript has grown up since then,\nbut it was once a cute little language."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "Because Eich slapped JS together with roughly the same raw materials and time as\nan episode of MacGyver, it has some weird semantic corners where the duct tape\nand paper clips show through. Things like variable hoisting, dynamically bound\n`this`, holes in arrays, and implicit conversions."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "I had the luxury of taking my time on Lox, so it should be a little cleaner."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "Lox shares two other aspects with those three languages:"
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "Lox is dynamically typed. Variables can store values of any type, and a single\nvariable can even store values of different types at different times. If you try\nto perform an operation on values of the wrong type—say, dividing a number by\na string—then the error is detected and reported at runtime."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "There are plenty of reasons to like static types, but\nthey don’t outweigh the pragmatic reasons to pick dynamic types for Lox. A\nstatic type system is a ton of work to learn and implement. Skipping it gives\nyou a simpler language and a shorter book. We’ll get our interpreter up and\nexecuting bits of code sooner if we defer our type checking to runtime."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "After all, the two languages we’ll be using to *implement* Lox are both\nstatically typed."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "High-level languages exist to eliminate error-prone, low-level drudgery, and what\ncould be more tedious than manually managing the allocation and freeing of\nstorage? No one rises and greets the morning sun with, “I can’t wait to figure\nout the correct place to call `free()` for every byte of memory I allocate\ntoday!”"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "There are two main techniques for managing memory:\n**reference counting** and **tracing garbage collection** (usually just called\n**garbage collection** or **GC**). Ref counters are much simpler to implement—I think that’s why Perl, PHP, and Python all started out using them. But, over\ntime, the limitations of ref counting become too troublesome. All of those\nlanguages eventually ended up adding a full tracing GC, or at least enough of\none to clean up object cycles."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "In practice, ref counting and tracing are more ends of a continuum than\nopposing sides. Most ref counting systems end up doing some tracing to handle\ncycles, and the write barriers of a generational collector look a bit like\nretain calls if you squint."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "For lots more on this, see “[A Unified Theory of Garbage Collection](https://researcher.watson.ibm.com/researcher/files/us-bacon/Bacon04Unified.pdf)” (PDF)."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Tracing garbage collection has a fearsome reputation. It *is* a little harrowing\nworking at the level of raw memory. Debugging a GC can sometimes leave you\nseeing hex dumps in your dreams. But, remember, this book is about dispelling\nmagic and slaying those monsters, so we *are* going to write our own garbage\ncollector. I think you’ll find the algorithm is quite simple and a lot of fun to\nimplement."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "In Lox’s little universe, the atoms that make up all matter are the built-in data types. There are only a few:"
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "**Booleans.** You can’t code without logic and you\ncan’t logic without Boolean values. “True” and “false”, the yin and yang of\nsoftware. Unlike some ancient languages that repurpose an existing type to\nrepresent truth and falsehood, Lox has a dedicated Boolean type. We may\nbe roughing it on this expedition, but we aren’t *savages*.\n**Booleans**—"
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "Boolean variables are the only data type in Lox named after a person, George\nBoole, which is why “Boolean” is capitalized. He died in 1864, nearly a\ncentury before digital computers turned his algebra into electricity. I\nwonder what he’d think to see his name all over billions of lines of Java\ncode."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "There are two Boolean values, obviously, and a literal for each one."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "**Numbers.** Lox has only one kind of number: double-precision floating\npoint. Since floating-point numbers can also represent a wide range of\nintegers, that covers a lot of territory, while keeping things simple.\n**Numbers**—"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "Full-featured languages have lots of syntax for numbers—hexadecimal,\nscientific notation, octal, all sorts of fun stuff. We’ll settle for basic\ninteger and decimal literals."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "**Strings.** We’ve already seen one string literal in the first example.\nLike most languages, they are enclosed in double quotes.\n**Strings**—"
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "As we’ll see when we get to implementing them, there is quite a lot of\ncomplexity hiding in that innocuous sequence of characters."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "Even that word “character” is a trickster. Is it ASCII? Unicode? A\ncode point or a “grapheme cluster”? How are characters encoded? Is each\ncharacter a fixed size, or can they vary?"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "**Nil.** There’s one last built-in value who’s never invited to the party\nbut always seems to show up. It represents “no value”. It’s called “null” in\nmany other languages. In Lox we spell it `nil`. (When we get to implementing\nit, that will help distinguish when we’re talking about Lox’s `nil` versus\nJava or C’s `null`.)\n**Nil**—"
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "There are good arguments for not having a null value in a language since\nnull pointer errors are the scourge of our industry. If we were doing a\nstatically typed language, it would be worth trying to ban it. In a\ndynamically typed one, though, eliminating it is often more annoying\nthan having it."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "If built-in data types and their literals are atoms, then **expressions** must\nbe the molecules. Most of these will be familiar."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Lox features the basic arithmetic operators you know and love from C and other\nlanguages:"
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "The subexpressions on either side of the operator are **operands**. Because\nthere are *two* of them, these are called **binary** operators. (It has nothing\nto do with the ones-and-zeroes use of “binary”.) Because the operator is fixed *in* the middle of the operands, these are also\ncalled **infix** operators (as opposed to **prefix** operators where the\noperator comes before the operands, and **postfix** where it comes after)."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "There are some operators that have more than two operands and the operators are\ninterleaved between them. The only one in wide usage is the “conditional” or\n“ternary” operator of C and friends:"
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "Some call these **mixfix** operators. A few languages let you define your own\noperators and control how they are positioned—their “fixity”."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "One arithmetic operator is actually *both* an infix and a prefix one. The `-`\noperator can also be used to negate a number."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "All of these operators work on numbers, and it’s an error to pass any other\ntypes to them. The exception is the `+` operator—you can also pass it two\nstrings to concatenate them."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "Moving along, we have a few more operators that always return a Boolean result.\nWe can compare numbers (and only numbers), using Ye Olde Comparison Operators."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "We can test two values of any kind for equality or inequality."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "Even different types."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Values of different types are *never* equivalent."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "I’m generally against implicit conversions."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "The not operator, a prefix `!`, returns `false` if its operand is true, and vice\nversa."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "The other two logical operators really are control flow constructs in the guise\nof expressions. An `and` expression determines if two\nvalues are *both* true. It returns the left operand if it’s false, or the\nright operand otherwise."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "And an `or` expression determines if *either* of two values (or both) are true.\nIt returns the left operand if it is true and the right operand otherwise.\n`or`"
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "I used `and` and `or` for these instead of `&&` and `||` because Lox doesn’t use\n`&` and `|` for bitwise operators. It felt weird to introduce the\ndouble-character forms without the single-character ones."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "I also kind of like using words for these since they are really control flow\nstructures and not simple operators."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "The reason `and` and `or` are like control flow structures is that they\n**short-circuit**. Not only does `and` return the left operand if it is false,\nit doesn’t even *evaluate* the right one in that case. Conversely\n(contrapositively?), if the left operand of an `or` is true, the right is\nskipped.\n`and`"
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "All of these operators have the same precedence and associativity that you’d\nexpect coming from C. (When we get to parsing, we’ll get *way* more precise\nabout that.) In cases where the precedence isn’t what you want, you can use `()`\nto group stuff."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "Since they aren’t very technically interesting, I’ve cut the remainder of the\ntypical operator menagerie out of our little language. No bitwise, shift,\nmodulo, or conditional operators. I’m not grading you, but you will get bonus\npoints in my heart if you augment your own implementation of Lox with them."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Those are the expression forms (except for a couple related to specific features\nthat we’ll get to later), so let’s move up a level."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Now we’re at statements. Where an expression’s main job is to produce a *value*,\na statement’s job is to produce an *effect*. Since, by definition, statements\ndon’t evaluate to a value, to be useful they have to otherwise change the world\nin some way—usually modifying some state, reading input, or producing output."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "You’ve seen a couple of kinds of statements already. The first one was:"
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "A `print` statement evaluates a single expression\nand displays the result to the user. You’ve also seen some statements like:\n`print`"
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "Baking `print` into the language instead of just making it a core library\nfunction is a hack. But it’s a *useful* hack for us: it means our in-progress\ninterpreter can start producing output before we’ve implemented all of the\nmachinery required to define functions, look them up by name, and call them."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "An expression followed by a semicolon (`;`) promotes the expression to\nstatement-hood. This is called (imaginatively enough), an **expression\nstatement**."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "If you want to pack a series of statements where a single one is expected, you\ncan wrap them up in a **block**."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "Blocks also affect scoping, which leads us to the next section . . ."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "You declare variables using `var` statements. If you omit the initializer, the variable’s value defaults to `nil`."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "This is one of those cases where not having `nil` and forcing every variable to\nbe initialized to some value would be more annoying than dealing with `nil`\nitself."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "Once declared, you can, naturally, access and assign a variable using its name."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "Can you tell that I tend to work on this book in the morning before I’ve had\nanything to eat?"
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "I won’t get into the rules for variable scope here, because we’re going to spend\na surprising amount of time in later chapters mapping every square inch of the\nrules. In most cases, it works like you would expect coming from C or Java."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "It’s hard to write useful programs if you can’t skip\nsome code or execute some more than once. That means control flow. In addition\nto the logical operators we already covered, Lox lifts three statements straight\nfrom C."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "We already have `and` and `or` for branching, and we *could* use recursion to\nrepeat code, so that’s theoretically sufficient. It would be pretty awkward to\nprogram that way in an imperative-styled language, though."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "Scheme, on the other hand, has no built-in looping constructs. It *does* rely on\nrecursion for repetition. Smalltalk has no built-in branching constructs, and\nrelies on dynamic dispatch for selectively executing code."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "An `if` statement executes one of two statements based on some condition.\n`if`"
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "A `while` loop executes the body repeatedly as long as\nthe condition expression evaluates to true."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "I left `do while` loops out of Lox because they aren’t that common and wouldn’t\nteach you anything that you won’t already learn from `while`. Go ahead and add\nit to your implementation if it makes you happy. It’s your party."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Finally, we have `for` loops."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "This loop does the same thing as the previous `while` loop. Most modern\nlanguages also have some sort of `for-in` or\n`foreach` loop for explicitly iterating over various sequence types. In a real\nlanguage, that’s nicer than the crude C-style `for` loop we got here. Lox keeps\nit basic."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "This is a concession I made because of how the implementation is split across\nchapters. A `for-in` loop needs some sort of dynamic dispatch in the iterator\nprotocol to handle different kinds of sequences, but we don’t get that until\nafter we’re done with control flow. We could circle back and add `for-in` loops\nlater, but I didn’t think doing so would teach you anything super interesting."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "A function call expression looks the same as it does in C."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "You can also call a function without passing anything to it."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Unlike in, say, Ruby, the parentheses are mandatory in this case. If you leave them\noff, the name doesn’t *call* the function, it just refers to it."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "A language isn’t very fun if you can’t define your own functions. In Lox, you do\nthat with `fun`."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "I’ve seen languages that use `fn`, `fun`, `func`, and `function`. I’m still\nhoping to discover a `funct`, `functi`, or `functio` somewhere."
+  },
+  {
+   "id": 86,
+   "kind": "plain",
+   "en": "Now’s a good time to clarify some terminology. Some\npeople throw around “parameter” and “argument” like they are interchangeable\nand, to many, they are. We’re going to spend a lot of time splitting the finest\nof downy hairs around semantics, so let’s sharpen our words. From here on out:"
+  },
+  {
+   "id": 87,
+   "kind": "plain",
+   "en": "An **argument** is an actual value you pass to a function when you call it.\nSo a function *call* has an *argument* list. Sometimes you hear **actual\nparameter** used for these."
+  },
+  {
+   "id": 88,
+   "kind": "plain",
+   "en": "A **parameter** is a variable that holds the value of the argument inside\nthe body of the function. Thus, a function *declaration* has a *parameter*\nlist. Others call these **formal parameters** or simply **formals**."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "Speaking of terminology, some statically typed languages like C make a\ndistinction between *declaring* a function and *defining* it. A declaration\nbinds the function’s type to its name so that calls can be type-checked but does\nnot provide a body. A definition declares the function and also fills in the\nbody so that the function can be compiled."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "Since Lox is dynamically typed, this distinction isn’t meaningful. A function\ndeclaration fully specifies the function including its body."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "The body of a function is always a block. Inside it, you can return a value\nusing a `return` statement."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "If execution reaches the end of the block without hitting a `return`, it\nimplicitly returns `nil`."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "See, I told you `nil` would sneak in when we weren’t looking."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "Functions are *first class* in Lox, which just means they are real values that\nyou can get a reference to, store in variables, pass around, etc. This works:"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "Since function declarations are statements, you can declare local functions\ninside another function."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "If you combine local functions, first-class functions, and block scope, you run\ninto this interesting situation:"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Here, `inner()` accesses a local variable declared outside of its body in the\nsurrounding function. Is this kosher? Now that lots of languages have borrowed\nthis feature from Lisp, you probably know the answer is yes."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "For that to work, `inner()` has to “hold on” to references to any surrounding\nvariables that it uses so that they stay around even after the outer function\nhas returned. We call functions that do this **closures**. These days, the term is often used for *any*\nfirst-class function, though it’s sort of a misnomer if the function doesn’t\nhappen to close over any variables."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Peter J. Landin coined the term “closure”. Yes, he invented damn near half the\nterms in programming languages. Most of them came out of one incredible paper,\n“[The Next 700 Programming Languages](https://homepages.inf.ed.ac.uk/wadler/papers/papers-we-love/landin-next-700.pdf)”."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "In order to implement these kind of functions, you need to create a data\nstructure that bundles together the function’s code and the surrounding\nvariables it needs. He called this a “closure” because it *closes over* and\nholds on to the variables it needs."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "As you can imagine, implementing these adds some complexity because we can no\nlonger assume variable scope works strictly like a stack where local variables\nevaporate the moment the function returns. We’re going to have a fun time\nlearning how to make these work correctly and efficiently."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "Since Lox has dynamic typing, lexical (roughly, “block”) scope, and closures,\nit’s about halfway to being a functional language. But as you’ll see, it’s\n*also* about halfway to being an object-oriented language. Both paradigms have a\nlot going for them, so I thought it was worth covering some of each."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Since classes have come under fire for not living up to their hype, let me first\nexplain why I put them into Lox and this book. There are really two questions:"
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "Now that object-oriented languages like Java have sold out and only play arena\nshows, it’s not cool to like them anymore. Why would anyone make a *new*\nlanguage with objects? Isn’t that like releasing music on 8-track?"
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "It is true that the “all inheritance all the time” binge of the ’90s produced\nsome monstrous class hierarchies, but **object-oriented programming** (**OOP**)\nis still pretty rad. Billions of lines of successful code have been written in\nOOP languages, shipping millions of apps to happy users. Likely a majority of\nworking programmers today are using an object-oriented language. They can’t all\nbe *that* wrong."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "In particular, for a dynamically typed language, objects are pretty handy. We\nneed *some* way of defining compound data types to bundle blobs of stuff\ntogether."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "If we can also hang methods off of those, then we avoid the need to prefix all\nof our functions with the name of the data type they operate on to avoid\ncolliding with similar functions for different types. In, say, Racket, you end\nup having to name your functions like `hash-copy` (to copy a hash table) and\n`vector-copy` (to copy a vector) so that they don’t step on each other. Methods\nare scoped to the object, so that problem goes away."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "I could claim objects are groovy but still out of scope for the book. Most\nprogramming language books, especially ones that try to implement a whole\nlanguage, leave objects out. To me, that means the topic isn’t well covered.\nWith such a widespread paradigm, that omission makes me sad."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Given how many of us spend all day *using* OOP languages, it seems like the\nworld could use a little documentation on how to *make* one. As you’ll see, it\nturns out to be pretty interesting. Not as hard as you might fear, but not as\nsimple as you might presume, either."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "When it comes to objects, there are actually two approaches to them, [classes](https://en.wikipedia.org/wiki/Class-based_programming)\nand [prototypes](https://en.wikipedia.org/wiki/Prototype-based_programming). Classes came first, and are more common thanks to C++, Java,\nC#, and friends. Prototypes were a virtually forgotten offshoot until JavaScript\naccidentally took over the world."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "In class-based languages, there are two core concepts: instances and classes.\nInstances store the state for each object and have a reference to the instance’s\nclass. Classes contain the methods and inheritance chain. To call a method on an\ninstance, there is always a level of indirection. You look up the instance’s class and then you find the method\n*there*:"
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "In a statically typed language like C++, method lookup typically happens at\ncompile time based on the *static* type of the instance, giving you **static\ndispatch**. In contrast, **dynamic dispatch** looks up the class of the actual\ninstance object at runtime. This is how virtual methods in statically typed\nlanguages and all methods in a dynamically typed language like Lox work."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "Prototype-based languages merge these two concepts.\nThere are only objects—no classes—and each individual object may contain\nstate and methods. Objects can directly inherit from each other (or “delegate\nto” in prototypal lingo):"
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "In practice the line between class-based and prototype-based languages blurs.\nJavaScript’s “constructor function” notion [pushes you pretty hard](http://gameprogrammingpatterns.com/prototype.html#what-about-javascript)\ntowards defining class-like objects. Meanwhile, class-based Ruby is perfectly\nhappy to let you attach methods to individual instances."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "This means that in some ways prototypal languages are more fundamental than\nclasses. They are really neat to implement because they’re *so* simple. Also,\nthey can express lots of unusual patterns that classes steer you away from."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "But I’ve looked at a *lot* of code written in prototypal languages—including\n[some of my own devising](http://finch.stuffwithstuff.com/). Do you know what people generally do with all\nof the power and flexibility of prototypes?  . . . They use them to reinvent\nclasses."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "I don’t know *why* that is, but people naturally seem to prefer a class-based\n(Classic? Classy?) style. Prototypes *are* simpler in the language, but they\nseem to accomplish that only by pushing the\ncomplexity onto the user. So, for Lox, we’ll save our users the trouble and bake\nclasses right in."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "Larry Wall, Perl’s inventor/prophet calls this the “[waterbed theory](http://wiki.c2.com/?WaterbedTheory)”. Some\ncomplexity is essential and cannot be eliminated. If you push it down in one\nplace, it swells up in another."
+  },
+  {
+   "id": 119,
+   "kind": "plain",
+   "en": "Prototypal languages don’t so much *eliminate* the complexity of classes as they\ndo make the *user* take that complexity by building their own class-like\nmetaprogramming libraries."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Enough rationale, let’s see what we actually have. Classes encompass a\nconstellation of features in most languages. For Lox, I’ve selected what I think\nare the brightest stars. You declare a class and its methods like so:"
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "The body of a class contains its methods. They look like function declarations\nbut without the `fun` keyword. When the class\ndeclaration is executed, Lox creates a class object and stores that in a\nvariable named after the class. Just like functions, classes are first class in\nLox."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "They are still just as fun, though."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "Next, we need a way to create instances. We could add some sort of `new`\nkeyword, but to keep things simple, in Lox the class itself is a factory\nfunction for instances. Call a class like a function, and it produces a new\ninstance of itself."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "Classes that only have behavior aren’t super useful. The idea behind\nobject-oriented programming is encapsulating behavior *and state* together. To\ndo that, you need fields. Lox, like other dynamically typed languages, lets you\nfreely add properties onto objects."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "Assigning to a field creates it if it doesn’t already exist."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "If you want to access a field or method on the current object from within a\nmethod, you use good old `this`."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "Part of encapsulating data within an object is ensuring the object is in a valid\nstate when it’s created. To do that, you can define an initializer. If your\nclass has a method named `init()`, it is called automatically when the object is\nconstructed. Any parameters passed to the class are forwarded to its\ninitializer."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "Every object-oriented language lets you not only define methods, but reuse them\nacross multiple classes or objects. For that, Lox supports single inheritance.\nWhen you declare a class, you can specify a class that it inherits from using a less-than\n(`<`) operator."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "Why the `<` operator? I didn’t feel like introducing a new keyword like\n`extends`. Lox doesn’t use `:` for anything else so I didn’t want to reserve\nthat either. Instead, I took a page from Ruby and used `<`."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "If you know any type theory, you’ll notice it’s not a *totally* arbitrary\nchoice. Every instance of a subclass is an instance of its superclass too, but\nthere may be instances of the superclass that are not instances of the subclass.\nThat means, in the universe of objects, the set of subclass objects is smaller\nthan the superclass’s set, though type nerds usually use `<:` for that relation."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "Here, Brunch is the **derived class** or **subclass**, and Breakfast is the\n**base class** or **superclass**."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "Every method defined in the superclass is also available to its subclasses."
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "Even the `init()` method gets inherited. In practice,\nthe subclass usually wants to define its own `init()` method too. But the\noriginal one also needs to be called so that the superclass can maintain its\nstate. We need some way to call a method on our own *instance* without hitting\nour own *methods*."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "Lox is different from C++, Java, and C#, which do not inherit constructors, but\nsimilar to Smalltalk and Ruby, which do."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "As in Java, you use `super` for that."
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "That’s about it for object orientation. I tried to keep the feature set minimal.\nThe structure of the book did force one compromise. Lox is not a *pure*\nobject-oriented language. In a true OOP language every object is an instance of\na class, even primitive values like numbers and Booleans."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "Because we don’t implement classes until well after we start working with the\nbuilt-in types, that would have been hard. So values of primitive types aren’t\nreal objects in the sense of being instances of classes. They don’t have methods\nor properties. If I were trying to make Lox a real language for real users, I\nwould fix that."
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "We’re almost done. That’s the whole language, so all that’s left is the “core”\nor “standard” library—the set of functionality that is implemented directly\nin the interpreter and that all user-defined behavior is built on top of."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "This is the saddest part of Lox. Its standard library goes beyond minimalism and\nveers close to outright nihilism. For the sample code in the book, we only need\nto demonstrate that code is running and doing what it’s supposed to do. For\nthat, we already have the built-in `print` statement."
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "Later, when we start optimizing, we’ll write some benchmarks and see how long it\ntakes to execute code. That means we need to track time, so we’ll define one\nbuilt-in function, `clock()`, that returns the number of seconds since the\nprogram started."
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "And . . . that’s it. I know, right? It’s embarrassing."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "If you wanted to turn Lox into an actual useful language, the very first thing\nyou should do is flesh this out. String manipulation, trigonometric functions,\nfile I/O, networking, heck, even *reading input from the user* would help. But we\ndon’t need any of that for this book, and adding it wouldn’t teach you anything\ninteresting, so I’ve left it out."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Don’t worry, we’ll have plenty of exciting stuff in the language itself to keep\nus busy."
+  },
+  {
+   "id": 144,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "Write some sample Lox programs and run them (you can use the implementations\nof Lox in [my repository](https://github.com/munificent/craftinginterpreters)). Try to come up with edge case behavior I\ndidn’t specify here. Does it do what you expect? Why or why not?"
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "This informal introduction leaves a *lot* unspecified. List several open\nquestions you have about the language’s syntax and semantics. What do you\nthink the answers should be?"
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "Lox is a pretty tiny language. What features do you think it is missing that\nwould make it annoying to use for real programs? (Aside from the standard\nlibrary, of course.)"
+  },
+  {
+   "id": 148,
+   "kind": "plain",
+   "en": "Lox has both expressions and statements. Some languages omit the latter.\nInstead, they treat declarations and control flow constructs as expressions too.\nThese “everything is an expression” languages tend to have functional pedigrees\nand include most Lisps, SML, Haskell, Ruby, and CoffeeScript."
+  },
+  {
+   "id": 149,
+   "kind": "plain",
+   "en": "To do that, for each “statement-like” construct in the language, you need to\ndecide what value it evaluates to. Some of those are easy:"
+  },
+  {
+   "id": 150,
+   "kind": "plain",
+   "en": "An `if` expression evaluates to the result of whichever branch is chosen.\nLikewise, a `switch` or other multi-way branch evaluates to whichever case\nis picked."
+  },
+  {
+   "id": 151,
+   "kind": "plain",
+   "en": "A variable declaration evaluates to the value of the variable."
+  },
+  {
+   "id": 152,
+   "kind": "plain",
+   "en": "A block evaluates to the result of the last expression in the sequence."
+  },
+  {
+   "id": 153,
+   "kind": "plain",
+   "en": "Some get a little stranger. What should a loop evaluate to? A `while` loop in\nCoffeeScript evaluates to an array containing each element that the body\nevaluated to. That can be handy, or a waste of memory if you don’t need the\narray."
+  },
+  {
+   "id": 154,
+   "kind": "plain",
+   "en": "You also have to decide how these statement-like expressions compose with other\nexpressions—you have to fit them into the grammar’s precedence table. For\nexample, Ruby allows:"
+  },
+  {
+   "id": 155,
+   "kind": "plain",
+   "en": "Is this what you’d expect? Is it what your *users* expect? How does this affect\nhow you design the syntax for your “statements”? Note that Ruby has an explicit\n`end` to tell when the `if` expression is complete. Without it, the `+ 4` would\nlikely be parsed as part of the `else` clause."
+  },
+  {
+   "id": 156,
+   "kind": "plain",
+   "en": "Turning every statement into an expression forces you to answer a few hairy\nquestions like that. In return, you eliminate some redundancy. C has both blocks\nfor sequencing statements, and the comma operator for sequencing expressions. It\nhas both the `if` statement and the `?:` conditional operator. If everything was\nan expression in C, you could unify each of those."
+  },
+  {
+   "id": 157,
+   "kind": "plain",
+   "en": "Languages that do away with statements usually also feature **implicit returns**—a function automatically returns whatever value its body evaluates to without\nneed for some explicit `return` syntax. For small functions and methods, this is\nreally handy. In fact, many languages that do have statements have added syntax\nlike `=>` to be able to define functions whose body is the result of evaluating\na single expression."
+  },
+  {
+   "id": 158,
+   "kind": "plain",
+   "en": "But making *all* functions work that way can be a little strange. If you aren’t\ncareful, your function will leak a return value even if you only intend it to\nproduce a side effect. In practice, though, users of these languages don’t find\nit to be a problem."
+  },
+  {
+   "id": 159,
+   "kind": "plain",
+   "en": "For Lox, I gave it statements for prosaic reasons. I picked a C-like syntax for\nfamiliarity’s sake, and trying to take the existing C statement syntax and\ninterpret it like expressions gets weird pretty fast."
+  }
+ ]
+}

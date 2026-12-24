@@ -1,0 +1,871 @@
+{
+ "page": "compiling-expressions.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "In the middle of the journey of our life I found myself within a dark woods\nwhere the straight way was lost."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "This chapter is exciting for not one, not two, but *three* reasons. First, it\nprovides the final segment of our VM’s execution pipeline. Once in place, we can\nplumb the user’s source code from scanning all the way through to executing it."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Second, we get to write an actual, honest-to-God *compiler*. It parses source\ncode and outputs a low-level series of binary instructions. Sure, it’s bytecode and not some chip’s native instruction set, but\nit’s way closer to the metal than jlox was. We’re about to be real language\nhackers."
+  },
+  {
+   "id": 4,
+   "kind": "plain",
+   "en": "Bytecode was good enough for Niklaus Wirth, and no one questions his street\ncred."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Third and finally, I get to show you one of my\nabsolute favorite algorithms: Vaughan Pratt’s “top-down operator precedence\nparsing”. It’s the most elegant way I know to parse expressions. It gracefully\nhandles prefix operators, postfix, infix, *mixfix*, any kind of *-fix* you got.\nIt deals with precedence and associativity without breaking a sweat. I love it."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Pratt parsers are a sort of oral tradition in industry. No compiler or language\nbook I’ve read teaches them. Academia is very focused on generated parsers, and\nPratt’s technique is for handwritten ones, so it gets overlooked."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "But in production compilers, where hand-rolled parsers are common, you’d be\nsurprised how many people know it. Ask where they learned it, and it’s always,\n“Oh, I worked on this compiler years ago and my coworker said they took it from\nthis old front end . . . ”"
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "As usual, before we get to the fun stuff, we’ve got some preliminaries to work\nthrough. You have to eat your vegetables before you get dessert. First, let’s\nditch that temporary scaffolding we wrote for testing the scanner and replace it\nwith something more useful."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "We create a new empty chunk and pass it over to the compiler. The compiler will\ntake the user’s program and fill up the chunk with bytecode. At least, that’s\nwhat it will do if the program doesn’t have any compile errors. If it does\nencounter an error, `compile()` returns `false` and we discard the unusable\nchunk."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Otherwise, we send the completed chunk over to the VM to be executed. When the\nVM finishes, we free the chunk and we’re done. As you can see, the signature to\n`compile()` is different now."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "We pass in the chunk where the compiler will write the code, and then\n`compile()` returns whether or not compilation succeeded. We make the same\nchange to the signature in the implementation."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "That call to `initScanner()` is the only line that survives this chapter. Rip\nout the temporary code we wrote to test the scanner and replace it with these\nthree lines:"
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "The call to `advance()` “primes the pump” on the scanner. We’ll see what it does\nsoon. Then we parse a single expression. We aren’t going to do statements yet,\nso that’s the only subset of the grammar we support. We’ll revisit this when we\n[add statements in a few chapters](global-variables.html). After we compile the expression, we\nshould be at the end of the source code, so we check for the sentinel EOF token."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "We’re going to spend the rest of the chapter making this function work,\nespecially that little `expression()` call. Normally, we’d dive right into that\nfunction definition and work our way through the implementation from top to\nbottom."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "This chapter is different. Pratt’s parsing technique is\nremarkably simple once you have it all loaded in your head, but it’s a little\ntricky to break into bite-sized pieces. It’s recursive, of course, which is part\nof the problem. But it also relies on a big table of data. As we build up the\nalgorithm, that table grows additional columns."
+  },
+  {
+   "id": 16,
+   "kind": "plain",
+   "en": "If this chapter isn’t clicking with you and you’d like another take on the\nconcepts, I wrote an article that teaches the same algorithm but using Java and\nan object-oriented style: [“Pratt Parsing: Expression Parsing Made Easy”](http://journal.stuffwithstuff.com/2011/03/19/pratt-parsers-expression-parsing-made-easy/)."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "I don’t want to revisit 40-something lines of code each time we extend the\ntable. So we’re going to work our way into the core of the parser from the\noutside and cover all of the surrounding bits before we get to the juicy center.\nThis will require a little more patience and mental scratch space than most\nchapters, but it’s the best I could do."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "A compiler has roughly two jobs. It parses the user’s source code to understand\nwhat it means. Then it takes that knowledge and outputs low-level instructions\nthat produce the same semantics. Many languages split those two roles into two\nseparate passes in the implementation. A parser\nproduces an AST—just like jlox does—and then a code generator traverses\nthe AST and outputs target code."
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "In fact, most sophisticated optimizing compilers have a heck of a lot more than\ntwo passes. Determining not just *what* optimization passes to have, but how to\norder them to squeeze the most performance out of the compiler—since the\noptimizations often interact in complex ways—is somewhere between an “open\narea of research” and a “dark art”."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "In clox, we’re taking an old-school approach and merging these two passes into\none. Back in the day, language hackers did this because computers literally\ndidn’t have enough memory to store an entire source file’s AST. We’re doing it\nbecause it keeps our compiler simpler, which is a real asset when programming in\nC."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "Single-pass compilers like we’re going to build don’t work well for all\nlanguages. Since the compiler has only a peephole view into the user’s program\nwhile generating code, the language must be designed such that you don’t need\nmuch surrounding context to understand a piece of syntax. Fortunately, tiny,\ndynamically typed Lox is well-suited to that."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "Not that this should come as much of a surprise. I did design the language\nspecifically for this book after all."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "What this means in practical terms is that our “compiler” C module has\nfunctionality you’ll recognize from jlox for parsing—consuming tokens,\nmatching expected token types, etc. And it also has functions for code gen—emitting bytecode and adding constants to the destination chunk. (And it means\nI’ll use “parsing” and “compiling” interchangeably throughout this and later\nchapters.)"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "We’ll build the parsing and code generation halves first. Then we’ll stitch them\ntogether with the code in the middle that uses Pratt’s technique to parse Lox’s\nparticular grammar and output the right bytecode."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "First up, the front half of the compiler. This function’s name should sound\nfamiliar."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Just like in jlox, it steps forward through the token stream. It asks the\nscanner for the next token and stores it for later use. Before doing that, it\ntakes the old `current` token and stashes that in a `previous` field. That will\ncome in handy later so that we can get at the lexeme after we match a token."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "The code to read the next token is wrapped in a loop. Remember, clox’s scanner\ndoesn’t report lexical errors. Instead, it creates special *error tokens* and\nleaves it up to the parser to report them. We do that here."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "We keep looping, reading tokens and reporting the errors, until we hit a\nnon-error one or reach the end. That way, the rest of the parser sees only valid\ntokens. The current and previous token are stored in this struct:"
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "Like we did in other modules, we have a single global variable of this struct\ntype so we don’t need to pass the state around from function to function in the\ncompiler."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "If the scanner hands us an error token, we need to actually tell the user. That\nhappens using this:"
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "We pull the location out of the current token in order to tell the user where\nthe error occurred and forward it to `errorAt()`. More often, we’ll report an\nerror at the location of the token we just consumed, so we give the shorter name\nto this other function:"
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "The actual work happens here:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "First, we print where the error occurred. We try to show the lexeme if it’s\nhuman-readable. Then we print the error message itself. After that, we set this\n`hadError` flag. That records whether any errors occurred during compilation.\nThis field also lives in the parser struct."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "Earlier I said that `compile()` should return `false` if an error occurred. Now\nwe can make it do that."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "I’ve got another flag to introduce for error handling. We want to avoid error\ncascades. If the user has a mistake in their code and the parser gets confused\nabout where it is in the grammar, we don’t want it to spew out a whole pile of\nmeaningless knock-on errors after the first one."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "We fixed that in jlox using panic mode error recovery. In the Java interpreter,\nwe threw an exception to unwind out of all of the parser code to a point where\nwe could skip tokens and resynchronize. We don’t have exceptions in C. Instead, we’ll do a little smoke and\nmirrors. We add a flag to track whether we’re currently in panic mode."
+  },
+  {
+   "id": 37,
+   "kind": "plain",
+   "en": "There is `setjmp()` and `longjmp()`, but I’d rather not go there. Those make it\ntoo easy to leak memory, forget to maintain invariants, or otherwise have a Very\nBad Day."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "When an error occurs, we set it."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "After that, we go ahead and keep compiling as normal as if the error never\noccurred. The bytecode will never get executed, so it’s harmless to keep on\ntrucking. The trick is that while the panic mode flag is set, we simply suppress\nany other errors that get detected."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "There’s a good chance the parser will go off in the weeds, but the user won’t\nknow because the errors all get swallowed. Panic mode ends when the parser\nreaches a synchronization point. For Lox, we chose statement boundaries, so when\nwe later add those to our compiler, we’ll clear the flag there."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "These new fields need to be initialized."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "And to display the errors, we need a standard header."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "There’s one last parsing function, another old friend from jlox."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "It’s similar to `advance()` in that it reads the next token. But it also\nvalidates that the token has an expected type. If not, it reports an error. This\nfunction is the foundation of most syntax errors in the compiler."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "OK, that’s enough on the front end for now."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "After we parse and understand a piece of the user’s program, the next step is to\ntranslate that to a series of bytecode instructions. It starts with the easiest\npossible step: appending a single byte to the chunk."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "It’s hard to believe great things will flow through such a simple function. It\nwrites the given byte, which may be an opcode or an operand to an instruction.\nIt sends in the previous token’s line information so that runtime errors are\nassociated with that line."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "The chunk that we’re writing gets passed into `compile()`, but it needs to make\nits way to `emitByte()`. To do that, we rely on this intermediary function:"
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Right now, the chunk pointer is stored in a module-level variable like we store\nother global state. Later, when we start compiling user-defined functions, the\nnotion of “current chunk” gets more complicated. To avoid having to go back and\nchange a lot of code, I encapsulate that logic in the `currentChunk()` function."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "We initialize this new module variable before we write any bytecode:"
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Then, at the very end, when we’re done compiling the chunk, we wrap things up."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "That calls this:"
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "In this chapter, our VM deals only with expressions. When you run clox, it will\nparse, compile, and execute a single expression, then print the result. To print\nthat value, we are temporarily using the `OP_RETURN` instruction. So we have the\ncompiler add one of those to the end of the chunk."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "While we’re here in the back end we may as well make our lives easier."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Over time, we’ll have enough cases where we need to write an opcode followed by\na one-byte operand that it’s worth defining this convenience function."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "We’ve assembled our parsing and code generation utility functions. The missing\npiece is the code in the middle that connects those together."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "The only step in `compile()` that we have left to implement is this function:\n`compile()`"
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "We aren’t ready to implement every kind of expression in Lox yet. Heck, we don’t\neven have Booleans. For this chapter, we’re only going to worry about four:"
+  },
+  {
+   "id": 59,
+   "kind": "plain",
+   "en": "Number literals: `123`"
+  },
+  {
+   "id": 60,
+   "kind": "plain",
+   "en": "Parentheses for grouping: `(123)`"
+  },
+  {
+   "id": 61,
+   "kind": "plain",
+   "en": "Unary negation: `-123`"
+  },
+  {
+   "id": 62,
+   "kind": "plain",
+   "en": "The Four Horsemen of the Arithmetic: `+`, `-`, `*`, `/`"
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "As we work through the functions to compile each of those kinds of expressions,\nwe’ll also assemble the requirements for the table-driven parser that calls\nthem."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "For now, let’s focus on the Lox expressions that are each only a single token.\nIn this chapter, that’s just number literals, but there will be more later. Here’s\nhow we can compile them:"
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "We map each token type to a different kind of expression. We define a function\nfor each expression that outputs the appropriate bytecode. Then we build an\narray of function pointers. The indexes in the array correspond to the\n`TokenType` enum values, and the function at each index is the code to compile\nan expression of that token type."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "To compile number literals, we store a pointer to the following function at the\n`TOKEN_NUMBER` index in the array."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "We assume the token for the number literal has already been consumed and is\nstored in `previous`. We take that lexeme and use the C standard library to\nconvert it to a double value. Then we generate the code to load that value using\nthis function:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "First, we add the value to the constant table, then we emit an `OP_CONSTANT`\ninstruction that pushes it onto the stack at runtime. To insert an entry in the\nconstant table, we rely on:"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "Most of the work happens in `addConstant()`, which we defined back in an\n[earlier chapter](chunks-of-bytecode.html). That adds the given value to the end of the chunk’s\nconstant table and returns its index. The new function’s job is mostly to make\nsure we don’t have too many constants. Since the `OP_CONSTANT` instruction uses\na single byte for the index operand, we can store and load only up to 256 constants in a chunk."
+  },
+  {
+   "id": 70,
+   "kind": "plain",
+   "en": "Yes, that limit is pretty low. If this were a full-sized language\nimplementation, we’d want to add another instruction like `OP_CONSTANT_16` that\nstores the index as a two-byte operand so we could handle more constants when\nneeded."
+  },
+  {
+   "id": 71,
+   "kind": "plain",
+   "en": "The code to support that isn’t particularly illuminating, so I omitted it from\nclox, but you’ll want your VMs to scale to larger programs."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "That’s basically all it takes. Provided there is some suitable code that\nconsumes a `TOKEN_NUMBER` token, looks up `number()` in the function pointer\narray, and then calls it, we can now compile number literals to bytecode."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "Our as-yet-imaginary array of parsing function pointers would be great if every\nexpression was only a single token long. Alas, most are longer. However, many\nexpressions *start* with a particular token. We call these *prefix* expressions.\nFor example, when we’re parsing an expression and the current token is `(`, we\nknow we must be looking at a parenthesized grouping expression."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "It turns out our function pointer array handles those too. The parsing function\nfor an expression type can consume any additional tokens that it wants to, just\nlike in a regular recursive descent parser. Here’s how parentheses work:"
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "Again, we assume the initial `(` has already been consumed. We recursively call back into `expression()` to compile the\nexpression between the parentheses, then parse the closing `)` at the end."
+  },
+  {
+   "id": 76,
+   "kind": "plain",
+   "en": "A Pratt parser isn’t a recursive *descent* parser, but it’s still recursive.\nThat’s to be expected since the grammar itself is recursive."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "As far as the back end is concerned, there’s literally nothing to a grouping\nexpression. Its sole function is syntactic—it lets you insert a\nlower-precedence expression where a higher precedence is expected. Thus, it has\nno runtime semantics on its own and therefore doesn’t emit any bytecode. The\ninner call to `expression()` takes care of generating bytecode for the\nexpression inside the parentheses."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Unary minus is also a prefix expression, so it works with our model too."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "The leading `-` token has been consumed and is sitting in `parser.previous`. We\ngrab the token type from that to note which unary operator we’re dealing with.\nIt’s unnecessary right now, but this will make more sense when we use this same\nfunction to compile the `!` operator in [the next chapter](types-of-values.html)."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "As in `grouping()`, we recursively call `expression()` to compile the operand.\nAfter that, we emit the bytecode to perform the negation. It might seem a little\nweird to write the negate instruction *after* its operand’s bytecode since the\n`-` appears on the left, but think about it in terms of order of execution:"
+  },
+  {
+   "id": 81,
+   "kind": "plain",
+   "en": "We evaluate the operand first which leaves its value on the stack."
+  },
+  {
+   "id": 82,
+   "kind": "plain",
+   "en": "Then we pop that value, negate it, and push the result."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "So the `OP_NEGATE` instruction should be emitted last.\nThis is part of the compiler’s job—parsing the program in the order it\nappears in the source code and rearranging it into the order that execution\nhappens."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Emitting the `OP_NEGATE` instruction after the operands does mean that the\ncurrent token when the bytecode is written is *not* the `-` token. That mostly\ndoesn’t matter, except that we use that token for the line number to associate\nwith that instruction."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "This means if you have a multi-line negation expression, like:"
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "Then the runtime error will be reported on the wrong line. Here, it would show\nthe error on line 2, even though the `-` is on line 1. A more robust approach\nwould be to store the token’s line before compiling the operand and then pass\nthat into `emitByte()`, but I wanted to keep things simple for the book."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "There is one problem with this code, though. The `expression()` function it\ncalls will parse any expression for the operand, regardless of precedence. Once\nwe add binary operators and other syntax, that will do the wrong thing.\nConsider:"
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "Here, the operand to `-` should be just the `a.b` expression, not the entire\n`a.b + c`. But if `unary()` calls `expression()`, the latter will happily chew\nthrough all of the remaining code including the `+`. It will erroneously treat\nthe `-` as lower precedence than the `+`."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "When parsing the operand to unary `-`, we need to compile only expressions at a\ncertain precedence level or higher. In jlox’s recursive descent parser we\naccomplished that by calling into the parsing method for the lowest-precedence\nexpression we wanted to allow (in this case, `call()`). Each method for parsing\na specific expression also parsed any expressions of higher precedence too, so\nthat included the rest of the precedence table."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "The parsing functions like `number()` and `unary()` here in clox are different.\nEach only parses exactly one type of expression. They don’t cascade to include\nhigher-precedence expression types too. We need a different solution, and it\nlooks like this:"
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "This function—once we implement it—starts at the current token and parses\nany expression at the given precedence level or higher. We have some other setup\nto get through before we can write the body of this function, but you can\nprobably guess that it will use that table of parsing function pointers I’ve\nbeen talking about. For now, don’t worry too much about how it works. In order\nto take the “precedence” as a parameter, we define it numerically."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "These are all of Lox’s precedence levels in order from lowest to highest. Since\nC implicitly gives successively larger numbers for enums, this means that\n`PREC_CALL` is numerically larger than `PREC_UNARY`. For example, say the\ncompiler is sitting on a chunk of code like:"
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "If we call `parsePrecedence(PREC_ASSIGNMENT)`, then it will parse the entire\nexpression because `+` has higher precedence than assignment. If instead we\ncall `parsePrecedence(PREC_UNARY)`, it will compile the `-a.b` and stop there.\nIt doesn’t keep going through the `+` because the addition has lower precedence\nthan unary operators."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "With this function in hand, it’s a snap to fill in the missing body for\n`expression()`."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "We simply parse the lowest precedence level, which subsumes all of the\nhigher-precedence expressions too. Now, to compile the operand for a unary\nexpression, we call this new function and limit it to the appropriate level:"
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "We use the unary operator’s own `PREC_UNARY` precedence to permit nested unary expressions like `!!doubleNegative`. Since\nunary operators have pretty high precedence, that correctly excludes things like\nbinary operators. Speaking of which . . ."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Not that nesting unary expressions is particularly useful in Lox. But other\nlanguages let you do it, so we do too."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Binary operators are different from the previous expressions because they are\n*infix*. With the other expressions, we know what we are parsing from the very\nfirst token. With infix expressions, we don’t know we’re in the middle of a\nbinary operator until *after* we’ve parsed its left operand and then stumbled\nonto the operator token in the middle."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Here’s an example:"
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Let’s walk through trying to compile it with what we know so far:"
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "We call `expression()`. That in turn calls\n`parsePrecedence(PREC_ASSIGNMENT)`."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "That function (once we implement it) sees the leading number token and\nrecognizes it is parsing a number literal. It hands off control to\n`number()`."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "`number()` creates a constant, emits an `OP_CONSTANT`, and returns back to\n`parsePrecedence()`.\n`number()`"
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "Now what? The call to `parsePrecedence()` should consume the entire addition\nexpression, so it needs to keep going somehow. Fortunately, the parser is right\nwhere we need it to be. Now that we’ve compiled the leading number expression,\nthe next token is `+`. That’s the exact token that `parsePrecedence()` needs to\ndetect that we’re in the middle of an infix expression and to realize that the\nexpression we already compiled is actually an operand to that."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "So this hypothetical array of function pointers doesn’t just list functions to\nparse expressions that start with a given token. Instead, it’s a *table* of\nfunction pointers. One column associates prefix parser functions with token\ntypes. The second column associates infix parser functions with token types."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "The function we will use as the infix parser for `TOKEN_PLUS`, `TOKEN_MINUS`,\n`TOKEN_STAR`, and `TOKEN_SLASH` is this:"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "When a prefix parser function is called, the leading token has already been\nconsumed. An infix parser function is even more *in medias res*—the entire\nleft-hand operand expression has already been compiled and the subsequent infix\noperator consumed."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "The fact that the left operand gets compiled first works out fine. It means at\nruntime, that code gets executed first. When it runs, the value it produces will\nend up on the stack. That’s right where the infix operator is going to need it."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Then we come here to `binary()` to handle the rest of the arithmetic operators.\nThis function compiles the right operand, much like how `unary()` compiles its\nown trailing operand. Finally, it emits the bytecode instruction that performs\nthe binary operation."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "When run, the VM will execute the left and right operand code, in that order,\nleaving their values on the stack. Then it executes the instruction for the\noperator. That pops the two values, computes the operation, and pushes the\nresult."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "The code that probably caught your eye here is that `getRule()` line. When we\nparse the right-hand operand, we again need to worry about precedence. Take an\nexpression like:"
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "When we parse the right operand of the `*` expression, we need to just capture\n`3`, and not `3 + 4`, because `+` is lower precedence than `*`. We could define\na separate function for each binary operator. Each would call\n`parsePrecedence()` and pass in the correct precedence level for its operand."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "But that’s kind of tedious. Each binary operator’s right-hand operand precedence\nis one level higher than its own. We can look that up\ndynamically with this `getRule()` thing we’ll get to soon. Using that, we call\n`parsePrecedence()` with one level higher than this operator’s level."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "We use one *higher* level of precedence for the right operand because the binary\noperators are left-associative. Given a series of the *same* operator, like:"
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "We want to parse it like:"
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "Thus, when parsing the right-hand operand to the first `+`, we want to consume\nthe `2`, but not the rest, so we use one level above `+`’s precedence. But if\nour operator was *right*-associative, this would be wrong. Given:"
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "Since assignment is right-associative, we want to parse it as:"
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "To enable that, we would call `parsePrecedence()` with the *same* precedence as\nthe current operator."
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "This way, we can use a single `binary()` function for all binary operators even\nthough they have different precedences."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "We now have all of the pieces and parts of the compiler laid out. We have a\nfunction for each grammar production: `number()`, `grouping()`, `unary()`, and\n`binary()`. We still need to implement `parsePrecedence()`, and `getRule()`. We\nalso know we need a table that, given a token type, lets us find"
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "the function to compile a prefix expression starting with a token of that\ntype,"
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "the function to compile an infix expression whose left operand is followed\nby a token of that type, and"
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "the precedence of an infix expression that uses\nthat token as an operator."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "We don’t need to track the precedence of the *prefix* expression starting with a\ngiven token because all prefix operators in Lox have the same precedence."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "We wrap these three properties in a little struct which represents a single row\nin the parser table."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "That ParseFn type is a simple typedef for a function\ntype that takes no arguments and returns nothing."
+  },
+  {
+   "id": 127,
+   "kind": "plain",
+   "en": "C’s syntax for function pointer types is so bad that I always hide it behind a\ntypedef. I understand the intent behind the syntax—the whole “declaration\nreflects use” thing—but I think it was a failed syntactic experiment."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "The table that drives our whole parser is an array of ParseRules. We’ve been\ntalking about it forever, and finally you get to see it."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "See what I mean about not wanting to revisit the table each time we needed a new\ncolumn? It’s a beast."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "If you haven’t seen the `[TOKEN_DOT] =` syntax in a C array literal, that is\nC99’s designated initializer syntax. It’s clearer than having to count array\nindexes by hand."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "You can see how `grouping` and `unary` are slotted into the prefix parser column\nfor their respective token types. In the next column, `binary` is wired up to\nthe four arithmetic infix operators. Those infix operators also have their\nprecedences set in the last column."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "Aside from those, the rest of the table is full of `NULL` and `PREC_NONE`. Most\nof those empty cells are because there is no expression associated with those\ntokens. You can’t start an expression with, say, `else`, and `}` would make for\na pretty confusing infix operator."
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "But, also, we haven’t filled in the entire grammar yet. In later chapters, as we\nadd new expression types, some of these slots will get functions in them. One of\nthe things I like about this approach to parsing is that it makes it very easy\nto see which tokens are in use by the grammar and which are available."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "Now that we have the table, we are finally ready to write the code that uses it.\nThis is where our Pratt parser comes to life. The easiest function to define is\n`getRule()`."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "It simply returns the rule at the given index. It’s called by `binary()` to look\nup the precedence of the current operator. This function exists solely to handle\na declaration cycle in the C code. `binary()` is defined *before* the rules\ntable so that the table can store a pointer to it. That means the body of\n`binary()` cannot access the table directly."
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "Instead, we wrap the lookup in a function. That lets us forward declare\n`getRule()` before the definition of `binary()`, and then *define* `getRule()` after the table. We’ll need a\ncouple of other forward declarations to handle the fact that our grammar is\nrecursive, so let’s get them all out of the way."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "This is what happens when you write your VM in a language that was designed to\nbe compiled on a PDP-11."
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "If you’re following along and implementing clox yourself, pay close attention to\nthe little annotations that tell you where to put these code snippets. Don’t\nworry, though, if you get it wrong, the C compiler will be happy to tell you."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "Now we’re getting to the fun stuff. The maestro that orchestrates all of the\nparsing functions we’ve defined is `parsePrecedence()`. Let’s start with parsing\nprefix expressions."
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "We read the next token and look up the corresponding ParseRule. If there is no\nprefix parser, then the token must be a syntax error. We report that and return\nto the caller."
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "Otherwise, we call that prefix parse function and let it do its thing. That\nprefix parser compiles the rest of the prefix expression, consuming any other\ntokens it needs, and returns back here. Infix expressions are where it gets\ninteresting since precedence comes into play. The implementation is remarkably\nsimple."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "That’s the whole thing. Really. Here’s how the entire function works: At the\nbeginning of `parsePrecedence()`, we look up a prefix parser for the current\ntoken. The first token is *always* going to belong to some kind of prefix\nexpression, by definition. It may turn out to be nested as an operand inside one\nor more infix expressions, but as you read the code from left to right, the\nfirst token you hit always belongs to a prefix expression."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "After parsing that, which may consume more tokens, the prefix expression is\ndone. Now we look for an infix parser for the next token. If we find one, it\nmeans the prefix expression we already compiled might be an operand for it. But\nonly if the call to `parsePrecedence()` has a `precedence` that is low enough to\npermit that infix operator."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "If the next token is too low precedence, or isn’t an infix operator at all,\nwe’re done. We’ve parsed as much expression as we can. Otherwise, we consume the\noperator and hand off control to the infix parser we found. It consumes whatever\nother tokens it needs (usually the right operand) and returns back to\n`parsePrecedence()`. Then we loop back around and see if the *next* token is\nalso a valid infix operator that can take the entire preceding expression as its\noperand. We keep looping like that, crunching through infix operators and their\noperands until we hit a token that isn’t an infix operator or is too low\nprecedence and stop."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "That’s a lot of prose, but if you really want to mind meld with Vaughan Pratt\nand fully understand the algorithm, step through the parser in your debugger as\nit works through some expressions. Maybe a picture will help. There’s only a\nhandful of functions, but they are marvelously intertwined:"
+  },
+  {
+   "id": 146,
+   "kind": "plain",
+   "en": "The <img src=\"image/compiling-expressions/calls.png\" alt=\"A solid arrow.\"\nclass=\"arrow\" /> arrow connects a function to another function it directly\ncalls. The <img src=\"image/compiling-expressions/points-to.png\" alt=\"An open\narrow.\" class=\"arrow\" /> arrow shows the table’s pointers to the parsing\nfunctions."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "<img src=\"image/compiling-expressions/calls.png\" alt=\"A solid arrow.\"\nclass=\"arrow\" />"
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "Later, we’ll need to tweak the code in this chapter to handle assignment. But,\notherwise, what we wrote covers all of our expression compiling needs for the\nrest of the book. We’ll plug additional parsing functions into the table when we\nadd new kinds of expressions, but `parsePrecedence()` is complete."
+  },
+  {
+   "id": 149,
+   "kind": "split",
+   "en": "While we’re here in the core of our compiler, we should put in some\ninstrumentation. To help debug the generated bytecode, we’ll add support for\ndumping the chunk once the compiler finishes. We had some temporary logging\nearlier when we hand-authored the chunk. Now we’ll put in some real code so that\nwe can enable it whenever we want."
+  },
+  {
+   "id": 150,
+   "kind": "split",
+   "en": "Since this isn’t for end users, we hide it behind a flag."
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "When that flag is defined, we use our existing “debug” module to print out the\nchunk’s bytecode."
+  },
+  {
+   "id": 152,
+   "kind": "split",
+   "en": "We do this only if the code was free of errors. After a syntax error, the\ncompiler keeps on going but it’s in kind of a weird state and might produce\nbroken code. That’s harmless because it won’t get executed, but we’ll just\nconfuse ourselves if we try to read it."
+  },
+  {
+   "id": 153,
+   "kind": "split",
+   "en": "Finally, to access `disassembleChunk()`, we need to include its header."
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "We made it! This was the last major section to install in our VM’s compilation\nand execution pipeline. Our interpreter doesn’t *look* like much, but inside it\nis scanning, parsing, compiling to bytecode, and executing."
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "Fire up the VM and type in an expression. If we did everything right, it should\ncalculate and print the result. We now have a very over-engineered arithmetic\ncalculator. We have a lot of language features to add in the coming chapters,\nbut the foundation is in place."
+  },
+  {
+   "id": 156,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "To really understand the parser, you need to see how execution threads\nthrough the interesting parsing functions—`parsePrecedence()` and the\nparser functions stored in the table. Take this (strange) expression:"
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "Write a trace of how those functions are called. Show the order they are\ncalled, which calls which, and the arguments passed to them."
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "The ParseRule row for `TOKEN_MINUS` has both prefix and infix function\npointers. That’s because `-` is both a prefix operator (unary negation) and\nan infix one (subtraction).\n`TOKEN_MINUS`"
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "In the full Lox language, what other tokens can be used in both prefix and\ninfix positions? What about in C or in another language of your choice?"
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "You might be wondering about complex “mixfix” expressions that have more\nthan two operands separated by tokens. C’s conditional or “ternary”\noperator, `?:`, is a widely known one."
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "Add support for that operator to the compiler. You don’t have to generate\nany bytecode, just show how you would hook it up to the parser and handle\nthe operands."
+  },
+  {
+   "id": 163,
+   "kind": "plain",
+   "en": "I’m going to make a claim here that will be unpopular with some compiler and\nlanguage people. It’s OK if you don’t agree. Personally, I learn more from\nstrongly stated opinions that I disagree with than I do from several pages of\nqualifiers and equivocation. My claim is that *parsing doesn’t matter*."
+  },
+  {
+   "id": 164,
+   "kind": "plain",
+   "en": "Over the years, many programming language people, especially in academia, have\ngotten *really* into parsers and taken them very seriously. Initially, it was\nthe compiler folks who got into compiler-compilers,\nLALR, and other stuff like that. The first half of the dragon book is a long\nlove letter to the wonders of parser generators."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "All of us suffer from the vice of “when all you have is a hammer, everything\nlooks like a nail”, but perhaps none so visibly as compiler people. You wouldn’t\nbelieve the breadth of software problems that miraculously seem to require a new\nlittle language in their solution as soon as you ask a compiler hacker for help."
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "Yacc and other compiler-compilers are the most delightfully recursive example.\n“Wow, writing compilers is a chore. I know, let’s write a compiler to write our\ncompiler for us.”"
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "For the record, I don’t claim immunity to this affliction."
+  },
+  {
+   "id": 168,
+   "kind": "plain",
+   "en": "Later, the functional programming folks got into parser combinators, packrat\nparsers, and other sorts of things. Because, obviously, if you give a functional\nprogrammer a problem, the first thing they’ll do is whip out a pocketful of\nhigher-order functions."
+  },
+  {
+   "id": 169,
+   "kind": "plain",
+   "en": "Over in math and algorithm analysis land, there is a long legacy of research\ninto proving time and memory usage for various parsing techniques, transforming\nparsing problems into other problems and back, and assigning complexity classes\nto different grammars."
+  },
+  {
+   "id": 170,
+   "kind": "plain",
+   "en": "At one level, this stuff is important. If you’re implementing a language, you\nwant some assurance that your parser won’t go exponential and take 7,000 years\nto parse a weird edge case in the grammar. Parser theory gives you that bound.\nAs an intellectual exercise, learning about parsing techniques is also fun and\nrewarding."
+  },
+  {
+   "id": 171,
+   "kind": "plain",
+   "en": "But if your goal is just to implement a language and get it in front of users,\nalmost all of that stuff doesn’t matter. It’s really easy to get worked up by\nthe enthusiasm of the people who *are* into it and think that your front end\n*needs* some whiz-bang generated combinator-parser-factory thing. I’ve seen\npeople burn tons of time writing and rewriting their parser using whatever\ntoday’s hot library or technique is."
+  },
+  {
+   "id": 172,
+   "kind": "plain",
+   "en": "That’s time that doesn’t add any value to your user’s life. If you’re just\ntrying to get your parser done, pick one of the bog-standard techniques, use it,\nand move on. Recursive descent, Pratt parsing, and the popular parser generators\nlike ANTLR or Bison are all fine."
+  },
+  {
+   "id": 173,
+   "kind": "plain",
+   "en": "Take the extra time you saved not rewriting your parsing code and spend it\nimproving the compile error messages your compiler shows users. Good error\nhandling and reporting is more valuable to users than almost anything else you\ncan put time into in the front end."
+  }
+ ]
+}

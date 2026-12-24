@@ -1,0 +1,1041 @@
+{
+ "page": "chunks-of-bytecode.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "If you find that you’re spending almost all your time on theory, start turning\nsome attention to practical things; it will improve your theories. If you find\nthat you’re spending almost all your time on practice, start turning some\nattention to theoretical things; it will improve your practice."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "We already have ourselves a complete implementation of Lox with jlox, so why\nisn’t the book over yet? Part of this is because jlox relies on the JVM to do lots of things for us. If we want to understand\nhow an interpreter works all the way down to the metal, we need to build those\nbits and pieces ourselves."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Of course, our second interpreter relies on the C standard library for basics\nlike memory allocation, and the C compiler frees us from details of the\nunderlying machine code we’re running it on. Heck, that machine code is probably\nimplemented in terms of microcode on the chip. And the C runtime relies on the\noperating system to hand out pages of memory. But we have to stop *somewhere* if\nthis book is going to fit on your bookshelf."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "An even more fundamental reason that jlox isn’t sufficient is that it’s too damn\nslow. A tree-walk interpreter is fine for some kinds of high-level, declarative\nlanguages. But for a general-purpose, imperative language—even a “scripting”\nlanguage like Lox—it won’t fly. Take this little script:"
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "This is a comically inefficient way to actually calculate Fibonacci numbers.\nOur goal is to see how fast the *interpreter* runs, not to see how fast of a\nprogram we can write. A slow program that does a lot of work—pointless or not—is a good test case for that."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "On my laptop, that takes jlox about 72 seconds to execute. An equivalent C\nprogram finishes in half a second. Our dynamically typed scripting language is\nnever going to be as fast as a statically typed language with manual memory\nmanagement, but we don’t need to settle for more than *two orders of magnitude*\nslower."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "We could take jlox and run it in a profiler and start tuning and tweaking\nhotspots, but that will only get us so far. The execution model—walking the\nAST—is fundamentally the wrong design. We can’t micro-optimize that to the\nperformance we want any more than you can polish an AMC Gremlin into an SR-71\nBlackbird."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "We need to rethink the core model. This chapter introduces that model, bytecode,\nand begins our new interpreter, clox."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "In engineering, few choices are without trade-offs. To best understand why we’re\ngoing with bytecode, let’s stack it up against a couple of alternatives."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Our existing interpreter has a couple of things going for it:"
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "Well, first, we already wrote it. It’s done. And the main reason it’s done\nis because this style of interpreter is *really simple to implement*. The\nruntime representation of the code directly maps to the syntax. It’s\nvirtually effortless to get from the parser to the data structures we need\nat runtime."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "It’s *portable*. Our current interpreter is written in Java and runs on any\nplatform Java supports. We could write a new implementation in C using the\nsame approach and compile and run our language on basically every platform\nunder the sun."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Those are real advantages. But, on the other hand, it’s *not memory-efficient*.\nEach piece of syntax becomes an AST node. A tiny Lox expression like `1 + 2`\nturns into a slew of objects with lots of pointers between them, something like:"
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "The “(header)” parts are the bookkeeping information the Java virtual machine\nuses to support memory management and store the object’s type. Those take up\nspace too!"
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "Each of those pointers adds an extra 32 or 64 bits of overhead to the object.\nWorse, sprinkling our data across the heap in a loosely connected web of objects\ndoes bad things for *spatial locality*."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "I wrote [an entire chapter](http://gameprogrammingpatterns.com/data-locality.html) about this exact problem in my first\nbook, *Game Programming Patterns*, if you want to really dig in."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "Modern CPUs process data way faster than they can pull it from RAM. To\ncompensate for that, chips have multiple layers of caching. If a piece of memory\nit needs is already in the cache, it can be loaded more quickly. We’re talking\nupwards of 100 *times* faster."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "How does data get into that cache? The machine speculatively stuffs things in\nthere for you. Its heuristic is pretty simple. Whenever the CPU reads a bit of\ndata from RAM, it pulls in a whole little bundle of adjacent bytes and stuffs\nthem in the cache."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "If our program next requests some data close enough to be inside that cache\nline, our CPU runs like a well-oiled conveyor belt in a factory. We *really*\nwant to take advantage of this. To use the cache effectively, the way we\nrepresent code in memory should be dense and ordered like it’s read."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "Now look up at that tree. Those sub-objects could be *anywhere*. Every step the tree-walker takes where it\nfollows a reference to a child node may step outside the bounds of the cache and\nforce the CPU to stall until a new lump of data can be slurped in from RAM. Just\nthe *overhead* of those tree nodes with all of their pointer fields and object\nheaders tends to push objects away from each other and out of the cache."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "Even if the objects happened to be allocated in sequential memory when the\nparser first produced them, after a couple of rounds of garbage collection—which may move objects around in memory—there’s no telling where they’ll be."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "Our AST walker has other overhead too around interface dispatch and the Visitor\npattern, but the locality issues alone are enough to justify a better code\nrepresentation."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "If you want to go *real* fast, you want to get all of those layers of\nindirection out of the way. Right down to the metal. Machine code. It even\n*sounds* fast. *Machine code.*"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Compiling directly to the native instruction set the chip supports is what the\nfastest languages do. Targeting native code has been the most efficient option\nsince way back in the early days when engineers actually handwrote programs in machine code."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "Yes, they actually wrote machine code by hand. On punched cards. Which,\npresumably, they punched *with their fists*."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "If you’ve never written any machine code, or its slightly more human-palatable\ncousin assembly code before, I’ll give you the gentlest of introductions. Native\ncode is a dense series of operations, encoded directly in binary. Each\ninstruction is between one and a few bytes long, and is almost mind-numbingly\nlow level. “Move a value from this address to this register.” “Add the integers\nin these two registers.” Stuff like that."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "The CPU cranks through the instructions, decoding and executing each one in\norder. There is no tree structure like our AST, and control flow is handled by\njumping from one point in the code directly to another. No indirection, no\noverhead, no unnecessary skipping around or chasing pointers."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Lightning fast, but that performance comes at a cost. First of all, compiling to\nnative code ain’t easy. Most chips in wide use today have sprawling Byzantine\narchitectures with heaps of instructions that accreted over decades. They\nrequire sophisticated register allocation, pipelining, and instruction\nscheduling."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "And, of course, you’ve thrown portability out. Spend a\nfew years mastering some architecture and that still only gets you onto *one* of\nthe several popular instruction sets out there. To get your language on all of\nthem, you need to learn all of their instruction sets and write a separate back\nend for each one."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "The situation isn’t entirely dire. A well-architected compiler lets you\nshare the front end and most of the middle layer optimization passes across the\ndifferent architectures you support. It’s mainly the code generation and some of\nthe details around instruction selection that you’ll need to write afresh each\ntime."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "The [LLVM](https://llvm.org/) project gives you some of this out of the box. If your compiler\noutputs LLVM’s own special intermediate language, LLVM in turn compiles that to\nnative code for a plethora of architectures.\n[LLVM](https://llvm.org/)"
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "Fix those two points in your mind. On one end, a tree-walk interpreter is\nsimple, portable, and slow. On the other, native code is complex and\nplatform-specific but fast. Bytecode sits in the middle. It retains the\nportability of a tree-walker—we won’t be getting our hands dirty with\nassembly code in this book. It sacrifices *some* simplicity to get a performance\nboost in return, though not as fast as going fully native."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "Structurally, bytecode resembles machine code. It’s a dense, linear sequence of\nbinary instructions. That keeps overhead low and plays nice with the cache.\nHowever, it’s a much simpler, higher-level instruction set than any real chip\nout there. (In many bytecode formats, each instruction is only a single byte\nlong, hence “bytecode”.)"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "Imagine you’re writing a native compiler from some source language and you’re\ngiven carte blanche to define the easiest possible architecture to target.\nBytecode is kind of like that. It’s an idealized fantasy instruction set that\nmakes your life as the compiler writer easier."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "The problem with a fantasy architecture, of course, is that it doesn’t exist. We\nsolve that by writing an *emulator*—a simulated chip written in software that\ninterprets the bytecode one instruction at a time. A *virtual machine (VM)*, if\nyou will."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "That emulation layer adds overhead, which is a key\nreason bytecode is slower than native code. But in return, it gives us\nportability. Write our VM in a language like C that is already supported on all\nthe machines we care about, and we can run our emulator on top of any hardware\nwe like."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "One of the first bytecode formats was [p-code](https://en.wikipedia.org/wiki/P-code_machine), developed for Niklaus Wirth’s\nPascal language. You might think a PDP-11 running at 15MHz couldn’t afford the\noverhead of emulating a virtual machine. But back then, computers were in their\nCambrian explosion and new architectures appeared every day. Keeping up with the\nlatest chips was worth more than squeezing the maximum performance from each\none. That’s why the “p” in p-code doesn’t stand for “Pascal”, but “portable”."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "This is the path we’ll take with our new interpreter, clox. We’ll follow in the\nfootsteps of the main implementations of Python, Ruby, Lua, OCaml, Erlang, and\nothers. In many ways, our VM’s design will parallel the structure of our\nprevious interpreter:"
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "Of course, we won’t implement the phases strictly in order. Like our previous\ninterpreter, we’ll bounce around, building up the implementation one language\nfeature at a time. In this chapter, we’ll get the skeleton of the application in\nplace and create the data structures needed to store and represent a chunk of\nbytecode."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Where else to begin, but at `main()`? Fire up your\ntrusty text editor and start typing."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "Now is a good time to stretch, maybe crack your knuckles. A little montage music\nwouldn’t hurt either."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "From this tiny seed, we will grow our entire VM. Since C provides us with so\nlittle, we first need to spend some time amending the soil. Some of that goes\ninto this header:"
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "There are a handful of types and constants we’ll use throughout the interpreter,\nand this is a convenient place to put them. For now, it’s the venerable `NULL`,\n`size_t`, the nice C99 Boolean `bool`, and explicit-sized integer types—`uint8_t` and friends."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Next, we need a module to define our code representation. I’ve been using\n“chunk” to refer to sequences of bytecode, so let’s make that the official name\nfor that module."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "In our bytecode format, each instruction has a one-byte **operation code**\n(universally shortened to **opcode**). That number controls what kind of\ninstruction we’re dealing with—add, subtract, look up variable, etc. We\ndefine those here:"
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "For now, we start with a single instruction, `OP_RETURN`. When we have a\nfull-featured VM, this instruction will mean “return from the current function”.\nI admit this isn’t exactly useful yet, but we have to start somewhere, and this\nis a particularly simple instruction, for reasons we’ll get to later."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "Bytecode is a series of instructions. Eventually, we’ll store some other data\nalong with the instructions, so let’s go ahead and create a struct to hold it\nall."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "At the moment, this is simply a wrapper around an array of bytes. Since we don’t\nknow how big the array needs to be before we start compiling a chunk, it must be\ndynamic. Dynamic arrays are one of my favorite data structures. That sounds like\nclaiming vanilla is my favorite ice cream flavor, but\nhear me out. Dynamic arrays provide:"
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Butter pecan is actually my favorite."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "Cache-friendly, dense storage"
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Constant-time indexed element lookup"
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Constant-time appending to the end of the array"
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Those features are exactly why we used dynamic arrays all the time in jlox under\nthe guise of Java’s ArrayList class. Now that we’re in C, we get to roll our\nown. If you’re rusty on dynamic arrays, the idea is pretty simple. In addition\nto the array itself, we keep two numbers: the number of elements in the array we\nhave allocated (“capacity”) and how many of those allocated entries are actually\nin use (“count”)."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "When we add an element, if the count is less than the capacity, then there is\nalready available space in the array. We store the new element right in there\nand bump the count."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "If we have no spare capacity, then the process is a little more involved."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Allocate a new array with more capacity."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "Copy the existing elements from the old array to the new one."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "Store the new `capacity`."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Delete the old array."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Update `code` to point to the new array."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "Store the element in the new array now that there is room."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Update the `count`."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "Copying the existing elements when you grow the array makes it seem like\nappending an element is *O(n)*, not *O(1)* like I said above. However, you need\nto do this copy step only on *some* of the appends. Most of the time, there is\nalready extra capacity, so you don’t need to copy."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "To understand how this works, we need [**amortized\nanalysis**](https://en.wikipedia.org/wiki/Amortized_analysis). That shows us\nthat as long as we grow the array by a multiple of its current size, when we\naverage out the cost of a *sequence* of appends, each append is *O(1)*."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "We have our struct ready, so let’s implement the functions to work with it. C\ndoesn’t have constructors, so we declare a function to initialize a new chunk."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "And implement it thusly:"
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "The dynamic array starts off completely empty. We don’t even allocate a raw\narray yet. To append a byte to the end of the chunk, we use a new function."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "This is where the interesting work happens."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "The first thing we need to do is see if the current array already has capacity\nfor the new byte. If it doesn’t, then we first need to grow the array to make\nroom. (We also hit this case on the very first write when the array is `NULL`\nand `capacity` is 0.)"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "To grow the array, first we figure out the new capacity and grow the array to\nthat size. Both of those lower-level memory operations are defined in a new\nmodule."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "This is enough to get us started."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "This macro calculates a new capacity based on a given current capacity. In order\nto get the performance we want, the important part is that it *scales* based on\nthe old size. We grow by a factor of two, which is pretty typical. 1.5× is\nanother common choice."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "We also handle when the current capacity is zero. In that case, we jump straight\nto eight elements instead of starting at one. That avoids a little extra memory churn when the array is very\nsmall, at the expense of wasting a few bytes on very small chunks."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "I picked the number eight somewhat arbitrarily for the book. Most dynamic array\nimplementations have a minimum threshold like this. The right way to pick a\nvalue for this is to profile against real-world usage and see which constant\nmakes the best performance trade-off between extra grows versus wasted space."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "Once we know the desired capacity, we create or grow the array to that size\nusing `GROW_ARRAY()`."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "This macro pretties up a function call to `reallocate()` where the real work\nhappens. The macro itself takes care of getting the size of the array’s element\ntype and casting the resulting `void*` back to a pointer of the right type."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "This `reallocate()` function is the single function we’ll use for all dynamic\nmemory management in clox—allocating memory, freeing it, and changing the\nsize of an existing allocation. Routing all of those operations through a single\nfunction will be important later when we add a garbage collector that needs to\nkeep track of how much memory is in use."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "The two size arguments passed to `reallocate()` control which operation to\nperform:"
+  },
+  {
+   "id": 79,
+   "kind": "plain",
+   "en": "oldSize"
+  },
+  {
+   "id": 80,
+   "kind": "plain",
+   "en": "newSize"
+  },
+  {
+   "id": 81,
+   "kind": "plain",
+   "en": "Operation"
+  },
+  {
+   "id": 82,
+   "kind": "plain",
+   "en": "Non‑zero"
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Allocate new block."
+  },
+  {
+   "id": 84,
+   "kind": "plain",
+   "en": "Non‑zero"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "Free allocation."
+  },
+  {
+   "id": 86,
+   "kind": "plain",
+   "en": "Non‑zero"
+  },
+  {
+   "id": 87,
+   "kind": "plain",
+   "en": "Smaller than `oldSize`"
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "Shrink existing allocation."
+  },
+  {
+   "id": 89,
+   "kind": "plain",
+   "en": "Non‑zero"
+  },
+  {
+   "id": 90,
+   "kind": "plain",
+   "en": "Larger than `oldSize`"
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Grow existing allocation."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "That sounds like a lot of cases to handle, but here’s the implementation:"
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "When `newSize` is zero, we handle the deallocation case ourselves by calling\n`free()`. Otherwise, we rely on the C standard library’s `realloc()` function.\nThat function conveniently supports the other three aspects of our policy. When\n`oldSize` is zero, `realloc()` is equivalent to calling `malloc()`."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "The interesting cases are when both `oldSize` and `newSize` are not zero. Those\ntell `realloc()` to resize the previously allocated block. If the new size is\nsmaller than the existing block of memory, it simply updates the size of the block and returns the same pointer\nyou gave it. If the new size is larger, it attempts to grow the existing block\nof memory."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "It can do that only if the memory after that block isn’t already in use. If\nthere isn’t room to grow the block, `realloc()` instead allocates a *new* block\nof memory of the desired size, copies over the old bytes, frees the old block,\nand then returns a pointer to the new block. Remember, that’s exactly the\nbehavior we want for our dynamic array."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "Because computers are finite lumps of matter and not the perfect mathematical\nabstractions computer science theory would have us believe, allocation can fail\nif there isn’t enough memory and `realloc()` will return `NULL`. We should\nhandle that."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "There’s not really anything *useful* that our VM can do if it can’t get the\nmemory it needs, but we at least detect that and abort the process immediately\ninstead of returning a `NULL` pointer and letting it go off the rails later."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Since all we passed in was a bare pointer to the first byte of memory, what does\nit mean to “update” the block’s size? Under the hood, the memory allocator\nmaintains additional bookkeeping information for each block of heap-allocated\nmemory, including its size."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Given a pointer to some previously allocated memory, it can find this\nbookkeeping information, which is necessary to be able to cleanly free it. It’s\nthis size metadata that `realloc()` updates."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Many implementations of `malloc()` store the allocated size in memory right\n*before* the returned address."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "OK, we can create new chunks and write instructions to them. Are we done? Nope!\nWe’re in C now, remember, we have to manage memory ourselves, like in Ye Olden\nTimes, and that means *freeing* it too."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "The implementation is:"
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "We deallocate all of the memory and then call `initChunk()` to zero out the\nfields leaving the chunk in a well-defined empty state. To free the memory, we\nadd one more macro."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "Like `GROW_ARRAY()`, this is a wrapper around a call to `reallocate()`. This one\nfrees the memory by passing in zero for the new size. I know, this is a lot of\nboring low-level stuff. Don’t worry, we’ll get a lot of use out of these in\nlater chapters and will get to program at a higher level. Before we can do that,\nthough, we gotta lay our own foundation."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "Now we have a little module for creating chunks of bytecode. Let’s try it out by\nhand-building a sample chunk."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "Don’t forget the include."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "Run that and give it a try. Did it work? Uh . . . who knows? All we’ve done is push\nsome bytes around in memory. We have no human-friendly way to see what’s\nactually inside that chunk we made."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "To fix this, we’re going to create a **disassembler**. An **assembler** is an\nold-school program that takes a file containing human-readable mnemonic names\nfor CPU instructions like “ADD” and “MULT” and translates them to their binary\nmachine code equivalent. A *dis*assembler goes in the other direction—given a\nblob of machine code, it spits out a textual listing of the instructions."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "We’ll implement something similar. Given a chunk, it\nwill print out all of the instructions in it. A Lox *user* won’t use this, but\nwe Lox *maintainers* will certainly benefit since it gives us a window into the\ninterpreter’s internal representation of code."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "In jlox, our analogous tool was the [AstPrinter class](representing-code.html#a-not-very-pretty-printer)."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "In `main()`, after we create the chunk, we pass it to the disassembler."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "Again, we whip up yet another module."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "I promise you we won’t be creating this many new files in later chapters."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "Here’s that header:"
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "In `main()`, we call `disassembleChunk()` to disassemble all of the instructions\nin the entire chunk. That’s implemented in terms of the other function, which\njust disassembles a single instruction. It shows up here in the header because\nwe’ll call it from the VM in later chapters."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "Here’s a start at the implementation file:"
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "To disassemble a chunk, we print a little header (so we can tell *which* chunk\nwe’re looking at) and then crank through the bytecode, disassembling each\ninstruction. The way we iterate through the code is a little odd. Instead of\nincrementing `offset` in the loop, we let `disassembleInstruction()` do it for\nus. When we call that function, after disassembling the instruction at the given\noffset, it returns the offset of the *next* instruction. This is because, as\nwe’ll see later, instructions can have different sizes."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "The core of the “debug” module is this function:"
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "First, it prints the byte offset of the given instruction—that tells us where\nin the chunk this instruction is. This will be a helpful signpost when we start\ndoing control flow and jumping around in the bytecode."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Next, it reads a single byte from the bytecode at the given offset. That’s our\nopcode. We switch on that. For each kind of\ninstruction, we dispatch to a little utility function for displaying it. On the\noff chance that the given byte doesn’t look like an instruction at all—a bug\nin our compiler—we print that too. For the one instruction we do have,\n`OP_RETURN`, the display function is:"
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "We have only one instruction right now, but this switch will grow throughout the\nrest of the book."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "There isn’t much to a return instruction, so all it does is print the name of\nthe opcode, then return the next byte offset past this instruction. Other\ninstructions will have more going on."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "If we run our nascent interpreter now, it actually prints something:"
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "It worked! This is sort of the “Hello, world!” of our code representation. We\ncan create a chunk, write an instruction to it, and then extract that\ninstruction back out. Our encoding and decoding of the binary bytecode is\nworking."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "Now that we have a rudimentary chunk structure working, let’s start making it\nmore useful. We can store *code* in chunks, but what about *data*? Many values\nthe interpreter works with are created at runtime as the result of operations."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "The value 3 appears nowhere in the code here. However, the literals `1` and `2`\ndo. To compile that statement to bytecode, we need some sort of instruction that\nmeans “produce a constant” and those literal values need to get stored in the\nchunk somewhere. In jlox, the Expr.Literal AST node held the value. We need a\ndifferent solution now that we don’t have a syntax tree."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "We won’t be *running* any code in this chapter, but since constants have a foot\nin both the static and dynamic worlds of our interpreter, they force us to start\nthinking at least a little bit about how our VM should represent values."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "For now, we’re going to start as simple as possible—we’ll support only\ndouble-precision, floating-point numbers. This will obviously expand over time,\nso we’ll set up a new module to give ourselves room to grow."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "This typedef abstracts how Lox values are concretely represented in C. That way,\nwe can change that representation without needing to go back and fix existing\ncode that passes around values."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "Back to the question of where to store constants in a chunk. For small\nfixed-size values like integers, many instruction sets store the value directly\nin the code stream right after the opcode. These are called **immediate\ninstructions** because the bits for the value are immediately after the opcode."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "That doesn’t work well for large or variable-sized constants like strings. In a\nnative compiler to machine code, those bigger constants get stored in a separate\n“constant data” region in the binary executable. Then, the instruction to load a\nconstant has an address or offset pointing to where the value is stored in that\nsection."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "Most virtual machines do something similar. For example, the Java Virtual\nMachine [associates a **constant pool**](https://docs.oracle.com/javase/specs/jvms/se7/html/jvms-4.html#jvms-4.4) with each compiled class.\nThat sounds good enough for clox to me. Each chunk will carry with it a list of\nthe values that appear as literals in the program. To keep things simpler, we’ll put *all* constants in there, even simple\nintegers."
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "In addition to needing two kinds of constant instructions—one for immediate\nvalues and one for constants in the constant table—immediates also force us\nto worry about alignment, padding, and endianness. Some architectures aren’t\nhappy if you try to say, stuff a 4-byte integer at an odd address."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "The constant pool is an array of values. The instruction to load a constant\nlooks up the value by index in that array. As with our bytecode array, the compiler doesn’t know how big the\narray needs to be ahead of time. So, again, we need a dynamic one. Since C\ndoesn’t have generic data structures, we’ll write another dynamic array data\nstructure, this time for Value."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "Defining a new struct and manipulation functions each time we need a dynamic\narray of a different type is a chore. We could cobble together some preprocessor\nmacros to fake generics, but that’s overkill for clox. We won’t need many more\nof these."
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "As with the bytecode array in Chunk, this struct wraps a pointer to an array\nalong with its allocated capacity and the number of elements in use. We also\nneed the same three functions to work with value arrays."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "The implementations will probably give you déjà vu. First, to create a new one:"
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "Once we have an initialized array, we can start adding\nvalues to it."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "Fortunately, we don’t need other operations like insertion and removal."
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "The memory-management macros we wrote earlier do let us reuse some of the logic\nfrom the code array, so this isn’t too bad. Finally, to release all memory used\nby the array:"
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "Now that we have growable arrays of values, we can add one to Chunk to store the\nchunk’s constants."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "Don’t forget the include."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Ah, C, and its Stone Age modularity story. Where were we? Right. When we\ninitialize a new chunk, we initialize its constant list too."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "Likewise, we free the constants when we free the chunk."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "Next, we define a convenience method to add a new constant to the chunk. Our\nyet-to-be-written compiler could write to the constant array inside Chunk\ndirectly—it’s not like C has private fields or anything—but it’s a little\nnicer to add an explicit function."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "Then we implement it."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "After we add the constant, we return the index where the constant was appended\nso that we can locate that same constant later."
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "We can *store* constants in chunks, but we also need to *execute* them. In a\npiece of code like:"
+  },
+  {
+   "id": 149,
+   "kind": "split",
+   "en": "The compiled chunk needs to not only contain the values 1 and 2, but know *when*\nto produce them so that they are printed in the right order. Thus, we need an\ninstruction that produces a particular constant."
+  },
+  {
+   "id": 150,
+   "kind": "split",
+   "en": "When the VM executes a constant instruction, it “loads”\nthe constant for use. This new instruction is a little more complex than\n`OP_RETURN`. In the above example, we load two different constants. A single\nbare opcode isn’t enough to know *which* constant to load."
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "I’m being vague about what it means to “load” or “produce” a constant because we\nhaven’t learned how the virtual machine actually executes code at runtime yet.\nFor that, you’ll have to wait until you get to (or skip ahead to, I suppose) the\n[next chapter](a-virtual-machine.html)."
+  },
+  {
+   "id": 152,
+   "kind": "split",
+   "en": "To handle cases like this, our bytecode—like most others—allows\ninstructions to have **operands**. These are stored\nas binary data immediately after the opcode in the instruction stream and let us\nparameterize what the instruction does."
+  },
+  {
+   "id": 153,
+   "kind": "split",
+   "en": "Each opcode determines how many operand bytes it has and what they mean. For\nexample, a simple operation like “return” may have no operands, where an\ninstruction for “load local variable” needs an operand to identify which\nvariable to load. Each time we add a new opcode to clox, we specify what its\noperands look like—its **instruction format**."
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "Bytecode instruction operands are *not* the same as the operands passed to an\narithmetic operator. You’ll see when we get to expressions that arithmetic\noperand values are tracked separately. Instruction operands are a lower-level\nnotion that modify how the bytecode instruction itself behaves."
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "In this case, `OP_CONSTANT` takes a single byte operand that specifies which\nconstant to load from the chunk’s constant array. Since we don’t have a compiler\nyet, we “hand-compile” an instruction in our test chunk."
+  },
+  {
+   "id": 156,
+   "kind": "split",
+   "en": "We add the constant value itself to the chunk’s constant pool. That returns the\nindex of the constant in the array. Then we write the constant instruction,\nstarting with its opcode. After that, we write the one-byte constant index\noperand. Note that `writeChunk()` can write opcodes or operands. It’s all raw\nbytes as far as that function is concerned."
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "If we try to run this now, the disassembler is going to yell at us because it\ndoesn’t know how to decode the new instruction. Let’s fix that."
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "This instruction has a different instruction format, so we write a new helper\nfunction to disassemble it."
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "There’s more going on here. As with `OP_RETURN`, we print out the name of the\nopcode. Then we pull out the constant index from the subsequent byte in the\nchunk. We print that index, but that isn’t super useful to us human readers. So\nwe also look up the actual constant value—since constants *are* known at\ncompile time after all—and display the value itself too."
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "This requires some way to print a clox Value. That function will live in the\n“value” module, so we include that."
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "Over in that header, we declare:"
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "And here’s an implementation:"
+  },
+  {
+   "id": 163,
+   "kind": "split",
+   "en": "Magnificent, right? As you can imagine, this is going to get more complex once\nwe add dynamic typing to Lox and have values of different types."
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "Back in `constantInstruction()`, the only remaining piece is the return value."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "Remember that `disassembleInstruction()` also returns a number to tell the\ncaller the offset of the beginning of the *next* instruction. Where `OP_RETURN`\nwas only a single byte, `OP_CONSTANT` is two—one for the opcode and one for\nthe operand."
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "Chunks contain almost all of the information that the runtime needs from the\nuser’s source code. It’s kind of crazy to think that we can reduce all of the\ndifferent AST classes that we created in jlox down to an array of bytes and an\narray of constants. There’s only one piece of data we’re missing. We need it,\neven though the user hopes to never see it."
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "When a runtime error occurs, we show the user the line number of the offending\nsource code. In jlox, those numbers live in tokens, which we in turn store in\nthe AST nodes. We need a different solution for clox now that we’ve ditched\nsyntax trees in favor of bytecode. Given any bytecode instruction, we need to be\nable to determine the line of the user’s source program that it was compiled\nfrom."
+  },
+  {
+   "id": 168,
+   "kind": "split",
+   "en": "There are a lot of clever ways we could encode this. I took the absolute simplest approach I could come up with, even though it’s\nembarrassingly inefficient with memory. In the chunk, we store a separate array\nof integers that parallels the bytecode. Each number in the array is the line\nnumber for the corresponding byte in the bytecode. When a runtime error occurs,\nwe look up the line number at the same index as the current instruction’s offset\nin the code array."
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "This braindead encoding does do one thing right: it keeps the line information\nin a *separate* array instead of interleaving it in the bytecode itself. Since\nline information is only used when a runtime error occurs, we don’t want it\nbetween the instructions, taking up precious space in the CPU cache and causing\nmore cache misses as the interpreter skips past it to get to the opcodes and\noperands it cares about."
+  },
+  {
+   "id": 170,
+   "kind": "split",
+   "en": "To implement this, we add another array to Chunk."
+  },
+  {
+   "id": 171,
+   "kind": "split",
+   "en": "Since it exactly parallels the bytecode array, we don’t need a separate count or\ncapacity. Every time we touch the code array, we make a corresponding change to\nthe line number array, starting with initialization."
+  },
+  {
+   "id": 172,
+   "kind": "split",
+   "en": "And likewise deallocation:"
+  },
+  {
+   "id": 173,
+   "kind": "split",
+   "en": "When we write a byte of code to the chunk, we need to know what source line it\ncame from, so we add an extra parameter in the declaration of `writeChunk()`."
+  },
+  {
+   "id": 174,
+   "kind": "split",
+   "en": "And in the implementation:"
+  },
+  {
+   "id": 175,
+   "kind": "split",
+   "en": "When we allocate or grow the code array, we do the same for the line info too."
+  },
+  {
+   "id": 176,
+   "kind": "split",
+   "en": "Finally, we store the line number in the array."
+  },
+  {
+   "id": 177,
+   "kind": "split",
+   "en": "Alright, let’s try this out with our little, uh, artisanal chunk. First, since\nwe added a new parameter to `writeChunk()`, we need to fix those calls to pass\nin some—arbitrary at this point—line number."
+  },
+  {
+   "id": 178,
+   "kind": "split",
+   "en": "Once we have a real front end, of course, the compiler will track the current\nline as it parses and pass that in."
+  },
+  {
+   "id": 179,
+   "kind": "split",
+   "en": "Now that we have line information for every instruction, let’s put it to good\nuse. In our disassembler, it’s helpful to show which source line each\ninstruction was compiled from. That gives us a way to map back to the original\ncode when we’re trying to figure out what some blob of bytecode is supposed to\ndo. After printing the offset of the instruction—the number of bytes from the\nbeginning of the chunk—we show its source line."
+  },
+  {
+   "id": 180,
+   "kind": "split",
+   "en": "Bytecode instructions tend to be pretty fine-grained. A single line of source\ncode often compiles to a whole sequence of instructions. To make that more\nvisually clear, we show a `|` for any instruction that comes from the same\nsource line as the preceding one. The resulting output for our handwritten\nchunk looks like:"
+  },
+  {
+   "id": 181,
+   "kind": "split",
+   "en": "We have a three-byte chunk. The first two bytes are a constant instruction that\nloads 1.2 from the chunk’s constant pool. The first byte is the `OP_CONSTANT`\nopcode and the second is the index in the constant pool. The third byte (at\noffset 2) is a single-byte return instruction."
+  },
+  {
+   "id": 182,
+   "kind": "split",
+   "en": "In the remaining chapters, we will flesh this out with lots more kinds of\ninstructions. But the basic structure is here, and we have everything we need\nnow to completely represent an executable piece of code at runtime in our\nvirtual machine. Remember that whole family of AST classes we defined in jlox?\nIn clox, we’ve reduced that down to three arrays: bytes of code, constant\nvalues, and line information for debugging."
+  },
+  {
+   "id": 183,
+   "kind": "split",
+   "en": "This reduction is a key reason why our new interpreter will be faster than jlox.\nYou can think of bytecode as a sort of compact serialization of the AST, highly\noptimized for how the interpreter will deserialize it in the order it needs as\nit executes. In the [next chapter](a-virtual-machine.html), we will see how the virtual machine does\nexactly that."
+  },
+  {
+   "id": 184,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 185,
+   "kind": "split",
+   "en": "Our encoding of line information is hilariously wasteful of memory. Given\nthat a series of instructions often correspond to the same source line, a\nnatural solution is something akin to [run-length encoding](https://en.wikipedia.org/wiki/Run-length_encoding) of the line\nnumbers."
+  },
+  {
+   "id": 186,
+   "kind": "split",
+   "en": "Devise an encoding that compresses the line information for a\nseries of instructions on the same line. Change `writeChunk()` to write this\ncompressed form, and implement a `getLine()` function that, given the index\nof an instruction, determines the line where the instruction occurs."
+  },
+  {
+   "id": 187,
+   "kind": "split",
+   "en": "*Hint: It’s not necessary for `getLine()` to be particularly efficient.\nSince it is called only when a runtime error occurs, it is well off the\ncritical path where performance matters.*\n**"
+  },
+  {
+   "id": 188,
+   "kind": "split",
+   "en": "Because `OP_CONSTANT` uses only a single byte for its operand, a chunk may\nonly contain up to 256 different constants. That’s small enough that people\nwriting real-world code will hit that limit. We could use two or more bytes\nto store the operand, but that makes *every* constant instruction take up\nmore space. Most chunks won’t need that many unique constants, so that\nwastes space and sacrifices some locality in the common case to support the\nrare case."
+  },
+  {
+   "id": 189,
+   "kind": "split",
+   "en": "To balance those two competing aims, many instruction sets feature multiple\ninstructions that perform the same operation but with operands of different\nsizes. Leave our existing one-byte `OP_CONSTANT` instruction alone, and\ndefine a second `OP_CONSTANT_LONG` instruction. It stores the operand as a\n24-bit number, which should be plenty."
+  },
+  {
+   "id": 190,
+   "kind": "split",
+   "en": "Implement this function:"
+  },
+  {
+   "id": 191,
+   "kind": "split",
+   "en": "It adds `value` to `chunk`’s constant array and then writes an appropriate\ninstruction to load the constant. Also add support to the disassembler for\n`OP_CONSTANT_LONG` instructions."
+  },
+  {
+   "id": 192,
+   "kind": "split",
+   "en": "Defining two instructions seems to be the best of both worlds. What\nsacrifices, if any, does it force on us?"
+  },
+  {
+   "id": 193,
+   "kind": "split",
+   "en": "Our `reallocate()` function relies on the C standard library for dynamic\nmemory allocation and freeing. `malloc()` and `free()` aren’t magic. Find\na couple of open source implementations of them and explain how they work.\nHow do they keep track of which bytes are allocated and which are free?\nWhat is required to allocate a block of memory? Free it? How do they make\nthat efficient? What do they do about fragmentation?"
+  },
+  {
+   "id": 194,
+   "kind": "split",
+   "en": "*Hardcore mode:* Implement `reallocate()` without calling `realloc()`,\n`malloc()`, or `free()`. You are allowed to call `malloc()` *once*, at the\nbeginning of the interpreter’s execution, to allocate a single big block of\nmemory, which your `reallocate()` function has access to. It parcels out\nblobs of memory from that single region, your own personal heap. It’s your\njob to define how it does that.\n**"
+  },
+  {
+   "id": 195,
+   "kind": "plain",
+   "en": "We’re almost halfway through the book and one thing we haven’t talked about is\n*testing* your language implementation. That’s not because testing isn’t\nimportant. I can’t possibly stress enough how vital it is to have a good,\ncomprehensive test suite for your language."
+  },
+  {
+   "id": 196,
+   "kind": "plain",
+   "en": "I wrote a [test suite for Lox](https://github.com/munificent/craftinginterpreters/tree/master/test) (which you are welcome to use on your own\nLox implementation) before I wrote a single word of this book. Those tests found\ncountless bugs in my implementations."
+  },
+  {
+   "id": 197,
+   "kind": "plain",
+   "en": "Tests are important in all software, but they’re even more important for a\nprogramming language for at least a couple of reasons:"
+  },
+  {
+   "id": 198,
+   "kind": "plain",
+   "en": "**Users expect their programming languages to be rock solid.** We are so\nused to mature, stable compilers and interpreters that “It’s your code, not\nthe compiler” is [an ingrained part of software culture](https://blog.codinghorror.com/the-first-rule-of-programming-its-always-your-fault/). If there\nare bugs in your language implementation, users will go through the full\nfive stages of grief before they can figure out what’s going on, and you\ndon’t want to put them through all that."
+  },
+  {
+   "id": 199,
+   "kind": "plain",
+   "en": "**A language implementation is a deeply interconnected piece of software.**\nSome codebases are broad and shallow. If the file loading code is broken in\nyour text editor, it—hopefully!—won’t cause failures in the text\nrendering on screen. Language implementations are narrower and deeper,\nespecially the core of the interpreter that handles the language’s actual\nsemantics. That makes it easy for subtle bugs to creep in caused by weird\ninteractions between various parts of the system. It takes good tests to\nflush those out."
+  },
+  {
+   "id": 200,
+   "kind": "plain",
+   "en": "**The input to a language implementation is, by design, combinatorial.**\nThere are an infinite number of possible programs a user could write, and\nyour implementation needs to run them all correctly. You obviously can’t\ntest that exhaustively, but you need to work hard to cover as much of the\ninput space as you can."
+  },
+  {
+   "id": 201,
+   "kind": "plain",
+   "en": "**Language implementations are often complex, constantly changing, and full\nof optimizations.** That leads to gnarly code with lots of dark corners\nwhere bugs can hide."
+  },
+  {
+   "id": 202,
+   "kind": "plain",
+   "en": "All of that means you’re gonna want a lot of tests. But *what* tests? Projects\nI’ve seen focus mostly on end-to-end “language tests”. Each test is a program\nwritten in the language along with the output or errors it is expected to\nproduce. Then you have a test runner that pushes the test program through your\nlanguage implementation and validates that it does what it’s supposed to.\nWriting your tests in the language itself has a few nice advantages:"
+  },
+  {
+   "id": 203,
+   "kind": "plain",
+   "en": "The tests aren’t coupled to any particular API or internal architecture\ndecisions of the implementation. This frees you to reorganize or rewrite\nparts of your interpreter or compiler without needing to update a slew of\ntests."
+  },
+  {
+   "id": 204,
+   "kind": "plain",
+   "en": "You can use the same tests for multiple implementations of the language."
+  },
+  {
+   "id": 205,
+   "kind": "plain",
+   "en": "Tests can often be terse and easy to read and maintain since they are\nsimply scripts in your language."
+  },
+  {
+   "id": 206,
+   "kind": "plain",
+   "en": "It’s not all rosy, though:"
+  },
+  {
+   "id": 207,
+   "kind": "plain",
+   "en": "End-to-end tests help you determine *if* there is a bug, but not *where* the\nbug is. It can be harder to figure out where the erroneous code in the\nimplementation is because all the test tells you is that the right output\ndidn’t appear."
+  }
+ ]
+}

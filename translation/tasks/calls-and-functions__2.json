@@ -1,0 +1,231 @@
+{
+ "page": "calls-and-functions.html",
+ "part": 2,
+ "units": [
+  {
+   "id": 181,
+   "kind": "split",
+   "en": "The compiler calls `emitReturn()` to write the `OP_RETURN` instruction at the\nend of a function body. Now, before that, it emits an instruction to push `nil`\nonto the stack. And with that, we have working function calls! They can even\ntake parameters! It almost looks like we know what we’re doing here."
+  },
+  {
+   "id": 182,
+   "kind": "split",
+   "en": "If you want a function that returns something other than the implicit `nil`, you\nneed a `return` statement. Let’s get that working."
+  },
+  {
+   "id": 183,
+   "kind": "split",
+   "en": "When the compiler sees a `return` keyword, it goes here:"
+  },
+  {
+   "id": 184,
+   "kind": "split",
+   "en": "The return value expression is optional, so the parser looks for a semicolon\ntoken to tell if a value was provided. If there is no return value, the\nstatement implicitly returns `nil`. We implement that by calling `emitReturn()`,\nwhich emits an `OP_NIL` instruction. Otherwise, we compile the return value\nexpression and return it with an `OP_RETURN` instruction."
+  },
+  {
+   "id": 185,
+   "kind": "split",
+   "en": "This is the same `OP_RETURN` instruction we’ve already implemented—we don’t\nneed any new runtime code. This is quite a difference from jlox. There, we had\nto use exceptions to unwind the stack when a `return` statement was executed.\nThat was because you could return from deep inside some nested blocks. Since\njlox recursively walks the AST, that meant there were a bunch of Java method\ncalls we needed to escape out of."
+  },
+  {
+   "id": 186,
+   "kind": "split",
+   "en": "Our bytecode compiler flattens that all out. We do recursive descent during\nparsing, but at runtime, the VM’s bytecode dispatch loop is completely flat.\nThere is no recursion going on at the C level at all. So returning, even from\nwithin some nested blocks, is as straightforward as returning from the end of\nthe function’s body."
+  },
+  {
+   "id": 187,
+   "kind": "split",
+   "en": "We’re not totally done, though. The new `return` statement gives us a new\ncompile error to worry about. Returns are useful for returning from functions\nbut the top level of a Lox program is imperative code too. You shouldn’t be able\nto return from there."
+  },
+  {
+   "id": 188,
+   "kind": "split",
+   "en": "Allowing `return` at the top level isn’t the worst idea in the world. It would\ngive you a natural way to terminate a script early. You could maybe even use a\nreturned number to indicate the process’s exit code."
+  },
+  {
+   "id": 189,
+   "kind": "split",
+   "en": "We’ve specified that it’s a compile error to have a `return` statement outside\nof any function, which we implement like so:"
+  },
+  {
+   "id": 190,
+   "kind": "split",
+   "en": "This is one of the reasons we added that FunctionType enum to the compiler."
+  },
+  {
+   "id": 191,
+   "kind": "split",
+   "en": "Our VM is getting more powerful. We’ve got functions, calls, parameters,\nreturns. You can define lots of different functions that can call each other in\ninteresting ways. But, ultimately, they can’t really *do* anything. The only\nuser-visible thing a Lox program can do, regardless of its complexity, is print.\nTo add more capabilities, we need to expose them to the user."
+  },
+  {
+   "id": 192,
+   "kind": "split",
+   "en": "A programming language implementation reaches out and touches the material world\nthrough **native functions**. If you want to be able to write programs that\ncheck the time, read user input, or access the file system, we need to add\nnative functions—callable from Lox but implemented in C—that expose those\ncapabilities."
+  },
+  {
+   "id": 193,
+   "kind": "split",
+   "en": "At the language level, Lox is fairly complete—it’s got closures, classes,\ninheritance, and other fun stuff. One reason it feels like a toy language is\nbecause it has almost no native capabilities. We could turn it into a real\nlanguage by adding a long list of them."
+  },
+  {
+   "id": 194,
+   "kind": "split",
+   "en": "However, grinding through a pile of OS operations isn’t actually very\neducational. Once you’ve seen how to bind one piece of C code to Lox, you get\nthe idea. But you do need to see *one*, and even a single native function\nrequires us to build out all the machinery for interfacing Lox with C. So we’ll\ngo through that and do all the hard work. Then, when that’s done, we’ll add one\ntiny native function just to prove that it works."
+  },
+  {
+   "id": 195,
+   "kind": "split",
+   "en": "The reason we need new machinery is because, from the implementation’s\nperspective, native functions are different from Lox functions. When they are\ncalled, they don’t push a CallFrame, because there’s no bytecode code for that\nframe to point to. They have no bytecode chunk. Instead, they somehow reference\na piece of native C code."
+  },
+  {
+   "id": 196,
+   "kind": "split",
+   "en": "We handle this in clox by defining native functions as an entirely different\nobject type."
+  },
+  {
+   "id": 197,
+   "kind": "split",
+   "en": "The representation is simpler than ObjFunction—merely an Obj header and a\npointer to the C function that implements the native behavior. The native\nfunction takes the argument count and a pointer to the first argument on the\nstack. It accesses the arguments through that pointer. Once it’s done, it\nreturns the result value."
+  },
+  {
+   "id": 198,
+   "kind": "split",
+   "en": "As always, a new object type carries some accoutrements with it. To create an\nObjNative, we declare a constructor-like function."
+  },
+  {
+   "id": 199,
+   "kind": "split",
+   "en": "We implement that like so:"
+  },
+  {
+   "id": 200,
+   "kind": "split",
+   "en": "The constructor takes a C function pointer to wrap in an ObjNative. It sets up\nthe object header and stores the function. For the header, we need a new object\ntype."
+  },
+  {
+   "id": 201,
+   "kind": "split",
+   "en": "The VM also needs to know how to deallocate a native function object."
+  },
+  {
+   "id": 202,
+   "kind": "split",
+   "en": "There isn’t much here since ObjNative doesn’t own any extra memory. The other\ncapability all Lox objects support is being printed."
+  },
+  {
+   "id": 203,
+   "kind": "split",
+   "en": "In order to support dynamic typing, we have a macro to see if a value is a\nnative function."
+  },
+  {
+   "id": 204,
+   "kind": "split",
+   "en": "Assuming that returns true, this macro extracts the C function pointer from a\nValue representing a native function:"
+  },
+  {
+   "id": 205,
+   "kind": "split",
+   "en": "All of this baggage lets the VM treat native functions like any other object.\nYou can store them in variables, pass them around, throw them birthday parties,\netc. Of course, the operation we actually care about is *calling* them—using\none as the left-hand operand in a call expression."
+  },
+  {
+   "id": 206,
+   "kind": "split",
+   "en": "Over in `callValue()` we add another type case."
+  },
+  {
+   "id": 207,
+   "kind": "split",
+   "en": "If the object being called is a native function, we invoke the C function right\nthen and there. There’s no need to muck with CallFrames or anything. We just\nhand off to C, get the result, and stuff it back in the stack. This makes native\nfunctions as fast as we can get."
+  },
+  {
+   "id": 208,
+   "kind": "split",
+   "en": "With this, users should be able to call native functions, but there aren’t any\nto call. Without something like a foreign function interface, users can’t define\ntheir own native functions. That’s our job as VM implementers. We’ll start with\na helper to define a new native function exposed to Lox programs."
+  },
+  {
+   "id": 209,
+   "kind": "split",
+   "en": "It takes a pointer to a C function and the name it will be known as in Lox.\nWe wrap the function in an ObjNative and then store that in a global variable\nwith the given name."
+  },
+  {
+   "id": 210,
+   "kind": "split",
+   "en": "You’re probably wondering why we push and pop the name and function on the\nstack. That looks weird, right? This is the kind of stuff you have to worry\nabout when garbage collection gets involved. Both\n`copyString()` and `newNative()` dynamically allocate memory. That means once we\nhave a GC, they can potentially trigger a collection. If that happens, we need\nto ensure the collector knows we’re not done with the name and ObjFunction so\nthat it doesn’t free them out from under us. Storing them on the value stack\naccomplishes that."
+  },
+  {
+   "id": 211,
+   "kind": "split",
+   "en": "Don’t worry if you didn’t follow all that. It will make a lot more sense once we\nget around to [implementing the GC](garbage-collection.html)."
+  },
+  {
+   "id": 212,
+   "kind": "split",
+   "en": "It feels silly, but after all of that work, we’re going to add only one\nlittle native function."
+  },
+  {
+   "id": 213,
+   "kind": "split",
+   "en": "This returns the elapsed time since the program started running, in seconds. It’s\nhandy for benchmarking Lox programs. In Lox, we’ll name it `clock()`."
+  },
+  {
+   "id": 214,
+   "kind": "split",
+   "en": "To get to the C standard library `clock()` function, the “vm” module needs an\ninclude."
+  },
+  {
+   "id": 215,
+   "kind": "split",
+   "en": "That was a lot of material to work through, but we did it! Type this in and try\nit out:"
+  },
+  {
+   "id": 216,
+   "kind": "split",
+   "en": "We can write a really inefficient recursive Fibonacci function. Even better, we\ncan measure just *how* inefficient it is. This is, of\ncourse, not the smartest way to calculate a Fibonacci number. But it is a good\nway to stress test a language implementation’s support for function calls. On my\nmachine, running this in clox is about five times faster than in jlox. That’s\nquite an improvement."
+  },
+  {
+   "id": 217,
+   "kind": "split",
+   "en": "It’s a little slower than a comparable Ruby program run in Ruby 2.4.3p205, and\nabout 3x faster than one run in Python 3.7.3. And we still have a lot of simple\noptimizations we can do in our VM."
+  },
+  {
+   "id": 218,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 219,
+   "kind": "split",
+   "en": "Reading and writing the `ip` field is one of the most frequent operations\ninside the bytecode loop. Right now, we access it through a pointer to the\ncurrent CallFrame. That requires a pointer indirection which may force the\nCPU to bypass the cache and hit main memory. That can be a real performance\nsink."
+  },
+  {
+   "id": 220,
+   "kind": "split",
+   "en": "Ideally, we’d keep the `ip` in a native CPU register. C doesn’t let us\n*require* that without dropping into inline assembly, but we can structure\nthe code to encourage the compiler to make that optimization. If we store\nthe `ip` directly in a C local variable and mark it `register`, there’s a\ngood chance the C compiler will accede to our polite request."
+  },
+  {
+   "id": 221,
+   "kind": "split",
+   "en": "This does mean we need to be careful to load and store the local `ip` back\ninto the correct CallFrame when starting and ending function calls.\nImplement this optimization. Write a couple of benchmarks and see how it\naffects the performance. Do you think the extra code complexity is worth it?"
+  },
+  {
+   "id": 222,
+   "kind": "split",
+   "en": "Native function calls are fast in part because we don’t validate that the\ncall passes as many arguments as the function expects. We really should, or\nan incorrect call to a native function without enough arguments could cause\nthe function to read uninitialized memory. Add arity checking."
+  },
+  {
+   "id": 223,
+   "kind": "split",
+   "en": "Right now, there’s no way for a native function to signal a runtime error.\nIn a real implementation, this is something we’d need to support because\nnative functions live in the statically typed world of C but are called\nfrom dynamically typed Lox land. If a user, say, tries to pass a string to\n`sqrt()`, that native function needs to report a runtime error."
+  },
+  {
+   "id": 224,
+   "kind": "split",
+   "en": "Extend the native function system to support that. How does this capability\naffect the performance of native calls?"
+  },
+  {
+   "id": 225,
+   "kind": "split",
+   "en": "Add some more native functions to do things you find useful. Write some\nprograms using those. What did you add? How do they affect the feel of the\nlanguage and how practical it is?"
+  }
+ ]
+}

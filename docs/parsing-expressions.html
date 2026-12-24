@@ -94,7 +94,7 @@
 
     <blockquote>
 <p class="ci-en">Grammar, which knows how to control even kings.</p>
-<p>语法，它甚至知道如何控制国王。</p>
+<p class="ci-zh">语法，它甚至知道如何控制国王。</p><p class="ci-zh2">文法，连国王都管得住。</p>
 <p><cite>Molière</cite></p>
 </blockquote>
 <p><span class="ci-en"><span name="parse">This</span> chapter marks the first major milestone of the
@@ -104,68 +104,68 @@ probably riddled with bugs and a beast to maintain. Writing a <em>real</em> pars
 to robustly chew through a sophisticated syntax<span class="em">&mdash;</span>is considered a rare,
 impressive skill. In this chapter, you will <span name="attain">attain</span>
 it.
-</span><span class="ci-zh">本章是本书的第一个重要里程碑。我们中的许多人都曾将正则表达式和字符串操作糅合在一起，以便从一堆文本中提取一些信息。这些代码可能充满了错误，而且很难维护。编写一个真正的解析器<span class="em">&mdash;</span>具有良好的错误处理、一致的内部结构和能够健壮地分析复杂语法的能力<span class="em">&mdash;</span>被认为是一种罕见的、令人印象深刻的技能。在这一章中，你将获得这种技能。</span></p>
+</span><span class="ci-zh">本章是本书的第一个重要里程碑。我们中的许多人都曾将正则表达式和字符串操作糅合在一起，以便从一堆文本中提取一些信息。这些代码可能充满了错误，而且很难维护。编写一个真正的解析器<span class="em">&mdash;</span>具有良好的错误处理、一致的内部结构和能够健壮地分析复杂语法的能力<span class="em">&mdash;</span>被认为是一种罕见的、令人印象深刻的技能。在这一章中，你将获得这种技能。</span><span class="ci-zh2">本章是全书第一个重要里程碑。我们很多人都拼凑过一堆正则表达式和子串操作，想从一堆文本里榨出点意思来。那样的代码多半 bug 丛生，维护起来更是噩梦。而写一个<em>真正的</em>解析器——有像样的错误处理、清晰的内部结构，还能稳健地啃下复杂语法——被视为一种罕见而了不起的本事。在本章里，你将掌握它。</span></p>
 <aside name="parse">
 <p><span class="ci-en">&ldquo;Parse&rdquo; comes to English from the Old French &ldquo;pars&rdquo; for &ldquo;part of speech&rdquo;. It
 means to take a text and map each word to the grammar of the language. We use it
 here in the same sense, except that our language is a little more modern than
 Old French.
-</span><span class="ci-zh">英语中的&ldquo;Parse&rdquo; 来自古法语 &ldquo;pars&rdquo;，意为 &ldquo;语言的一部分&ldquo;。它的意思是取一篇文章，把每一个词都映射到语言的语法上。我们在这里使用它也是这个意思，只不过我们的语言比古法语更现代一些。</span></p><!-- </aside>
+</span><span class="ci-zh">英语中的&ldquo;Parse&rdquo; 来自古法语 &ldquo;pars&rdquo;，意为 &ldquo;语言的一部分&ldquo;。它的意思是取一篇文章，把每一个词都映射到语言的语法上。我们在这里使用它也是这个意思，只不过我们的语言比古法语更现代一些。</span><span class="ci-zh2">英语里的“parse”来自古法语“pars”，意思是“词类”。它的意思是把一段文本拿来，把其中每个词对应到这门语言的文法上。我们这里用的正是这个意思，只不过我们的语言比古法语要现代一点。</span></p><!-- </aside>
 
 <aside name="attain"> -->
 <p><span class="ci-en">Like many rites of passage, you&rsquo;ll probably find it looks a little smaller, a
 little less daunting when it&rsquo;s behind you than when it loomed ahead.
 </span><span class="ci-zh">就像许多成人仪式一样，你可能会发现，当它在你身后时，比它在你前方时看起来要小一点，没有那么令人生畏。
-当它在你身后时，比它在你前方时看起来不那么令人生畏。</span></p>
+当它在你身后时，比它在你前方时看起来不那么令人生畏。</span><span class="ci-zh2">和许多成长仪式一样，等你跨过去之后回头再看，多半会觉得它比当初横在面前时小了一些，也没那么吓人了。</span></p>
 </aside>
 <p><span class="ci-en">It&rsquo;s easier than you think, partially because we front-loaded a lot of the hard
 work in the <a href="representing-code.html">last chapter</a>. You already know your way around a formal grammar.
 You&rsquo;re familiar with syntax trees, and we have some Java classes to represent
 them. The only remaining piece is parsing<span class="em">&mdash;</span>transmogrifying a sequence of
 tokens into one of those syntax trees.
-</span><span class="ci-zh">这比想象中要简单，部分是因为我们在<a href="representing-code.html">上一章</a>中提前完成了很多困难的工作。你已经对形式化语法了如指掌，也熟悉了语法树，而且我们有一些Java类来表示它们。唯一剩下的部分是解析<span class="em">&mdash;</span>将一个标记序列转换成这些语法树中的一个。</span></p>
+</span><span class="ci-zh">这比想象中要简单，部分是因为我们在<a href="representing-code.html">上一章</a>中提前完成了很多困难的工作。你已经对形式化语法了如指掌，也熟悉了语法树，而且我们有一些Java类来表示它们。唯一剩下的部分是解析<span class="em">&mdash;</span>将一个标记序列转换成这些语法树中的一个。</span><span class="ci-zh2">这比你想象的容易，部分原因是我们在<a href="representing-code.html">上一章</a>里已经把大部分硬活提前干完了。你已经熟悉形式文法，也认识语法树，而且我们还有几个 Java 类用来表示它们。剩下的只有解析——把一串标记变成这样一棵语法树。</span></p>
 <p><span class="ci-en">Some CS textbooks make a big deal out of parsers. In the &rsquo;60s, computer
 scientists<span class="em">&mdash;</span>understandably tired of programming in assembly language<span class="em">&mdash;</span>started designing more sophisticated, <span name="human">human</span>-friendly
 languages like Fortran and ALGOL. Alas, they weren&rsquo;t very <em>machine</em>-friendly
 for the primitive computers of the time.
-</span><span class="ci-zh">一些CS教科书在解析器上大做文章。在60年代，计算机科学家<span class="em">&mdash;</span>他们理所当然地厌倦了用汇编语言编程<span class="em">&mdash;</span>开始设计更复杂的、对人类友好的语言，比如Fortran和ALGOL。唉，对于当时原始的计算机来说，这些语言对机器并不友好。</span></p>
+</span><span class="ci-zh">一些CS教科书在解析器上大做文章。在60年代，计算机科学家<span class="em">&mdash;</span>他们理所当然地厌倦了用汇编语言编程<span class="em">&mdash;</span>开始设计更复杂的、对人类友好的语言，比如Fortran和ALGOL。唉，对于当时原始的计算机来说，这些语言对机器并不友好。</span><span class="ci-zh2">有些计算机科学教材把解析器讲得神乎其神。上世纪 60 年代，计算机科学家们——可以理解，他们已经写腻了汇编语言——开始设计更精致、更对人类友好的语言，比如 Fortran 和 ALGOL。可惜，对当时那些原始的计算机来说，这些语言并不怎么对<em>机器</em>友好。</span></p>
 <aside name="human">
 <p><span class="ci-en">Imagine how harrowing assembly programming on those old machines must have been
 that they considered <em>Fortran</em> to be an improvement.
-</span><span class="ci-zh">可以想象，在那些老机器上进行汇编编程是多么痛苦，以至于他们认为<em>Fortran</em>是一种改进。</span></p>
+</span><span class="ci-zh">可以想象，在那些老机器上进行汇编编程是多么痛苦，以至于他们认为<em>Fortran</em>是一种改进。</span><span class="ci-zh2">想想看，在那些老机器上写汇编该有多痛苦，他们才会把<em>Fortran</em>当成一种进步。</span></p>
 </aside>
 <p><span class="ci-en">These pioneers designed languages that they honestly weren&rsquo;t even sure how to
 write compilers for, and then did groundbreaking work inventing parsing and
 compiling techniques that could handle these new, big languages on those old, tiny
 machines.
-</span><span class="ci-zh">这些先驱们设计了一些语言，说实话，他们甚至不知道如何编写编译器。然后他们做了开创性的工作，发明了解析和编译技术，可以在那些老旧、小型的机器上处理这些新的、大型的语言。</span></p>
+</span><span class="ci-zh">这些先驱们设计了一些语言，说实话，他们甚至不知道如何编写编译器。然后他们做了开创性的工作，发明了解析和编译技术，可以在那些老旧、小型的机器上处理这些新的、大型的语言。</span><span class="ci-zh2">这些先驱设计出了一些语言，老实说他们自己都不确定该怎么给它们写编译器，随后又开创性地发明了解析和编译技术，让这些又新又大的语言能跑在那些又老又小的机器上。</span></p>
 <p><span class="ci-en">Classic compiler books read like fawning hagiographies of these heroes and their
 tools. The cover of <em>Compilers: Principles, Techniques, and Tools</em> literally has
 a dragon labeled &ldquo;complexity of compiler design&rdquo; being slain by a knight bearing
 a sword and shield branded &ldquo;LALR parser generator&rdquo; and &ldquo;syntax directed
 translation&rdquo;. They laid it on thick.
-</span><span class="ci-zh">经典的编译书读起来就像是对这些英雄和他们的工具的吹捧传记。《编译器:原理、技术和工具》（<em>Compilers: Principles, Techniques, and Tools</em>）的封面上有一条标记着“编译器设计复杂性”的龙，被一个手持剑和盾的骑士杀死，剑和盾上标记着“LALR解析器生成器”和“语法制导翻译”。他们在过分吹捧。</span></p>
+</span><span class="ci-zh">经典的编译书读起来就像是对这些英雄和他们的工具的吹捧传记。《编译器:原理、技术和工具》（<em>Compilers: Principles, Techniques, and Tools</em>）的封面上有一条标记着“编译器设计复杂性”的龙，被一个手持剑和盾的骑士杀死，剑和盾上标记着“LALR解析器生成器”和“语法制导翻译”。他们在过分吹捧。</span><span class="ci-zh2">经典的编译原理教材读起来就像对这些英雄及其工具的顶礼膜拜。<em>Compilers: Principles, Techniques, and Tools</em> 的封面上画着一条标着“编译器设计的复杂性”的巨龙，正被一位骑士斩杀，骑士的剑和盾上分别刻着“LALR 解析器生成器”和“语法制导翻译”。这吹得可真是够狠的。</span></p>
 <p><span class="ci-en">A little self-congratulation is well-deserved, but the truth is you don&rsquo;t need
 to know most of that stuff to bang out a high quality parser for a modern
 machine. As always, I encourage you to broaden your education and take it in
 later, but this book omits the trophy case.
-</span><span class="ci-zh">稍微的自我祝贺是当之无愧的，但事实是，你不需要知道其中的大部分知识，就可以为现代机器制作出高质量的解析器。一如既往，我鼓励你先扩大学习范围，以后再慢慢接受它，但这本书省略了奖杯箱。</span></p>
+</span><span class="ci-zh">稍微的自我祝贺是当之无愧的，但事实是，你不需要知道其中的大部分知识，就可以为现代机器制作出高质量的解析器。一如既往，我鼓励你先扩大学习范围，以后再慢慢接受它，但这本书省略了奖杯箱。</span><span class="ci-zh2">自我表扬一下也无可厚非，但事实是，要在现代机器上写出一个高质量的解析器，你并不需要了解其中大部分东西。和往常一样，我鼓励你拓宽知识面，以后再把这些补上，但本书就不摆那个奖杯陈列柜了。</span></p>
 <h2><a href="#歧义与解析的游戏" id="歧义与解析的游戏"><small>6&#8202;.&#8202;1</small>歧义与解析的游戏</a></h2>
 <p><span class="ci-en">In the last chapter, I said you can &ldquo;play&rdquo; a context-free grammar like a game in
 order to <em>generate</em> strings. Parsers play that game in reverse. Given a string<span class="em">&mdash;</span>a series of tokens<span class="em">&mdash;</span>we map those tokens to terminals in the grammar to
 figure out which rules could have generated that string.
-</span><span class="ci-zh">在上一章中，我说过你可以像“玩”游戏一样使用上下文无关的语法来<em>生成</em>字符串。解析器则以相反的方式玩游戏。给定一个字符串(一系列语法标记)，我们将这些标记映射到语法中的终止符，以确定哪些规则可能生成该字符串。</span></p>
+</span><span class="ci-zh">在上一章中，我说过你可以像“玩”游戏一样使用上下文无关的语法来<em>生成</em>字符串。解析器则以相反的方式玩游戏。给定一个字符串(一系列语法标记)，我们将这些标记映射到语法中的终止符，以确定哪些规则可能生成该字符串。</span><span class="ci-zh2">上一章我说过，你可以像玩游戏一样“玩”一个上下文无关文法，从而<em>生成</em>字符串。解析器则是把这个游戏倒过来玩。给定一个字符串——也就是一串标记——我们把这些标记对应到文法里的终结符上，弄清楚可能是哪些规则生成了这个字符串。</span></p>
 <p><span class="ci-en">The &ldquo;could have&rdquo; part is interesting. It&rsquo;s entirely possible to create a grammar
 that is <em>ambiguous</em>, where different choices of productions can lead to the same
 string. When you&rsquo;re using the grammar to <em>generate</em> strings, that doesn&rsquo;t matter
 much. Once you have the string, who cares how you got to it?
-</span><span class="ci-zh">&ldquo;可能产生&rdquo; 这部分很有意思。我们完全有可能创建一个<em>模棱两可</em>的语法，在这个语法中，不同的生成式可能会得到同一个字符串。当你使用该语法来<em>生成</em>字符串时，这一点不太重要。一旦你有了字符串，谁还会在乎你是怎么得到它的呢？</span></p>
+</span><span class="ci-zh">&ldquo;可能产生&rdquo; 这部分很有意思。我们完全有可能创建一个<em>模棱两可</em>的语法，在这个语法中，不同的生成式可能会得到同一个字符串。当你使用该语法来<em>生成</em>字符串时，这一点不太重要。一旦你有了字符串，谁还会在乎你是怎么得到它的呢？</span><span class="ci-zh2">“可能”这个词很有意思。完全可以写出一种<em>歧义</em>文法，不同的产生式选择可以生成同一个字符串。用文法去<em>生成</em>字符串时，这没什么大不了。字符串都到手了，谁还在乎你是怎么弄出来的？</span></p>
 <p><span class="ci-en">When parsing, ambiguity means the parser may misunderstand the user&rsquo;s code. As
 we parse, we aren&rsquo;t just determining if the string is valid Lox code, we&rsquo;re
 also tracking which rules match which parts of it so that we know what part of
 the language each token belongs to. Here&rsquo;s the Lox expression grammar we put
 together in the last chapter:
-</span><span class="ci-zh">但是在解析时，歧义意味着解析器可能会误解用户的代码。当我们进行解析时，我们不仅要确定字符串是不是有效的Lox代码，还要记录哪些规则与代码的哪些部分相匹配，以便我们知道每个标记属于语言的哪一部分。下面是我们在上一章整理的Lox表达式语法：</span></p>
+</span><span class="ci-zh">但是在解析时，歧义意味着解析器可能会误解用户的代码。当我们进行解析时，我们不仅要确定字符串是不是有效的Lox代码，还要记录哪些规则与代码的哪些部分相匹配，以便我们知道每个标记属于语言的哪一部分。下面是我们在上一章整理的Lox表达式语法：</span><span class="ci-zh2">解析的时候，歧义意味着解析器可能会误解用户的代码。解析时我们不只是判断这个字符串是不是合法的 Lox 代码，还要追踪哪条规则匹配了它的哪一部分，这样才知道每个标记属于语言的哪个部分。下面是我们在上一章整理出的 Lox 表达式文法：</span></p>
 <div class="codehilite"><pre><span class="i">expression</span>     → <span class="i">literal</span>
                | <span class="i">unary</span>
                | <span class="i">binary</span>
@@ -179,15 +179,15 @@ together in the last chapter:
                | <span class="s">&quot;+&quot;</span>  | <span class="s">&quot;-&quot;</span>  | <span class="s">&quot;*&quot;</span> | <span class="s">&quot;/&quot;</span> ;
 </pre></div>
 <p><span class="ci-en">This is a valid string in that grammar:
-</span><span class="ci-zh">下面是一个满足语法的有效字符串：</span></p><img src="image/parsing-expressions/tokens.png" alt="6 / 3 - 1" />
+</span><span class="ci-zh">下面是一个满足语法的有效字符串：</span><span class="ci-zh2">在那个文法里，下面这个字符串是合法的：</span></p><img src="image/parsing-expressions/tokens.png" alt="6 / 3 - 1" />
 <p><span class="ci-en">But there are two ways we could have generated it. One way is:
-</span><span class="ci-zh">但是，有两种方式可以生成该字符串。其一是：</span></p>
+</span><span class="ci-zh">但是，有两种方式可以生成该字符串。其一是：</span><span class="ci-zh2">但我们有两种方式可以生成它。其中一种是：</span></p>
 <ol>
-<li>Starting at <code>expression</code>, pick <code>binary</code>.</li>
-<li>For the left-hand <code>expression</code>, pick <code>NUMBER</code>, and use <code>6</code>.</li>
-<li>For the operator, pick <code>"/"</code>.</li>
-<li>For the right-hand <code>expression</code>, pick <code>binary</code> again.</li>
-<li>In that nested <code>binary</code> expression, pick <code>3 - 1</code>.</li>
+<li><span class="ci-en2">Starting at <code>expression</code>, pick <code>binary</code>.</span><span class="ci-zh2">从 <code>expression</code> 开始，选择 <code>binary</code>。</span></li>
+<li><span class="ci-en2">For the left-hand <code>expression</code>, pick <code>NUMBER</code>, and use <code>6</code>.</span><span class="ci-zh2">对于左边的 <code>expression</code>，选择 <code>NUMBER</code>，并使用 <code>6</code>。</span></li>
+<li><span class="ci-en2">For the operator, pick <code>"/"</code>.</span><span class="ci-zh2">对于运算符，选择 <code>"/"</code>。</span></li>
+<li><span class="ci-en2">For the right-hand <code>expression</code>, pick <code>binary</code> again.</span><span class="ci-zh2">对于右边的 <code>expression</code>，再次选择 <code>binary</code>。</span></li>
+<li><span class="ci-en2">In that nested <code>binary</code> expression, pick <code>3 - 1</code>.</span><span class="ci-zh2">在这个嵌套的 <code>binary</code> 表达式里，选择 <code>3 - 1</code>。</span></li>
 </ol>
 <ol>
 <li>从<code>expression</code>开始，选择<code>binary</code>。</li>
@@ -197,13 +197,13 @@ together in the last chapter:
 <li>在内层的<code>binary</code> 表达式中，选择<code>3-1</code>。</li>
 </ol>
 <p><span class="ci-en">Another is:
-</span><span class="ci-zh">其二是：</span></p>
+</span><span class="ci-zh">其二是：</span><span class="ci-zh2">另一种是：</span></p>
 <ol>
-<li>Starting at <code>expression</code>, pick <code>binary</code>.</li>
-<li>For the left-hand <code>expression</code>, pick <code>binary</code> again.</li>
-<li>In that nested <code>binary</code> expression, pick <code>6 / 3</code>.</li>
-<li>Back at the outer <code>binary</code>, for the operator, pick <code>"-"</code>.</li>
-<li>For the right-hand <code>expression</code>, pick <code>NUMBER</code>, and use <code>1</code>.</li>
+<li><span class="ci-en2">Starting at <code>expression</code>, pick <code>binary</code>.</span><span class="ci-zh2">从 <code>expression</code> 开始，选择 <code>binary</code>。</span></li>
+<li><span class="ci-en2">For the left-hand <code>expression</code>, pick <code>binary</code> again.</span><span class="ci-zh2">对于左边的 <code>expression</code>，再次选择 <code>binary</code>。</span></li>
+<li><span class="ci-en2">In that nested <code>binary</code> expression, pick <code>6 / 3</code>.</span><span class="ci-zh2">在这个嵌套的 <code>binary</code> 表达式里，选择 <code>6 / 3</code>。</span></li>
+<li><span class="ci-en2">Back at the outer <code>binary</code>, for the operator, pick <code>"-"</code>.</span><span class="ci-zh2">回到外层的 <code>binary</code>，对于运算符，选择 <code>"-"</code>。</span></li>
+<li><span class="ci-en2">For the right-hand <code>expression</code>, pick <code>NUMBER</code>, and use <code>1</code>.</span><span class="ci-zh2">对于右边的 <code>expression</code>，选择 <code>NUMBER</code>，并使用 <code>1</code>。</span></li>
 <li>从<code>expression</code>开始，选择<code>binary</code>。</li>
 <li>对于左边的<code>expression</code>，再次选择<code>binary</code>。</li>
 <li>在内层的<code>binary</code> 表达式中，选择<code>6/3</code>。</li>
@@ -211,12 +211,12 @@ together in the last chapter:
 <li>对于右边的<code>expression</code>，选择<code>NUMBER</code>，并且使用<code>1</code>。</li>
 </ol>
 <p><span class="ci-en">Those produce the same <em>strings</em>, but not the same <em>syntax trees</em>:
-</span><span class="ci-zh">它们产生相同的字符串，但对应的是不同的<em>语法树</em>：</span></p><img src="image/parsing-expressions/syntax-trees.png" alt="Two valid syntax trees: (6 / 3) - 1 and 6 / (3 - 1)" />
+</span><span class="ci-zh">它们产生相同的字符串，但对应的是不同的<em>语法树</em>：</span><span class="ci-zh2">这两种方式生成的是同样的<em>字符串</em>，却不是同样的<em>语法树</em>：</span></p><img src="image/parsing-expressions/syntax-trees.png" alt="Two valid syntax trees: (6 / 3) - 1 and 6 / (3 - 1)" />
 <p><span class="ci-en">In other words, the grammar allows seeing the expression as <code>(6 / 3) - 1</code> or <code>6 / (3 - 1)</code>. The <code>binary</code> rule lets operands nest any which way you want. That in
 turn affects the result of evaluating the parsed tree. The way mathematicians
 have addressed this ambiguity since blackboards were first invented is by
 defining rules for precedence and associativity.
-</span><span class="ci-zh">换句话说，这个语法可以将该表达式看作是 <code>(6 / 3) - 1</code>或<code>6 / (3 - 1)</code>。<code>binary</code> 规则运行操作数以任意方式嵌套，这反过来又会影响解析数的计算结果。自从黑板被发明以来，数学家们解决这种模糊性的方法就是定义优先级和结合性规则。</span></p>
+</span><span class="ci-zh">换句话说，这个语法可以将该表达式看作是 <code>(6 / 3) - 1</code>或<code>6 / (3 - 1)</code>。<code>binary</code> 规则运行操作数以任意方式嵌套，这反过来又会影响解析数的计算结果。自从黑板被发明以来，数学家们解决这种模糊性的方法就是定义优先级和结合性规则。</span><span class="ci-zh2">换句话说，这个文法允许把该表达式看成 <code>(6 / 3) - 1</code>，也允许看成 <code>6 / (3 - 1)</code>。<code>binary</code> 规则让操作数可以随便怎么嵌套都行。这又会影响对解析出来的树求值的结果。自从黑板被发明出来，数学家解决这种歧义的办法就是定义优先级和结合性规则。</span></p>
 <ul>
 <li>
 <p><span class="ci-en"><span name="nonassociative"><strong>Precedence</strong></span> determines which operator
@@ -225,26 +225,26 @@ operators. Precedence rules tell us that we evaluate the <code>/</code> before t
 in the above example. Operators with higher precedence are evaluated
 before operators with lower precedence. Equivalently, higher precedence
 operators are said to &ldquo;bind tighter&rdquo;.
-<strong></strong></span><span class="ci-zh"><strong>优先级</strong>决定了在一个包含不同运算符的混合表达式中，哪个运算符先被执行。优先级规则告诉我们，在上面的例子中，我们在<code>-</code>之前先计算<code>/</code>。优先级较高的运算符在优先级较低的运算符之前计算。同样，优先级较高的运算符被称为 &ldquo;更严格的绑定&ldquo;。</span></p>
+<strong></strong></span><span class="ci-zh"><strong>优先级</strong>决定了在一个包含不同运算符的混合表达式中，哪个运算符先被执行。优先级规则告诉我们，在上面的例子中，我们在<code>-</code>之前先计算<code>/</code>。优先级较高的运算符在优先级较低的运算符之前计算。同样，优先级较高的运算符被称为 &ldquo;更严格的绑定&ldquo;。</span><span class="ci-zh2"><strong>优先级</strong>决定了在一个混有多种运算符的表达式里先求值哪个运算符。优先级规则告诉我们，在上面的例子里要先算 <code>/</code> 再算 <code>-</code>。优先级高的运算符先于优先级低的运算符求值。等价地说，优先级高的运算符“结合得更紧”。****</span></p>
 </li>
 <li>
 <p><span class="ci-en"><strong>Associativity</strong> determines which operator is evaluated first in a series
 of the <em>same</em> operator. When an operator is <strong>left-associative</strong> (think
 &ldquo;left-to-right&rdquo;), operators on the left evaluate before those on the right.
 Since <code>-</code> is left-associative, this expression:
-<strong></strong></span><span class="ci-zh"><strong>结合性</strong>决定在一系列相同操作符中先计算哪个操作符。如果一个操作符是<strong>左结合</strong>的(可以认为是“从左到右”)时，左边的操作符在右边的操作符之前计算。因为<code>-</code>是左结合的，下面的表达式：</span></p>
+<strong></strong></span><span class="ci-zh"><strong>结合性</strong>决定在一系列相同操作符中先计算哪个操作符。如果一个操作符是<strong>左结合</strong>的(可以认为是“从左到右”)时，左边的操作符在右边的操作符之前计算。因为<code>-</code>是左结合的，下面的表达式：</span><span class="ci-zh2"><strong>结合性</strong>决定了在一串<em>相同</em>运算符里先求值哪一个。当一个运算符是<strong>左结合</strong>的（可以理解成“从左到右”），左边的运算符先于右边的求值。由于 <code>-</code> 是左结合的，下面这个表达式：****</span></p>
 <div class="codehilite"><pre><span class="n">5</span> - <span class="n">3</span> - <span class="n">1</span>
 </pre></div>
 <p><span class="ci-en">is equivalent to:
-</span><span class="ci-zh">等价于：</span></p>
+</span><span class="ci-zh">等价于：</span><span class="ci-zh2">等价于：</span></p>
 <div class="codehilite"><pre>(<span class="n">5</span> - <span class="n">3</span>) - <span class="n">1</span>
 </pre></div>
 <p><span class="ci-en">Assignment, on the other hand, is <strong>right-associative</strong>. This:
-</span><span class="ci-zh">另一方面，赋值是<strong>右结合</strong>的。如：</span></p>
+</span><span class="ci-zh">另一方面，赋值是<strong>右结合</strong>的。如：</span><span class="ci-zh2">赋值则相反，是<strong>右结合</strong>的。下面这个：</span></p>
 <div class="codehilite"><pre><span class="i">a</span> = <span class="i">b</span> = <span class="i">c</span>
 </pre></div>
 <p><span class="ci-en">is equivalent to:
-</span><span class="ci-zh">等价于：</span></p>
+</span><span class="ci-zh">等价于：</span><span class="ci-zh2">等价于：</span></p>
 <div class="codehilite"><pre><span class="i">a</span> = (<span class="i">b</span> = <span class="i">c</span>)
 </pre></div>
 </li>
@@ -253,50 +253,50 @@ Since <code>-</code> is left-associative, this expression:
 <p><span class="ci-en">While not common these days, some languages specify that certain pairs of
 operators have <em>no</em> relative precedence. That makes it a syntax error to mix
 those operators in an expression without using explicit grouping.
-</span><span class="ci-zh">虽然现在并不常见，但有些语言规定某些运算符之间 <em>没有</em>相对优先级。这种语言中，在表达式中混合使用这些操作符而不使用显式分组是一种语法错误。</span></p>
+</span><span class="ci-zh">虽然现在并不常见，但有些语言规定某些运算符之间 <em>没有</em>相对优先级。这种语言中，在表达式中混合使用这些操作符而不使用显式分组是一种语法错误。</span><span class="ci-zh2">如今已经不多见，但有些语言规定某些成对的运算符之间<em>没有</em>相对优先级。这样一来，在一个表达式里混用这些运算符而不加显式分组，就是语法错误。</span></p>
 <p><span class="ci-en">Likewise, some operators are <strong>non-associative</strong>. That means it&rsquo;s an error to
 use that operator more than once in a sequence. For example, Perl&rsquo;s range
 operator isn&rsquo;t associative, so <code>a .. b</code> is OK, but <code>a .. b .. c</code> is an error.
-</span><span class="ci-zh">同样，有些运算符是<strong>非结合</strong>的。这意味着在语句序列中多次使用该操作符是错误的。例如，Perl的范围操作符是非结合的，所以<code>a ..b</code>是可以的，但是<code>a ..b . .c</code>是错误的。</span></p>
+</span><span class="ci-zh">同样，有些运算符是<strong>非结合</strong>的。这意味着在语句序列中多次使用该操作符是错误的。例如，Perl的范围操作符是非结合的，所以<code>a ..b</code>是可以的，但是<code>a ..b . .c</code>是错误的。</span><span class="ci-zh2">同样，有些运算符是<strong>无结合</strong>的。也就是说，在一个序列里多次使用该运算符就是错误。例如 Perl 的范围运算符没有结合性，所以 <code>a .. b</code> 没问题，而 <code>a .. b .. c</code> 是错的。</span></p>
 </aside>
 <p><span class="ci-en">Without well-defined precedence and associativity, an expression that uses
 multiple operators is ambiguous<span class="em">&mdash;</span>it can be parsed into different syntax trees,
 which could in turn evaluate to different results. We&rsquo;ll fix that in Lox by
 applying the same precedence rules as C, going from lowest to highest.
-</span><span class="ci-zh">如果没有明确定义的优先级和结合性，使用多个运算符的表达式可能就会变得有歧义<span class="em">&mdash;</span>它可以被解析为不同的语法树，而这些语法树又可能会计算出不同的结果。我们在Lox中会解决这个问题，使用与C语言相同的优先级规则，从低到高分别是：</span></p><table>
+</span><span class="ci-zh">如果没有明确定义的优先级和结合性，使用多个运算符的表达式可能就会变得有歧义<span class="em">&mdash;</span>它可以被解析为不同的语法树，而这些语法树又可能会计算出不同的结果。我们在Lox中会解决这个问题，使用与C语言相同的优先级规则，从低到高分别是：</span><span class="ci-zh2">没有明确定义的优先级和结合性，使用多个运算符的表达式就有歧义——它可以被解析成不同的语法树，而不同的语法树又可能算出不同的结果。在 Lox 里我们用和 C 相同的优先级规则来解决这个问题，从最低到最高如下。</span></p><table>
 <thead>
 <tr>
-  <td>Name</td>
-  <td>Operators</td>
-  <td>Associates</td>
+  <td><span class="ci-en2">Name</span><span class="ci-zh2">名称</span></td>
+  <td><span class="ci-en2">Operators</span><span class="ci-zh2">运算符</span></td>
+  <td><span class="ci-en2">Associates</span><span class="ci-zh2">结合性</span></td>
 </tr>
 </thead>
 <tbody>
 <tr>
-  <td>Equality</td>
+  <td><span class="ci-en2">Equality</span><span class="ci-zh2">相等</span></td>
   <td><code>==</code> <code>!=</code></td>
-  <td>Left</td>
+  <td><span class="ci-en2">Left</span><span class="ci-zh2">左</span></td>
 </tr>
 <tr>
-  <td>Comparison</td>
+  <td><span class="ci-en2">Comparison</span><span class="ci-zh2">比较</span></td>
   <td><code>&gt;</code> <code>&gt;=</code>
       <code>&lt;</code> <code>&lt;=</code></td>
-  <td>Left</td>
+  <td><span class="ci-en2">Left</span><span class="ci-zh2">左</span></td>
 </tr>
 <tr>
-  <td>Term</td>
+  <td><span class="ci-en2">Term</span><span class="ci-zh2">项</span></td>
   <td><code>-</code> <code>+</code></td>
-  <td>Left</td>
+  <td><span class="ci-en2">Left</span><span class="ci-zh2">左</span></td>
 </tr>
 <tr>
-  <td>Factor</td>
+  <td><span class="ci-en2">Factor</span><span class="ci-zh2">因子</span></td>
   <td><code>/</code> <code>*</code></td>
-  <td>Left</td>
+  <td><span class="ci-en2">Left</span><span class="ci-zh2">左</span></td>
 </tr>
 <tr>
-  <td>Unary</td>
+  <td><span class="ci-en2">Unary</span><span class="ci-zh2">一元</span></td>
   <td><code>!</code> <code>-</code></td>
-  <td>Right</td>
+  <td><span class="ci-en2">Right</span><span class="ci-zh2">右</span></td>
 </tr>
 </tbody>
 </table>
@@ -305,9 +305,9 @@ applying the same precedence rules as C, going from lowest to highest.
 </ul><table>
 <thead>
 <tr>
-  <td>Name</td>
-  <td>Operators</td>
-  <td>Associates</td>
+  <td><span class="ci-en2">Name</span><span class="ci-zh2">名称</span></td>
+  <td><span class="ci-en2">Operators</span><span class="ci-zh2">运算符</span></td>
+  <td><span class="ci-en2">Associates</span><span class="ci-zh2">结合性</span></td>
 </tr>
 </thead>
 <tbody>
@@ -343,10 +343,10 @@ applying the same precedence rules as C, going from lowest to highest.
 rule. That same rule is used as the non-terminal for operands, which lets the
 grammar accept any kind of expression as a subexpression, regardless of whether
 the precedence rules allow it.
-</span><span class="ci-zh">现在，该语法将所有表达式类型都添加到一个 <code>expression</code>规则中。这条规则同样作用于操作数中的非终止符，这使得语法中可以接受任何类型的表达式作为子表达式，而不管优先级规则是否允许。</span></p>
+</span><span class="ci-zh">现在，该语法将所有表达式类型都添加到一个 <code>expression</code>规则中。这条规则同样作用于操作数中的非终止符，这使得语法中可以接受任何类型的表达式作为子表达式，而不管优先级规则是否允许。</span><span class="ci-zh2">现在，这个文法把所有表达式类型都塞进了一条 <code>expression</code> 规则里。同一条规则还被用作操作数的非终结符，这就让文法可以接受任何表达式作为子表达式，不管优先级规则是否允许。</span></p>
 <p><span class="ci-en">We fix that by <span name="massage">stratifying</span> the grammar. We define a
 separate rule for each precedence level.
-</span><span class="ci-zh">我们通过对语法进行分层来解决这个问题。我们为每个优先级定义一个单独的规则。</span></p>
+</span><span class="ci-zh">我们通过对语法进行分层来解决这个问题。我们为每个优先级定义一个单独的规则。</span><span class="ci-zh2">我们通过给文法分层来解决这个问题。为每一个优先级都单独定义一条规则。</span></p>
 <div class="codehilite"><pre><span class="i">expression</span>     → ...
 <span class="i">equality</span>       → ...
 <span class="i">comparison</span>     → ...
@@ -360,56 +360,56 @@ separate rule for each precedence level.
 generators let you keep the same ambiguous-but-simple grammar and then add in a
 little explicit operator precedence metadata on the side in order to
 disambiguate.
-</span><span class="ci-zh">一些解析器生成器并没有将优先级直接写入语法规则中，而是允许你保持同样的模糊但简单的语法，然后在旁边添加一点明确的操作符优先级元数据，以消除歧义。</span></p>
+</span><span class="ci-zh">一些解析器生成器并没有将优先级直接写入语法规则中，而是允许你保持同样的模糊但简单的语法，然后在旁边添加一点明确的操作符优先级元数据，以消除歧义。</span><span class="ci-zh2">有些解析器生成器不把优先级直接写进文法规则，而是让你保留那个简单但有歧义的文法，另外在旁边补上一点显式的运算符优先级元数据来消除歧义。</span></p>
 </aside>
 <p><span class="ci-en">Each rule here only matches expressions at its precedence level or higher. For
 example, <code>unary</code> matches a unary expression like <code>!negated</code> or a primary
 expression like <code>1234</code>. And <code>term</code> can match <code>1 + 2</code> but also <code>3 * 4 / 5</code>. The
 final <code>primary</code> rule covers the highest-precedence forms<span class="em">&mdash;</span>literals and
 parenthesized expressions.
-</span><span class="ci-zh">此处的每个规则仅匹配其当前优先级或更高优先级的表达式。 例如，<code>unary</code> 匹配一元表达式（如 <code>!negated</code>）或主表达式（如<code>1234</code>）。<code>term</code>可以匹配<code>1 + 2</code>，但也可以匹配<code>3 * 4 /5</code>。最后的<code>primary</code> 规则涵盖优先级最高的形式<span class="em">&mdash;</span>字面量和括号表达式。</span></p>
+</span><span class="ci-zh">此处的每个规则仅匹配其当前优先级或更高优先级的表达式。 例如，<code>unary</code> 匹配一元表达式（如 <code>!negated</code>）或主表达式（如<code>1234</code>）。<code>term</code>可以匹配<code>1 + 2</code>，但也可以匹配<code>3 * 4 /5</code>。最后的<code>primary</code> 规则涵盖优先级最高的形式<span class="em">&mdash;</span>字面量和括号表达式。</span><span class="ci-zh2">这里每条规则只匹配它自己那个优先级或更高级别的表达式。比如 <code>unary</code> 既能匹配 <code>!negated</code> 这样的一元表达式，也能匹配 <code>1234</code> 这样的基本表达式。而 <code>term</code> 既能匹配 <code>1 + 2</code>，也能匹配 <code>3 * 4 / 5</code>。最后那条 <code>primary</code> 规则覆盖优先级最高的形式——字面量和带括号的表达式。</span></p>
 <p><span class="ci-en">We just need to fill in the productions for each of those rules. We&rsquo;ll do the
 easy ones first. The top <code>expression</code> rule matches any expression at any
 precedence level. Since <span name="equality"><code>equality</code></span> has the lowest
 precedence, if we match that, then it covers everything.
-</span><span class="ci-zh">我们只需要填写每条规则的生成式。我们先从简单的开始。顶级的<code>expression</code> 规则可以匹配任何优先级的表达式。由于<code>equality</code>的优先级最低，只要我们匹配了它，就涵盖了一切。</span></p>
+</span><span class="ci-zh">我们只需要填写每条规则的生成式。我们先从简单的开始。顶级的<code>expression</code> 规则可以匹配任何优先级的表达式。由于<code>equality</code>的优先级最低，只要我们匹配了它，就涵盖了一切。</span><span class="ci-zh2">接下来只需要把这些规则各自的产生式填上。先从简单的开始。最顶上的 <code>expression</code> 规则匹配任何优先级的任何表达式。因为 <code>equality</code> 的优先级最低，只要匹配到它，就等于覆盖了一切。</span></p>
 <aside name="equality">
 <p><span class="ci-en">We could eliminate <code>expression</code> and simply use <code>equality</code> in the other rules
 that contain expressions, but using <code>expression</code> makes those other rules read a
 little better.
-</span><span class="ci-zh">我们可以取消<code>expression</code>，而只是在其他包含表达式的规则中使用<code>equality</code>，但使用<code>expression</code>会使这些其他规则可读性更好。</span></p>
+</span><span class="ci-zh">我们可以取消<code>expression</code>，而只是在其他包含表达式的规则中使用<code>equality</code>，但使用<code>expression</code>会使这些其他规则可读性更好。</span><span class="ci-zh2">我们完全可以去掉 <code>expression</code>，在其他含有表达式的规则里直接用 <code>equality</code>，但用 <code>expression</code> 会让那些规则读起来更顺一些。</span></p>
 <p><span class="ci-en">Also, in later chapters when we expand the grammar to include assignment and
 logical operators, we&rsquo;ll only need to change the production for <code>expression</code>
 instead of touching every rule that contains an expression.
-</span><span class="ci-zh">另外，在后面的章节中，当我们将语法扩展到包括赋值和逻辑运算符时，我们只需要改变<code>expression</code>的生成式，而不需要修改每条包含<code>expression</code>的规则。</span></p>
+</span><span class="ci-zh">另外，在后面的章节中，当我们将语法扩展到包括赋值和逻辑运算符时，我们只需要改变<code>expression</code>的生成式，而不需要修改每条包含<code>expression</code>的规则。</span><span class="ci-zh2">而且，后面几章我们扩展文法、加入赋值和逻辑运算符时，只需要改 <code>expression</code> 的产生式，而不必动每一条含有表达式的规则。</span></p>
 </aside>
 <div class="codehilite"><pre><span class="i">expression</span>     → <span class="i">equality</span>
 </pre></div>
 <p><span class="ci-en">Over at the other end of the precedence table, a primary expression contains
 all the literals and grouping expressions.
-</span><span class="ci-zh">在优先级表的另一端，<code>primary</code>表达式包括所有的字面量和分组表达式。</span></p>
+</span><span class="ci-zh">在优先级表的另一端，<code>primary</code>表达式包括所有的字面量和分组表达式。</span><span class="ci-zh2">在优先级表的另一端，基本表达式包含所有的字面量和分组表达式。</span></p>
 <div class="codehilite"><pre><span class="i">primary</span>        → <span class="t">NUMBER</span> | <span class="t">STRING</span> | <span class="s">&quot;true&quot;</span> | <span class="s">&quot;false&quot;</span> | <span class="s">&quot;nil&quot;</span>
                | <span class="s">&quot;(&quot;</span> <span class="i">expression</span> <span class="s">&quot;)&quot;</span> ;
 </pre></div>
 <p><span class="ci-en">A unary expression starts with a unary operator followed by the operand. Since
 unary operators can nest<span class="em">&mdash;</span><code>!!true</code> is a valid if weird expression<span class="em">&mdash;</span>the
 operand can itself be a unary operator. A recursive rule handles that nicely.
-</span><span class="ci-zh">一元表达式以一元操作符开头，后跟操作数。因为一元操作符可以嵌套<span class="em">&mdash;</span><code>!!true</code>虽奇怪也是可用的表达式<span class="em">&mdash;</span>这个操作数本身可以是一个一元表达式。递归规则可以很好地解决这个问题。</span></p>
+</span><span class="ci-zh">一元表达式以一元操作符开头，后跟操作数。因为一元操作符可以嵌套<span class="em">&mdash;</span><code>!!true</code>虽奇怪也是可用的表达式<span class="em">&mdash;</span>这个操作数本身可以是一个一元表达式。递归规则可以很好地解决这个问题。</span><span class="ci-zh2">一元表达式以一个一元运算符开头，后面跟着操作数。由于一元运算符可以嵌套——<code>!!true</code> 虽然古怪，却是合法的表达式——操作数本身也可以是一个一元运算符。用一条递归规则就能很好地处理这一点。</span></p>
 <div class="codehilite"><pre><span class="i">unary</span>          → ( <span class="s">&quot;!&quot;</span> | <span class="s">&quot;-&quot;</span> ) <span class="i">unary</span> ;
 </pre></div>
 <p><span class="ci-en">But this rule has a problem. It never terminates.
-</span><span class="ci-zh">但是这条规则有一个问题，它永远不会终止。</span></p>
+</span><span class="ci-zh">但是这条规则有一个问题，它永远不会终止。</span><span class="ci-zh2">但这条规则有个问题：它永远不会终止。</span></p>
 <p><span class="ci-en">Remember, each rule needs to match expressions at that precedence level <em>or
 higher</em>, so we also need to let this match a primary expression.
-</span><span class="ci-zh">请记住，每个规则都需要匹配该优先级或更高优先级的表达式，因此我们还需要使其与主表达式匹配。</span></p>
+</span><span class="ci-zh">请记住，每个规则都需要匹配该优先级或更高优先级的表达式，因此我们还需要使其与主表达式匹配。</span><span class="ci-zh2">别忘了，每条规则都要匹配该优先级<em>或更高</em>优先级的表达式，所以我们还得让这条规则能匹配基本表达式。</span></p>
 <div class="codehilite"><pre><span class="i">unary</span>          → ( <span class="s">&quot;!&quot;</span> | <span class="s">&quot;-&quot;</span> ) <span class="i">unary</span>
                | <span class="i">primary</span> ;
 </pre></div>
 <p><span class="ci-en">That works.
-</span><span class="ci-zh">这样就可以了。</span></p>
+</span><span class="ci-zh">这样就可以了。</span><span class="ci-zh2">这样就对了。</span></p>
 <p><span class="ci-en">The remaining rules are all binary operators. We&rsquo;ll start with the rule for
 multiplication and division. Here&rsquo;s a first try:
-</span><span class="ci-zh">剩下的规则就是二元运算符。我们先从乘法和除法的规则开始。下面是第一次尝试：</span></p>
+</span><span class="ci-zh">剩下的规则就是二元运算符。我们先从乘法和除法的规则开始。下面是第一次尝试：</span><span class="ci-zh2">剩下的规则都是二元运算符。先从乘法和除法的规则开始。第一次尝试是这样的：</span></p>
 <div class="codehilite"><pre><span class="i">factor</span>         → <span class="i">factor</span> ( <span class="s">&quot;/&quot;</span> | <span class="s">&quot;*&quot;</span> ) <span class="i">unary</span>
                | <span class="i">unary</span> ;
 </pre></div>
@@ -417,13 +417,13 @@ multiplication and division. Here&rsquo;s a first try:
 series of multiplication and division expressions like <code>1 * 2 / 3</code>. Putting the
 recursive production on the left side and <code>unary</code> on the right makes the rule
 <span name="mult">left-associative</span> and unambiguous.
-</span><span class="ci-zh">该规则递归匹配左操作数，这样一来，就可以匹配一系列乘法和除法表达式，例如 <code>1 * 2 / 3</code>。将递归生成式放在左侧并将<code>unary</code> 放在右侧，可以使该规则具有左关联性和明确性。</span></p>
+</span><span class="ci-zh">该规则递归匹配左操作数，这样一来，就可以匹配一系列乘法和除法表达式，例如 <code>1 * 2 / 3</code>。将递归生成式放在左侧并将<code>unary</code> 放在右侧，可以使该规则具有左关联性和明确性。</span><span class="ci-zh2">这条规则通过递归来匹配左操作数。这让它能匹配一串乘法和除法表达式，比如 <code>1 * 2 / 3</code>。把递归的产生式放在左边、把 <code>unary</code> 放在右边，就使得这条规则是左结合且无歧义的。</span></p>
 <aside name="mult">
 <p><span class="ci-en">In principle, it doesn&rsquo;t matter whether you treat multiplication as left- or
 right-associative<span class="em">&mdash;</span>you get the same result either way. Alas, in the real world
 with limited precision, roundoff and overflow mean that associativity can affect
 the result of a sequence of multiplications. Consider:
-</span><span class="ci-zh">原则上，你把乘法当作左关联还是右关联都没有关系<span class="em">&mdash;</span>无论你使用哪种方式都可以得到相同的结果。但是，在精度有限的情况下，舍入和溢出意味着关联性会影响乘法序列的计算结果。如:</span></p>
+</span><span class="ci-zh">原则上，你把乘法当作左关联还是右关联都没有关系<span class="em">&mdash;</span>无论你使用哪种方式都可以得到相同的结果。但是，在精度有限的情况下，舍入和溢出意味着关联性会影响乘法序列的计算结果。如:</span><span class="ci-zh2">原则上，把乘法当成左结合还是右结合都无所谓——两种方式结果相同。可惜，在精度有限的现实世界里，舍入和溢出意味着结合性会影响一串乘法的结果。请看：</span></p>
 <div class="codehilite"><pre><span class="k">print</span> <span class="n">0.1</span> * (<span class="n">0.2</span> * <span class="n">0.3</span>);
 <span class="k">print</span> (<span class="n">0.1</span> * <span class="n">0.2</span>) * <span class="n">0.3</span>;
 </pre></div>
@@ -431,19 +431,19 @@ the result of a sequence of multiplications. Consider:
 numbers, the first evaluates to <code>0.006</code>, while the second yields
 <code>0.006000000000000001</code>. Sometimes that tiny difference matters.
 <a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">This</a> is a good place to learn more.
-</span><span class="ci-zh">在Lox等使用<a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">IEEE 754</a>双精度浮点数的语言中，第一个算式的计算结果是<code>0.006</code>，而第二个算式的计算结果是<code>0.006000000000000001</code>。有时，这种微小的差异很重要。可以在<a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">这里</a>了解更多信息。</span></p>
+</span><span class="ci-zh">在Lox等使用<a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">IEEE 754</a>双精度浮点数的语言中，第一个算式的计算结果是<code>0.006</code>，而第二个算式的计算结果是<code>0.006000000000000001</code>。有时，这种微小的差异很重要。可以在<a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">这里</a>了解更多信息。</span><span class="ci-zh2">在 Lox 这类使用 <a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format">IEEE 754</a> 双精度浮点数的语言里，第一个算出来是 <code>0.006</code>，而第二个得到 <code>0.006000000000000001</code>。有时这点细微的差别是有意义的。想了解更多，可以看<a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html">这里</a>。</span></p>
 </aside>
 <p><span class="ci-en">All of this is correct, but the fact that the first symbol in the body of the
 rule is the same as the head of the rule means this production is
 <strong>left-recursive</strong>. Some parsing techniques, including the one we&rsquo;re going to
 use, have trouble with left recursion. (Recursion elsewhere, like we have in
 <code>unary</code> and the indirect recursion for grouping in <code>primary</code> are not a problem.)
-</span><span class="ci-zh">所有这些都是正确的，但规则主体中的第一个符号与规则头部相同意味着这个生成式是<strong>左递归</strong>的。一些解析技术，包括我们将要使用的解析技术，在处理左递归时会遇到问题。(其他地方的递归，比如在<code>unary</code>中，以及在<code>primary</code>分组中的间接递归都不是问题。)</span></p>
+</span><span class="ci-zh">所有这些都是正确的，但规则主体中的第一个符号与规则头部相同意味着这个生成式是<strong>左递归</strong>的。一些解析技术，包括我们将要使用的解析技术，在处理左递归时会遇到问题。(其他地方的递归，比如在<code>unary</code>中，以及在<code>primary</code>分组中的间接递归都不是问题。)</span><span class="ci-zh2">这一切都没错，但规则体的第一个符号和规则头相同，这意味着这条产生式是<strong>左递归</strong>的。有些解析技术——包括我们将要用的那种——处理左递归时会出问题。（别处的递归，比如 <code>unary</code> 里的递归，以及 <code>primary</code> 里为分组而做的间接递归，都没问题。）</span></p>
 <p><span class="ci-en">There are many grammars you can define that match the same language. The choice
 for how to model a particular language is partially a matter of taste and
 partially a pragmatic one. This rule is correct, but not optimal for how we
 intend to parse it. Instead of a left recursive rule, we&rsquo;ll use a different one.
-</span><span class="ci-zh">你可以定义很多符合同一种语言的语法。如何对某一特定语言进行建模，一部分是品味问题，一部分是实用主义问题。这个规则是正确的，但对于我们后续的解析来说它并不是最优的。我们将使用不同的规则来代替左递归规则。</span></p>
+</span><span class="ci-zh">你可以定义很多符合同一种语言的语法。如何对某一特定语言进行建模，一部分是品味问题，一部分是实用主义问题。这个规则是正确的，但对于我们后续的解析来说它并不是最优的。我们将使用不同的规则来代替左递归规则。</span><span class="ci-zh2">同一个语言可以定义出许多种文法。选择哪种方式为一门特定的语言建模，一半是口味问题，一半是务实问题。这条规则是正确的，但对我们要采用的解析方式来说并不是最优的。我们不用左递归规则，而是换一条。</span></p>
 <div class="codehilite"><pre><span class="i">factor</span>         → <span class="i">unary</span> ( ( <span class="s">&quot;/&quot;</span> | <span class="s">&quot;*&quot;</span> ) <span class="i">unary</span> )* ;
 </pre></div>
 <p><span class="ci-en">We define a factor expression as a flat <em>sequence</em> of multiplications
@@ -451,7 +451,7 @@ and divisions. This matches the same syntax as the previous rule, but better
 mirrors the code we&rsquo;ll write to parse Lox. We use the same structure for all of
 the other binary operator precedence levels, giving us this complete expression
 grammar:
-</span><span class="ci-zh">我们将因子表达式定义为乘法和除法的扁平<em>序列</em>。这与前面的规则语法相同，但更好地反映了我们将编写的解析Lox的代码。我们对其它二元运算符的优先级使用相同的结构，从而得到下面这个完整的表达式语法：</span></p>
+</span><span class="ci-zh">我们将因子表达式定义为乘法和除法的扁平<em>序列</em>。这与前面的规则语法相同，但更好地反映了我们将编写的解析Lox的代码。我们对其它二元运算符的优先级使用相同的结构，从而得到下面这个完整的表达式语法：</span><span class="ci-zh2">我们把因子表达式定义成乘法和除法的扁平<em>序列</em>。它匹配的语法和上一条规则相同，但更贴合我们后面解析 Lox 时要写的代码。其他所有二元运算符的优先级都采用同样的结构，于是就得到下面这个完整的表达式文法：</span></p>
 <div class="codehilite"><pre><span class="i">expression</span>     → <span class="i">equality</span> ;
 <span class="i">equality</span>       → <span class="i">comparison</span> ( ( <span class="s">&quot;!=&quot;</span> | <span class="s">&quot;==&quot;</span> ) <span class="i">comparison</span> )* ;
 <span class="i">comparison</span>     → <span class="i">term</span> ( ( <span class="s">&quot;&gt;&quot;</span> | <span class="s">&quot;&gt;=&quot;</span> | <span class="s">&quot;&lt;&quot;</span> | <span class="s">&quot;&lt;=&quot;</span> ) <span class="i">term</span> )* ;
@@ -465,14 +465,14 @@ grammar:
 <p><span class="ci-en">This grammar is more complex than the one we had before, but in return we have
 eliminated the previous one&rsquo;s ambiguity. It&rsquo;s just what we need to make a
 parser.
-</span><span class="ci-zh">这个语法比我们以前的那个更复杂，但反过来我们也消除了前一个语法定义中的歧义。这正是我们制作解析器时所需要的。</span></p>
+</span><span class="ci-zh">这个语法比我们以前的那个更复杂，但反过来我们也消除了前一个语法定义中的歧义。这正是我们制作解析器时所需要的。</span><span class="ci-zh2">这个文法比之前那个复杂一些，但换来的是消除了前一个文法的歧义。这正是我们写解析器所需要的。</span></p>
 <h2><a href="#递归下降分析" id="递归下降分析"><small>6&#8202;.&#8202;2</small>递归下降分析</a></h2>
 <p><span class="ci-en">There is a whole pack of parsing techniques whose names are mostly combinations
 of &ldquo;L&rdquo; and &ldquo;R&rdquo;<span class="em">&mdash;</span><a href="https://en.wikipedia.org/wiki/LL_parser">LL(k)</a>, <a href="https://en.wikipedia.org/wiki/LR_parser">LR(1)</a>, <a href="https://en.wikipedia.org/wiki/LALR_parser">LALR</a><span class="em">&mdash;</span>along with more exotic
 beasts like <a href="https://en.wikipedia.org/wiki/Parser_combinator">parser combinators</a>, <a href="https://en.wikipedia.org/wiki/Earley_parser">Earley parsers</a>, <a href="https://en.wikipedia.org/wiki/Shunting-yard_algorithm">the shunting yard
 algorithm</a>, and <a href="https://en.wikipedia.org/wiki/Parsing_expression_grammar">packrat parsing</a>. For our first interpreter, one
 technique is more than sufficient: <strong>recursive descent</strong>.
-</span><span class="ci-zh">现在有一大堆解析技术，它们的名字大多是 &ldquo;L&rdquo; 和 &ldquo;R&rdquo; 的组合<span class="em">&mdash;</span><a href="https://en.wikipedia.org/wiki/LL_parser">LL(k)</a>, <a href="https://en.wikipedia.org/wiki/LR_parser">LR(1)</a>, <a href="https://en.wikipedia.org/wiki/LALR_parser">LALR</a><span class="em">&mdash;</span>还有更多的异类，比如<a href="https://en.wikipedia.org/wiki/Parser_combinator">解析器组合子</a>、<a href="https://en.wikipedia.org/wiki/Earley_parser">Earley parsers</a>、<a href="https://en.wikipedia.org/wiki/Shunting-yard_algorithm">分流码算法</a>和<a href="https://en.wikipedia.org/wiki/Parsing_expression_grammar">packrat解析</a>。对于我们的第一个解释器来说，一种技术已经足够了：<strong>递归下降</strong>。</span></p>
+</span><span class="ci-zh">现在有一大堆解析技术，它们的名字大多是 &ldquo;L&rdquo; 和 &ldquo;R&rdquo; 的组合<span class="em">&mdash;</span><a href="https://en.wikipedia.org/wiki/LL_parser">LL(k)</a>, <a href="https://en.wikipedia.org/wiki/LR_parser">LR(1)</a>, <a href="https://en.wikipedia.org/wiki/LALR_parser">LALR</a><span class="em">&mdash;</span>还有更多的异类，比如<a href="https://en.wikipedia.org/wiki/Parser_combinator">解析器组合子</a>、<a href="https://en.wikipedia.org/wiki/Earley_parser">Earley parsers</a>、<a href="https://en.wikipedia.org/wiki/Shunting-yard_algorithm">分流码算法</a>和<a href="https://en.wikipedia.org/wiki/Parsing_expression_grammar">packrat解析</a>。对于我们的第一个解释器来说，一种技术已经足够了：<strong>递归下降</strong>。</span><span class="ci-zh2">解析技术有一大票，名字大多是“L”和“R”的各种组合——<a href="https://en.wikipedia.org/wiki/LL_parser">LL(k)</a>、<a href="https://en.wikipedia.org/wiki/LR_parser">LR(1)</a>、<a href="https://en.wikipedia.org/wiki/LALR_parser">LALR</a>——还有更奇异的家伙，比如<a href="https://en.wikipedia.org/wiki/Parser_combinator">解析器组合子</a>、<a href="https://en.wikipedia.org/wiki/Earley_parser">Earley 解析器</a>、<a href="https://en.wikipedia.org/wiki/Shunting-yard_algorithm">调度场算法</a>和<a href="https://en.wikipedia.org/wiki/Parsing_expression_grammar">packrat 解析</a>。对我们的第一个解释器来说，有一种技术就绰绰有余了：<strong>递归下降</strong>。</span></p>
 <p><span class="ci-en">Recursive descent is the simplest way to build a parser, and doesn&rsquo;t require
 using complex parser generator tools like Yacc, Bison or ANTLR. All you need is
 straightforward handwritten code. Don&rsquo;t be fooled by its simplicity, though.
@@ -480,42 +480,42 @@ Recursive descent parsers are fast, robust, and can support sophisticated
 error handling. In fact, GCC, V8 (the JavaScript VM in Chrome), Roslyn (the C#
 compiler written in C#) and many other heavyweight production language
 implementations use recursive descent. It rocks.
-</span><span class="ci-zh">递归下降是构建解析器最简单的方法，不需要使用复杂的解析器生成工具，如Yacc、Bison或ANTLR。你只需要直接手写代码。但是不要被它的简单性所欺骗，递归下降解析器速度快、健壮，并且可以支持复杂的错误处理。事实上，GCC、V8 (Chrome中的JavaScript VM)、Roslyn(用c#编写的c#编译器)和许多其他重量级产品语言实现都使用了递归下降技术。它很好用。</span></p>
+</span><span class="ci-zh">递归下降是构建解析器最简单的方法，不需要使用复杂的解析器生成工具，如Yacc、Bison或ANTLR。你只需要直接手写代码。但是不要被它的简单性所欺骗，递归下降解析器速度快、健壮，并且可以支持复杂的错误处理。事实上，GCC、V8 (Chrome中的JavaScript VM)、Roslyn(用c#编写的c#编译器)和许多其他重量级产品语言实现都使用了递归下降技术。它很好用。</span><span class="ci-zh2">递归下降是构建解析器最简单的方式，不需要用 Yacc、Bison 或 ANTLR 这类复杂的解析器生成工具。你要做的只是写一些直白的手写代码。不过别被它的简单骗了。递归下降解析器速度快、健壮，还能支持复杂的错误处理。事实上，GCC、V8（Chrome 里的 JavaScript 虚拟机）、Roslyn（用 C# 写的 C# 编译器）以及许多其他重量级的生产级语言实现都用的是递归下降。它就是这么厉害。</span></p>
 <p><span class="ci-en">Recursive descent is considered a <strong>top-down parser</strong> because it starts from the
 top or outermost grammar rule (here <code>expression</code>) and works its way <span
 name="descent">down</span> into the nested subexpressions before finally
 reaching the leaves of the syntax tree. This is in contrast with bottom-up
 parsers like LR that start with primary expressions and compose them into larger
 and larger chunks of syntax.
-</span><span class="ci-zh">递归下降被认为是一种<strong>自顶向下解析器</strong>，因为它从最顶部或最外层的语法规则(这里是<code>expression</code>)开始，一直向下进入嵌套子表达式，最后到达语法树的叶子。这与LR等自下而上的解析器形成鲜明对比，后者从初级表达式(primary)开始，将其组成越来越大的语法块。</span></p>
+</span><span class="ci-zh">递归下降被认为是一种<strong>自顶向下解析器</strong>，因为它从最顶部或最外层的语法规则(这里是<code>expression</code>)开始，一直向下进入嵌套子表达式，最后到达语法树的叶子。这与LR等自下而上的解析器形成鲜明对比，后者从初级表达式(primary)开始，将其组成越来越大的语法块。</span><span class="ci-zh2">递归下降被称为<strong>自顶向下解析器</strong>，因为它从最顶层、最外层的文法规则（这里是 <code>expression</code>）出发，一路向下深入嵌套的子表达式，最后才到达语法树的叶子。这与 LR 之类的自底向上解析器相反，后者从基本表达式起步，把它们组合成越来越大的语法片段。</span></p>
 <aside name="descent">
 <p><span class="ci-en">It&rsquo;s called &ldquo;recursive <em>descent</em>&rdquo; because it walks <em>down</em> the grammar.
 Confusingly, we also use direction metaphorically when talking about &ldquo;high&rdquo; and
 &ldquo;low&rdquo; precedence, but the orientation is reversed. In a top-down parser, you
 reach the lowest-precedence expressions first because they may in turn contain
 subexpressions of higher precedence.
-</span><span class="ci-zh">该方法之所以被称为“递归<em>下降</em>”，是因为它是沿着语法<em>向下</em>运行的。令人困惑的是，在谈论“高”和“低”优先级时，我们也使用方向来比喻，但是方向却是相反的。在自顶向下的解析器中，首先达到优先级最低的表达式，因为其中可能包含优先级更高的子表达式。</span></p><img src="image/parsing-expressions/direction.png" alt="Top-down grammar rules in order of increasing precedence." />
+</span><span class="ci-zh">该方法之所以被称为“递归<em>下降</em>”，是因为它是沿着语法<em>向下</em>运行的。令人困惑的是，在谈论“高”和“低”优先级时，我们也使用方向来比喻，但是方向却是相反的。在自顶向下的解析器中，首先达到优先级最低的表达式，因为其中可能包含优先级更高的子表达式。</span><span class="ci-zh2">之所以叫“递归<em>下降</em>”，是因为它沿着文法一路<em>向下</em>走。让人困惑的是，我们谈论“高”“低”优先级时也在用方向的比喻，但方向是反的。在自顶向下的解析器里，你最先遇到的是优先级最低的表达式，因为它们内部可能又包含优先级更高的子表达式。</span></p><img src="image/parsing-expressions/direction.png" alt="Top-down grammar rules in order of increasing precedence." />
 <p><span class="ci-en">CS people really need to get together and straighten out their metaphors. Don&rsquo;t
 even get me started on which direction a stack grows or why trees have their
 roots on top.
-</span><span class="ci-zh">CS的人真的需要聚在一起理清他们的隐喻。甚至不要让我开始讨论堆栈向哪个方向生长，或者为什么树的根在上面。</span></p>
+</span><span class="ci-zh">CS的人真的需要聚在一起理清他们的隐喻。甚至不要让我开始讨论堆栈向哪个方向生长，或者为什么树的根在上面。</span><span class="ci-zh2">计算机科学界真该开个会，把这些比喻统一一下。至于栈往哪个方向增长、树的根为什么在上面，我都不想说了。</span></p>
 </aside>
 <p><span class="ci-en">A recursive descent parser is a literal translation of the grammar&rsquo;s rules
 straight into imperative code. Each rule becomes a function. The body of the
 rule translates to code roughly like:
-</span><span class="ci-zh">递归下降解析器是一种将语法规则直接翻译成命令式代码的文本翻译器。每个规则都会变成一个函数，规则主体翻译成代码大致是这样的：</span></p><table>
+</span><span class="ci-zh">递归下降解析器是一种将语法规则直接翻译成命令式代码的文本翻译器。每个规则都会变成一个函数，规则主体翻译成代码大致是这样的：</span><span class="ci-zh2">递归下降解析器就是把文法规则照字面直接翻译成命令式代码。每条规则变成一个函数。规则体大致会翻译成这样的代码：</span></p><table>
 <thead>
 <tr>
-  <td>Grammar notation</td>
-  <td>Code representation</td>
+  <td><span class="ci-en2">Grammar notation</span><span class="ci-zh2">文法记号</span></td>
+  <td><span class="ci-en2">Code representation</span><span class="ci-zh2">代码表示</span></td>
 </tr>
 </thead>
 <tbody>
-  <tr><td>Terminal</td><td>Code to match and consume a token</td></tr>
-  <tr><td>Nonterminal</td><td>Call to that rule&rsquo;s function</td></tr>
-  <tr><td><code>|</code></td><td><code>if</code> or <code>switch</code> statement</td></tr>
-  <tr><td><code>*</code> or <code>+</code></td><td><code>while</code> or <code>for</code> loop</td></tr>
-  <tr><td><code>?</code></td><td><code>if</code> statement</td></tr>
+  <tr><td><span class="ci-en2">Terminal</span><span class="ci-zh2">终结符</span></td><td><span class="ci-en2">Code to match and consume a token</span><span class="ci-zh2">匹配并消耗一个标记的代码</span></td></tr>
+  <tr><td><span class="ci-en2">Nonterminal</span><span class="ci-zh2">非终结符</span></td><td><span class="ci-en2">Call to that rule&rsquo;s function</span><span class="ci-zh2">调用该规则的函数</span></td></tr>
+  <tr><td><code>|</code></td><td><span class="ci-en2"><code>if</code> or <code>switch</code> statement</span><span class="ci-zh2"><code>if</code> 或 <code>switch</code> 语句</span></td></tr>
+  <tr><td><span class="ci-en2"><code>*</code> or <code>+</code></span><span class="ci-zh2"><code>*</code> 或 <code>+</code></span></td><td><span class="ci-en2"><code>while</code> or <code>for</code> loop</span><span class="ci-zh2"><code>while</code> 或 <code>for</code> 循环</span></td></tr>
+  <tr><td><code>?</code></td><td><span class="ci-en2"><code>if</code> statement</span><span class="ci-zh2"><code>if</code> 语句</span></td></tr>
 </tbody>
 </table>
 <ul>
@@ -523,25 +523,25 @@ rule translates to code roughly like:
 </ul><table>
 <thead>
 <tr>
-  <td>Grammar notation</td>
-  <td>Code representation</td>
+  <td><span class="ci-en2">Grammar notation</span><span class="ci-zh2">文法记号</span></td>
+  <td><span class="ci-en2">Code representation</span><span class="ci-zh2">代码表示</span></td>
 </tr>
 </thead>
 <tbody>
-  <tr><td>Terminal</td><td>匹配并消费一个语法标记</td></tr>
-  <tr><td>Nonterminal</td><td>调用规则对应的函数</td></tr>
+  <tr><td><span class="ci-en2">Terminal</span><span class="ci-zh2">终结符</span></td><td>匹配并消费一个语法标记</td></tr>
+  <tr><td><span class="ci-en2">Nonterminal</span><span class="ci-zh2">非终结符</span></td><td>调用规则对应的函数</td></tr>
   <tr><td><code>|</code></td><td>if或switch语句</td></tr>
-  <tr><td><code>*</code> or <code>+</code></td><td>while或for循环</td></tr>
-  <tr><td><code>?</code></td><td><span class="ci-en">`if` statement </span><span class="ci-zh">if语句</span></td></tr>
+  <tr><td><span class="ci-en2"><code>*</code> or <code>+</code></span><span class="ci-zh2"><code>*</code> 或 <code>+</code></span></td><td>while或for循环</td></tr>
+  <tr><td><code>?</code></td><td><span class="ci-en">`if` statement </span><span class="ci-zh">if语句</span><span class="ci-zh2"><code>if</code> 语句</span></td></tr>
 </tbody>
 </table>
 <p><span class="ci-en">The descent is described as &ldquo;recursive&rdquo; because when a grammar rule refers to
 itself<span class="em">&mdash;</span>directly or indirectly<span class="em">&mdash;</span>that translates to a recursive function
 call.
-</span><span class="ci-zh">下降被“递归”修饰是因为，如果一个规则引用自身（直接或间接）就会变为递归的函数调用。</span></p>
+</span><span class="ci-zh">下降被“递归”修饰是因为，如果一个规则引用自身（直接或间接）就会变为递归的函数调用。</span><span class="ci-zh2">之所以说这种下降是“递归”的，是因为当一条文法规则直接或间接地引用自身时，就翻译成一次递归函数调用。</span></p>
 <h3><a href="#parser类" id="parser类"><small>6&#8202;.&#8202;2&#8202;.&#8202;1</small>Parser类</a></h3>
 <p><span class="ci-en">Each grammar rule becomes a method inside this new class:
-</span><span class="ci-zh">每个语法规则都成为新类中的一个方法:</span></p>
+</span><span class="ci-zh">每个语法规则都成为新类中的一个方法:</span><span class="ci-zh2">每条文法规则都变成这个新类里的一个方法：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 create new file</div>
 <pre><span class="k">package</span> <span class="i">com.craftinginterpreters.lox</span>;
@@ -564,11 +564,11 @@ create new file</div>
 <p><span class="ci-en">Like the scanner, the parser consumes a flat input sequence, only now we&rsquo;re
 reading tokens instead of characters. We store the list of tokens and use
 <code>current</code> to point to the next token eagerly waiting to be parsed.
-</span><span class="ci-zh">与扫描器一样，解析器也是消费一个扁平的输入序列，只是这次我们要读取的是语法标记而不是字符。我们会保存标记列表并使用<code>current</code>指向待解析的下一个标记。</span></p>
+</span><span class="ci-zh">与扫描器一样，解析器也是消费一个扁平的输入序列，只是这次我们要读取的是语法标记而不是字符。我们会保存标记列表并使用<code>current</code>指向待解析的下一个标记。</span><span class="ci-zh2">和扫描器一样，解析器消耗的是一个扁平的输入序列，只不过现在我们读的是标记而不是字符。我们把标记列表存起来，用 <code>current</code> 指向下一个正等着被解析的标记。</span></p>
 <p><span class="ci-en">We&rsquo;re going to run straight through the expression grammar now and translate
 each rule to Java code. The first rule, <code>expression</code>, simply expands to the
 <code>equality</code> rule, so that&rsquo;s straightforward.
-</span><span class="ci-zh">我们现在要直接执行表达式语法，并将每一条规则翻译为Java代码。第一条规则<code>expression</code>，简单地展开为<code>equality</code>规则，所以很直接：</span></p>
+</span><span class="ci-zh">我们现在要直接执行表达式语法，并将每一条规则翻译为Java代码。第一条规则<code>expression</code>，简单地展开为<code>equality</code>规则，所以很直接：</span><span class="ci-zh2">现在我们要把表达式文法从头到尾走一遍，把每条规则都翻译成 Java 代码。第一条规则 <code>expression</code> 只是展开成 <code>equality</code> 规则，所以很简单。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>Parser</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Expr</span> <span class="i">expression</span>() {
@@ -581,19 +581,19 @@ add after <em>Parser</em>()</div>
 returns it to the caller. When the body of the rule contains a nonterminal<span class="em">&mdash;</span>a
 reference to another rule<span class="em">&mdash;</span>we <span name="left">call</span> that other rule&rsquo;s
 method.
-</span><span class="ci-zh">每个解析语法规则的方法都会生成该规则对应的语法树，并将其返回给调用者。当规则主体中包含一个非终止符<span class="em">&mdash;</span>对另一条规则的引用时，我们就会调用另一条规则对应的方法。</span></p>
+</span><span class="ci-zh">每个解析语法规则的方法都会生成该规则对应的语法树，并将其返回给调用者。当规则主体中包含一个非终止符<span class="em">&mdash;</span>对另一条规则的引用时，我们就会调用另一条规则对应的方法。</span><span class="ci-zh2">解析某条文法规则的方法会为该规则生成一棵语法树，并把它返回给调用者。当规则体里含有非终结符——也就是对另一条规则的引用——我们就调用那条规则的方法。</span></p>
 <aside name="left">
 <p><span class="ci-en">This is why left recursion is problematic for recursive descent. The function
 for a left-recursive rule immediately calls itself, which calls itself again,
 and so on, until the parser hits a stack overflow and dies.
-</span><span class="ci-zh">这就是为什么左递归对于递归下降是有问题的。左递归规则的函数会立即调用自身，并循环往复，直到解析器遇到堆栈溢出并崩溃。</span></p>
+</span><span class="ci-zh">这就是为什么左递归对于递归下降是有问题的。左递归规则的函数会立即调用自身，并循环往复，直到解析器遇到堆栈溢出并崩溃。</span><span class="ci-zh2">这就是左递归对递归下降来说是个麻烦的原因。左递归规则的函数会立刻调用自己，这个调用又立刻调用自己，如此循环，直到解析器栈溢出、彻底挂掉。</span></p>
 </aside>
 <p><span class="ci-en">The rule for equality is a little more complex.
-<code>equality</code></span><span class="ci-zh">规则有一点复杂：</span></p>
+<code>equality</code></span><span class="ci-zh">规则有一点复杂：</span><span class="ci-zh2">相等的规则稍微复杂一点。<code>equality</code></span></p>
 <div class="codehilite"><pre><span class="i">equality</span>       → <span class="i">comparison</span> ( ( <span class="s">&quot;!=&quot;</span> | <span class="s">&quot;==&quot;</span> ) <span class="i">comparison</span> )* ;
 </pre></div>
 <p><span class="ci-en">In Java, that becomes:
-</span><span class="ci-zh">在Java中，这会变成：</span></p>
+</span><span class="ci-zh">在Java中，这会变成：</span><span class="ci-zh2">翻译成 Java 就是：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>expression</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Expr</span> <span class="i">equality</span>() {
@@ -613,13 +613,13 @@ add after <em>expression</em>()</div>
 <p><span class="ci-en">Let&rsquo;s step through it. The first <code>comparison</code> nonterminal in the body translates
 to the first call to <code>comparison()</code> in the method. We take that result and store
 it in a local variable.
-</span><span class="ci-zh">让我们一步步来。规则体中的第一个<code>comparison</code>非终止符变成了方法中对 <code>comparison()</code>的第一次调用。我们获取结果并将其保存在一个局部变量中。</span></p>
+</span><span class="ci-zh">让我们一步步来。规则体中的第一个<code>comparison</code>非终止符变成了方法中对 <code>comparison()</code>的第一次调用。我们获取结果并将其保存在一个局部变量中。</span><span class="ci-zh2">我们一步步看。规则体里第一个 <code>comparison</code> 非终结符，对应方法里第一次调用 <code>comparison()</code>。我们把它的结果存进一个局部变量。</span></p>
 <p><span class="ci-en">Then, the <code>( ... )*</code> loop in the rule maps to a <code>while</code> loop. We need to know
 when to exit that loop. We can see that inside the rule, we must first find
 either a <code>!=</code> or <code>==</code> token. So, if we <em>don&rsquo;t</em> see one of those, we must be done
 with the sequence of equality operators. We express that check using a handy
 <code>match()</code> method.
-</span><span class="ci-zh">然后，规则中的<code>( ... )*</code>循环映射为一个<code>while</code>循环。我们需要知道何时退出这个循环。可以看到，在规则体中，我们必须先找到一个<code>!=</code> 或<code>==</code>标记。因此，如果我们<em>没有</em>看到其中任一标记，我们必须结束相等(不相等)运算符的序列。我们使用一个方便的<code>match()</code>方法来执行这个检查。</span></p>
+</span><span class="ci-zh">然后，规则中的<code>( ... )*</code>循环映射为一个<code>while</code>循环。我们需要知道何时退出这个循环。可以看到，在规则体中，我们必须先找到一个<code>!=</code> 或<code>==</code>标记。因此，如果我们<em>没有</em>看到其中任一标记，我们必须结束相等(不相等)运算符的序列。我们使用一个方便的<code>match()</code>方法来执行这个检查。</span><span class="ci-zh2">接着，规则里的 <code>( ... )*</code> 循环对应一个 <code>while</code> 循环。我们需要知道什么时候退出这个循环。看规则就知道，我们必须先找到一个 <code>!=</code> 或者 <code>==</code> 标记。所以，如果<em>没有</em>看到其中任何一个，就说明这串相等运算符已经结束了。我们用一个顺手的 <code>match()</code> 方法来表达这个检查。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>equality</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">boolean</span> <span class="i">match</span>(<span class="t">TokenType</span>... <span class="i">types</span>) {
@@ -639,10 +639,10 @@ add after <em>equality</em>()</div>
 consumes the token and returns <code>true</code>. Otherwise, it returns <code>false</code> and leaves
 the current token alone. The <code>match()</code> method is defined in terms of two more
 fundamental operations.
-</span><span class="ci-zh">这个检查会判断当前的标记是否属于给定的类型之一。如果是，则消费该标记并返回<code>true</code>；否则，就返回<code>false</code>并保留当前标记。<code>match()</code>方法是由两个更基本的操作来定义的。</span></p>
+</span><span class="ci-zh">这个检查会判断当前的标记是否属于给定的类型之一。如果是，则消费该标记并返回<code>true</code>；否则，就返回<code>false</code>并保留当前标记。<code>match()</code>方法是由两个更基本的操作来定义的。</span><span class="ci-zh2">它检查当前标记是否属于给定的任何一种类型。如果是，就消耗这个标记并返回 <code>true</code>；否则返回 <code>false</code>，并且不碰当前标记。<code>match()</code> 方法是用另外两个更基础的操作定义的。</span></p>
 <p><span class="ci-en">The <code>check()</code> method returns <code>true</code> if the current token is of the given type.
 Unlike <code>match()</code>, it never consumes the token, it only looks at it.
-</span><span class="ci-zh">如果当前标记属于给定类型，则<code>check()</code>方法返回<code>true</code>。与<code>match()</code>不同的是，它从不消费标记，只是读取。</span></p>
+</span><span class="ci-zh">如果当前标记属于给定类型，则<code>check()</code>方法返回<code>true</code>。与<code>match()</code>不同的是，它从不消费标记，只是读取。</span><span class="ci-zh2">如果当前标记是给定类型，<code>check()</code> 方法返回 <code>true</code>。和 <code>match()</code> 不同，它从不消耗标记，只是看一眼。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>match</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">boolean</span> <span class="i">check</span>(<span class="t">TokenType</span> <span class="i">type</span>) {
@@ -654,7 +654,7 @@ add after <em>match</em>()</div>
 
 <p><span class="ci-en">The <code>advance()</code> method consumes the current token and returns it, similar to how
 our scanner&rsquo;s corresponding method crawled through characters.
-<code>advance()</code></span><span class="ci-zh">方法会消费当前的标记并返回它，类似于扫描器中对应方法处理字符的方式。</span></p>
+<code>advance()</code></span><span class="ci-zh">方法会消费当前的标记并返回它，类似于扫描器中对应方法处理字符的方式。</span><span class="ci-zh2"><code>advance()</code> 方法消耗当前标记并返回它，这和扫描器里对应的方法在字符间爬行的方式很像。<code>advance()</code></span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>check</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Token</span> <span class="i">advance</span>() {
@@ -665,7 +665,7 @@ add after <em>check</em>()</div>
 <div class="source-file-narrow"><em>lox/Parser.java</em>, add after <em>check</em>()</div>
 
 <p><span class="ci-en">These methods bottom out on the last handful of primitive operations.
-</span><span class="ci-zh">这些方法最后都归结于几个基本操作。</span></p>
+</span><span class="ci-zh">这些方法最后都归结于几个基本操作。</span><span class="ci-zh2">这些方法最终都落在最后几个基本操作上。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>advance</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">boolean</span> <span class="i">isAtEnd</span>() {
@@ -686,11 +686,11 @@ add after <em>advance</em>()</div>
 current token we have yet to consume, and <code>previous()</code> returns the most recently
 consumed token. The latter makes it easier to use <code>match()</code> and then access the
 just-matched token.
-<code>isAtEnd()</code></span><span class="ci-zh">检查我们是否处理完了待解析的标记。<code>peek()</code>方法返回我们还未消费的当前标记，而<code>previous()</code>会返回最近消费的标记。后者让我们更容易使用<code>match()</code>，然后访问刚刚匹配的标记。</span></p>
+<code>isAtEnd()</code></span><span class="ci-zh">检查我们是否处理完了待解析的标记。<code>peek()</code>方法返回我们还未消费的当前标记，而<code>previous()</code>会返回最近消费的标记。后者让我们更容易使用<code>match()</code>，然后访问刚刚匹配的标记。</span><span class="ci-zh2"><code>isAtEnd()</code> 检查是否已经没有标记可解析了。<code>peek()</code> 返回我们还没消耗的当前标记，<code>previous()</code> 返回最近消耗掉的那个标记。有了后者，用完 <code>match()</code> 再去访问刚刚匹配上的标记就方便多了。<code>isAtEnd()</code></span></p>
 <p><span class="ci-en">That&rsquo;s most of the parsing infrastructure we need. Where were we? Right, so if
 we are inside the <code>while</code> loop in <code>equality()</code>, then we know we have found a
 <code>!=</code> or <code>==</code> operator and must be parsing an equality expression.
-</span><span class="ci-zh">这就是我们需要的大部分解析基本工具。我们说到哪里了？对，如果我们在<code>equality()</code>的<code>while</code>循环中，也就能知道我们已经找到了一个<code>!=</code>或<code>==</code>操作符，并且一定是在解析一个等式表达式。</span></p>
+</span><span class="ci-zh">这就是我们需要的大部分解析基本工具。我们说到哪里了？对，如果我们在<code>equality()</code>的<code>while</code>循环中，也就能知道我们已经找到了一个<code>!=</code>或<code>==</code>操作符，并且一定是在解析一个等式表达式。</span><span class="ci-zh2">解析器所需的基础设施差不多就是这些了。我们刚才说到哪了？对了，如果我们正处在 <code>equality()</code> 里的 <code>while</code> 循环中，那就说明我们已经找到了一个 <code>!=</code> 或 <code>==</code> 运算符，接下来必须解析一个相等表达式。</span></p>
 <p><span class="ci-en">We grab the matched operator token so we can track which kind of equality
 expression we have. Then we call <code>comparison()</code> again to parse the right-hand
 operand. We combine the operator and its two operands into a new <code>Expr.Binary</code>
@@ -698,12 +698,12 @@ syntax tree node, and then loop around. For each iteration, we store the
 resulting expression back in the same <code>expr</code> local variable. As we zip through a
 sequence of equality expressions, that creates a left-associative nested tree of
 binary operator nodes.
-</span><span class="ci-zh">我们获取到匹配的操作符标记，这样就可以知道我们要处理哪一类等式表达式。之后，我们再次调用<code>comparison()</code>解析右边的操作数。我们将操作符和它的两个操作数组合成一个新的<code>Expr.Binary</code>语法树节点，然后开始循环。对于每一次迭代，我们都将结果表达式存储在同一个<code>expr</code>局部变量中。在对等式表达式序列进行压缩时，会创建一个由二元操作符节点组成的左结合嵌套树。</span></p>
+</span><span class="ci-zh">我们获取到匹配的操作符标记，这样就可以知道我们要处理哪一类等式表达式。之后，我们再次调用<code>comparison()</code>解析右边的操作数。我们将操作符和它的两个操作数组合成一个新的<code>Expr.Binary</code>语法树节点，然后开始循环。对于每一次迭代，我们都将结果表达式存储在同一个<code>expr</code>局部变量中。在对等式表达式序列进行压缩时，会创建一个由二元操作符节点组成的左结合嵌套树。</span><span class="ci-zh2">我们把匹配到的运算符标记抓出来，这样才知道手头的相等表达式是哪一种。然后再调用一次 <code>comparison()</code> 来解析右操作数。我们把这个运算符和它的两个操作数组合成一个全新的 <code>Expr.Binary</code> 语法树节点，然后回到循环开头。每一次迭代，我们都会把得到的表达式存回同一个局部变量 <code>expr</code> 里。当我们嗖嗖地穿过一串相等表达式时，就生成了一棵左结合的、由二元运算符节点嵌套而成的树。</span></p>
 <p><span name="sequence"></span></p><img src="image/parsing-expressions/sequence.png" alt="The syntax tree created by parsing 'a == b == c == d == e'" />
 <aside name="sequence">
 <p><span class="ci-en">Parsing <code>a == b == c == d == e</code>. For each iteration, we create a new binary
 expression using the previous one as the left operand.
-</span><span class="ci-zh">解析<code>a==b==c==d</code>。对于每一次迭代，使用前一个子式结果作为左操作数并创建一个新的二元表达式。</span></p>
+</span><span class="ci-zh">解析<code>a==b==c==d</code>。对于每一次迭代，使用前一个子式结果作为左操作数并创建一个新的二元表达式。</span><span class="ci-zh2">解析 <code>a == b == c == d == e</code>。每次迭代都用上一个表达式作为左操作数，创建出一个新的二元表达式。</span></p>
 </aside>
 <p><span class="ci-en">The parser falls out of the loop once it hits a token that&rsquo;s not an equality
 operator. Finally, it returns the expression. Note that if the parser never
@@ -711,13 +711,13 @@ encounters an equality operator, then it never enters the loop. In that case,
 the <code>equality()</code> method effectively calls and returns <code>comparison()</code>. In that
 way, this method matches an equality operator <em>or anything of higher
 precedence</em>.
-</span><span class="ci-zh">一旦解析器遇到一个不是等式操作符的标记，就会退出循环。最后，它会返回对应的表达式。请注意，如果解析器从未遇到过等式操作符，它就永远不会进入循环。在这种情况下，<code>equality()</code>方法有效地调用并返回<code>comparison()</code>。这样一来，这个方法就会匹配一个等式运算符或<em>任何更高优先级的表达式</em>。</span></p>
+</span><span class="ci-zh">一旦解析器遇到一个不是等式操作符的标记，就会退出循环。最后，它会返回对应的表达式。请注意，如果解析器从未遇到过等式操作符，它就永远不会进入循环。在这种情况下，<code>equality()</code>方法有效地调用并返回<code>comparison()</code>。这样一来，这个方法就会匹配一个等式运算符或<em>任何更高优先级的表达式</em>。</span><span class="ci-zh2">一旦遇到的不是相等运算符，解析器就退出循环。最后，它返回这个表达式。注意，如果解析器始终没遇到相等运算符，它就根本不会进入循环。那种情况下，<code>equality()</code> 方法实际上就是调用并返回 <code>comparison()</code>。这样一来，这个方法匹配的就是一个相等运算符，<em>或者任何优先级更高的东西</em>。</span></p>
 <p><span class="ci-en">Moving on to the next rule<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>
-</span><span class="ci-zh">继续看下一个规则。</span></p>
+</span><span class="ci-zh">继续看下一个规则。</span><span class="ci-zh2">接着看下一条规则……</span></p>
 <div class="codehilite"><pre><span class="i">comparison</span>     → <span class="i">term</span> ( ( <span class="s">&quot;&gt;&quot;</span> | <span class="s">&quot;&gt;=&quot;</span> | <span class="s">&quot;&lt;&quot;</span> | <span class="s">&quot;&lt;=&quot;</span> ) <span class="i">term</span> )* ;
 </pre></div>
 <p><span class="ci-en">Translated to Java:
-</span><span class="ci-zh">翻译成Java：</span></p>
+</span><span class="ci-zh">翻译成Java：</span><span class="ci-zh2">翻译成 Java：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>equality</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Expr</span> <span class="i">comparison</span>() {
@@ -739,14 +739,14 @@ and so is the corresponding code. The only differences are the token types for
 the operators we match, and the method we call for the operands<span class="em">&mdash;</span>now
 <code>term()</code> instead of <code>comparison()</code>. The remaining two binary operator rules
 follow the same pattern.
-</span><span class="ci-zh">语法规则与<code>equality</code>几乎完全相同，相应的代码也是如此。唯一的区别是匹配的操作符的标记类型，而且现在获取操作数时调用的方法是<code>term()</code>而不是<code>comparison()</code>。其余两个二元操作符规则遵循相同的模式。</span></p>
+</span><span class="ci-zh">语法规则与<code>equality</code>几乎完全相同，相应的代码也是如此。唯一的区别是匹配的操作符的标记类型，而且现在获取操作数时调用的方法是<code>term()</code>而不是<code>comparison()</code>。其余两个二元操作符规则遵循相同的模式。</span><span class="ci-zh2">这条文法规则和 <code>equality</code> 几乎一模一样，对应的代码也是如此。唯一的区别在于我们匹配的运算符的标记类型，以及为操作数调用的方法——现在是 <code>term()</code> 而不是 <code>comparison()</code>。剩下两条二元运算符规则也遵循同样的模式。</span></p>
 <p><span class="ci-en">In order of precedence, first addition and subtraction:
-</span><span class="ci-zh">按照优先级顺序，先做加减法：</span></p>
+</span><span class="ci-zh">按照优先级顺序，先做加减法：</span><span class="ci-zh2">按照优先级的顺序，先是加法和减法：</span></p>
 <aside name="handle">
 <p><span class="ci-en">If you wanted to do some clever Java 8, you could create a helper method for
 parsing a left-associative series of binary operators given a list of token
 types, and an operand method handle to simplify this redundant code.
-</span><span class="ci-zh">如果您想在 Java 8 中发挥一些聪明才智，可以创建一个辅助方法，用于在给定标记类型列表的情况下解析二元运算符的左关联系列，并创建一个操作数方法句柄来简化这些冗余代码。</span></p>
+</span><span class="ci-zh">如果您想在 Java 8 中发挥一些聪明才智，可以创建一个辅助方法，用于在给定标记类型列表的情况下解析二元运算符的左关联系列，并创建一个操作数方法句柄来简化这些冗余代码。</span><span class="ci-zh2">如果你想玩点 Java 8 的花样，可以写一个辅助方法：给定一组标记类型和一个操作数方法的句柄，就解析出一串左结合的二元运算符，从而简化这些重复的代码。</span></p>
 </aside>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>comparison</em>()</div>
@@ -765,7 +765,7 @@ add after <em>comparison</em>()</div>
 <div class="source-file-narrow"><em>lox/Parser.java</em>, add after <em>comparison</em>()</div>
 
 <p><span class="ci-en">And finally, multiplication and division:
-</span><span class="ci-zh">最后，是乘除法：</span></p>
+</span><span class="ci-zh">最后，是乘除法：</span><span class="ci-zh2">最后是乘法和除法：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>term</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Expr</span> <span class="i">factor</span>() {
@@ -785,12 +785,12 @@ add after <em>term</em>()</div>
 <p><span class="ci-en">That&rsquo;s all of the binary operators, parsed with the correct precedence and
 associativity. We&rsquo;re crawling up the precedence hierarchy and now we&rsquo;ve reached
 the unary operators.
-</span><span class="ci-zh">这就是所有的二元运算符，已经按照正确的优先级和结合性进行了解析。接下来，按照优先级层级，我们要处理一元运算符了。</span></p>
+</span><span class="ci-zh">这就是所有的二元运算符，已经按照正确的优先级和结合性进行了解析。接下来，按照优先级层级，我们要处理一元运算符了。</span><span class="ci-zh2">二元运算符就全部处理完了，优先级和结合性都正确。我们正沿着优先级层级往上爬，现在到了一元运算符。</span></p>
 <div class="codehilite"><pre><span class="i">unary</span>          → ( <span class="s">&quot;!&quot;</span> | <span class="s">&quot;-&quot;</span> ) <span class="i">unary</span>
                | <span class="i">primary</span> ;
 </pre></div>
 <p><span class="ci-en">The code for this is a little different.
-</span><span class="ci-zh">该规则对应的代码有些不同。</span></p>
+</span><span class="ci-zh">该规则对应的代码有些不同。</span><span class="ci-zh2">这一部分的代码有点不一样。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>factor</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Expr</span> <span class="i">unary</span>() {
@@ -809,21 +809,21 @@ add after <em>factor</em>()</div>
 parse. If it&rsquo;s a <code>!</code> or <code>-</code>, we must have a unary expression. In that case, we
 grab the token and then recursively call <code>unary()</code> again to parse the operand.
 Wrap that all up in a unary expression syntax tree and we&rsquo;re done.
-</span><span class="ci-zh">同样的，我们先检查当前的标记以确认要如何进行解析。如果是<code>!</code>或<code>-</code>，我们一定有一个一元表达式。在这种情况下，我们使用当前的标记递归调用<code>unary()</code>来解析操作数。将所有这些都包装到一元表达式语法树中，我们就完成了。</span></p>
+</span><span class="ci-zh">同样的，我们先检查当前的标记以确认要如何进行解析。如果是<code>!</code>或<code>-</code>，我们一定有一个一元表达式。在这种情况下，我们使用当前的标记递归调用<code>unary()</code>来解析操作数。将所有这些都包装到一元表达式语法树中，我们就完成了。</span><span class="ci-zh2">同样，我们先看当前标记来决定怎么解析。如果它是 <code>!</code> 或者 <code>-</code>，那一定是个一元表达式。这种情况下，我们抓住这个标记，然后递归地再调用一次 <code>unary()</code> 来解析操作数。把这些都包进一棵一元表达式的语法树里，就大功告成了。</span></p>
 <aside name="current">
 <p><span class="ci-en">The fact that the parser looks ahead at upcoming tokens to decide how to parse
 puts recursive descent into the category of <strong>predictive parsers</strong>.
-</span><span class="ci-zh">解析器提前观察即将到来的标记来决定如何解析，这就把递归下降纳入了<strong>预测性解析器</strong>的范畴。</span></p>
+</span><span class="ci-zh">解析器提前观察即将到来的标记来决定如何解析，这就把递归下降纳入了<strong>预测性解析器</strong>的范畴。</span><span class="ci-zh2">解析器会向前看接下来的标记来决定如何解析，正因如此，递归下降被归入<strong>预测式解析器</strong>之列。</span></p>
 </aside>
 <p><span class="ci-en">Otherwise, we must have reached the highest level of precedence, primary
 expressions.
-</span><span class="ci-zh">否则，我们就达到了最高级别的优先级，即基本表达式。</span></p>
+</span><span class="ci-zh">否则，我们就达到了最高级别的优先级，即基本表达式。</span><span class="ci-zh2">否则，我们一定是已经到了最高的优先级：基本表达式。</span></p>
 <div class="codehilite"><pre><span class="i">primary</span>        → <span class="t">NUMBER</span> | <span class="t">STRING</span> | <span class="s">&quot;true&quot;</span> | <span class="s">&quot;false&quot;</span> | <span class="s">&quot;nil&quot;</span>
                | <span class="s">&quot;(&quot;</span> <span class="i">expression</span> <span class="s">&quot;)&quot;</span> ;
 </pre></div>
 <p><span class="ci-en">Most of the cases for the rule are single terminals, so parsing is
 straightforward.
-</span><span class="ci-zh">该规则中大部分都是终止符，可以直接进行解析。</span></p>
+</span><span class="ci-zh">该规则中大部分都是终止符，可以直接进行解析。</span><span class="ci-zh2">这条规则的多数分支都只是单个终结符，所以解析起来很直接。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>unary</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Expr</span> <span class="i">primary</span>() {
@@ -847,51 +847,51 @@ add after <em>unary</em>()</div>
 <p><span class="ci-en">The interesting branch is the one for handling parentheses. After we match an
 opening <code>(</code> and parse the expression inside it, we <em>must</em> find a <code>)</code> token. If
 we don&rsquo;t, that&rsquo;s an error.
-</span><span class="ci-zh">有趣的一点是处理括号的分支。当我们匹配了一个开头<code>(</code>并解析了里面的表达式后，我们必须找到一个<code>)</code>标记。如果没有找到，那就是一个错误。</span></p>
+</span><span class="ci-zh">有趣的一点是处理括号的分支。当我们匹配了一个开头<code>(</code>并解析了里面的表达式后，我们必须找到一个<code>)</code>标记。如果没有找到，那就是一个错误。</span><span class="ci-zh2">有意思的是处理括号的那个分支。在匹配到一个左括号 <code>(</code> 并解析出里面的表达式之后，我们<em>必须</em>找到一个 <code>)</code> 标记。如果找不到，那就是错误。</span></p>
 <h2><a href="#语法错误" id="语法错误"><small>6&#8202;.&#8202;3</small>语法错误</a></h2>
 <p><span class="ci-en">A parser really has two jobs:
-</span><span class="ci-zh">解析器实际上有两项工作：</span></p>
+</span><span class="ci-zh">解析器实际上有两项工作：</span><span class="ci-zh2">解析器其实有两项工作：</span></p>
 <ol>
 <li>
 <p><span class="ci-en">Given a valid sequence of tokens, produce a corresponding syntax tree.
-</span><span class="ci-zh">给定一个有效的标记序列，生成相应的语法树。</span></p>
+</span><span class="ci-zh">给定一个有效的标记序列，生成相应的语法树。</span><span class="ci-zh2">给定一串合法的标记，生成对应的语法树。</span></p>
 </li>
 <li>
 <p><span class="ci-en">Given an <em>invalid</em> sequence of tokens, detect any errors and tell the
 user about their mistakes.
-</span><span class="ci-zh">给定一个<em>无效</em>的标记序列，检测错误并告知用户。</span></p>
+</span><span class="ci-zh">给定一个<em>无效</em>的标记序列，检测错误并告知用户。</span><span class="ci-zh2">给定一串<em>不合法</em>的标记，检测出所有错误，并告诉用户错在哪里。</span></p>
 </li>
 </ol>
 <p><span class="ci-en">Don&rsquo;t underestimate how important the second job is! In modern IDEs and editors,
 the parser is constantly reparsing code<span class="em">&mdash;</span>often while the user is still editing
 it<span class="em">&mdash;</span>in order to syntax highlight and support things like auto-complete. That
 means it will encounter code in incomplete, half-wrong states <em>all the time.</em>
-</span><span class="ci-zh">不要低估第二项工作的重要性！在现代的IDE和编辑器中，为了语法高亮显示和支持自动补齐等功能，当用户还在编辑代码时，解析器就会不断地重新解析代码。这也意味着解析器<em>总是</em>会遇到不完整的、半错误状态的代码。</span></p>
+</span><span class="ci-zh">不要低估第二项工作的重要性！在现代的IDE和编辑器中，为了语法高亮显示和支持自动补齐等功能，当用户还在编辑代码时，解析器就会不断地重新解析代码。这也意味着解析器<em>总是</em>会遇到不完整的、半错误状态的代码。</span><span class="ci-zh2">千万别低估第二项工作有多重要！在现代的 IDE 和编辑器里，解析器会不停地重新解析代码——往往是在用户还在编辑的时候——以便做语法高亮，并支持自动补全之类的功能。这意味着它<em>时时刻刻</em>都会遇到那种写了一半、错了一半的代码。</span></p>
 <p><span class="ci-en">When the user doesn&rsquo;t realize the syntax is wrong, it is up to the parser to
 help guide them back onto the right path. The way it reports errors is a large
 part of your language&rsquo;s user interface. Good syntax error handling is hard. By
 definition, the code isn&rsquo;t in a well-defined state, so there&rsquo;s no infallible way
 to know what the user <em>meant</em> to write. The parser can&rsquo;t read your <span
 name="telepathy">mind</span>.
-</span><span class="ci-zh">当用户没有意识到语法错误时，解析器要帮助引导他们回到正确的道路上。在你的语言的人机交互中，错误反馈占据了很大的比重。良好的语法错误处理是很难的。根据定义，代码并不是处于良好定义的状态，所以没有可靠的方法能够知道用户<em>想要</em>写什么。解析器无法读懂你的思想。</span></p>
+</span><span class="ci-zh">当用户没有意识到语法错误时，解析器要帮助引导他们回到正确的道路上。在你的语言的人机交互中，错误反馈占据了很大的比重。良好的语法错误处理是很难的。根据定义，代码并不是处于良好定义的状态，所以没有可靠的方法能够知道用户<em>想要</em>写什么。解析器无法读懂你的思想。</span><span class="ci-zh2">当用户没意识到语法有错时，就得靠解析器把他们引回正确的路上。它报告错误的方式，是你这门语言用户界面的重要组成部分。做好语法错误处理很难。从定义上说，此时的代码并不处于一个良定义的状态，所以没有万无一失的办法知道用户<em>本来想</em>写什么。解析器可读不懂你的心思。</span></p>
 <aside name="telepathy">
 <p><span class="ci-en">Not yet at least. With the way things are going in machine learning these days,
 who knows what the future will bring?
-</span><span class="ci-zh">至少现在还没有。以目前机器学习的发展态势，谁知道未来会发生什么呢？</span></p>
+</span><span class="ci-zh">至少现在还没有。以目前机器学习的发展态势，谁知道未来会发生什么呢？</span><span class="ci-zh2">至少现在还不行。照如今机器学习的发展势头，谁知道未来会怎样呢？</span></p>
 </aside>
 <p><span class="ci-en">There are a couple of hard requirements for when the parser runs into a syntax
 error. A parser must:
-</span><span class="ci-zh">当解析器遇到语法错误时，有几个硬性要求。解析器必须能够：</span></p>
+</span><span class="ci-zh">当解析器遇到语法错误时，有几个硬性要求。解析器必须能够：</span><span class="ci-zh2">解析器遇到语法错误时，有几条硬性要求。解析器必须：</span></p>
 <ul>
 <li>
 <p><span class="ci-en"><strong>Detect and report the error.</strong> If it doesn&rsquo;t detect the <span
 name="error">error</span> and passes the resulting malformed syntax tree on
 to the interpreter, all manner of horrors may be summoned.
-</span><span class="ci-zh">**检测并报告错误。**如果它没有检测到错误，并将由此产生的畸形语法树传递给解释器，就会出现各种可怕的情况。</span></p>
+</span><span class="ci-zh">**检测并报告错误。**如果它没有检测到错误，并将由此产生的畸形语法树传递给解释器，就会出现各种可怕的情况。</span><span class="ci-zh2"><strong>检测并报告错误。</strong>如果它没有检测到错误，把那棵畸形的语法树交给了解释器，就可能招来各种可怕的灾难。</span></p>
 <aside name="error">
 <p><span class="ci-en">Philosophically speaking, if an error isn&rsquo;t detected and the interpreter
 runs the code, is it <em>really</em> an error?
-</span><span class="ci-zh">从哲学上讲，如果一个错误没有被检测到，而解释器运行了代码，那它真的是一个错误吗？</span></p>
+</span><span class="ci-zh">从哲学上讲，如果一个错误没有被检测到，而解释器运行了代码，那它真的是一个错误吗？</span><span class="ci-zh2">从哲学上说，如果一个错误没被检测出来、解释器照样把代码跑了，那它还<em>算</em>错误吗？</span></p>
 </aside></li>
 <li>
 <p><span class="ci-en"><strong>Avoid crashing or hanging.</strong> Syntax errors are a fact of life, and
@@ -899,12 +899,12 @@ language tools have to be robust in the face of them. Segfaulting or getting
 stuck in an infinite loop isn&rsquo;t allowed. While the source may not be valid
 <em>code</em>, it&rsquo;s still a valid <em>input to the parser</em> because users use the
 parser to learn what syntax is allowed.
-</span><span class="ci-zh">**避免崩溃或挂起。**语法错误是生活中不可避免的事实，面对语法错误，语言工具必须非常健壮。段错误或陷入无限循环是不允许的。虽然源代码可能不是有效的<em>代码</em>，但它仍然是<em>解析器的有效输入</em>，因为用户使用解析器来了解什么是允许的语法。</span></p>
+</span><span class="ci-zh">**避免崩溃或挂起。**语法错误是生活中不可避免的事实，面对语法错误，语言工具必须非常健壮。段错误或陷入无限循环是不允许的。虽然源代码可能不是有效的<em>代码</em>，但它仍然是<em>解析器的有效输入</em>，因为用户使用解析器来了解什么是允许的语法。</span><span class="ci-zh2"><strong>不要崩溃，也不要卡死。</strong>语法错误是家常便饭，语言工具必须能稳稳地应对它们。不允许出现段错误，也不允许陷入死循环。源码也许不是合法的<em>代码</em>，但它仍然是解析器的合法<em>输入</em>，因为用户正是靠解析器来了解哪些语法是允许的。</span></p>
 </li>
 </ul>
 <p><span class="ci-en">Those are the table stakes if you want to get in the parser game at all, but you
 really want to raise the ante beyond that. A decent parser should:
-</span><span class="ci-zh">如果你想参与到解析器的游戏中来，这些就是桌面的筹码，但你真的想提高赌注，除了这些。一个像样的解析器还应该：</span></p>
+</span><span class="ci-zh">如果你想参与到解析器的游戏中来，这些就是桌面的筹码，但你真的想提高赌注，除了这些。一个像样的解析器还应该：</span><span class="ci-zh2">上面这些只是入门的赌注，真要做解析器，你还得把赌注加上去。一个像样的解析器应该：</span></p>
 <ul>
 <li>
 <p><span class="ci-en"><strong>Be fast.</strong> Computers are thousands of times faster than they were when
@@ -913,14 +913,14 @@ parser so that it could get through an entire source file during a coffee
 break are over. But programmer expectations have risen as quickly, if not
 faster. They expect their editors to reparse files in milliseconds after
 every keystroke.
-<strong></strong></span><span class="ci-zh"><strong>要快</strong>。计算机的速度比最初发明解析器技术时快了几千倍。那种需要优化解析器，以便它能在喝咖啡的时候处理完整个源文件的日子已经一去不复返了。但是程序员的期望值也上升得同样快，甚至更快。他们希望他们的编辑器能在每次击键后的几毫秒内回复文件。</span></p>
+<strong></strong></span><span class="ci-zh"><strong>要快</strong>。计算机的速度比最初发明解析器技术时快了几千倍。那种需要优化解析器，以便它能在喝咖啡的时候处理完整个源文件的日子已经一去不复返了。但是程序员的期望值也上升得同样快，甚至更快。他们希望他们的编辑器能在每次击键后的几毫秒内回复文件。</span><span class="ci-zh2"><strong>要快。</strong>今天的计算机比解析技术刚被发明出来时快了几千倍。那种为了能在喝杯咖啡的时间里解析完整个源文件而不得不优化解析器的日子已经过去了。但程序员们的期望涨得同样快，甚至更快。他们希望编辑器在每次按键之后几毫秒内就重新解析完文件。****</span></p>
 </li>
 <li>
 <p><span class="ci-en"><strong>Report as many distinct errors as there are.</strong> Aborting after the first
 error is easy to implement, but it&rsquo;s annoying for users if every time they
 fix what they think is the one error in a file, a new one appears. They
 want to see them all.
-<strong></strong></span><span class="ci-zh"><strong>尽可能多地报告出不同的错误</strong>。在第一个错误后中止是很容易实现的，但是如果每次当用户修复文件中的一个错误时，又出现了另一个新的错误，这对用户来说是很烦人的。他们希望一次看到所有的错误。</span></p>
+<strong></strong></span><span class="ci-zh"><strong>尽可能多地报告出不同的错误</strong>。在第一个错误后中止是很容易实现的，但是如果每次当用户修复文件中的一个错误时，又出现了另一个新的错误，这对用户来说是很烦人的。他们希望一次看到所有的错误。</span><span class="ci-zh2"><strong>有多少个不同的错误，就报告多少个。</strong>遇到第一个错误就中止，实现起来很容易，但对用户来说很烦：每次他们以为修好了文件里唯一的那个错误，又冒出来一个新的。他们想一次看到全部。****</span></p>
 </li>
 <li>
 <p><span class="ci-en"><strong>Minimize <em>cascaded</em> errors.</strong> Once a single error is found, the parser no
@@ -930,58 +930,58 @@ errors that don&rsquo;t indicate other real problems in the code. When the first
 error is fixed, those phantoms disappear, because they reflect only the
 parser&rsquo;s own confusion. Cascaded errors are annoying because they can scare
 the user into thinking their code is in a worse state than it is.
-<strong></strong></span><span class="ci-zh"><strong>最小化<em>级联</em>错误</strong>。一旦发现一个错误，解析器就不再能知道发生了什么。它会试图让自己回到正轨并继续工作，但如果它感到混乱，它可能会报告大量的幽灵错误，而这些错误并不表明代码中存在其它问题。当第一个错误被修正后，这些幽灵错误就消失了，因为它们只反映了解析器自身的混乱。级联错误很烦人，因为它们会让用户害怕，让用户认为自己的代码比实际情况更糟糕。</span></p>
+<strong></strong></span><span class="ci-zh"><strong>最小化<em>级联</em>错误</strong>。一旦发现一个错误，解析器就不再能知道发生了什么。它会试图让自己回到正轨并继续工作，但如果它感到混乱，它可能会报告大量的幽灵错误，而这些错误并不表明代码中存在其它问题。当第一个错误被修正后，这些幽灵错误就消失了，因为它们只反映了解析器自身的混乱。级联错误很烦人，因为它们会让用户害怕，让用户认为自己的代码比实际情况更糟糕。</span><span class="ci-zh2"><strong>尽量减少*级联*错误。</strong>一旦发现一个错误，解析器其实就已经不太清楚状况了。它会努力回到正轨、继续往下解析，但如果它自己也糊涂了，就可能报出一大堆并不代表代码里还有其它真实问题的幽灵错误。等第一个错误修好，这些幻影也就消失了，因为它们反映的只是解析器自身的困惑。级联错误很招人烦，它会把用户吓得以为自己的代码比实际情况糟糕得多。****</span></p>
 </li>
 </ul>
 <p><span class="ci-en">The last two points are in tension. We want to report as many separate errors as
 we can, but we don&rsquo;t want to report ones that are merely side effects of an
 earlier one.
-</span><span class="ci-zh">最后两点是相互矛盾的。我们希望尽可能多地报告单独的错误，但我们不想报告那些只是由早期错误的副作用导致的错误。</span></p>
+</span><span class="ci-zh">最后两点是相互矛盾的。我们希望尽可能多地报告单独的错误，但我们不想报告那些只是由早期错误的副作用导致的错误。</span><span class="ci-zh2">最后两点是相互拉扯的。我们想报告尽可能多的独立错误，又不想报告那些仅仅是前面某个错误的副作用的错误。</span></p>
 <p><span class="ci-en">The way a parser responds to an error and keeps going to look for later errors
 is called <strong>error recovery</strong>. This was a hot research topic in the &rsquo;60s. Back
 then, you&rsquo;d hand a stack of punch cards to the secretary and come back the next
 day to see if the compiler succeeded. With an iteration loop that slow, you
 <em>really</em> wanted to find every single error in your code in one pass.
-</span><span class="ci-zh">解析器对一个错误做出反应，并继续去寻找后面的错误的方式叫做<strong>错误恢复</strong>。这在60年代是一个热门的研究课题。那时，你需要把一叠打孔卡交给秘书，第二天再来看看编译器是否成功。在迭代循环如此缓慢的情况下，你真的会想在一次执行中找到代码中的每个错误。</span></p>
+</span><span class="ci-zh">解析器对一个错误做出反应，并继续去寻找后面的错误的方式叫做<strong>错误恢复</strong>。这在60年代是一个热门的研究课题。那时，你需要把一叠打孔卡交给秘书，第二天再来看看编译器是否成功。在迭代循环如此缓慢的情况下，你真的会想在一次执行中找到代码中的每个错误。</span><span class="ci-zh2">解析器在遇到错误后如何应对并继续寻找后面的错误，叫做<strong>错误恢复</strong>。这在上世纪 60 年代可是个热门研究课题。那时候，你把一叠打孔卡片交给秘书，第二天再回来看编译器有没有成功。迭代周期慢成这样，你当然<em>非常</em>希望一次就把代码里所有的错误都找出来。</span></p>
 <p><span class="ci-en">Today, when parsers complete before you&rsquo;ve even finished typing, it&rsquo;s less of an
 issue. Simple, fast error recovery is fine.
-</span><span class="ci-zh">如今，解析器在您甚至还没有完成输入之前就完成解析了，这不再是一个问题。 简单，快速的错误恢复就可以了。</span></p>
+</span><span class="ci-zh">如今，解析器在您甚至还没有完成输入之前就完成解析了，这不再是一个问题。 简单，快速的错误恢复就可以了。</span><span class="ci-zh2">如今，解析器在你还没敲完的时候就已经跑完了，这个问题就不那么要紧了。简单、快速的错误恢复就够了。</span></p>
 <h3><a href="#恐慌模式错误恢复" id="恐慌模式错误恢复"><small>6&#8202;.&#8202;3&#8202;.&#8202;1</small>恐慌模式错误恢复</a></h3>
 <aside name="panic">
 <p><span class="ci-en">You know you want to push it.
-</span><span class="ci-zh">你知道你想推动它。</span></p><img src="image/parsing-expressions/panic.png" alt="A big shiny 'PANIC' button." />
+</span><span class="ci-zh">你知道你想推动它。</span><span class="ci-zh2">你知道你是想加码的。</span></p><img src="image/parsing-expressions/panic.png" alt="A big shiny 'PANIC' button." />
 </aside>
 <p><span class="ci-en">Of all the recovery techniques devised in yesteryear, the one that best stood
 the test of time is called<span class="em">&mdash;</span>somewhat alarmingly<span class="em">&mdash;</span><span name="panic"><strong>panic
 mode</strong></span>. As soon as the parser detects an error, it enters panic mode. It
 knows at least one token doesn&rsquo;t make sense given its current state in the
 middle of some stack of grammar productions.
-</span><span class="ci-zh">在过去设计的所有恢复技术中，最能经受住时间考验的一种叫做<strong>恐慌模式</strong>（有点令人震惊）。一旦解析器检测到一个错误，它就会进入恐慌模式。它知道至少有一个token是没有意义的，因为它目前的状态是在一些语法生成式的堆栈中间。</span></p>
+</span><span class="ci-zh">在过去设计的所有恢复技术中，最能经受住时间考验的一种叫做<strong>恐慌模式</strong>（有点令人震惊）。一旦解析器检测到一个错误，它就会进入恐慌模式。它知道至少有一个token是没有意义的，因为它目前的状态是在一些语法生成式的堆栈中间。</span><span class="ci-zh2">在当年设计出的所有恢复技术里，最经得起时间考验的一种，叫做——听起来有点吓人——<strong>恐慌模式</strong>。解析器一检测到错误，就进入恐慌模式。它知道，在自己正身处某串文法产生式中间的状态下，至少有一个标记是说不通的。</span></p>
 <p><span class="ci-en">Before it can get back to parsing, it needs to get its state and the sequence of
 forthcoming tokens aligned such that the next token does match the rule being
 parsed. This process is called <strong>synchronization</strong>.
-</span><span class="ci-zh">在程序继续进行解析之前，它需要将自己的状态和即将到来的标记序列对齐，使下一个标记能够匹配正则解析的规则。这个过程称为<strong>同步</strong>。</span></p>
+</span><span class="ci-zh">在程序继续进行解析之前，它需要将自己的状态和即将到来的标记序列对齐，使下一个标记能够匹配正则解析的规则。这个过程称为<strong>同步</strong>。</span><span class="ci-zh2">在重新开始解析之前，它需要让自己的状态和接下来的标记序列重新对齐，使得下一个标记确实能匹配正在解析的规则。这个过程叫做<strong>同步</strong>。</span></p>
 <p><span class="ci-en">To do that, we select some rule in the grammar that will mark the
 synchronization point. The parser fixes its parsing state by jumping out of any
 nested productions until it gets back to that rule. Then it synchronizes the
 token stream by discarding tokens until it reaches one that can appear at that
 point in the rule.
-</span><span class="ci-zh">为此，我们在语法中选择一些规则来标记同步点。解析器会跳出所有嵌套的生成式直到回退至该规则中，来修复其解析状态。然后，它会丢弃标记，直到遇到一个可以匹配该规则的标记，以此来同步标记流。</span></p>
+</span><span class="ci-zh">为此，我们在语法中选择一些规则来标记同步点。解析器会跳出所有嵌套的生成式直到回退至该规则中，来修复其解析状态。然后，它会丢弃标记，直到遇到一个可以匹配该规则的标记，以此来同步标记流。</span><span class="ci-zh2">为此，我们在文法里选定某条规则作为同步点。解析器先从层层嵌套的产生式里跳出来，一直退回到那条规则，以此修复自己的解析状态。然后它通过丢弃标记来同步标记流，直到遇到一个可以出现在那条规则当前位置的标记。</span></p>
 <p><span class="ci-en">Any additional real syntax errors hiding in those discarded tokens aren&rsquo;t
 reported, but it also means that any mistaken cascaded errors that are side
 effects of the initial error aren&rsquo;t <em>falsely</em> reported either, which is a decent
 trade-off.
-</span><span class="ci-zh">这些被丢弃的标记中隐藏的其它真正的语法错误都不会被报告，但是这也意味着由初始错误引起的其它级联错误也不会被<em>错误地</em>报告出来，这是个不错的权衡。</span></p>
+</span><span class="ci-zh">这些被丢弃的标记中隐藏的其它真正的语法错误都不会被报告，但是这也意味着由初始错误引起的其它级联错误也不会被<em>错误地</em>报告出来，这是个不错的权衡。</span><span class="ci-zh2">那些被丢弃的标记里如果还藏着真正的语法错误，就不会被报告了，但这同时也意味着，由最初那个错误引发的错误级联不会被<em>误</em>报，这是一笔划算的取舍。</span></p>
 <p><span class="ci-en">The traditional place in the grammar to synchronize is between statements. We
 don&rsquo;t have those yet, so we won&rsquo;t actually synchronize in this chapter, but
 we&rsquo;ll get the machinery in place for later.
-</span><span class="ci-zh">语法中传统的要同步的地方是语句之间。我们还没有这些，所以我们不会在这一章中真正地同步，但我们会在以后把这些机制准备好。</span></p>
+</span><span class="ci-zh">语法中传统的要同步的地方是语句之间。我们还没有这些，所以我们不会在这一章中真正地同步，但我们会在以后把这些机制准备好。</span><span class="ci-zh2">文法里传统的同步位置是语句之间。我们现在还没有语句，所以本章里不会真的做同步，但我们会先把机制准备好，留到后面用。</span></p>
 <h3><a href="#进入恐慌模式" id="进入恐慌模式"><small>6&#8202;.&#8202;3&#8202;.&#8202;2</small>进入恐慌模式</a></h3>
 <p><span class="ci-en">Back before we went on this side trip around error recovery, we were writing the
 code to parse a parenthesized expression. After parsing the expression, the
 parser looks for the closing <code>)</code> by calling <code>consume()</code>. Here, finally, is that
 method:
-</span><span class="ci-zh">在我们讨论错误恢复之前，我们正在编写解析括号表达式的代码。在解析表达式之后，会调用<code>consume()</code>方法查找收尾的<code>)</code>。这里，终于可以实现那个方法了：</span></p>
+</span><span class="ci-zh">在我们讨论错误恢复之前，我们正在编写解析括号表达式的代码。在解析表达式之后，会调用<code>consume()</code>方法查找收尾的<code>)</code>。这里，终于可以实现那个方法了：</span><span class="ci-zh2">回到刚才绕去讲错误恢复之前，我们正在写解析带括号表达式的代码。解析完里面的表达式之后，解析器会调用 <code>consume()</code> 来寻找右括号 <code>)</code>。这个方法终于来了：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>match</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Token</span> <span class="i">consume</span>(<span class="t">TokenType</span> <span class="i">type</span>, <span class="t">String</span> <span class="i">message</span>) {
@@ -995,7 +995,7 @@ add after <em>match</em>()</div>
 <p><span class="ci-en">It&rsquo;s similar to <code>match()</code> in that it checks to see if the next token is of the
 expected type. If so, it consumes the token and everything is groovy. If some
 other token is there, then we&rsquo;ve hit an error. We report it by calling this:
-</span><span class="ci-zh">它和 <code>match()</code>方法类似，检查下一个标记是否是预期的类型。如果是，它就会消费该标记，一切都很顺利。如果是其它的标记，那么我们就遇到了错误。我们通过调用下面的方法来报告错误：</span></p>
+</span><span class="ci-zh">它和 <code>match()</code>方法类似，检查下一个标记是否是预期的类型。如果是，它就会消费该标记，一切都很顺利。如果是其它的标记，那么我们就遇到了错误。我们通过调用下面的方法来报告错误：</span><span class="ci-zh2">它和 <code>match()</code> 类似，都会检查下一个标记是不是预期的类型。如果是，就消耗这个标记，一切顺理成章。如果那里是别的标记，那就是遇到错误了。我们通过调用下面这个方法来报告：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>previous</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">ParseError</span> <span class="i">error</span>(<span class="t">Token</span> <span class="i">token</span>, <span class="t">String</span> <span class="i">message</span>) {
@@ -1006,7 +1006,7 @@ add after <em>previous</em>()</div>
 <div class="source-file-narrow"><em>lox/Parser.java</em>, add after <em>previous</em>()</div>
 
 <p><span class="ci-en">First, that shows the error to the user by calling:
-</span><span class="ci-zh">首先，通过调用下面的方法向用户展示错误信息：</span></p>
+</span><span class="ci-zh">首先，通过调用下面的方法向用户展示错误信息：</span><span class="ci-zh2">首先，它通过调用下面这个方法把错误显示给用户：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Lox.java</em><br>
 add after <em>report</em>()</div>
 <pre>  <span class="k">static</span> <span class="t">void</span> <span class="i">error</span>(<span class="t">Token</span> <span class="i">token</span>, <span class="t">String</span> <span class="i">message</span>) {
@@ -1022,11 +1022,11 @@ add after <em>report</em>()</div>
 <p><span class="ci-en">This reports an error at a given token. It shows the token&rsquo;s location and the
 token itself. This will come in handy later since we use tokens throughout the
 interpreter to track locations in code.
-</span><span class="ci-zh">该方法会报告给定标记处的错误。它显示了标记的位置和标记本身。这在以后会派上用场，因为我们在整个解释器中使用标记来跟踪代码中的位置。</span></p>
+</span><span class="ci-zh">该方法会报告给定标记处的错误。它显示了标记的位置和标记本身。这在以后会派上用场，因为我们在整个解释器中使用标记来跟踪代码中的位置。</span><span class="ci-zh2">这个方法在给定的标记处报告一个错误。它会显示该标记的位置以及标记本身。这在后面会派上用场，因为在整个解释器里我们都用标记来追踪代码中的位置。</span></p>
 <p><span class="ci-en">After we report the error, the user knows about their mistake, but what does the
 <em>parser</em> do next? Back in <code>error()</code>, we create and return a ParseError, an
 instance of this new class:
-</span><span class="ci-zh">在我们报告错误后，用户知道了他们的错误，但接下来解析器要做什么呢？回到<code>error()</code>方法中，我们创建并返回了一个<code>ParseError</code>，是下面这个新类的实例:</span></p>
+</span><span class="ci-zh">在我们报告错误后，用户知道了他们的错误，但接下来解析器要做什么呢？回到<code>error()</code>方法中，我们创建并返回了一个<code>ParseError</code>，是下面这个新类的实例:</span><span class="ci-zh2">报告完错误，用户知道错在哪了，可<em>解析器</em>接下来该干什么？回到 <code>error()</code>，我们创建并返回一个 ParseError，它是下面这个新类的实例：</span></p>
 <div class="codehilite"><pre class="insert-before">class Parser {
 </pre><div class="source-file"><em>lox/Parser.java</em><br>
 nest inside class <em>Parser</em></div>
@@ -1042,67 +1042,67 @@ calling method inside the parser decide whether to unwind or not. Some parse
 errors occur in places where the parser isn&rsquo;t likely to get into a weird state
 and we don&rsquo;t need to <span name="production">synchronize</span>. In those
 places, we simply report the error and keep on truckin&rsquo;.
-</span><span class="ci-zh">这是一个简单的哨兵类，我们用它来帮助解析器摆脱错误。<code>error()</code>方法是<em>返回</em>错误而不是<em>抛出</em>错误，因为我们希望解析器内的调用方法决定是否要跳脱出该错误。有些解析错误发生在解析器不可能进入异常状态的地方，这时我们就不需要同步。在这些地方，我们只需要报告错误，然后继续解析。</span></p>
+</span><span class="ci-zh">这是一个简单的哨兵类，我们用它来帮助解析器摆脱错误。<code>error()</code>方法是<em>返回</em>错误而不是<em>抛出</em>错误，因为我们希望解析器内的调用方法决定是否要跳脱出该错误。有些解析错误发生在解析器不可能进入异常状态的地方，这时我们就不需要同步。在这些地方，我们只需要报告错误，然后继续解析。</span><span class="ci-zh2">这是一个简单的哨兵类，我们用它来让解析器退栈。<code>error()</code> 方法是<em>返回</em>错误而不是<em>抛出</em>错误，因为我们想让解析器内部调用它的那个方法自己决定要不要退栈。有些解析错误发生的地方，解析器不太可能进入奇怪的状态，也就不需要同步。在这些地方，我们只需报告错误，然后接着干。</span></p>
 <p><span class="ci-en">For example, Lox limits the number of arguments you can pass to a function. If
 you pass too many, the parser needs to report that error, but it can and should
 simply keep on parsing the extra arguments instead of freaking out and going
 into panic mode.
-</span><span class="ci-zh">例如，Lox限制了你可以传递给一个函数的参数数量。如果你传递的参数太多，解析器需要报告这个错误，但它可以而且应该继续解析额外的参数，而不是惊慌失措，进入恐慌模式。</span></p>
+</span><span class="ci-zh">例如，Lox限制了你可以传递给一个函数的参数数量。如果你传递的参数太多，解析器需要报告这个错误，但它可以而且应该继续解析额外的参数，而不是惊慌失措，进入恐慌模式。</span><span class="ci-zh2">比如，Lox 限制了传给函数的参数个数。如果传得太多，解析器需要报告这个错误，但它完全可以、也应该继续解析多出来的那些参数，而不是惊慌失措地进入恐慌模式。</span></p>
 <aside name="production">
 <p><span class="ci-en">Another way to handle common syntax errors is with <strong>error productions</strong>. You
 augment the grammar with a rule that <em>successfully</em> matches the <em>erroneous</em>
 syntax. The parser safely parses it but then reports it as an error instead of
 producing a syntax tree.
-</span><span class="ci-zh">另一种处理常见语法错误的方法是<strong>错误生成式</strong>。你可以使用一个能 <em>成功</em>匹配 <em>错误</em>语法的规则来扩充语法。解析器可以对其进行安全地解析，但是不会生成语法树，而是会报告一个错误。</span></p>
+</span><span class="ci-zh">另一种处理常见语法错误的方法是<strong>错误生成式</strong>。你可以使用一个能 <em>成功</em>匹配 <em>错误</em>语法的规则来扩充语法。解析器可以对其进行安全地解析，但是不会生成语法树，而是会报告一个错误。</span><span class="ci-zh2">处理常见语法错误的另一种办法是<strong>错误产生式</strong>。你给文法加一条规则，让它能<em>成功</em>匹配那种<em>有错的</em>语法。解析器可以安全地把它解析掉，但随后把它报告为错误，而不是生成语法树。</span></p>
 <p><span class="ci-en">For example, some languages have a unary <code>+</code> operator, like <code>+123</code>, but Lox does
 not. Instead of getting confused when the parser stumbles onto a <code>+</code> at the
 beginning of an expression, we could extend the unary rule to allow it.
-</span><span class="ci-zh">举例来说，有些语言中有一元运算符<code>+</code>，如<code>+123</code>，但是Lox不支持。当解析器在表达式的开头遇到一个<code>+</code>时，我们不必感到困惑，我们可以扩展一元规则来允许该语法。</span></p>
+</span><span class="ci-zh">举例来说，有些语言中有一元运算符<code>+</code>，如<code>+123</code>，但是Lox不支持。当解析器在表达式的开头遇到一个<code>+</code>时，我们不必感到困惑，我们可以扩展一元规则来允许该语法。</span><span class="ci-zh2">比如，有些语言有一元 <code>+</code> 运算符，像 <code>+123</code>，但 Lox 没有。当解析器在表达式开头撞上一个 <code>+</code> 时，与其不知所措，我们可以扩展一元规则，让它允许这种写法。</span></p>
 <div class="codehilite"><pre><span class="i">unary</span> → ( <span class="s">&quot;!&quot;</span> | <span class="s">&quot;-&quot;</span> | <span class="s">&quot;+&quot;</span> ) <span class="i">unary</span>
       | <span class="i">primary</span> ;
 </pre></div>
 <p><span class="ci-en">This lets the parser consume <code>+</code> without going into panic mode or leaving the
 parser in a weird state.
-</span><span class="ci-zh">这样解析器就会消费<code>+</code>标记，而不是进入恐慌模式或让解析器陷入奇怪的状态。</span></p>
+</span><span class="ci-zh">这样解析器就会消费<code>+</code>标记，而不是进入恐慌模式或让解析器陷入奇怪的状态。</span><span class="ci-zh2">这样解析器就能消耗掉 <code>+</code>，既不会进入恐慌模式，也不会让自己停在一个奇怪的状态里。</span></p>
 <p><span class="ci-en">Error productions work well because you, the parser author, know <em>how</em> the code
 is wrong and what the user was likely trying to do. That means you can give a
 more helpful message to get the user back on track, like, &ldquo;Unary &lsquo;+&rsquo; expressions
 are not supported.&rdquo; Mature parsers tend to accumulate error productions like
 barnacles since they help users fix common mistakes.
-</span><span class="ci-zh">错误生成式的效果很好。因为你作为解析器的作者，知道代码的<em>如何</em>出错的以及用户想要做什么。这意味着你可以给出一个更有用的信息来帮助用户回到正轨，比如，&ldquo;不支持一元&rsquo;+&rsquo;表达式&ldquo;。成熟的解析器往往会积累错误生成式，因为它们可以帮助用户修复常见的错误。</span></p>
+</span><span class="ci-zh">错误生成式的效果很好。因为你作为解析器的作者，知道代码的<em>如何</em>出错的以及用户想要做什么。这意味着你可以给出一个更有用的信息来帮助用户回到正轨，比如，&ldquo;不支持一元&rsquo;+&rsquo;表达式&ldquo;。成熟的解析器往往会积累错误生成式，因为它们可以帮助用户修复常见的错误。</span><span class="ci-zh2">错误产生式之所以好用，是因为你——解析器的作者——知道代码错<em>在哪里</em>，也大概知道用户本来想做什么。这就意味着你能给出一条更有帮助的信息，把用户引回正轨，比如“不支持一元‘+’ 表达式。”成熟的解析器上往往会像藤壶一样积起一层层错误产生式，因为它们能帮用户修正常见的错误。</span></p>
 </aside>
 <p><span class="ci-en">In our case, though, the syntax error is nasty enough that we want to panic and
 synchronize. Discarding tokens is pretty easy, but how do we synchronize the
 parser&rsquo;s own state?
-</span><span class="ci-zh">但是，在我们的例子中，语法错误非常严重，以至于我们要进入恐慌模式并进行同步。丢弃标记非常简单，但是我们如何同步解析器自己的状态呢？</span></p>
+</span><span class="ci-zh">但是，在我们的例子中，语法错误非常严重，以至于我们要进入恐慌模式并进行同步。丢弃标记非常简单，但是我们如何同步解析器自己的状态呢？</span><span class="ci-zh2">不过在我们的例子里，这个语法错误足够糟糕，值得我们恐慌并同步。丢弃标记很容易，但解析器自身的状态该怎么同步呢？</span></p>
 <h3><a href="#同步递归下降解析器" id="同步递归下降解析器"><small>6&#8202;.&#8202;3&#8202;.&#8202;3</small>同步递归下降解析器</a></h3>
 <p><span class="ci-en">With recursive descent, the parser&rsquo;s state<span class="em">&mdash;</span>which rules it is in the middle of
 recognizing<span class="em">&mdash;</span>is not stored explicitly in fields. Instead, we use Java&rsquo;s
 own call stack to track what the parser is doing. Each rule in the middle of
 being parsed is a call frame on the stack. In order to reset that state, we need
 to clear out those call frames.
-</span><span class="ci-zh">在递归下降中，解析器的状态（即它正在识别哪个规则）不是显式存储在字段中的。相反，我们使用Java自身的调用栈来跟踪解析器正在做什么。每一条正在被解析的规则都是栈上的一个调用帧。为了重置状态，我们需要清除这些调用帧。</span></p>
+</span><span class="ci-zh">在递归下降中，解析器的状态（即它正在识别哪个规则）不是显式存储在字段中的。相反，我们使用Java自身的调用栈来跟踪解析器正在做什么。每一条正在被解析的规则都是栈上的一个调用帧。为了重置状态，我们需要清除这些调用帧。</span><span class="ci-zh2">在递归下降中，解析器的状态——它正识别到哪几条规则中间——并不显式地存在字段里。相反，我们用 Java 自己的调用栈来追踪解析器正在做什么。每一条正在被解析的规则都是栈上的一个调用帧。要重置这个状态，就得把这些调用帧清掉。</span></p>
 <p><span class="ci-en">The natural way to do that in Java is exceptions. When we want to synchronize,
 we <em>throw</em> that ParseError object. Higher up in the method for the grammar rule
 we are synchronizing to, we&rsquo;ll catch it. Since we synchronize on statement
 boundaries, we&rsquo;ll catch the exception there. After the exception is caught, the
 parser is in the right state. All that&rsquo;s left is to synchronize the tokens.
-</span><span class="ci-zh">在Java中，最自然的实现方式是异常。当我们想要同步时，我们<em>抛出</em>ParseError对象。在我们正同步的语法规则的方法上层，我们将捕获它。因为我们在语句边界上同步，所以我们可以在那里捕获异常。捕获异常后，解析器就处于正确的状态。剩下的就是同步标记了。</span></p>
+</span><span class="ci-zh">在Java中，最自然的实现方式是异常。当我们想要同步时，我们<em>抛出</em>ParseError对象。在我们正同步的语法规则的方法上层，我们将捕获它。因为我们在语句边界上同步，所以我们可以在那里捕获异常。捕获异常后，解析器就处于正确的状态。剩下的就是同步标记了。</span><span class="ci-zh2">在 Java 里，最自然的做法就是异常。当我们想要同步时，就<em>抛出</em>那个 ParseError 对象。在我们同步到的那条文法规则所对应的方法更上层的地方，我们会捕获它。既然我们是在语句边界上同步，就在那里捕获这个异常。异常被捕获之后，解析器就处于正确的状态了。剩下的只是同步标记。</span></p>
 <p><span class="ci-en">We want to discard tokens until we&rsquo;re right at the beginning of the next
 statement. That boundary is pretty easy to spot<span class="em">&mdash;</span>it&rsquo;s one of the main reasons
 we picked it. <em>After</em> a semicolon, we&rsquo;re <span name="semicolon">probably</span>
 finished with a statement. Most statements start with a keyword<span class="em">&mdash;</span><code>for</code>, <code>if</code>,
 <code>return</code>, <code>var</code>, etc. When the <em>next</em> token is any of those, we&rsquo;re probably
 about to start a statement.
-</span><span class="ci-zh">我们想要丢弃标记，直至达到下一条语句的开头。这个边界很容易发现<span class="em">&mdash;</span>这也是我们选其作为边界的原因。在<em>分号</em>之后，我们可能就结束了一条语句。大多数语句都通过一个关键字开头<span class="em">&mdash;</span><code>for</code>、 <code>if</code>、 <code>return</code>、 <code>var</code>等等。当下一个标记是其中之一时，我们可能就要开始一条新语句了。</span></p>
+</span><span class="ci-zh">我们想要丢弃标记，直至达到下一条语句的开头。这个边界很容易发现<span class="em">&mdash;</span>这也是我们选其作为边界的原因。在<em>分号</em>之后，我们可能就结束了一条语句。大多数语句都通过一个关键字开头<span class="em">&mdash;</span><code>for</code>、 <code>if</code>、 <code>return</code>、 <code>var</code>等等。当下一个标记是其中之一时，我们可能就要开始一条新语句了。</span><span class="ci-zh2">我们要一直丢弃标记，直到正好停在下一条语句的开头。这个边界相当好认——这也是我们选它的主要原因之一。分号<em>之后</em>，我们大概就结束了一条语句。大多数语句以关键字开头——<code>for</code>、<code>if</code>、<code>return</code>、<code>var</code> 等等。当<em>下一个</em>标记是其中任何一个时，我们大概就要开始一条新语句了。</span></p>
 <aside name="semicolon">
 <p><span class="ci-en">I say &ldquo;probably&rdquo; because we could hit a semicolon separating clauses in a <code>for</code>
 loop. Our synchronization isn&rsquo;t perfect, but that&rsquo;s OK. We&rsquo;ve already reported
 the first error precisely, so everything after that is kind of &ldquo;best effort&rdquo;.
-</span><span class="ci-zh">我说&ldquo;可能&ldquo;是因为我们可以在 <code>for</code>循环中碰到分隔子句的分号。我们的同步并不完美，但这没关系。我们已经准确地报告了第一个错误，所以之后的一切都算是 &ldquo;尽力而为&rdquo; 了。</span></p>
+</span><span class="ci-zh">我说&ldquo;可能&ldquo;是因为我们可以在 <code>for</code>循环中碰到分隔子句的分号。我们的同步并不完美，但这没关系。我们已经准确地报告了第一个错误，所以之后的一切都算是 &ldquo;尽力而为&rdquo; 了。</span><span class="ci-zh2">之所以说“大概”，是因为我们可能撞上 <code>for</code> 循环里分隔各个子句的那个分号。我们的同步并不完美，但没关系。第一个错误我们已经准确地报告过了，之后的一切都只能算是“尽力而为”。</span></p>
 </aside>
 <p><span class="ci-en">This method encapsulates that logic:
-</span><span class="ci-zh">下面的方法封装了这个逻辑：</span></p>
+</span><span class="ci-zh">下面的方法封装了这个逻辑：</span><span class="ci-zh2">这个方法把上述逻辑封装了起来：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>error</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">void</span> <span class="i">synchronize</span>() {
@@ -1134,19 +1134,19 @@ catching a ParseError, we&rsquo;ll call this and then we are hopefully back in s
 When it works well, we have discarded tokens that would have likely caused
 cascaded errors anyway, and now we can parse the rest of the file starting at
 the next statement.
-</span><span class="ci-zh">该方法会不断丢弃标记，直到它发现一个语句的边界。在捕获一个ParseError后，我们会调用该方法，然后我们就有望回到同步状态。当它工作顺利时，我们就已经丢弃了无论如何都可能会引起级联错误的语法标记，现在我们可以从下一条语句开始解析文件的其余部分。</span></p>
+</span><span class="ci-zh">该方法会不断丢弃标记，直到它发现一个语句的边界。在捕获一个ParseError后，我们会调用该方法，然后我们就有望回到同步状态。当它工作顺利时，我们就已经丢弃了无论如何都可能会引起级联错误的语法标记，现在我们可以从下一条语句开始解析文件的其余部分。</span><span class="ci-zh2">它会一直丢弃标记，直到它认为自己找到了语句边界。捕获到 ParseError 之后，我们调用它，多半就重新同步上了。顺利的话，我们丢掉的那些标记本来也很可能引发级联错误，而现在我们就可以从下一条语句开始解析文件的其余部分。</span></p>
 <p><span class="ci-en">Alas, we don&rsquo;t get to see this method in action, since we don&rsquo;t have statements
 yet. We&rsquo;ll get to that <a href="statements-and-state.html">in a couple of chapters</a>. For now, if an
 error occurs, we&rsquo;ll panic and unwind all the way to the top and stop parsing.
 Since we can parse only a single expression anyway, that&rsquo;s no big loss.
-</span><span class="ci-zh">可惜的是，由于我们还没有语句，所以无法看到这种方法的实际应用。我们将在<a href="statements-and-state.html">后面几章</a>讨论这个问题。现在，如果出现错误，我们就会惊慌失措地一直向顶端展开并停止解析。反正我们只能解析单个表达式，这也没什么损失。</span></p>
+</span><span class="ci-zh">可惜的是，由于我们还没有语句，所以无法看到这种方法的实际应用。我们将在<a href="statements-and-state.html">后面几章</a>讨论这个问题。现在，如果出现错误，我们就会惊慌失措地一直向顶端展开并停止解析。反正我们只能解析单个表达式，这也没什么损失。</span><span class="ci-zh2">可惜，我们还看不到这个方法真正发挥作用，因为现在还没有语句。<a href="statements-and-state.html">再过几章</a>就会有了。眼下，一旦出错，我们就恐慌，一路退栈到最顶层，然后停止解析。反正我们现在也只能解析单个表达式，损失不大。</span></p>
 <h2><a href="#调整解析器" id="调整解析器"><small>6&#8202;.&#8202;4</small>调整解析器</a></h2>
 <p><span class="ci-en">We are mostly done parsing expressions now. There is one other place where we
 need to add a little error handling. As the parser descends through the parsing
 methods for each grammar rule, it eventually hits <code>primary()</code>. If none of the
 cases in there match, it means we are sitting on a token that can&rsquo;t start an
 expression. We need to handle that error too.
-</span><span class="ci-zh">我们现在基本上已经完成了对表达式的解析。我们还需要在另一个地方添加一些错误处理。当解析器在每个语法规则的解析方法中下降时，它最终会进入<code>primary()</code>。如果该方法中的case都不匹配，就意味着我们正面对一个不是表达式开头的语法标记。我们也需要处理这个错误。</span></p>
+</span><span class="ci-zh">我们现在基本上已经完成了对表达式的解析。我们还需要在另一个地方添加一些错误处理。当解析器在每个语法规则的解析方法中下降时，它最终会进入<code>primary()</code>。如果该方法中的case都不匹配，就意味着我们正面对一个不是表达式开头的语法标记。我们也需要处理这个错误。</span><span class="ci-zh2">表达式的解析现在基本完成了。还有一个地方需要加一点错误处理。当解析器沿着各条文法规则的解析方法一路下降时，最终会到达 <code>primary()</code>。如果里面的各个分支没有一个能匹配上，就说明我们正停在一个不能作为表达式开头的标记上。这个错误我们也得处理。</span></p>
 <div class="codehilite"><pre class="insert-before">    if (match(LEFT_PAREN)) {
       Expr expr = expression();
       consume(RIGHT_PAREN, &quot;Expect ')' after expression.&quot;);
@@ -1163,7 +1163,7 @@ in <em>primary</em>()</div>
 
 <p><span class="ci-en">With that, all that remains in the parser is to define an initial method to kick
 it off. That method is called, naturally enough, <code>parse()</code>.
-</span><span class="ci-zh">这样，解析器中剩下的工作就是定义一个初始方法来启动它。这个方法自然应该叫做<code>parse()</code>。</span></p>
+</span><span class="ci-zh">这样，解析器中剩下的工作就是定义一个初始方法来启动它。这个方法自然应该叫做<code>parse()</code>。</span><span class="ci-zh2">这样一来，解析器里剩下的就只是定义一个启动它的入口方法了。这个方法很自然地就叫 <code>parse()</code>。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>Parser</em>()</div>
 <pre>  <span class="t">Expr</span> <span class="i">parse</span>() {
@@ -1180,19 +1180,19 @@ add after <em>Parser</em>()</div>
 it parses a single expression and returns it. We also have some temporary code
 to exit out of panic mode. Syntax error recovery is the parser&rsquo;s job, so we
 don&rsquo;t want the ParseError exception to escape into the rest of the interpreter.
-</span><span class="ci-zh">稍后在向语言中添加语句时，我们将重新审视这个方法。目前，它只解析一个表达式并返回它。我们还有一些临时代码用于退出恐慌模式。语法错误恢复是解析器的工作，所以我们不希望ParseError异常逃逸到解释器的其它部分。</span></p>
+</span><span class="ci-zh">稍后在向语言中添加语句时，我们将重新审视这个方法。目前，它只解析一个表达式并返回它。我们还有一些临时代码用于退出恐慌模式。语法错误恢复是解析器的工作，所以我们不希望ParseError异常逃逸到解释器的其它部分。</span><span class="ci-zh2">等后面给语言加上语句时，我们还会再来看这个方法。现在，它解析一个表达式并返回它。另外还有一些临时代码，用来退出恐慌模式。语法错误恢复是解析器的职责，所以我们不希望 ParseError 异常逃到解释器的其它部分去。</span></p>
 <p><span class="ci-en">When a syntax error does occur, this method returns <code>null</code>. That&rsquo;s OK. The
 parser promises not to crash or hang on invalid syntax, but it doesn&rsquo;t promise
 to return a <em>usable syntax tree</em> if an error is found. As soon as the parser
 reports an error, <code>hadError</code> gets set, and subsequent phases are skipped.
-</span><span class="ci-zh">当确实出现语法错误时，该方法会返回<code>null</code>。这没关系。解析器承诺不会因为无效语法而崩溃或挂起，但它不承诺在发现错误时返回一个<em>可用的语法树</em>。一旦解析器报告错误，就会对<code>hadError</code>赋值，然后跳过后续阶段。</span></p>
+</span><span class="ci-zh">当确实出现语法错误时，该方法会返回<code>null</code>。这没关系。解析器承诺不会因为无效语法而崩溃或挂起，但它不承诺在发现错误时返回一个<em>可用的语法树</em>。一旦解析器报告错误，就会对<code>hadError</code>赋值，然后跳过后续阶段。</span><span class="ci-zh2">真的发生语法错误时，这个方法返回 <code>null</code>。没关系。解析器保证不会在非法语法上崩溃或卡死，但并不保证在发现错误后还能返回一棵<em>可用的语法树</em>。只要解析器报告了错误，<code>hadError</code> 就会被置位，后续的阶段也就被跳过。</span></p>
 <p><span class="ci-en">Finally, we can hook up our brand new parser to the main Lox class and try it
 out. We still don&rsquo;t have an interpreter, so for now, we&rsquo;ll parse to a syntax
 tree and then use the AstPrinter class from the <a href="representing-code.html#a-not-very-pretty-printer">last chapter</a> to
 display it.
-</span><span class="ci-zh">最后，我们可以将全新的解析器挂到Lox主类并进行试验。我们仍然还没有解释器，所以现在，我们将表达式解析为一个语法树，然后使用上一章中的AstPrinter类来显示它。</span></p>
+</span><span class="ci-zh">最后，我们可以将全新的解析器挂到Lox主类并进行试验。我们仍然还没有解释器，所以现在，我们将表达式解析为一个语法树，然后使用上一章中的AstPrinter类来显示它。</span><span class="ci-zh2">最后，我们把崭新的解析器接到 Lox 主类上，试试看效果。我们还没有解释器，所以现在先解析出语法树，然后用<a href="representing-code.html#a-not-very-pretty-printer">上一章</a>里的 AstPrinter 类把它显示出来。</span></p>
 <p><span class="ci-en">Delete the old code to print the scanned tokens and replace it with this:
-</span><span class="ci-zh">删除打印已扫描标记的旧代码，将其替换为：</span></p>
+</span><span class="ci-zh">删除打印已扫描标记的旧代码，将其替换为：</span><span class="ci-zh2">删掉打印扫描出的标记的旧代码，换成下面这段：</span></p>
 <div class="codehilite"><pre class="insert-before">    List&lt;Token&gt; tokens = scanner.scanTokens();
 </pre><div class="source-file"><em>lox/Lox.java</em><br>
 in <em>run</em>()<br>
@@ -1212,23 +1212,23 @@ replace 5 lines</div>
 really is all there is to handwriting a parser. We&rsquo;ll extend the grammar in
 later chapters with assignment, statements, and other stuff, but none of that is
 any more complex than the binary operators we tackled here.
-</span><span class="ci-zh">祝贺你，你已经跨过了门槛!这就是手写解析器的全部内容。我们将在后面的章节中扩展赋值、语句和其它特性对应的语法，但这些都不会比我们本章处理的二元操作符更复杂。</span></p>
+</span><span class="ci-zh">祝贺你，你已经跨过了门槛!这就是手写解析器的全部内容。我们将在后面的章节中扩展赋值、语句和其它特性对应的语法，但这些都不会比我们本章处理的二元操作符更复杂。</span><span class="ci-zh2">恭喜，你已经跨过了这道门槛！手写一个解析器，要做的真的就这么多。后面几章我们会给文法加上赋值、语句以及别的东西，但那些都不比这里处理过的二元运算符更复杂。</span></p>
 <aside name="harder">
 <p><span class="ci-en">It is possible to define a more complex grammar than Lox&rsquo;s that&rsquo;s difficult to
 parse using recursive descent. Predictive parsing gets tricky when you may need
 to look ahead a large number of tokens to figure out what you&rsquo;re sitting on.
-</span><span class="ci-zh">你可能会定义一个比Lox更复杂的语法，使用递归下降法难以对其解析。当你可能需要预先查看大量的标记以弄清你面临的情况时，预测性解析就变得很棘手。</span></p>
+</span><span class="ci-zh">你可能会定义一个比Lox更复杂的语法，使用递归下降法难以对其解析。当你可能需要预先查看大量的标记以弄清你面临的情况时，预测性解析就变得很棘手。</span><span class="ci-zh2">确实可以定义出比 Lox 更复杂、用递归下降很难解析的文法。当需要向前看很多很多标记才能弄清眼前到底是什么时，预测式解析就会变得很棘手。</span></p>
 <p><span class="ci-en">In practice, most languages are designed to avoid that. Even in cases where they
 aren&rsquo;t, you can usually hack around it without too much pain. If you can parse
 C++ using recursive descent<span class="em">&mdash;</span>which many C++ compilers do<span class="em">&mdash;</span>you can parse
 anything.
-</span><span class="ci-zh">实际上，大多数语言都是为了避免这种情况而设计的。即使情况并非如此，您通常也可以毫不费力地解决问题。 既然您可以使用递归下降来解析C ++（许多C ++编译器都可以做到），那么您就可以解析任何内容。</span></p>
+</span><span class="ci-zh">实际上，大多数语言都是为了避免这种情况而设计的。即使情况并非如此，您通常也可以毫不费力地解决问题。 既然您可以使用递归下降来解析C ++（许多C ++编译器都可以做到），那么您就可以解析任何内容。</span><span class="ci-zh2">实践中，大多数语言在设计上都会避开这一点。即使没有避开，通常也能不太费劲地绕过去。如果你能用递归下降解析 C++——很多 C++ 编译器正是这么做的——那你什么都能解析。</span></p>
 </aside>
 <p><span class="ci-en">Fire up the interpreter and type in some expressions. See how it handles
 precedence and associativity correctly? Not bad for less than 200 lines of code.
-</span><span class="ci-zh">启动解释器并输入一些表达式。查看它是如何正确处理优先级和结合性的?这对于不到200行代码来说已经很不错了。</span></p>
+</span><span class="ci-zh">启动解释器并输入一些表达式。查看它是如何正确处理优先级和结合性的?这对于不到200行代码来说已经很不错了。</span><span class="ci-zh2">启动解释器，敲几个表达式进去。看到了吗，优先级和结合性都处理对了？不到 200 行代码就能做到这样，相当不错。</span></p>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">In C, a block is a statement form that allows you to pack a series of
@@ -1238,75 +1238,75 @@ can be given where a single expression is expected (except inside a function
 call&rsquo;s argument list). At runtime, the comma operator evaluates the left
 operand and discards the result. Then it evaluates and returns the right
 operand.
-</span><span class="ci-zh">在C语言中，块是一种语句形式，它允许你把一系列的语句打包作为一个语句来使用。<a href="https://en.wikipedia.org/wiki/Comma_operator">逗号运算符</a>是表达式的类似语法。可以在需要单个表达式的地方给出以逗号分隔的表达式序列(函数调用的参数列表除外)。在运行时，逗号操作符计算左操作数并丢弃结果。然后计算并返回右操作数。</span></p>
+</span><span class="ci-zh">在C语言中，块是一种语句形式，它允许你把一系列的语句打包作为一个语句来使用。<a href="https://en.wikipedia.org/wiki/Comma_operator">逗号运算符</a>是表达式的类似语法。可以在需要单个表达式的地方给出以逗号分隔的表达式序列(函数调用的参数列表除外)。在运行时，逗号操作符计算左操作数并丢弃结果。然后计算并返回右操作数。</span><span class="ci-zh2">在 C 里，块是一种语句形式，它允许你在只期望一条语句的地方塞进一串语句。<a href="https://en.wikipedia.org/wiki/Comma_operator">逗号运算符</a>对表达式来说是一种类似的语法。在只期望一个表达式的地方，可以给出一串用逗号分隔的表达式（函数调用的参数列表里除外）。运行时，逗号运算符先对左操作数求值并丢弃结果，然后对右操作数求值并返回它。</span></p>
 <p><span class="ci-en">Add support for comma expressions. Give them the same precedence and
 associativity as in C. Write the grammar, and then implement the necessary
 parsing code.
-</span><span class="ci-zh">添加对逗号表达式的支持。赋予它们与c语言中相同的优先级和结合性。编写语法，然后实现必要的解析代码。</span></p>
+</span><span class="ci-zh">添加对逗号表达式的支持。赋予它们与c语言中相同的优先级和结合性。编写语法，然后实现必要的解析代码。</span><span class="ci-zh2">加上对逗号表达式的支持。它们的优先级和结合性要和 C 里一样。写出文法，然后实现相应的解析代码。</span></p>
 </li>
 <li>
 <p><span class="ci-en">Likewise, add support for the C-style conditional or &ldquo;ternary&rdquo; operator
 <code>?:</code>. What precedence level is allowed between the <code>?</code> and <code>:</code>? Is the whole
 operator left-associative or right-associative?
-</span><span class="ci-zh">同样，添加对C风格的条件操作符或 &ldquo;三元&rdquo; 操作符<code>?:</code>的支持。在<code>?</code>和<code>:</code>之间采用什么优先级顺序？整个操作符是左关联还是右关联？</span></p>
+</span><span class="ci-zh">同样，添加对C风格的条件操作符或 &ldquo;三元&rdquo; 操作符<code>?:</code>的支持。在<code>?</code>和<code>:</code>之间采用什么优先级顺序？整个操作符是左关联还是右关联？</span><span class="ci-zh2">同样，加上对 C 风格的条件运算符（也叫“三元”运算符）<code>?:</code> 的支持。<code>?</code> 和 <code>:</code> 之间允许出现什么优先级的表达式？整个运算符是左结合还是右结合？</span></p>
 </li>
 <li>
 <p><span class="ci-en">Add error productions to handle each binary operator appearing without a
 left-hand operand. In other words, detect a binary operator appearing at the
 beginning of an expression. Report that as an error, but also parse and
 discard a right-hand operand with the appropriate precedence.
-</span><span class="ci-zh">添加错误生成式处理没有左操作数的二元操作符。换句话说，检测出现在表达式开头的二元操作符。将其作为错误报告给用户，同时也要解析并丢弃具有相应优先级的右操作数。</span></p>
+</span><span class="ci-zh">添加错误生成式处理没有左操作数的二元操作符。换句话说，检测出现在表达式开头的二元操作符。将其作为错误报告给用户，同时也要解析并丢弃具有相应优先级的右操作数。</span><span class="ci-zh2">添加错误产生式，处理每个缺少左操作数的二元运算符。换句话说，检测出现在表达式开头的二元运算符。把它报告为错误，但同时仍要按合适的优先级解析并丢弃一个右操作数。</span></p>
 </li>
 </ol>
 </div>
 <div class="design-note">
 <h2><a href="#design-note" id="design-note">Design Note: 逻辑和历史</a></h2>
-<p>Let&rsquo;s say we decide to add bitwise <code>&amp;</code> and <code>|</code> operators to Lox. Where should we
+<p><span class="ci-en2">Let&rsquo;s say we decide to add bitwise <code>&amp;</code> and <code>|</code> operators to Lox. Where should we
 put them in the precedence hierarchy? C<span class="em">&mdash;</span>and most languages that follow in C&rsquo;s
 footsteps<span class="em">&mdash;</span>place them below <code>==</code>. This is widely considered a mistake because
-it means common operations like testing a flag require parentheses.</p>
+it means common operations like testing a flag require parentheses.</span><span class="ci-zh2">假设我们决定给 Lox 加上按位 <code>&amp;</code> 和 <code>|</code> 运算符。该把它们放在优先级层级的什么位置？C——以及大多数追随 C 的语言——把它们放在 <code>==</code> 之下。这被普遍认为是个错误，因为它意味着像测试标志位这样常见的操作都得加括号。</span></p>
 <div class="codehilite"><pre><span class="k">if</span> (<span class="i">flags</span> &amp; <span class="a">FLAG_MASK</span> == <span class="a">SOME_FLAG</span>) { ... } <span class="c">// Wrong.</span>
 <span class="k">if</span> ((<span class="i">flags</span> &amp; <span class="a">FLAG_MASK</span>) == <span class="a">SOME_FLAG</span>) { ... } <span class="c">// Right.</span>
 </pre></div>
-<p>Should we fix this for Lox and put bitwise operators higher up the precedence
-table than C does? There are two strategies we can take.</p>
-<p>You almost never want to use the result of an <code>==</code> expression as the operand to
+<p><span class="ci-en2">Should we fix this for Lox and put bitwise operators higher up the precedence
+table than C does? There are two strategies we can take.</span><span class="ci-zh2">我们该不该为 Lox 修正这一点，把按位运算符在优先级表里放得比 C 更高？我们可以采取两种策略。</span></p>
+<p><span class="ci-en2">You almost never want to use the result of an <code>==</code> expression as the operand to
 a bitwise operator. By making bitwise bind tighter, users don&rsquo;t need to
 parenthesize as often. So if we do that, and users assume the precedence is
-chosen logically to minimize parentheses, they&rsquo;re likely to infer it correctly.</p>
-<p>This kind of internal consistency makes the language easier to learn because
+chosen logically to minimize parentheses, they&rsquo;re likely to infer it correctly.</span><span class="ci-zh2">你几乎不会想把 <code>==</code> 表达式的结果当作按位运算符的操作数。让按位运算符结合得更紧，用户就不必那么频繁地加括号。所以如果我们这么做，而用户又假设优先级的选择是合乎逻辑、以尽量少加括号为原则的，他们就多半能推想对。</span></p>
+<p><span class="ci-en2">This kind of internal consistency makes the language easier to learn because
 there are fewer edge cases and exceptions users have to stumble into and then
 correct. That&rsquo;s good, because before users can use our language, they have to
 load all of that syntax and semantics into their heads. A simpler, more rational
-language <em>makes sense</em>.</p>
-<p>But, for many users there is an even faster shortcut to getting our language&rsquo;s
+language <em>makes sense</em>.</span><span class="ci-zh2">这种内在一致性让语言更容易学习，因为用户需要撞上、再去纠正的边界情况和例外更少了。这是好事，因为在用户能用我们的语言之前，他们得先把那套语法和语义都装进脑子里。更简单、更合乎理性的语言才<em>讲得通</em>。</span></p>
+<p><span class="ci-en2">But, for many users there is an even faster shortcut to getting our language&rsquo;s
 ideas into their wetware<span class="em">&mdash;</span><em>use concepts they already know</em>. Many newcomers to
 our language will be coming from some other language or languages. If our
 language uses some of the same syntax or semantics as those, there is much less
-for the user to learn (and <em>unlearn</em>).</p>
-<p>This is particularly helpful with syntax. You may not remember it well today,
+for the user to learn (and <em>unlearn</em>).</span><span class="ci-zh2">不过，对许多用户来说，还有一条更快的捷径能把我们语言的想法装进他们的大脑——<em>用他们已经知道的概念</em>。很多新用户是从别的某门或某些语言过来的。如果我们的语言用上了其中一些相同的语法或语义，用户要学（以及要<em>忘掉</em>）的东西就少多了。</span></p>
+<p><span class="ci-en2">This is particularly helpful with syntax. You may not remember it well today,
 but way back when you learned your very first programming language, code
 probably looked alien and unapproachable. Only through painstaking effort did
 you learn to read and accept it. If you design a novel syntax for your new
-language, you force users to start that process all over again.</p>
-<p>Taking advantage of what users already know is one of the most powerful tools
+language, you force users to start that process all over again.</span><span class="ci-zh2">这在语法上尤其有用。你今天可能已经记不清了，但当初你学第一门编程语言的时候，代码大概看起来既陌生又难以亲近。你是费了九牛二虎之力才学会读懂并接受它的。如果你为自己的新语言设计一套新颖的语法，就等于逼着用户把那个过程从头再来一遍。</span></p>
+<p><span class="ci-en2">Taking advantage of what users already know is one of the most powerful tools
 you can use to ease adoption of your language. It&rsquo;s almost impossible to
 overestimate how valuable this is. But it faces you with a nasty problem: What
 happens when the thing the users all know <em>kind of sucks</em>? C&rsquo;s bitwise operator
 precedence is a mistake that doesn&rsquo;t make sense. But it&rsquo;s a <em>familiar</em> mistake
-that millions have already gotten used to and learned to live with.</p>
-<p>Do you stay true to your language&rsquo;s own internal logic and ignore history? Do
+that millions have already gotten used to and learned to live with.</span><span class="ci-zh2">利用用户已经知道的东西，是降低他们接受你语言门槛的最有力手段之一。它的价值怎么高估都不为过。但这也给你出了个难题：如果用户都熟悉的那套东西<em>本身有点烂</em>，该怎么办？C 的按位运算符优先级就是个讲不通的错误。但它是个<em>大家熟悉</em>的错误，成千上万的人早已习惯、学会了与它共处。</span></p>
+<p><span class="ci-en2">Do you stay true to your language&rsquo;s own internal logic and ignore history? Do
 you start from a blank slate and first principles? Or do you weave your language
 into the rich tapestry of programming history and give your users a leg up by
-starting from something they already know?</p>
-<p>There is no perfect answer here, only trade-offs. You and I are obviously biased
+starting from something they already know?</span><span class="ci-zh2">你是坚守自己语言的内在逻辑、无视历史？还是从一张白纸和第一性原理出发？又或者把你的语言编织进编程史的丰富织锦里，让用户从他们已经知道的东西起步，从而助他们一臂之力？</span></p>
+<p><span class="ci-en2">There is no perfect answer here, only trade-offs. You and I are obviously biased
 towards liking novel languages, so our natural inclination is to burn the
-history books and start our own story.</p>
-<p>In practice, it&rsquo;s often better to make the most of what users already know.
+history books and start our own story.</span><span class="ci-zh2">这里没有完美的答案，只有取舍。你我显然都偏爱新颖的语言，所以我们天然的倾向就是把历史书一把火烧掉，从写自己的故事开始。</span></p>
+<p><span class="ci-en2">In practice, it&rsquo;s often better to make the most of what users already know.
 Getting them to come to your language requires a big leap. The smaller you can
 make that chasm, the more people will be willing to cross it. But you can&rsquo;t
 <em>always</em> stick to history, or your language won&rsquo;t have anything new and
-compelling to give people a <em>reason</em> to jump over.</p>
+compelling to give people a <em>reason</em> to jump over.</span><span class="ci-zh2">实践中，往往还是尽量利用用户已经知道的东西更好。要让他们来到你的语言，需要一次大的跨越。你能把那道鸿沟挖得越窄，愿意跨过来的人就越多。但你也不能<em>总是</em>墨守历史，否则你的语言就没有什么新鲜而吸引人的东西，给人们一个跳过来的<em>理由</em>了。</span></p>
 </div>
 <div class="design-note">
 <p>假设我们决定在Lox中添加位元<code>&amp;</code>和<code>|</code>运算符。我们应该将它们放在优先级层次结构的哪个位置？ C（以及大多数跟随C语言步伐的语言）将它们放在<code>==</code>之下。 目前普遍认为这是一个错误，因为这意味着检测标志位等常用操作都需要加括号。</p>

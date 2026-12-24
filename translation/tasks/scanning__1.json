@@ -1,0 +1,726 @@
+{
+ "page": "scanning.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Take big bites. Anything worth doing is worth overdoing."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "The first step in any compiler or interpreter is scanning. The scanner takes in raw source code as a series\nof characters and groups it into a series of chunks we call **tokens**. These\nare the meaningful “words” and “punctuation” that make up the language’s\ngrammar."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "This task has been variously called “scanning” and “lexing” (short for “lexical\nanalysis”) over the years. Way back when computers were as big as Winnebagos but\nhad less memory than your watch, some people used “scanner” only to refer to the\npiece of code that dealt with reading raw source code characters from disk and\nbuffering them in memory. Then “lexing” was the subsequent phase that did useful\nstuff with the characters."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "These days, reading a source file into memory is trivial, so it’s rarely a\ndistinct phase in the compiler. Because of that, the two terms are basically\ninterchangeable."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Scanning is a good starting point for us too because the code isn’t very hard—pretty much a `switch` statement with delusions of grandeur. It will help us\nwarm up before we tackle some of the more interesting material later. By the end\nof this chapter, we’ll have a full-featured, fast scanner that can take any\nstring of Lox source code and produce the tokens that we’ll feed into the parser\nin the next chapter."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Since this is our first real chapter, before we get to actually scanning some\ncode we need to sketch out the basic shape of our interpreter, jlox. Everything\nstarts with a class in Java."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "For exit codes, I’m using the conventions defined in the UNIX\n[“sysexits.h”](https://www.freebsd.org/cgi/man.cgi?query=sysexits&amp;apropos=0&amp;sektion=0&amp;manpath=FreeBSD+4.3-RELEASE&amp;format=html) header. It’s the closest thing to a standard I could\nfind."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Stick that in a text file, and go get your IDE or Makefile or whatever set up.\nI’ll be right here when you’re ready. Good? OK!"
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "Lox is a scripting language, which means it executes directly from source. Our\ninterpreter supports two ways of running code. If you start jlox from the\ncommand line and give it a path to a file, it reads the file and executes it."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "If you want a more intimate conversation with your interpreter, you can also run\nit interactively. Fire up jlox without any arguments, and it drops you into a\nprompt where you can enter and execute code one line at a time."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "An interactive prompt is also called a “REPL” (pronounced like “rebel” but with\na “p”). The name comes from Lisp where implementing one is as simple as\nwrapping a loop around a few built-in functions:"
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "Working outwards from the most nested call, you **R**ead a line of input,\n**E**valuate it, **P**rint the result, then **L**oop and do it all over again."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "The `readLine()` function, as the name so helpfully implies, reads a line of\ninput from the user on the command line and returns the result. To kill an\ninteractive command-line app, you usually type Control-D. Doing so signals an\n“end-of-file” condition to the program. When that happens `readLine()` returns\n`null`, so we check for that to exit the loop.\n`readLine()`"
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "Both the prompt and the file runner are thin wrappers around this core function:"
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "It’s not super useful yet since we haven’t written the interpreter, but baby\nsteps, you know? Right now, it prints out the tokens our forthcoming scanner\nwill emit so that we can see if we’re making progress."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "While we’re setting things up, another key piece of infrastructure is *error\nhandling*. Textbooks sometimes gloss over this because it’s more a practical\nmatter than a formal computer science-y problem. But if you care about making a\nlanguage that’s actually *usable*, then handling errors gracefully is vital."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "The tools our language provides for dealing with errors make up a large portion\nof its user interface. When the user’s code is working, they aren’t thinking\nabout our language at all—their headspace is all about *their program*. It’s\nusually only when things go wrong that they notice our implementation."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "When that happens, it’s up to us to give the user all\nthe information they need to understand what went wrong and guide them gently\nback to where they are trying to go. Doing that well means thinking about error\nhandling all through the implementation of our interpreter, starting now."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "Having said all that, for *this* interpreter, what we’ll build is pretty bare\nbones. I’d love to talk about interactive debuggers, static analyzers, and other\nfun stuff, but there’s only so much ink in the pen."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "This `error()` function and its `report()` helper tells the user some syntax\nerror occurred on a given line. That is really the bare minimum to be able to\nclaim you even *have* error reporting. Imagine if you accidentally left a\ndangling comma in some function call and the interpreter printed out:"
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "That’s not very helpful. We need to at least point them to the right line. Even\nbetter would be the beginning and end column so they know *where* in the line.\nEven better than *that* is to *show* the user the offending line, like:"
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "I’d love to implement something like that in this book but the honest truth is\nthat it’s a lot of grungy string manipulation code. Very useful for users, but\nnot super fun to read in a book and not very technically interesting. So we’ll\nstick with just a line number. In your own interpreters, please do as I say and\nnot as I do."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "The primary reason we’re sticking this error reporting function in the main Lox\nclass is because of that `hadError` field. It’s defined here:"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "We’ll use this to ensure we don’t try to execute code that has a known error.\nAlso, it lets us exit with a non-zero exit code like a good command line citizen\nshould."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "We need to reset this flag in the interactive loop. If the user makes a mistake,\nit shouldn’t kill their entire session."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "The other reason I pulled the error reporting out here instead of stuffing it\ninto the scanner and other phases where the error might occur is to remind you\nthat it’s good engineering practice to separate the code that *generates* the\nerrors from the code that *reports* them."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Various phases of the front end will detect errors, but it’s not really their\njob to know how to present that to a user. In a full-featured language\nimplementation, you will likely have multiple ways errors get displayed: on\nstderr, in an IDE’s error window, logged to a file, etc. You don’t want that\ncode smeared all over your scanner and parser."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Ideally, we would have an actual abstraction, some kind of “ErrorReporter” interface that gets passed to the scanner\nand parser so that we can swap out different reporting strategies. For our\nsimple interpreter here, I didn’t do that, but I did at least move the code for\nerror reporting into a different class."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "I had exactly that when I first implemented jlox. I ended up tearing it out\nbecause it felt over-engineered for the minimal interpreter in this book."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "With some rudimentary error handling in place, our application shell is ready.\nOnce we have a Scanner class with a `scanTokens()` method, we can start running\nit. Before we get to that, let’s get more precise about what tokens are."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Here’s a line of Lox code:"
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "Here, `var` is the keyword for declaring a variable. That three-character\nsequence “v-a-r” means something. But if we yank three letters out of the\nmiddle of `language`, like “g-u-a”, those don’t mean anything on their own."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "That’s what lexical analysis is about. Our job is to scan through the list of\ncharacters and group them together into the smallest sequences that still\nrepresent something. Each of these blobs of characters is called a **lexeme**.\nIn that example line of code, the lexemes are:"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "The lexemes are only the raw substrings of the source code. However, in the\nprocess of grouping character sequences into lexemes, we also stumble upon some\nother useful information. When we take the lexeme and bundle it together with\nthat other data, the result is a token. It includes useful stuff like:"
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "Keywords are part of the shape of the language’s grammar, so the parser often\nhas code like, “If the next token is `while` then do . . . ” That means the parser\nwants to know not just that it has a lexeme for some identifier, but that it has\na *reserved* word, and *which* keyword it is."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "The parser could categorize tokens from the raw lexeme\nby comparing the strings, but that’s slow and kind of ugly. Instead, at the\npoint that we recognize a lexeme, we also remember which *kind* of lexeme it\nrepresents. We have a different type for each keyword, operator, bit of\npunctuation, and literal type."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "After all, string comparison ends up looking at individual characters, and isn’t\nthat the scanner’s job?"
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "There are lexemes for literal values—numbers and strings and the like. Since\nthe scanner has to walk each character in the literal to correctly identify it,\nit can also convert that textual representation of a value to the living runtime\nobject that will be used by the interpreter later."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "Back when I was preaching the gospel about error handling, we saw that we need\nto tell users *where* errors occurred. Tracking that starts here. In our simple\ninterpreter, we note only which line the token appears on, but more\nsophisticated implementations include the column and length too."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Some token implementations store the location as two numbers: the offset from\nthe beginning of the source file to the beginning of the lexeme, and the length\nof the lexeme. The scanner needs to know these anyway, so there’s no overhead to\ncalculate them."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "An offset can be converted to line and column positions later by looking back at\nthe source file and counting the preceding newlines. That sounds slow, and it\nis. However, you need to do it *only when you need to actually display a line\nand column to the user*. Most tokens never appear in an error message. For\nthose, the less time you spend calculating position information ahead of time,\nthe better."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "We take all of this data and wrap it in a class."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "Now we have an object with enough structure to be useful for all of the later\nphases of the interpreter."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Now that we know what we’re trying to produce, let’s, well, produce it. The core\nof the scanner is a loop. Starting at the first character of the source code,\nthe scanner figures out what lexeme the character belongs to, and consumes it\nand any following characters that are part of that lexeme. When it reaches the\nend of that lexeme, it emits a token."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "Then it loops back and does it again, starting from the very next character in\nthe source code. It keeps doing that, eating characters and occasionally, uh,\nexcreting tokens, until it reaches the end of the input."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "The part of the loop where we look at a handful of characters to figure out\nwhich kind of lexeme it “matches” may sound familiar. If you know regular\nexpressions, you might consider defining a regex for each kind of lexeme and\nusing those to match characters. For example, Lox has the same rules as C for\nidentifiers (variable names and the like). This regex matches one:"
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "If you did think of regular expressions, your intuition is a deep one. The rules\nthat determine how a particular language groups characters into lexemes are\ncalled its **lexical grammar**. In Lox, as in most\nprogramming languages, the rules of that grammar are simple enough for the\nlanguage to be classified a **[regular language](https://en.wikipedia.org/wiki/Regular_language)**. That’s the same “regular”\nas in regular expressions."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "It pains me to gloss over the theory so much, especially when it’s as\ninteresting as I think the [Chomsky hierarchy](https://en.wikipedia.org/wiki/Chomsky_hierarchy) and [finite-state machines](https://en.wikipedia.org/wiki/Finite-state_machine)\nare. But the honest truth is other books cover this better than I could.\n[*Compilers: Principles, Techniques, and Tools*](https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools) (universally known as\n“the dragon book”) is the canonical reference."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "You very precisely *can* recognize all of the different lexemes for Lox using\nregexes if you want to, and there’s a pile of interesting theory underlying why\nthat is and what it means. Tools like [Lex](http://dinosaur.compilertools.net/lex/) or\n[Flex](https://github.com/westes/flex) are designed expressly to let you do this—throw a handful of regexes\nat them, and they give you a complete scanner back."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "Lex was created by Mike Lesk and Eric Schmidt. Yes, the same Eric Schmidt who\nwas executive chairman of Google. I’m not saying programming languages are a\nsurefire path to wealth and fame, but we *can* count at least one\nmega billionaire among us."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Since our goal is to understand how a scanner does what it does, we won’t be\ndelegating that task. We’re about handcrafted goods."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Without further ado, let’s make ourselves a scanner."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "I know static imports are considered bad style by some, but they save me from\nhaving to sprinkle `TokenType.` all over the scanner and parser. Forgive me, but\nevery character counts in a book."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "We store the raw source code as a simple string, and we have a list ready to\nfill with tokens we’re going to generate. The aforementioned loop that does that\nlooks like this:"
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "The scanner works its way through the source code, adding tokens until it runs\nout of characters. Then it appends one final “end of file” token. That isn’t\nstrictly needed, but it makes our parser a little cleaner."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "This loop depends on a couple of fields to keep track of where the scanner is in\nthe source code."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "The `start` and `current` fields are offsets that index into the string. The\n`start` field points to the first character in the lexeme being scanned, and\n`current` points at the character currently being considered. The `line` field\ntracks what source line `current` is on so we can produce tokens that know their\nlocation.\n`start`"
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "Then we have one little helper function that tells us if we’ve consumed all the\ncharacters."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "In each turn of the loop, we scan a single token. This is the real heart of the\nscanner. We’ll start simple. Imagine if every lexeme were only a single character\nlong. All you would need to do is consume the next character and pick a token type for\nit. Several lexemes *are* only a single character in Lox, so let’s start with\nthose."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Wondering why `/` isn’t in here? Don’t worry, we’ll get to it."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "Again, we need a couple of helper methods."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "The `advance()` method consumes the next character in the source file and\nreturns it. Where `advance()` is for input, `addToken()` is for output. It grabs\nthe text of the current lexeme and creates a new token for it. We’ll use the\nother overload to handle tokens with literal values soon.\n`advance()`"
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "Before we get too far in, let’s take a moment to think about errors at the\nlexical level. What happens if a user throws a source file containing some\ncharacters Lox doesn’t use, like `@#^`, at our interpreter? Right now, those\ncharacters get silently discarded. They aren’t used by the Lox language, but\nthat doesn’t mean the interpreter can pretend they aren’t there. Instead, we\nreport an error."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "Note that the erroneous character is still *consumed* by the earlier call to\n`advance()`. That’s important so that we don’t get stuck in an infinite loop."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "Note also that we *keep scanning*. There may be\nother errors later in the program. It gives our users a better experience if we\ndetect as many of those as possible in one go. Otherwise, they see one tiny\nerror and fix it, only to have the next error appear, and so on. Syntax error\nWhac-A-Mole is no fun."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "(Don’t worry. Since `hadError` gets set, we’ll never try to *execute* any of the\ncode, even though we keep going and scan the rest of it.)"
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "The code reports each invalid character separately, so this shotguns the user\nwith a blast of errors if they accidentally paste a big blob of weird text.\nCoalescing a run of invalid characters into a single error would give a nicer\nuser experience."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "We have single-character lexemes working, but that doesn’t cover all of Lox’s\noperators. What about `!`? It’s a single character, right? Sometimes, yes, but\nif the very next character is an equals sign, then we should instead create a\n`!=` lexeme. Note that the `!` and `=` are *not* two independent operators. You\ncan’t write `! =` in Lox and have it behave like an inequality operator.\nThat’s why we need to scan `!=` as a single lexeme. Likewise, `<`, `>`, and `=`\ncan all be followed by `=` to create the other equality and comparison\noperators."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "For all of these, we need to look at the second character."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "Those cases use this new method:"
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "It’s like a conditional `advance()`. We only consume the current character if\nit’s what we’re looking for."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "Using `match()`, we recognize these lexemes in two stages. When we reach, for\nexample, `!`, we jump to its switch case. That means we know the lexeme *starts*\nwith `!`. Then we look at the next character to determine if we’re on a `!=` or\nmerely a `!`."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "We’re still missing one operator: `/` for division. That character needs a\nlittle special handling because comments begin with a slash too."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "This is similar to the other two-character operators, except that when we find a\nsecond `/`, we don’t end the token yet. Instead, we keep consuming characters\nuntil we reach the end of the line."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "This is our general strategy for handling longer lexemes. After we detect the\nbeginning of one, we shunt over to some lexeme-specific code that keeps eating\ncharacters until it sees the end."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "We’ve got another helper:"
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "It’s sort of like `advance()`, but doesn’t consume the character. This is called\n**lookahead**. Since it only looks at the current\nunconsumed character, we have *one character of lookahead*. The smaller this\nnumber is, generally, the faster the scanner runs. The rules of the lexical\ngrammar dictate how much lookahead we need. Fortunately, most languages in wide\nuse peek only one or two characters ahead."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Technically, `match()` is doing lookahead too. `advance()` and `peek()` are the\nfundamental operators and `match()` combines them."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "Comments are lexemes, but they aren’t meaningful, and the parser doesn’t want\nto deal with them. So when we reach the end of the comment, we *don’t* call\n`addToken()`. When we loop back around to start the next lexeme, `start` gets\nreset and the comment’s lexeme disappears in a puff of smoke."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "While we’re at it, now’s a good time to skip over those other meaningless\ncharacters: newlines and whitespace."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "When encountering whitespace, we simply go back to the beginning of the scan\nloop. That starts a new lexeme *after* the whitespace character. For newlines,\nwe do the same thing, but we also increment the line counter. (This is why we\nused `peek()` to find the newline ending a comment instead of `match()`. We want\nthat newline to get us here so we can update `line`.)"
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "Our scanner is getting smarter. It can handle fairly free-form code like:"
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Now that we’re comfortable with longer lexemes, we’re ready to tackle literals.\nWe’ll do strings first, since they always begin with a specific character, `\"`."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "That calls:"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "Like with comments, we consume characters until we hit the `\"` that ends the\nstring. We also gracefully handle running out of input before the string is\nclosed and report an error for that."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "For no particular reason, Lox supports multi-line strings. There are pros and\ncons to that, but prohibiting them was a little more complex than allowing them,\nso I left them in. That does mean we also need to update `line` when we hit a\nnewline inside a string."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Finally, the last interesting bit is that when we create the token, we also\nproduce the actual string *value* that will be used later by the interpreter.\nHere, that conversion only requires a `substring()` to strip off the surrounding\nquotes. If Lox supported escape sequences like `\\n`, we’d unescape those here."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "All numbers in Lox are floating point at runtime, but both integer and decimal\nliterals are supported. A number literal is a series of digits optionally followed by a `.` and one or more trailing\ndigits."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "Since we look only for a digit to start a number, that means `-123` is not a\nnumber *literal*. Instead, `-123`, is an *expression* that applies `-` to the\nnumber literal `123`. In practice, the result is the same, though it has one\ninteresting edge case if we were to add method calls on numbers. Consider:"
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "This prints `-123` because negation has lower precedence than method calls. We\ncould fix that by making `-` part of the number literal. But then consider:"
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "This still produces `-123`, so now the language seems inconsistent. No matter\nwhat you do, some case ends up weird."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "We don’t allow a leading or trailing decimal point, so these are both invalid:"
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "We could easily support the former, but I left it out to keep things simple. The\nlatter gets weird if we ever want to allow methods on numbers like `123.sqrt()`."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "To recognize the beginning of a number lexeme, we look for any digit. It’s kind\nof tedious to add cases for every decimal digit, so we’ll stuff it in the\ndefault case instead."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "This relies on this little utility:"
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "The Java standard library provides [`Character.isDigit()`](http://docs.oracle.com/javase/7/docs/api/java/lang/Character.html#isDigit(char)), which seems\nlike a good fit. Alas, that method allows things like Devanagari digits,\nfull-width numbers, and other funny stuff we don’t want."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Once we know we are in a number, we branch to a separate method to consume the\nrest of the literal, like we do with strings."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "We consume as many digits as we find for the integer part of the literal. Then\nwe look for a fractional part, which is a decimal point (`.`) followed by at\nleast one digit. If we do have a fractional part, again, we consume as many\ndigits as we can find."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Looking past the decimal point requires a second character of lookahead since we\ndon’t want to consume the `.` until we’re sure there is a digit *after* it. So\nwe add:"
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "I could have made `peek()` take a parameter for the number of characters ahead\nto look instead of defining two functions, but that would allow *arbitrarily*\nfar lookahead. Providing these two functions makes it clearer to a reader of the\ncode that our scanner looks ahead at most two characters."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "Finally, we convert the lexeme to its numeric value. Our interpreter uses Java’s\n`Double` type to represent numbers, so we produce a value of that type. We’re\nusing Java’s own parsing method to convert the lexeme to a real Java double. We\ncould implement that ourselves, but, honestly, unless you’re trying to cram for\nan upcoming programming interview, it’s not worth your time."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "The remaining literals are Booleans and `nil`, but we handle those as keywords,\nwhich gets us to . . ."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Our scanner is almost done. The only remaining pieces of the lexical grammar to\nimplement are identifiers and their close cousins, the reserved words. You might\nthink we could match keywords like `or` in the same way we handle\nmultiple-character operators like `<=`."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "Consider what would happen if a user named a variable `orchid`. The scanner\nwould see the first two letters, `or`, and immediately emit an `or` keyword\ntoken. This gets us to an important principle called **maximal munch**. When two lexical grammar rules can both\nmatch a chunk of code that the scanner is looking at, *whichever one matches the\nmost characters wins*."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "That rule states that if we can match `orchid` as an identifier and `or` as a\nkeyword, then the former wins. This is also why we tacitly assumed, previously,\nthat `<=` should be scanned as a single `<=` token and not `<` followed by `=`."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "Consider this nasty bit of C code:"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "Is it valid? That depends on how the scanner splits the lexemes. What if the scanner\nsees it like this:"
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Then it could be parsed. But that would require the scanner to know about the\ngrammatical structure of the surrounding code, which entangles things more than\nwe want. Instead, the maximal munch rule says that it is *always* scanned like:"
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "It scans it that way even though doing so leads to a syntax error later in the\nparser."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "Maximal munch means we can’t easily detect a reserved word until we’ve reached\nthe end of what might instead be an identifier. After all, a reserved word *is*\nan identifier, it’s just one that has been claimed by the language for its own\nuse. That’s where the term **reserved word** comes from."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "So we begin by assuming any lexeme starting with a letter or underscore is an\nidentifier."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "The rest of the code lives over here:"
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "We define that in terms of these helpers:"
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "That gets identifiers working. To handle keywords, we see if the identifier’s\nlexeme is one of the reserved words. If so, we use a token type specific to that\nkeyword. We define the set of reserved words in a map."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "Then, after we scan an identifier, we check to see if it matches anything in the\nmap."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "If so, we use that keyword’s token type. Otherwise, it’s a regular user-defined\nidentifier."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "And with that, we now have a complete scanner for the entire Lox lexical\ngrammar. Fire up the REPL and type in some valid and invalid code. Does it\nproduce the tokens you expect? Try to come up with some interesting edge cases\nand see if it handles them as it should."
+  },
+  {
+   "id": 118,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "The lexical grammars of Python and Haskell are not *regular*. What does that\nmean, and why aren’t they?"
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Aside from separating tokens—distinguishing `print foo` from `printfoo`—spaces aren’t used for much in most languages. However, in a couple of\ndark corners, a space *does* affect how code is parsed in CoffeeScript,\nRuby, and the C preprocessor. Where and what effect does it have in each of\nthose languages?"
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "Our scanner here, like most, discards comments and whitespace since those\naren’t needed by the parser. Why might you want to write a scanner that does\n*not* discard those? What would it be useful for?"
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "Add support to Lox’s scanner for C-style `/* ... */` block comments. Make\nsure to handle newlines in them. Consider allowing them to nest. Is adding\nsupport for nesting more work than you expected? Why?"
+  },
+  {
+   "id": 123,
+   "kind": "plain",
+   "en": "Programmers today are spoiled for choice in languages and have gotten picky\nabout syntax. They want their language to look clean and modern. One bit of\nsyntactic lichen that almost every new language scrapes off (and some ancient\nones like BASIC never had) is `;` as an explicit statement terminator."
+  },
+  {
+   "id": 124,
+   "kind": "plain",
+   "en": "Instead, they treat a newline as a statement terminator where it makes sense to\ndo so. The “where it makes sense” part is the challenging bit. While *most*\nstatements are on their own line, sometimes you need to spread a single\nstatement across a couple of lines. Those intermingled newlines should not be\ntreated as terminators."
+  },
+  {
+   "id": 125,
+   "kind": "plain",
+   "en": "Most of the obvious cases where the newline should be ignored are easy to\ndetect, but there are a handful of nasty ones:"
+  },
+  {
+   "id": 126,
+   "kind": "plain",
+   "en": "A return value on the next line:"
+  },
+  {
+   "id": 127,
+   "kind": "plain",
+   "en": "Is “value” the value being returned, or do we have a `return` statement with\n no value followed by an expression statement containing a string literal?"
+  },
+  {
+   "id": 128,
+   "kind": "plain",
+   "en": "A parenthesized expression on the next line:"
+  },
+  {
+   "id": 129,
+   "kind": "plain",
+   "en": "Is this a call to `func(parenthesized)`, or two expression statements, one\n for `func` and one for a parenthesized expression?"
+  },
+  {
+   "id": 130,
+   "kind": "plain",
+   "en": "A `-` on the next line:"
+  },
+  {
+   "id": 131,
+   "kind": "plain",
+   "en": "Is this `first - second`—an infix subtraction—or two expression\n statements, one for `first` and one to negate `second`?"
+  },
+  {
+   "id": 132,
+   "kind": "plain",
+   "en": "In all of these, either treating the newline as a separator or not would both\nproduce valid code, but possibly not the code the user wants. Across languages,\nthere is an unsettling variety of rules used to decide which newlines are\nseparators. Here are a couple:"
+  },
+  {
+   "id": 133,
+   "kind": "plain",
+   "en": "[Lua](https://www.lua.org/pil/1.1.html) completely ignores newlines, but carefully controls its grammar such\nthat no separator between statements is needed at all in most cases. This is\nperfectly legit:"
+  },
+  {
+   "id": 134,
+   "kind": "plain",
+   "en": "Lua avoids the `return` problem by requiring a `return` statement to be the\nvery last statement in a block. If there is a value after `return` before\nthe keyword `end`, it *must* be for the `return`. For the other two cases,\nthey allow an explicit `;` and expect users to use that. In practice, that\nalmost never happens because there’s no point in a parenthesized or unary\nnegation expression statement."
+  },
+  {
+   "id": 135,
+   "kind": "plain",
+   "en": "[Go](https://golang.org/ref/spec#Semicolons) handles newlines in the scanner. If a newline appears following one\nof a handful of token types that are known to potentially end a statement,\nthe newline is treated like a semicolon. Otherwise it is ignored. The Go\nteam provides a canonical code formatter, [gofmt](https://golang.org/cmd/gofmt/), and the ecosystem is\nfervent about its use, which ensures that idiomatic styled code works well\nwith this simple rule."
+  },
+  {
+   "id": 136,
+   "kind": "plain",
+   "en": "[Python](https://docs.python.org/3.5/reference/lexical_analysis.html#implicit-line-joining) treats all newlines as significant unless an explicit backslash\nis used at the end of a line to continue it to the next line. However,\nnewlines anywhere inside a pair of brackets (`()`, `[]`, or `{}`) are\nignored. Idiomatic style strongly prefers the latter."
+  },
+  {
+   "id": 137,
+   "kind": "plain",
+   "en": "This rule works well for Python because it is a highly statement-oriented\nlanguage. In particular, Python’s grammar ensures a statement never appears\ninside an expression. C does the same, but many other languages which have a\n“lambda” or function literal syntax do not."
+  },
+  {
+   "id": 138,
+   "kind": "plain",
+   "en": "An example in JavaScript:"
+  },
+  {
+   "id": 139,
+   "kind": "plain",
+   "en": "Here, the `console.log()` *expression* contains a function literal which\nin turn contains the *statement* `statement();`."
+  },
+  {
+   "id": 140,
+   "kind": "plain",
+   "en": "Python would need a different set of rules for implicitly joining lines if\nyou could get back *into* a statement where\nnewlines should become meaningful while still nested inside brackets."
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "And now you know why Python’s `lambda` allows only a single expression body."
+  },
+  {
+   "id": 142,
+   "kind": "plain",
+   "en": "JavaScript’s “[automatic semicolon insertion](https://www.ecma-international.org/ecma-262/5.1/#sec-7.9)” rule is the real odd\none. Where other languages assume most newlines *are* meaningful and only a\nfew should be ignored in multi-line statements, JS assumes the opposite. It\ntreats all of your newlines as meaningless whitespace *unless* it encounters\na parse error. If it does, it goes back and tries turning the previous\nnewline into a semicolon to get something grammatically valid."
+  },
+  {
+   "id": 143,
+   "kind": "plain",
+   "en": "This design note would turn into a design diatribe if I went into complete\ndetail about how that even *works*, much less all the various ways that\nJavaScript’s “solution” is a bad idea. It’s a mess. JavaScript is the only\nlanguage I know where many style guides demand explicit semicolons after\nevery statement even though the language theoretically lets you elide them."
+  },
+  {
+   "id": 144,
+   "kind": "plain",
+   "en": "If you’re designing a new language, you almost surely *should* avoid an explicit\nstatement terminator. Programmers are creatures of fashion like other humans, and\nsemicolons are as passé as ALL CAPS KEYWORDS. Just make sure you pick a set of\nrules that make sense for your language’s particular grammar and idioms. And\ndon’t do what JavaScript did."
+  }
+ ]
+}

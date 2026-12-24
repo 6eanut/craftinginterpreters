@@ -6,8 +6,9 @@
 
 - **仅中文**（默认）：隐藏每一段的英文，只留中文。
 - **中英对照**：默认同样只显示中文。点一下某个段落，英文就出现在它上面（浅灰色，和中文之间只隔 8px）；再点一下收起。目录条目、站外链接和选中文字时的点击不会触发。
+- **新版中文**：交互和中英对照一样，但中文换成了一份完全重译的译文——现有译文（包括原来根本没译的段落）在这一版里都不显示。旧的两版保持原样。
 
-选择记在浏览器的 localStorage 里，翻页和刷新都保持；展开状态不保存，换页后重新收起。站点里本来就没有翻译的英文段落（致谢、Challenges 标题、代码块上方的文件名标注等）不受开关影响，始终显示。
+选择记在浏览器的 localStorage 里，翻页和刷新都保持；展开状态不保存，换页后重新收起。站点里本来就没有翻译的英文段落（致谢、Challenges 标题、代码块上方的文件名标注等）在前两版里始终显示，新版中文里则显示新译文。
 
 ### 实现方式
 
@@ -15,7 +16,18 @@
 
 旁注是按 `<span name="...">` 锚点定位的，而锚点大多在英文那一半里。英文隐藏时锚点没有盒子，旁注会跑到页面顶部，所以 `ci-lang.js` 把锚点临时停放到中文段的开头，段落展开时再连同里面的英文单词一起放回去。
 
-少数标题的锚点 id 落在英文那一半上。切分时 id 会移到中文那一半：它在两种模式下都可见，而隐藏的元素没法被目录链接滚动定位。
+少数标题的锚点 id 落在英文那一半上。切分时 id 会移到中文那一半：它在两种模式下都可见，而隐藏的元素没法被目录链接滚动定位。原来没有译文的段落，id 原来在英文里，注入新译文时同样会移到块元素上。
+
+### 新版中文的译文
+
+新译文不是从 `book_zh/` 生成的，而是单独存放在 `translation/`：
+
+- `translation/STYLE.md` — 翻译要求、术语表、行内标记规则
+- `translation/units/<page>.json` — 从页面里抽出来的英文单元（`script/extract_units.py` 生成）
+- `translation/tasks/`、`translation/out/` — 切分后的任务和对应的译文
+- `translation/plan.json` — 任务清单
+
+注入页面的脚本是 `script/inject_translation.py`：它按 id 注入，并且会核对英文原文是否和抽取时一致，不一致就跳过这一页并报告。译文以 `<span class="ci-zh2">` 的形式加在旧译文后面，原来没有译文的段落则把英文包进 `<span class="ci-en2">` 再接上新译文，所以前两版完全不受影响。
 
 ### 重新生成网站之后
 
@@ -23,10 +35,12 @@
 
 ```sh
 python3 script/split_lang.py docs
+python3 script/extract_units.py docs translation/units
+python3 script/inject_translation.py docs translation
 python3 script/add_lang_switch.py docs asset
 ```
 
-两个脚本都是幂等的，可以重复执行。如果只想补切上次漏掉的块（页面上已经有标记），给第一条命令加 `--patch`。`add_lang_switch.py` 还会去掉上游页面里的 Google Analytics 代码（那是上游作者的统计账号）。
+`split_lang.py` 和 `add_lang_switch.py` 是幂等的，可以重复执行。如果只想补切上次漏掉的块（页面上已经有标记），给第一条命令加 `--patch`。`add_lang_switch.py` 还会去掉上游页面里的 Google Analytics 代码（那是上游作者的统计账号）。重新生成之后 `translation/units/` 里的英文可能和页面对不上，`inject_translation.py` 会报出来，这时需要重新抽取并补译变化的单元。
 
 ### 许可
 

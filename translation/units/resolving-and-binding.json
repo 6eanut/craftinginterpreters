@@ -1,0 +1,850 @@
+{
+ "page": "resolving-and-binding.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Once in a while you find yourself in an odd situation. You get into it by\ndegrees and in the most natural way but, when you are right in the midst of\nit, you are suddenly astonished and ask yourself how in the world it all came\nabout."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "Oh, no! Our language implementation is taking on water! Way back when we [added\nvariables and blocks](statements-and-state.html), we had scoping nice and tight. But when we\n[later added closures](functions.html), a hole opened in our formerly waterproof\ninterpreter. Most real programs are unlikely to slip through this hole, but as\nlanguage implementers, we take a sacred vow to care about correctness even in\nthe deepest, dampest corners of the semantics."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "We will spend this entire chapter exploring that leak, and then carefully\npatching it up. In the process, we will gain a more rigorous understanding of\nlexical scoping as used by Lox and other languages in the C tradition. We’ll\nalso get a chance to learn about *semantic analysis*—a powerful technique for\nextracting meaning from the user’s source code without having to run it."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "A quick refresher: Lox, like most modern languages, uses *lexical* scoping. This\nmeans that you can figure out which declaration a variable name refers to just\nby reading the text of the program. For example:"
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Here, we know that the `a` being printed is the variable declared on the\nprevious line, and not the global one. Running the program doesn’t—*can’t*—affect this. The scope rules are part of the *static* semantics of the language,\nwhich is why they’re also called *static scope*."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "I haven’t spelled out those scope rules, but now is the time for precision:"
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "This is still nowhere near as precise as a real language specification. Those\ndocs must be so explicit that even a Martian or an outright malicious programmer\nwould be forced to implement the correct semantics provided they followed the\nletter of the spec."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "That exactitude is important when a language may be implemented by competing\ncompanies who want their product to be incompatible with the others to lock\ncustomers onto their platform. For this book, we can thankfully ignore those\nkinds of shady shenanigans."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "**A variable usage refers to the preceding declaration with the same name in the\ninnermost scope that encloses the expression where the variable is used.**"
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "There’s a lot to unpack in that:"
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "I say “variable usage” instead of “variable expression” to cover both\nvariable expressions and assignments. Likewise with “expression where the\nvariable is used”."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "“Preceding” means appearing before *in the program text*."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Here, the `a` being printed is the outer one since it appears before the `print` statement that uses it. In most\ncases, in straight line code, the declaration preceding in *text* will also\nprecede the usage in *time*. But that’s not always true. As we’ll see,\nfunctions may defer a chunk of code such that its *dynamic temporal*\nexecution no longer mirrors the *static textual* ordering."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "In JavaScript, variables declared using `var` are implicitly “hoisted” to\nthe beginning of the block. Any use of that name in the block will refer to\nthat variable, even if the use appears before the declaration. When you\nwrite this in JavaScript:"
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "It behaves like:"
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "That means that in some cases you can read a variable before its initializer\nhas run—an annoying source of bugs. The alternate `let` syntax for\ndeclaring variables was added later to address this problem."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "“Innermost” is there because of our good friend shadowing. There may be more\nthan one variable with the given name in enclosing scopes, as in:"
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "Our rule disambiguates this case by saying the innermost scope wins."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "Since this rule makes no mention of any runtime behavior, it implies that a\nvariable expression always refers to the same declaration through the entire\nexecution of the program. Our interpreter so far *mostly* implements the rule\ncorrectly. But when we added closures, an error snuck in."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "Before you type this in and run it, decide what you\nthink it *should* print."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "I know, it’s a totally pathological, contrived program. It’s just *weird*. No\nreasonable person would ever write code like this. Alas, more of your life than\nyou’d expect will be spent dealing with bizarro snippets of code like this if\nyou stay in the programming language game for long."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "OK . . . got it? If you’re familiar with closures in other languages, you’ll expect\nit to print “global” twice. The first call to `showA()` should definitely print\n“global” since we haven’t even reached the declaration of the inner `a` yet. And\nby our rule that a variable expression always resolves to the same variable,\nthat implies the second call to `showA()` should print the same thing."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "Alas, it prints:"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Let me stress that this program never reassigns any variable and contains only a\nsingle `print` statement. Yet, somehow, that `print` statement for a\nnever-assigned variable prints two different values at different points in time.\nWe definitely broke something somewhere."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "In our interpreter, environments are the dynamic manifestation of static scopes.\nThe two mostly stay in sync with each other—we create a new environment when\nwe enter a new scope, and discard it when we leave the scope. There is one other\noperation we perform on environments: binding a variable in one. This is where\nour bug lies."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Let’s walk through that problematic example and see what the environments look\nlike at each step. First, we declare `a` in the global scope."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "That gives us a single environment with a single variable in it. Then we enter\nthe block and execute the declaration of `showA()`."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "We get a new environment for the block. In that, we declare one name, `showA`,\nwhich is bound to the LoxFunction object we create to represent the function.\nThat object has a `closure` field that captures the environment where the\nfunction was declared, so it has a reference back to the environment for the\nblock."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "Now we call `showA()`."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "The interpreter dynamically creates a new environment for the function body of\n`showA()`. It’s empty since that function doesn’t declare any variables. The\nparent of that environment is the function’s closure—the outer block\nenvironment."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Inside the body of `showA()`, we print the value of `a`. The interpreter looks\nup this value by walking the chain of environments. It gets all the way\nto the global environment before finding it there and printing `\"global\"`.\nGreat."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "Next, we declare the second `a`, this time inside the block."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "It’s in the same block—the same scope—as `showA()`, so it goes into the\nsame environment, which is also the same environment `showA()`’s closure refers\nto. This is where it gets interesting. We call `showA()` again."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "We create a new empty environment for the body of `showA()` again, wire it up to\nthat closure, and run the body. When the interpreter walks the chain of\nenvironments to find `a`, it now discovers the *new* `a` in the block\nenvironment. Boo."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "I chose to implement environments in a way that I hoped would agree with your\ninformal intuition around scopes. We tend to consider all of the code within a\nblock as being within the same scope, so our interpreter uses a single\nenvironment to represent that. Each environment is a mutable hash table. When a\nnew local variable is declared, it gets added to the existing environment for\nthat scope."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "That intuition, like many in life, isn’t quite right. A block is not necessarily\nall the same scope. Consider:"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "At the first marked line, only `a` is in scope. At the second line, both `a` and\n`b` are. If you define a “scope” to be a set of declarations, then those are\nclearly not the same scope—they don’t contain the same declarations. It’s\nlike each `var` statement splits the block into two\nseparate scopes, the scope before the variable is declared and the one after,\nwhich includes the new variable."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "Some languages make this split explicit. In Scheme and ML, when you declare a\nlocal variable using `let`, you also delineate the subsequent code where the new\nvariable is in scope. There is no implicit “rest of the block”."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "But in our implementation, environments do act like the entire block is one\nscope, just a scope that changes over time. Closures do not like that. When a\nfunction is declared, it captures a reference to the current environment. The\nfunction *should* capture a frozen snapshot of the environment *as it existed at\nthe moment the function was declared*. But instead, in the Java code, it has a\nreference to the actual mutable environment object. When a variable is later\ndeclared in the scope that environment corresponds to, the closure sees the new\nvariable, even though the declaration does *not* precede the function."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "There is a style of programming that uses what are called **persistent data\nstructures**. Unlike the squishy data structures you’re familiar with in\nimperative programming, a persistent data structure can never be directly\nmodified. Instead, any “modification” to an existing structure produces a brand new object that contains all of the original data and\nthe new modification. The original is left unchanged."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "This sounds like it might waste tons of memory and time copying the structure\nfor each operation. In practice, persistent data structures share most of their\ndata between the different “copies”."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "If we were to apply that technique to Environment, then every time you declared\na variable it would return a *new* environment that contained all of the\npreviously declared variables along with the one new name. Declaring a variable\nwould do the implicit “split” where you have an environment before the variable\nis declared and one after:"
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "A closure retains a reference to the Environment instance in play when the\nfunction was declared. Since any later declarations in that block would produce\nnew Environment objects, the closure wouldn’t see the new variables and our bug\nwould be fixed."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "This is a legit way to solve the problem, and it’s the classic way to implement\nenvironments in Scheme interpreters. We could do that for Lox, but it would mean\ngoing back and changing a pile of existing code."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "I won’t drag you through that. We’ll keep the way we represent environments the\nsame. Instead of making the data more statically structured, we’ll bake the\nstatic resolution into the access *operation* itself."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "Our interpreter **resolves** a variable—tracks down which declaration it\nrefers to—each and every time the variable expression is evaluated. If that\nvariable is swaddled inside a loop that runs a thousand times, that variable\ngets re-resolved a thousand times."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "We know static scope means that a variable usage always resolves to the same\ndeclaration, which can be determined just by looking at the text. Given that,\nwhy are we doing it dynamically every time? Doing so doesn’t just open the hole\nthat leads to our annoying bug, it’s also needlessly slow."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "A better solution is to resolve each variable use *once*. Write a chunk of code\nthat inspects the user’s program, finds every variable mentioned, and figures\nout which declaration each refers to. This process is an example of a **semantic\nanalysis**. Where a parser tells only if a program is grammatically correct (a\n*syntactic* analysis), semantic analysis goes farther and starts to figure out\nwhat pieces of the program actually mean. In this case, our analysis will\nresolve variable bindings. We’ll know not just that an expression *is* a\nvariable, but *which* variable it is."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "There are a lot of ways we could store the binding between a variable and its\ndeclaration. When we get to the C interpreter for Lox, we’ll have a *much* more\nefficient way of storing and accessing local variables. But for jlox, I want to\nminimize the collateral damage we inflict on our existing codebase. I’d hate to\nthrow out a bunch of mostly fine code."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "Instead, we’ll store the resolution in a way that makes the most out of our\nexisting Environment class. Recall how the accesses of `a` are interpreted in\nthe problematic example."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "In the first (correct) evaluation, we look at three environments in the chain\nbefore finding the global declaration of `a`. Then, when the inner `a` is later\ndeclared in a block scope, it shadows the global one."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "The next lookup walks the chain, finds `a` in the *second* environment and\nstops there. Each environment corresponds to a single lexical scope where\nvariables are declared. If we could ensure a variable lookup always walked the\n*same* number of links in the environment chain, that would ensure that it\nfound the same variable in the same scope every time."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "To “resolve” a variable usage, we only need to calculate how many “hops” away\nthe declared variable will be in the environment chain. The interesting question\nis *when* to do this calculation—or, put differently, where in our\ninterpreter’s implementation do we stuff the code for it?"
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "Since we’re calculating a static property based on the structure of the source\ncode, the obvious answer is in the parser. That is the traditional home, and is\nwhere we’ll put it later in clox. It would work here too, but I want an excuse to\nshow you another technique. We’ll write our resolver as a separate pass."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "After the parser produces the syntax tree, but before the interpreter starts\nexecuting it, we’ll do a single walk over the tree to resolve all of the\nvariables it contains. Additional passes between parsing and execution are\ncommon. If Lox had static types, we could slide a type checker in there.\nOptimizations are often implemented in separate passes like this too. Basically,\nany work that doesn’t rely on state that’s only available at runtime can be done\nin this way."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Our variable resolution pass works like a sort of mini-interpreter. It walks the\ntree, visiting each node, but a static analysis is different from a dynamic\nexecution:"
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "**There are no side effects.** When the static analysis visits a print\nstatement, it doesn’t actually print anything. Calls to native functions or\nother operations that reach out to the outside world are stubbed out and\nhave no effect.\n****"
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "**There is no control flow.** Loops are visited only once. Both branches are visited in `if` statements. Logic\noperators are not short-circuited.\n****"
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Variable resolution touches each node once, so its performance is *O(n)* where\n*n* is the number of syntax tree nodes. More sophisticated analyses may have\ngreater complexity, but most are carefully designed to be linear or not far from\nit. It’s an embarrassing faux pas if your compiler gets exponentially slower as\nthe user’s program grows."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Like everything in Java, our variable resolution pass is embodied in a class."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "Since the resolver needs to visit every node in the syntax tree, it implements\nthe visitor abstraction we already have in place. Only a few kinds of nodes are\ninteresting when it comes to resolving variables:"
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "A block statement introduces a new scope for the statements it contains."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "A function declaration introduces a new scope for its body and binds its\nparameters in that scope."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "A variable declaration adds a new variable to the current scope."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "Variable and assignment expressions need to have their variables resolved."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "The rest of the nodes don’t do anything special, but we still need to implement\nvisit methods for them that traverse into their subtrees. Even though a `+`\nexpression doesn’t *itself* have any variables to resolve, either of its\noperands might."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "We start with blocks since they create the local scopes where all the magic\nhappens."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "This begins a new scope, traverses into the statements inside the block, and\nthen discards the scope. The fun stuff lives in those helper methods. We start\nwith the simple one."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "This walks a list of statements and resolves each one. It in turn calls:"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "While we’re at it, let’s add another overload that we’ll need later for\nresolving an expression."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "These methods are similar to the `evaluate()` and `execute()` methods in\nInterpreter—they turn around and apply the Visitor pattern to the given\nsyntax tree node."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "The real interesting behavior is around scopes. A new block scope is created\nlike so:"
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "Lexical scopes nest in both the interpreter and the resolver. They behave like a\nstack. The interpreter implements that stack using a linked list—the chain of\nEnvironment objects. In the resolver, we use an actual Java Stack."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "This field keeps track of the stack of scopes currently, uh, in scope. Each\nelement in the stack is a Map representing a single block scope. Keys, as in\nEnvironment, are variable names. The values are Booleans, for a reason I’ll\nexplain soon."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "The scope stack is only used for local block scopes. Variables declared at the\ntop level in the global scope are not tracked by the resolver since they are\nmore dynamic in Lox. When resolving a variable, if we can’t find it in the stack\nof local scopes, we assume it must be global."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Since scopes are stored in an explicit stack, exiting one is straightforward."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "Now we can push and pop a stack of empty scopes. Let’s put some things in them."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Resolving a variable declaration adds a new entry to the current innermost\nscope’s map. That seems simple, but there’s a little dance we need to do."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "We split binding into two steps, declaring then defining, in order to handle\nfunny edge cases like this:"
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "What happens when the initializer for a local variable refers to a variable with\nthe same name as the variable being declared? We have a few options:"
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "**Run the initializer, then put the new variable in scope.** Here, the new\nlocal `a` would be initialized with “outer”, the value of the *global* one."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "**Put the new variable in scope, then run the initializer.** This means you\ncould observe a variable before it’s initialized, so we would need to figure\nout what value it would have then. Probably `nil`. That means the new local\n`a` would be re-initialized to its own implicitly initialized value, `nil`.\nNow the desugaring would look like:\n****"
+  },
+  {
+   "id": 83,
+   "kind": "plain",
+   "en": "**Make it an error to reference a variable in its initializer.** Have the\ninterpreter fail either at compile time or runtime if an initializer\nmentions the variable being initialized."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Do either of those first two options look like something a user actually\n*wants*? Shadowing is rare and often an error, so initializing a shadowing\nvariable based on the value of the shadowed one seems unlikely to be deliberate."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "The second option is even less useful. The new variable will *always* have the\nvalue `nil`. There is never any point in mentioning it by name. You could use an\nexplicit `nil` instead."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "Since the first two options are likely to mask user errors, we’ll take the\nthird. Further, we’ll make it a compile error instead of a runtime one. That\nway, the user is alerted to the problem before any code is run."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "In order to do that, as we visit expressions, we need to know if we’re inside\nthe initializer for some variable. We do that by splitting binding into two\nsteps. The first is **declaring** it."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "Declaration adds the variable to the innermost scope so that it shadows any\nouter one and so that we know the variable exists. We mark it as “not ready yet”\nby binding its name to `false` in the scope map. The value associated with a key\nin the scope map represents whether or not we have finished resolving that\nvariable’s initializer."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "After declaring the variable, we resolve its initializer expression in that same\nscope where the new variable now exists but is unavailable. Once the initializer\nexpression is done, the variable is ready for prime time. We do that by\n**defining** it."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "We set the variable’s value in the scope map to `true` to mark it as fully\ninitialized and available for use. It’s alive!"
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Variable declarations—and function declarations, which we’ll get to—write\nto the scope maps. Those maps are read when we resolve variable expressions."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "First, we check to see if the variable is being accessed inside its own\ninitializer. This is where the values in the scope map come into play. If the\nvariable exists in the current scope but its value is `false`, that means we\nhave declared it but not yet defined it. We report that error."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "After that check, we actually resolve the variable itself using this helper:"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "This looks, for good reason, a lot like the code in Environment for evaluating a\nvariable. We start at the innermost scope and work outwards, looking in each map\nfor a matching name. If we find the variable, we resolve it, passing in the\nnumber of scopes between the current innermost scope and the scope where the\nvariable was found. So, if the variable was found in the current scope, we\npass in 0. If it’s in the immediately enclosing scope, 1. You get the idea."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "If we walk through all of the block scopes and never find the variable, we leave\nit unresolved and assume it’s global. We’ll get to the implementation of that\n`resolve()` method a little later. For now, let’s keep on cranking through the\nother syntax nodes."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "The other expression that references a variable is assignment. Resolving one\nlooks like this:"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "First, we resolve the expression for the assigned value in case it also contains\nreferences to other variables. Then we use our existing `resolveLocal()` method\nto resolve the variable that’s being assigned to."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Finally, functions. Functions both bind names and introduce a scope. The name of\nthe function itself is bound in the surrounding scope where the function is\ndeclared. When we step into the function’s body, we also bind its parameters\ninto that inner function scope."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Similar to `visitVariableStmt()`, we declare and define the name of the function\nin the current scope. Unlike variables, though, we define the name eagerly,\nbefore resolving the function’s body. This lets a function recursively refer to\nitself inside its own body."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Then we resolve the function’s body using this:"
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "It’s a separate method since we will also use it for resolving Lox methods when\nwe add classes later. It creates a new scope for the body and then binds\nvariables for each of the function’s parameters."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "Once that’s ready, it resolves the function body in that scope. This is\ndifferent from how the interpreter handles function declarations. At *runtime*,\ndeclaring a function doesn’t do anything with the function’s body. The body\ndoesn’t get touched until later when the function is called. In a *static*\nanalysis, we immediately traverse into the body right then and there."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "That covers the interesting corners of the grammars. We handle every place where\na variable is declared, read, or written, and every place where a scope is\ncreated or destroyed. Even though they aren’t affected by variable resolution,\nwe also need visit methods for all of the other syntax tree nodes in order to\nrecurse into their subtrees. Sorry this bit is\nboring, but bear with me. We’ll go kind of “top down” and start with statements."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "I did say the book would have every single line of code for these interpreters.\nI didn’t say they’d all be exciting."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "An expression statement contains a single expression to traverse."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "An if statement has an expression for its condition and one or two statements\nfor the branches.\n`if`"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "Here, we see how resolution is different from interpretation. When we resolve an\n`if` statement, there is no control flow. We resolve the condition and *both*\nbranches. Where a dynamic execution steps only into the branch that *is* run, a\nstatic analysis is conservative—it analyzes any branch that *could* be run.\nSince either one could be reached at runtime, we resolve both."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Like expression statements, a `print` statement contains a single subexpression."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Same deal for return.\n`return`"
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "As in `if` statements, with a `while` statement, we resolve its condition and\nresolve the body exactly once."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "That covers all the statements. On to expressions . . ."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "Our old friend the binary expression. We traverse into and resolve both\noperands."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "Calls are similar—we walk the argument list and resolve them all. The thing\nbeing called is also an expression (usually a variable expression), so that gets\nresolved too."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "Parentheses are easy."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "Literals are easiest of all."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "A literal expression doesn’t mention any variables and doesn’t contain any\nsubexpressions so there is no work to do."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "Since a static analysis does no control flow or short-circuiting, logical\nexpressions are exactly the same as other binary operators."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "And, finally, the last node. We resolve its one operand."
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "With all of these visit methods, the Java compiler should be satisfied that\nResolver fully implements Stmt.Visitor and Expr.Visitor. Now is a good time to\ntake a break, have a snack, maybe a little nap."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Let’s see what our resolver is good for. Each time it visits a variable, it\ntells the interpreter how many scopes there are between the current scope and\nthe scope where the variable is defined. At runtime, this corresponds exactly to\nthe number of *environments* between the current one and the enclosing one where\nthe interpreter can find the variable’s value. The resolver hands that number to\nthe interpreter by calling this:"
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "We want to store the resolution information somewhere so we can use it when the\nvariable or assignment expression is later executed, but where? One obvious\nplace is right in the syntax tree node itself. That’s a fine approach, and\nthat’s where many compilers store the results of analyses like this."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "We could do that, but it would require mucking around with our syntax tree\ngenerator. Instead, we’ll take another common approach and store it off to the\nside in a map that associates each syntax tree node\nwith its resolved data."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "I *think* I’ve heard this map called a “side table” since it’s a tabular data\nstructure that stores data separately from the objects it relates to. But\nwhenever I try to Google for that term, I get pages about furniture."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "Interactive tools like IDEs often incrementally reparse and re-resolve parts of\nthe user’s program. It may be hard to find all of the bits of state that need\nrecalculating when they’re hiding in the foliage of the syntax tree. A benefit\nof storing this data outside of the nodes is that it makes it easy to *discard*\nit—simply clear the map."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "You might think we’d need some sort of nested tree structure to avoid getting\nconfused when there are multiple expressions that reference the same variable,\nbut each expression node is its own Java object with its own unique identity. A\nsingle monolithic map doesn’t have any trouble keeping them separated."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "As usual, using a collection requires us to import a couple of names."
+  },
+  {
+   "id": 127,
+   "kind": "plain",
+   "en": "And:"
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "Our interpreter now has access to each variable’s resolved location. Finally, we\nget to make use of that. We replace the visit method for variable expressions\nwith this:"
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "That delegates to:"
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "There are a couple of things going on here. First, we look up the resolved\ndistance in the map. Remember that we resolved only *local* variables. Globals\nare treated specially and don’t end up in the map (hence the name `locals`). So,\nif we don’t find a distance in the map, it must be global. In that case, we\nlook it up, dynamically, directly in the global environment. That throws a\nruntime error if the variable isn’t defined."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "If we *do* get a distance, we have a local variable, and we get to take\nadvantage of the results of our static analysis. Instead of calling `get()`, we\ncall this new method on Environment:"
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "The old `get()` method dynamically walks the chain of enclosing environments,\nscouring each one to see if the variable might be hiding in there somewhere. But\nnow we know exactly which environment in the chain will have the variable. We\nreach it using this helper method:"
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "This walks a fixed number of hops up the parent chain and returns the\nenvironment there. Once we have that, `getAt()` simply returns the value of the\nvariable in that environment’s map. It doesn’t even have to check to see if the\nvariable is there—we know it will be because the resolver already found it\nbefore."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "The way the interpreter assumes the variable is in that map feels like flying\nblind. The interpreter code trusts that the resolver did its job and resolved\nthe variable correctly. This implies a deep coupling between these two classes.\nIn the resolver, each line of code that touches a scope must have its exact\nmatch in the interpreter for modifying an environment."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "I felt that coupling firsthand because as I wrote the code for the book, I\nran into a couple of subtle bugs where the resolver and interpreter code were\nslightly out of sync. Tracking those down was difficult. One tool to make that\neasier is to have the interpreter explicitly assert—using Java’s assert\nstatements or some other validation tool—the contract it expects the resolver\nto have already upheld."
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "We can also use a variable by assigning to it. The changes to visiting an\nassignment expression are similar."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "Again, we look up the variable’s scope distance. If not found, we assume it’s\nglobal and handle it the same way as before. Otherwise, we call this new method:"
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "As `getAt()` is to `get()`, `assignAt()` is to `assign()`. It walks a fixed\nnumber of environments, and then stuffs the new value in that map."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "Those are the only changes to Interpreter. This is why I chose a representation\nfor our resolved data that was minimally invasive. All of the rest of the nodes\ncontinue working as they did before. Even the code for modifying environments is\nunchanged."
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "We do need to actually *run* the resolver, though. We insert the new pass after\nthe parser does its magic."
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "We don’t run the resolver if there are any parse errors. If the code has a\nsyntax error, it’s never going to run, so there’s little value in resolving it.\nIf the syntax is clean, we tell the resolver to do its thing. The resolver has a\nreference to the interpreter and pokes the resolution data directly into it as\nit walks over variables. When the interpreter runs next, it has everything it\nneeds."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "At least, that’s true if the resolver *succeeds*. But what about errors during\nresolution?"
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Since we are doing a semantic analysis pass, we have an opportunity to make\nLox’s semantics more precise, and to help users catch bugs early before running\ntheir code. Take a look at this bad boy:"
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "We do allow declaring multiple variables with the same name in the *global*\nscope, but doing so in a local scope is probably a mistake. If they knew the\nvariable already existed, they would have assigned to it instead of using `var`.\nAnd if they *didn’t* know it existed, they probably didn’t intend to overwrite\nthe previous one."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "We can detect this mistake statically while resolving."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "When we declare a variable in a local scope, we already know the names of every\nvariable previously declared in that same scope. If we see a collision, we\nreport an error."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "Here’s another nasty little script:"
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "This executes a `return` statement, but it’s not even inside a function at all.\nIt’s top-level code. I don’t know what the user *thinks* is going to happen, but\nI don’t think we want Lox to allow this."
+  },
+  {
+   "id": 149,
+   "kind": "split",
+   "en": "We can extend the resolver to detect this statically. Much like we track scopes\nas we walk the tree, we can track whether or not the code we are currently\nvisiting is inside a function declaration."
+  },
+  {
+   "id": 150,
+   "kind": "split",
+   "en": "Instead of a bare Boolean, we use this funny enum:"
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "It seems kind of dumb now, but we’ll add a couple more cases to it later and\nthen it will make more sense. When we resolve a function declaration, we pass\nthat in."
+  },
+  {
+   "id": 152,
+   "kind": "split",
+   "en": "Over in `resolveFunction()`, we take that parameter and store it in the field\nbefore resolving the body."
+  },
+  {
+   "id": 153,
+   "kind": "split",
+   "en": "We stash the previous value of the field in a local variable first. Remember,\nLox has local functions, so you can nest function declarations arbitrarily\ndeeply. We need to track not just that we’re in a function, but *how many* we’re\nin."
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "We could use an explicit stack of FunctionType values for that, but instead\nwe’ll piggyback on the JVM. We store the previous value in a local on the Java\nstack. When we’re done resolving the function body, we restore the field to that\nvalue."
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "Now that we can always tell whether or not we’re inside a function declaration,\nwe check that when resolving a `return` statement."
+  },
+  {
+   "id": 156,
+   "kind": "split",
+   "en": "Neat, right?"
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "There’s one more piece. Back in the main Lox class that stitches everything\ntogether, we are careful to not run the interpreter if any parse errors are\nencountered. That check runs *before* the resolver so that we don’t try to\nresolve syntactically invalid code."
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "But we also need to skip the interpreter if there are resolution errors, so we\nadd *another* check."
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "You could imagine doing lots of other analysis in here. For example, if we added\n`break` statements to Lox, we would probably want to ensure they are only used\ninside loops."
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "We could go farther and report warnings for code that isn’t necessarily *wrong*\nbut probably isn’t useful. For example, many IDEs will warn if you have\nunreachable code after a `return` statement, or a local variable whose value is\nnever read. All of that would be pretty easy to add to our static visiting pass,\nor as separate passes."
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "The choice of how many different analyses to lump into a single pass is\ndifficult. Many small isolated passes, each with their own responsibility, are\nsimpler to implement and maintain. However, there is a real runtime cost to\ntraversing the syntax tree itself, so bundling multiple analyses into a single\npass is usually faster."
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "But, for now, we’ll stick with that limited amount of analysis. The important\npart is that we fixed that one weird annoying edge case bug, though it might be\nsurprising that it took this much work to do it."
+  },
+  {
+   "id": 163,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "Why is it safe to eagerly define the variable bound to a function’s name\nwhen other variables must wait until after they are initialized before they\ncan be used?"
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "How do other languages you know handle local variables that refer to the\nsame name in their initializer, like:"
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "Is it a runtime error? Compile error? Allowed? Do they treat global\nvariables differently? Do you agree with their choices? Justify your answer."
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "Extend the resolver to report an error if a local variable is never used."
+  },
+  {
+   "id": 168,
+   "kind": "split",
+   "en": "Our resolver calculates *which* environment the variable is found in, but\nit’s still looked up by name in that map. A more efficient environment\nrepresentation would store local variables in an array and look them up by\nindex."
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "Extend the resolver to associate a unique index for each local variable\ndeclared in a scope. When resolving a variable access, look up both the\nscope the variable is in and its index and store that. In the interpreter,\nuse that to quickly access a variable by its index instead of using a map."
+  }
+ ]
+}

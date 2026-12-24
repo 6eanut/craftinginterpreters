@@ -109,7 +109,7 @@
 
   <article class="chapter">
 
-    <div class="number">III</div>
+    <div class="number"><span class="ci-en2">III</span><span class="ci-zh2">III</span></div>
     <h1 class="part">字节码虚拟机</h1>
 
     <p><span class="ci-en">Our Java interpreter, jlox, taught us many of the fundamentals of programming
@@ -118,17 +118,17 @@ Lox programs in jlox, you&rsquo;ll discover it&rsquo;s achingly slow. The style 
 interpretation it uses<span class="em">&mdash;</span>walking the AST directly<span class="em">&mdash;</span>is good enough for <em>some</em>
 real-world uses, but leaves a lot to be desired for a general-purpose scripting
 language.
-</span><span class="ci-zh">我们的 Java 解释器 jlox 教会了我们许多编程语言的基础知识，但我们仍有许多东西要学。首先，如果你在 jlox 中运行任何有趣的 Lox 程序，你会发现它慢得令人心痛。它使用的解释方式<span class="em">&mdash;</span>直接遍历 AST<span class="em">&mdash;</span>对于某些实际应用来说已经足够好了，但对于通用脚本语言来说，还有很多不足之处。</span></p>
+</span><span class="ci-zh">我们的 Java 解释器 jlox 教会了我们许多编程语言的基础知识，但我们仍有许多东西要学。首先，如果你在 jlox 中运行任何有趣的 Lox 程序，你会发现它慢得令人心痛。它使用的解释方式<span class="em">&mdash;</span>直接遍历 AST<span class="em">&mdash;</span>对于某些实际应用来说已经足够好了，但对于通用脚本语言来说，还有很多不足之处。</span><span class="ci-zh2">我们的 Java 解释器 jlox 教给了我们编程语言的许多基础知识，但我们还有不少东西要学。首先，如果你用 jlox 跑任何有点意思的 Lox 程序，就会发现它慢得让人揪心。它采用的解释方式——直接遍历 AST——对<em>某些</em>实际用途来说够用了，但作为一门通用的脚本语言，还差得很远。</span></p>
 <p><span class="ci-en">Also, we implicitly rely on runtime features of the JVM itself. We take for
 granted that things like <code>instanceof</code> in Java work <em>somehow</em>. And we never for a
 second worry about memory management because the JVM&rsquo;s garbage collector takes
 care of it for us.
-</span><span class="ci-zh">此外，我们还隐性地依赖于 JVM 本身的运行时特性。我们想当然地认为，Java 中的 <code>instanceof</code> 之类的东西会以 <em>某种方式</em> 正常运行。我们从未担心过内存管理问题，因为 JVM 的垃圾回收器会帮我们解决这个问题。</span></p>
+</span><span class="ci-zh">此外，我们还隐性地依赖于 JVM 本身的运行时特性。我们想当然地认为，Java 中的 <code>instanceof</code> 之类的东西会以 <em>某种方式</em> 正常运行。我们从未担心过内存管理问题，因为 JVM 的垃圾回收器会帮我们解决这个问题。</span><span class="ci-zh2">另外，我们还默默依赖着 JVM 自身的运行时特性。Java 里的 <code>instanceof</code> 之类的东西<em>不知怎么</em>就能工作，我们对此习以为常；内存管理更是从来不用操心，因为 JVM 的垃圾回收器替我们包办了。</span></p>
 <p><span class="ci-en">When we were focused on high-level concepts, it was fine to gloss over those.
 But now that we know our way around an interpreter, it&rsquo;s time to dig down to
 those lower layers and build our own virtual machine from scratch using nothing
 more than the C standard library<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>
-</span><span class="ci-zh">当我们专注于高层次概念时，对这些概念一带而过是没有问题的。但现在，我们对解释器已经了如指掌，是时候深入到底层，仅使用 C 标准库来从头开始构建我们自己的虚拟机了 <span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span></span></p>
+</span><span class="ci-zh">当我们专注于高层次概念时，对这些概念一带而过是没有问题的。但现在，我们对解释器已经了如指掌，是时候深入到底层，仅使用 C 标准库来从头开始构建我们自己的虚拟机了 <span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span></span><span class="ci-zh2">当我们专注于高层概念时，把这些一笔带过没什么问题。但现在我们已经摸清了解释器的门道，是时候深入到更低的层次，只靠 C 标准库，从零开始构建我们自己的虚拟机了……</span></p>
 
     <footer>
       <a href="chunks-of-bytecode.html" class="next">

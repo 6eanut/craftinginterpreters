@@ -1,0 +1,570 @@
+{
+ "page": "types-of-values.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "When you are a Bear of Very Little Brain, and you Think of Things, you find\nsometimes that a Thing which seemed very Thingish inside you is quite\ndifferent when it gets out into the open and has other people looking at it."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "The past few chapters were huge, packed full of complex techniques and pages of\ncode. In this chapter, there’s only one new concept to learn and a scattering of\nstraightforward code. You’ve earned a respite."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Lox is dynamically typed. A single variable can\nhold a Boolean, number, or string at different points in time. At least, that’s\nthe idea. Right now, in clox, all values are numbers. By the end of the chapter,\nit will also support Booleans and `nil`. While those aren’t super interesting,\nthey force us to figure out how our value representation can dynamically handle\ndifferent types."
+  },
+  {
+   "id": 4,
+   "kind": "plain",
+   "en": "There is a third category next to statically typed and dynamically typed:\n**unityped**. In that paradigm, all variables have a single type, usually a\nmachine register integer. Unityped languages aren’t common today, but some\nForths and BCPL, the language that inspired C, worked like this."
+  },
+  {
+   "id": 5,
+   "kind": "plain",
+   "en": "As of this moment, clox is unityped."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "The nice thing about working in C is that we can build our data structures from\nthe raw bits up. The bad thing is that we *have* to do that. C doesn’t give you\nmuch for free at compile time and even less at runtime. As far as C is\nconcerned, the universe is an undifferentiated array of bytes. It’s up to us to\ndecide how many of those bytes to use and what they mean."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "In order to choose a value representation, we need to answer two key questions:"
+  },
+  {
+   "id": 8,
+   "kind": "plain",
+   "en": "**How do we represent the type of a value?** If you try to, say, multiply a\nnumber by `true`, we need to detect that error at runtime and report it. In\norder to do that, we need to be able to tell what a value’s type is."
+  },
+  {
+   "id": 9,
+   "kind": "plain",
+   "en": "**How do we store the value itself?** We need to not only be able to tell\nthat three is a number, but that it’s different from the number four. I\nknow, seems obvious, right? But we’re operating at a level where it’s good\nto spell these things out."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Since we’re not just designing this language but building it ourselves, when\nanswering these two questions we also have to keep in mind the implementer’s\neternal quest: to do it *efficiently*."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "Language hackers over the years have come up with a variety of clever ways to\npack the above information into as few bits as possible. For now, we’ll start\nwith the simplest, classic solution: a **tagged union**. A value contains two\nparts: a type “tag”, and a payload for the actual value. To store the value’s\ntype, we define an enum for each kind of value the VM supports."
+  },
+  {
+   "id": 12,
+   "kind": "plain",
+   "en": "The cases here cover each kind of value that has *built-in support in the VM*.\nWhen we get to adding classes to the language, each class the user defines\ndoesn’t need its own entry in this enum. As far as the VM is concerned, every\ninstance of a class is the same type: “instance”."
+  },
+  {
+   "id": 13,
+   "kind": "plain",
+   "en": "In other words, this is the VM’s notion of “type”, not the user’s."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "For now, we have only a couple of cases, but this will grow as we add strings,\nfunctions, and classes to clox. In addition to the type, we also need to store\nthe data for the value—the `double` for a number, `true` or `false` for a\nBoolean. We could define a struct with fields for each possible type."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "But this is a waste of memory. A value can’t simultaneously be both a number and\na Boolean. So at any point in time, only one of those fields will be used. C\nlets you optimize this by defining a union. A union\nlooks like a struct except that all of its fields overlap in memory."
+  },
+  {
+   "id": 16,
+   "kind": "plain",
+   "en": "If you’re familiar with a language in the ML family, structs and unions in C\nroughly mirror the difference between product and sum types, between tuples\nand algebraic data types."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "The size of a union is the size of its largest field. Since the fields all reuse\nthe same bits, you have to be very careful when working with them. If you store\ndata using one field and then access it using another, you will reinterpret what the underlying bits\nmean."
+  },
+  {
+   "id": 18,
+   "kind": "plain",
+   "en": "Using a union to interpret bits as different types is the quintessence of C. It\nopens up a number of clever optimizations and lets you slice and dice each byte\nof memory in ways that memory-safe languages disallow. But it is also wildly\nunsafe and will happily saw your fingers off if you don’t watch out."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "As the name “tagged union” implies, our new value representation combines these\ntwo parts into a single struct."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "There’s a field for the type tag, and then a second field containing the union\nof all of the underlying values. On a 64-bit machine with a typical C compiler,\nthe layout looks like this:"
+  },
+  {
+   "id": 21,
+   "kind": "plain",
+   "en": "A smart language hacker gave me the idea to use “as” for the name of the union\nfield because it reads nicely, almost like a cast, when you pull the various\nvalues out."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "The four-byte type tag comes first, then the union. Most architectures prefer\nvalues be aligned to their size. Since the union field contains an eight-byte\ndouble, the compiler adds four bytes of padding after\nthe type field to keep that double on the nearest eight-byte boundary. That\nmeans we’re effectively spending eight bytes on the type tag, which only needs\nto represent a number between zero and three. We could stuff the enum in a\nsmaller size, but all that would do is increase the padding."
+  },
+  {
+   "id": 23,
+   "kind": "plain",
+   "en": "We could move the tag field *after* the union, but that doesn’t help much\neither. Whenever we create an array of Values—which is where most of our\nmemory usage for Values will be—the C compiler will insert that same padding\n*between* each Value to keep the doubles aligned."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "So our Values are 16 bytes, which seems a little large. We’ll improve it\n[later](optimization.html). In the meantime, they’re still small enough to store on\nthe C stack and pass around by value. Lox’s semantics allow that because the\nonly types we support so far are **immutable**. If we pass a copy of a Value\ncontaining the number three to some function, we don’t need to worry about the\ncaller seeing modifications to the value. You can’t “modify” three. It’s three\nforever."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "That’s our new value representation, but we aren’t done. Right now, the rest of\nclox assumes Value is an alias for `double`. We have code that does a straight C\ncast from one to the other. That code is all broken now. So sad."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "With our new representation, a Value can *contain* a double, but it’s not\n*equivalent* to it. There is a mandatory conversion step to get from one to the\nother. We need to go through the code and insert those conversions to get clox\nworking again."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "We’ll implement these conversions as a handful of macros, one for each type and\noperation. First, to promote a native C value to a clox Value:"
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Each one of these takes a C value of the appropriate type and produces a Value\nthat has the correct type tag and contains the underlying value. This hoists\nstatically typed values up into clox’s dynamically typed universe. In order to\n*do* anything with a Value, though, we need to unpack it and get the C value\nback out."
+  },
+  {
+   "id": 29,
+   "kind": "plain",
+   "en": "There’s no `AS_NIL` macro because there is only one `nil` value, so a Value with\ntype `VAL_NIL` doesn’t carry any extra data."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "These macros go in the opposite direction. Given a\nValue of the right type, they unwrap it and return the corresponding raw C\nvalue. The “right type” part is important! These macros directly access the\nunion fields. If we were to do something like:"
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Then we may open a smoldering portal to the Shadow Realm. It’s not safe to use\nany of the `AS_` macros unless we know the Value contains the appropriate type.\nTo that end, we define a last few macros to check a Value’s type."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "These macros return `true` if the Value has that\ntype. Any time we call one of the `AS_` macros, we need to guard it behind a\ncall to one of these first. With these eight macros, we can now safely shuttle\ndata between Lox’s dynamic world and C’s static one."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "The `_VAL` macros lift a C value into the heavens. The `AS_` macros bring it\nback down.\n`_VAL`"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "We’ve got our value representation and the tools to convert to and from it. All\nthat’s left to get clox running again is to grind through the code and fix every\nplace where data moves across that boundary. This is one of those sections of\nthe book that isn’t exactly mind-blowing, but I promised I’d show you every\nsingle line of code, so here we are."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "The first values we create are the constants generated when we compile number\nliterals. After we convert the lexeme to a C double, we simply wrap it in a\nValue before storing it in the constant table."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "Over in the runtime, we have a function to print values."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "Right before we send the Value to `printf()`, we unwrap it and extract the\ndouble value. We’ll revisit this function shortly to add the other types, but\nlet’s get our existing code working first."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "The next simplest operation is unary negation. It pops a value off the stack,\nnegates it, and pushes the result. Now that we have other types of values, we\ncan’t assume the operand is a number anymore. The user could just as well do:"
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "We need to handle that gracefully, which means it’s time for *runtime errors*.\nBefore performing an operation that requires a certain type, we need to make\nsure the Value *is* that type."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "For unary negation, the check looks like this:"
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "First, we check to see if the Value on top of the stack is a number. If it’s\nnot, we report the runtime error and stop the\ninterpreter. Otherwise, we keep going. Only after this validation do we unwrap\nthe operand, negate it, wrap the result and push it."
+  },
+  {
+   "id": 42,
+   "kind": "plain",
+   "en": "Lox’s approach to error-handling is rather . . . *spare*. All errors are fatal and\nimmediately halt the interpreter. There’s no way for user code to recover from\nan error. If Lox were a real language, this is one of the first things I would\nremedy."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "To access the Value, we use a new little function."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "It returns a Value from the stack but doesn’t pop it.\nThe `distance` argument is how far down from the top of the stack to look: zero\nis the top, one is one slot down, etc."
+  },
+  {
+   "id": 45,
+   "kind": "plain",
+   "en": "Why not just pop the operand and then validate it? We could do that. In later\nchapters, it will be important to leave operands on the stack to ensure the\ngarbage collector can find them if a collection is triggered in the middle of\nthe operation. I do the same thing here mostly out of habit."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "We report the runtime error using a new function that we’ll get a lot of mileage\nout of over the remainder of the book."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "You’ve certainly *called* variadic functions—ones that take a varying number\nof arguments—in C before: `printf()` is one. But you may not have *defined*\nyour own. This book isn’t a C tutorial, so I’ll\nskim over it here, but basically the `...` and `va_list` stuff let us pass an\narbitrary number of arguments to `runtimeError()`. It forwards those on to\n`vfprintf()`, which is the flavor of `printf()` that takes an explicit\n`va_list`."
+  },
+  {
+   "id": 48,
+   "kind": "plain",
+   "en": "If you are looking for a C tutorial, I love *[The C Programming Language](https://www.cs.princeton.edu/~bwk/cbook.html)*,\nusually called “K&R” in honor of its authors. It’s not entirely up to date, but\nthe quality of the writing more than makes up for it."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "Callers can pass a format string to `runtimeError()` followed by a number of\narguments, just like they can when calling `printf()` directly. `runtimeError()`\nthen formats and prints those arguments. We won’t take advantage of that in this\nchapter, but later chapters will produce formatted runtime error messages that\ncontain other data."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "After we show the hopefully helpful error message, we tell the user which line of their code was being executed when the error\noccurred. Since we left the tokens behind in the compiler, we look up the line\nin the debug information compiled into the chunk. If our compiler did its job\nright, that corresponds to the line of source code that the bytecode was\ncompiled from."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "We look into the chunk’s debug line array using the current bytecode instruction\nindex *minus one*. That’s because the interpreter advances past each instruction\nbefore executing it. So, at the point that we call `runtimeError()`, the failed\ninstruction is the previous one."
+  },
+  {
+   "id": 52,
+   "kind": "plain",
+   "en": "Just showing the immediate line where the error occurred doesn’t provide much\ncontext. Better would be a full stack trace. But we don’t even have functions to\ncall yet, so there is no call stack to trace."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "In order to use `va_list` and the macros for working with it, we need to bring\nin a standard header."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "With this, our VM can not only do the right thing when we negate numbers (like\nit used to before we broke it), but it also gracefully handles erroneous\nattempts to negate other types (which we don’t have yet, but still)."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "We have our runtime error machinery in place now, so fixing the binary operators\nis easier even though they’re more complex. We support four binary operators\ntoday: `+`, `-`, `*`, and `/`. The only difference between them is which\nunderlying C operator they use. To minimize redundant code between the four\noperators, we wrapped up the commonality in a big preprocessor macro that takes\nthe operator token as a parameter."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "That macro seemed like overkill a [few chapters ago](a-virtual-machine.html#binary-operators), but we get the benefit\nfrom it today. It lets us add the necessary type checking and conversions in one\nplace."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "Yeah, I realize that’s a monster of a macro. It’s not what I’d normally consider\ngood C practice, but let’s roll with it. The changes are similar to what we did\nfor unary negate. First, we check that the two operands are both numbers. If\neither isn’t, we report a runtime error and yank the ejection seat lever."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "If the operands are fine, we pop them both and unwrap them. Then we apply the\ngiven operator, wrap the result, and push it back on the stack. Note that we\ndon’t wrap the result by directly using `NUMBER_VAL()`. Instead, the wrapper to\nuse is passed in as a macro parameter. For our\nexisting arithmetic operators, the result is a number, so we pass in the\n`NUMBER_VAL` macro."
+  },
+  {
+   "id": 59,
+   "kind": "plain",
+   "en": "Did you know you can pass macros as parameters to macros? Now you do!"
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Soon, I’ll show you why we made the wrapping macro an argument."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "All of our existing clox code is back in working order. Finally, it’s time to\nadd some new types. We’ve got a running numeric calculator that now does a\nnumber of pointless paranoid runtime type checks. We can represent other types\ninternally, but there’s no way for a user’s program to ever create a Value of\none of those types."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Not until now, that is. We’ll start by adding compiler support for the three new\nliterals: `true`, `false`, and `nil`. They’re all pretty simple, so we’ll do all\nthree in a single batch."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "With number literals, we had to deal with the fact that there are billions of\npossible numeric values. We attended to that by storing the literal’s value in\nthe chunk’s constant table and emitting a bytecode instruction that simply\nloaded that constant. We could do the same thing for the new types. We’d store,\nsay, `true`, in the constant table, and use an `OP_CONSTANT` to read it out."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "But given that there are literally (heh) only three possible values we need to\nworry about with these new types, it’s gratuitous—and slow!—to waste a two-byte instruction and a constant\ntable entry on them. Instead, we’ll define three dedicated instructions to push\neach of these literals on the stack."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "I’m not kidding about dedicated operations for certain constant values being\nfaster. A bytecode VM spends much of its execution time reading and decoding\ninstructions. The fewer, simpler instructions you need for a given piece of\nbehavior, the faster it goes. Short instructions dedicated to common operations\nare a classic optimization."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "For example, the Java bytecode instruction set has dedicated instructions for\nloading 0.0, 1.0, 2.0, and the integer values from -1 through 5. (This ends up\nbeing a vestigial optimization given that most mature JVMs now JIT-compile the\nbytecode to machine code before execution anyway.)"
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "Our scanner already treats `true`, `false`, and `nil` as keywords, so we can\nskip right to the parser. With our table-based Pratt parser, we just need to\nslot parser functions into the rows associated with those keyword token types.\nWe’ll use the same function in all three slots. Here:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "Here:"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "And here:"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "When the parser encounters `false`, `nil`, or `true`, in prefix position, it\ncalls this new parser function:"
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "Since `parsePrecedence()` has already consumed the keyword token, all we need to\ndo is output the proper instruction. We figure that\nout based on the type of token we parsed. Our front end can now compile Boolean\nand nil literals to bytecode. Moving down the execution pipeline, we reach the\ninterpreter."
+  },
+  {
+   "id": 72,
+   "kind": "plain",
+   "en": "We could have used separate parser functions for each literal and saved\nourselves a switch but that felt needlessly verbose to me. I think it’s mostly a\nmatter of taste."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "This is pretty self-explanatory. Each instruction summons the appropriate value\nand pushes it onto the stack. We shouldn’t forget our disassembler either."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "With this in place, we can run this Earth-shattering program:"
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "Except that when the interpreter tries to print the result, it blows up. We need\nto extend `printValue()` to handle the new types too:"
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "There we go! Now we have some new types. They just aren’t very useful yet. Aside\nfrom the literals, you can’t really *do* anything with them. It will be a while\nbefore `nil` comes into play, but we can start putting Booleans to work in the\nlogical operators."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "The simplest logical operator is our old exclamatory friend unary not."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "This new operation gets a new instruction."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "We can reuse the `unary()` parser function we wrote for unary negation to\ncompile a not expression. We just need to slot it into the parsing table."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "Because I knew we were going to do this, the `unary()` function already has a\nswitch on the token type to figure out which bytecode instruction to output. We\nmerely add another case."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "That’s it for the front end. Let’s head over to the VM and conjure this\ninstruction into life."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "Like our previous unary operator, it pops the one operand, performs the\noperation, and pushes the result. And, as we did there, we have to worry about\ndynamic typing. Taking the logical not of `true` is easy, but there’s nothing\npreventing an unruly programmer from writing something like this:"
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "For unary minus, we made it an error to negate anything that isn’t a number. But Lox, like most scripting languages, is more\npermissive when it comes to `!` and other contexts where a Boolean is expected.\nThe rule for how other types are handled is called “falsiness”, and we implement\nit here:"
+  },
+  {
+   "id": 84,
+   "kind": "plain",
+   "en": "Now I can’t help but try to figure out what it would mean to negate other types\nof values. `nil` is probably its own negation, sort of like a weird pseudo-zero.\nNegating a string could, uh, reverse it?"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "Lox follows Ruby in that `nil` and `false` are falsey and every other value\nbehaves like `true`. We’ve got a new instruction we can generate, so we also\nneed to be able to *un*generate it in the disassembler."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "That wasn’t too bad. Let’s keep the momentum going and knock out the equality\nand comparison operators too: `==`, `!=`, `<`, `>`, `<=`, and `>=`. That covers\nall of the operators that return Boolean results except the logical operators\n`and` and `or`. Since those need to short-circuit (basically do a little\ncontrol flow) we aren’t ready for them yet."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Here are the new instructions for those operators:"
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "Wait, only three? What about `!=`, `<=`, and `>=`? We could create instructions\nfor those too. Honestly, the VM would execute faster if we did, so we *should*\ndo that if the goal is performance."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "But my main goal is to teach you about bytecode compilers. I want you to start\ninternalizing the idea that the bytecode instructions don’t need to closely\nfollow the user’s source code. The VM has total freedom to use whatever\ninstruction set and code sequences it wants as long as they have the right\nuser-visible behavior."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "The expression `a != b` has the same semantics as `!(a == b)`, so the compiler\nis free to compile the former as if it were the latter. Instead of a dedicated\n`OP_NOT_EQUAL` instruction, it can output an `OP_EQUAL` followed by an `OP_NOT`.\nLikewise, `a <= b` is the same as `!(a > b)` and `a >= b` is `!(a < b)`. Thus, we only need three new instructions."
+  },
+  {
+   "id": 91,
+   "kind": "plain",
+   "en": "*Is* `a <= b` always the same as `!(a > b)`? According to [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754), all\ncomparison operators return false when an operand is NaN. That means `NaN <= 1`\nis false and `NaN > 1` is also false. But our desugaring assumes the latter is\nalways the negation of the former."
+  },
+  {
+   "id": 92,
+   "kind": "plain",
+   "en": "For the book, we won’t get hung up on this, but these kinds of details will\nmatter in your real language implementations."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "Over in the parser, though, we do have six new operators to slot into the parse\ntable. We use the same `binary()` parser function from before. Here’s the row\nfor `!=`:"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "The remaining five operators are a little farther down in the table."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "Inside `binary()` we already have a switch to generate the right bytecode for\neach token type. We add cases for the six new operators."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "The `==`, `<`, and `>` operators output a single instruction. The others output\na pair of instructions, one to evalute the inverse operation, and then an\n`OP_NOT` to flip the result. Six operators for the price of three instructions!\n`==`"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "That means over in the VM, our job is simpler. Equality is the most general\noperation."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "You can evaluate `==` on any pair of objects, even objects of different types.\nThere’s enough complexity that it makes sense to shunt that logic over to a\nseparate function. That function always returns a C `bool`, so we can safely\nwrap the result in a `BOOL_VAL`. The function relates to Values, so it lives\nover in the “value” module."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "And here’s the implementation:"
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "First, we check the types. If the Values have different types, they are definitely not equal. Otherwise,\nwe unwrap the two Values and compare them directly."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "Some languages have “implicit conversions” where values of different types may\nbe considered equal if one can be converted to the other’s type. For example,\nthe number 0 is equivalent to the string “0” in JavaScript. This looseness was a\nlarge enough source of pain that JS added a separate “strict equality” operator,\n`===`."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "PHP considers the strings “1” and “01” to be equivalent because both can be\nconverted to equivalent numbers, though the ultimate reason is because PHP was\ndesigned by a Lovecraftian eldritch god to destroy the mind."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Most dynamically typed languages that have separate integer and floating-point\nnumber types consider values of different number types equal if the numeric\nvalues are the same (so, say, 1.0 is equal to 1), though even that seemingly\ninnocuous convenience can bite the unwary."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "For each value type, we have a separate case that handles comparing the value\nitself. Given how similar the cases are, you might wonder why we can’t simply\n`memcmp()` the two Value structs and be done with it. The problem is that\nbecause of padding and different-sized union fields, a Value contains unused\nbits. C gives no guarantee about what is in those, so it’s possible that two\nequal Values actually differ in memory that isn’t used."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "(You wouldn’t believe how much pain I went through before learning this fact.)"
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "Anyway, as we add more types to clox, this function will grow new cases. For\nnow, these three are sufficient. The other comparison operators are easier since\nthey work only on numbers."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "We already extended the `BINARY_OP` macro to handle operators that return\nnon-numeric types. Now we get to use that. We pass in `BOOL_VAL` since the\nresult value type is Boolean. Otherwise, it’s no different from plus or minus."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "As always, the coda to today’s aria is disassembling the new instructions."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "With that, our numeric calculator has become something closer to a general\nexpression evaluator. Fire up clox and type in:"
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "OK, I’ll admit that’s maybe not the most *useful* expression, but we’re making\nprogress. We have one missing built-in type with its own literal form: strings.\nThose are much more complex because strings can vary in size. That tiny\ndifference turns out to have implications so large that we give strings [their\nvery own chapter](strings.html)."
+  },
+  {
+   "id": 111,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "We could reduce our binary operators even further than we did here. Which\nother instructions can you eliminate, and how would the compiler cope with\ntheir absence?"
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "Conversely, we can improve the speed of our bytecode VM by adding more\nspecific instructions that correspond to higher-level operations. What\ninstructions would you define to speed up the kind of user code we added\nsupport for in this chapter?"
+  }
+ ]
+}

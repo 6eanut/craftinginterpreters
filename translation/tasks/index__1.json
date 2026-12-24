@@ -1,0 +1,146 @@
+{
+ "page": "index.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "split",
+   "en": "*Crafting Interpreters*"
+  },
+  {
+   "id": 2,
+   "kind": "plain",
+   "en": "[Amazon.com](https://www.amazon.com/dp/0990582930)"
+  },
+  {
+   "id": 3,
+   "kind": "plain",
+   "en": "[.ca](https://www.amazon.ca/dp/0990582930)"
+  },
+  {
+   "id": 4,
+   "kind": "plain",
+   "en": "[.uk](https://www.amazon.co.uk/dp/0990582930)"
+  },
+  {
+   "id": 5,
+   "kind": "plain",
+   "en": "[.au](https://www.amazon.com.au/dp/0990582930)"
+  },
+  {
+   "id": 6,
+   "kind": "plain",
+   "en": "[.de](https://www.amazon.de/dp/0990582930)"
+  },
+  {
+   "id": 7,
+   "kind": "plain",
+   "en": "[.fr](https://www.amazon.fr/dp/0990582930)"
+  },
+  {
+   "id": 8,
+   "kind": "plain",
+   "en": "[.es](https://www.amazon.es/dp/0990582930)"
+  },
+  {
+   "id": 9,
+   "kind": "plain",
+   "en": "[.it](https://www.amazon.it/dp/0990582930)"
+  },
+  {
+   "id": 10,
+   "kind": "plain",
+   "en": "[.jp](https://www.amazon.co.jp/dp/0990582930)"
+  },
+  {
+   "id": 11,
+   "kind": "plain",
+   "en": "[Barnes and Noble](https://www.barnesandnoble.com/w/crafting-interpreters-robert-nystrom/1139915245?ean=9780990582939)"
+  },
+  {
+   "id": 12,
+   "kind": "plain",
+   "en": "[Book Depository](https://www.bookdepository.com/Crafting-Interpreters-Robert-Nystrom/9780990582939)"
+  },
+  {
+   "id": 13,
+   "kind": "plain",
+   "en": "[Kindle Amazon.com](https://www.amazon.com/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 14,
+   "kind": "plain",
+   "en": "[.uk](https://www.amazon.co.uk/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 15,
+   "kind": "plain",
+   "en": "[.ca](https://www.amazon.ca/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 16,
+   "kind": "plain",
+   "en": "[.au](https://www.amazon.com.au/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 17,
+   "kind": "plain",
+   "en": "[.de](https://www.amazon.de/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 18,
+   "kind": "plain",
+   "en": "[.in](https://www.amazon.in/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "[.fr](https://www.amazon.fr/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 20,
+   "kind": "plain",
+   "en": "[.es](https://www.amazon.es/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 21,
+   "kind": "plain",
+   "en": "[.it](https://www.amazon.it/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 22,
+   "kind": "plain",
+   "en": "[.jp](https://www.amazon.co.jp/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 23,
+   "kind": "plain",
+   "en": "[.br](https://www.amazon.com.br/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 24,
+   "kind": "plain",
+   "en": "[.mx](https://www.amazon.com.mx/dp/B09BCCVLCL)"
+  },
+  {
+   "id": 25,
+   "kind": "plain",
+   "en": "[Apple Books](https://books.apple.com/us/book/crafting-interpreters/id1578795812)"
+  },
+  {
+   "id": 26,
+   "kind": "plain",
+   "en": "[Play Books Google](https://play.google.com/store/books/details?id=q0c6EAAAQBAJ)"
+  },
+  {
+   "id": 27,
+   "kind": "plain",
+   "en": "[Nook B&N](https://www.barnesandnoble.com/w/crafting-interpreters-robert-nystrom/1139915245?ean=2940164977092)"
+  },
+  {
+   "id": 28,
+   "kind": "plain",
+   "en": "[EPUB Smashwords](https://www.smashwords.com/books/view/1096463)"
+  }
+ ]
+}

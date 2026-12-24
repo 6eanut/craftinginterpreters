@@ -1,0 +1,775 @@
+{
+ "page": "a-virtual-machine.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Magicians protect their secrets not because the secrets are large and\nimportant, but because they are so small and trivial. The wonderful effects\ncreated on stage are often the result of a secret so absurd that the magician\nwould be embarrassed to admit that that was how it was done."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "We’ve spent a lot of time talking about how to represent a program as a sequence\nof bytecode instructions, but it feels like learning biology using only stuffed,\ndead animals. We know what instructions are in theory, but we’ve never seen them\nin action, so it’s hard to really understand what they *do*. It would be hard to\nwrite a compiler that outputs bytecode when we don’t have a good understanding\nof how that bytecode behaves."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "So, before we go and build the front end of our new interpreter, we will begin\nwith the back end—the virtual machine that executes instructions. It breathes\nlife into the bytecode. Watching the instructions prance around gives us a\nclearer picture of how a compiler might translate the user’s source code into a\nseries of them."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "The virtual machine is one part of our interpreter’s internal architecture. You\nhand it a chunk of code—literally a Chunk—and it runs it. The code and\ndata structures for the VM reside in a new module."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "As usual, we start simple. The VM will gradually acquire a whole pile of state\nit needs to keep track of, so we define a struct now to stuff that all in.\nCurrently, all we store is the chunk that it executes."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Like we do with most of the data structures we create, we also define functions\nto create and tear down a VM. Here’s the implementation:"
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "OK, calling those functions “implementations” is a stretch. We don’t have any\ninteresting state to initialize or free yet, so the functions are empty. Trust\nme, we’ll get there."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "The slightly more interesting line here is that declaration of `vm`. This module\nis eventually going to have a slew of functions and it would be a chore to pass\naround a pointer to the VM to all of them. Instead, we declare a single global\nVM object. We need only one anyway, and this keeps the code in the book a little\nlighter on the page."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "The choice to have a static VM instance is a concession for the book, but not\nnecessarily a sound engineering choice for a real language implementation. If\nyou’re building a VM that’s designed to be embedded in other host applications,\nit gives the host more flexibility if you *do* explicitly take a VM pointer\nand pass it around."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "That way, the host app can control when and where memory for the VM is\nallocated, run multiple VMs in parallel, etc."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "What I’m doing here is a global variable, and [everything bad you’ve heard about\nglobal variables](http://gameprogrammingpatterns.com/singleton.html) is still true when programming in the large. But when\nkeeping things small for a book . . ."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "Before we start pumping fun code into our VM, let’s go ahead and wire it up to\nthe interpreter’s main entrypoint."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "We spin up the VM when the interpreter first starts. Then when we’re about to\nexit, we wind it down."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "One last ceremonial obligation:"
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "Now when you run clox, it starts up the VM before it creates that hand-authored\nchunk from the [last chapter](chunks-of-bytecode.html#disassembling-chunks). The VM is ready and waiting, so let’s teach it\nto do something."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "The VM springs into action when we command it to interpret a chunk of bytecode."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "This function is the main entrypoint into the VM. It’s declared like so:"
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "The VM runs the chunk and then responds with a value from this enum:"
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "We aren’t using the result yet, but when we have a compiler that reports static\nerrors and a VM that detects runtime errors, the interpreter will use this to\nknow how to set the exit code of the process."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "We’re inching towards some actual implementation."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "First, we store the chunk being executed in the VM. Then we call `run()`, an\ninternal helper function that actually runs the bytecode instructions. Between\nthose two parts is an intriguing line. What is this `ip` business?"
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "As the VM works its way through the bytecode, it keeps track of where it is—the location of the instruction currently being executed. We don’t use a local variable inside `run()` for this because eventually\nother functions will need to access it. Instead, we store it as a field in VM."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "If we were trying to squeeze every ounce of speed out of our bytecode\ninterpreter, we would store `ip` in a local variable. It gets modified so often\nduring execution that we want the C compiler to keep it in a register."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Its type is a byte pointer. We use an actual real C pointer pointing right into\nthe middle of the bytecode array instead of something like an integer index\nbecause it’s faster to dereference a pointer than look up an element in an array\nby index."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "The name “IP” is traditional, and—unlike many traditional names in CS—actually makes sense: it’s an **[instruction pointer](https://en.wikipedia.org/wiki/Program_counter)**. Almost every\ninstruction set in the world, real and virtual, has a\nregister or variable like this."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "x86, x64, and the CLR call it “IP”. 68k, PowerPC, ARM, p-code, and the JVM call\nit “PC”, for **program counter**."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "We initialize `ip` by pointing it at the first byte of code in the chunk. We\nhaven’t executed that instruction yet, so `ip` points to the instruction *about\nto be executed*. This will be true during the entire time the VM is running: the\nIP always points to the next instruction, not the one currently being handled."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "The real fun happens in `run`()."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "This is the single most important function in all\nof clox, by far. When the interpreter executes a user’s program, it will spend\nsomething like 90% of its time inside `run()`. It is the beating heart of the\nVM."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "Or, at least, it *will* be in a few chapters when it has enough content to be\nuseful. Right now, it’s not exactly a wonder of software wizardry."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Despite that dramatic intro, it’s conceptually pretty simple. We have an outer\nloop that goes and goes. Each turn through that loop, we read and execute a\nsingle bytecode instruction."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "To process an instruction, we first figure out what kind of instruction we’re\ndealing with. The `READ_BYTE` macro reads the byte currently pointed at by `ip`\nand then advances the instruction pointer. The first\nbyte of any instruction is the opcode. Given a numeric opcode, we need to get to\nthe right C code that implements that instruction’s semantics. This process is\ncalled **decoding** or **dispatching** the instruction."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "Note that `ip` advances as soon as we read the opcode, before we’ve actually\nstarted executing the instruction. So, again, `ip` points to the *next*\nbyte of code to be used."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "We do that process for every single instruction, every single time one is\nexecuted, so this is the most performance critical part of the entire virtual\nmachine. Programming language lore is filled with clever techniques to do bytecode dispatch efficiently,\ngoing all the way back to the early days of computers."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "If you want to learn some of these techniques, look up “direct threaded code”,\n“jump table”, and “computed goto”."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "Alas, the fastest solutions require either non-standard extensions to C, or\nhandwritten assembly code. For clox, we’ll keep it simple. Just like our\ndisassembler, we have a single giant `switch` statement with a case for each\nopcode. The body of each case implements that opcode’s behavior."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "So far, we handle only a single instruction, `OP_RETURN`, and the only thing it\ndoes is exit the loop entirely. Eventually, that instruction will be used to\nreturn from the current Lox function, but we don’t have functions yet, so we’ll\nrepurpose it temporarily to end the execution."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "Let’s go ahead and support our one other instruction."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "We don’t have enough machinery in place yet to do anything useful with a\nconstant. For now, we’ll just print it out so we interpreter hackers can see\nwhat’s going on inside our VM. That call to `printf()` necessitates an include."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "We also have a new macro to define."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "`READ_CONSTANT()` reads the next byte from the bytecode, treats the resulting\nnumber as an index, and looks up the corresponding Value in the chunk’s constant\ntable. In later chapters, we’ll add a few more instructions with operands that\nrefer to constants, so we’re setting up this helper macro now.\n`READ_CONTANT()`"
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "Like the previous `READ_BYTE` macro, `READ_CONSTANT` is only used inside\n`run()`. To make that scoping more explicit, the macro definitions themselves\nare confined to that function. We define them at the\nbeginning and—because we care—undefine them at the end."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "Undefining these macros explicitly might seem needlessly fastidious, but C tends\nto punish sloppy users, and the C preprocessor doubly so."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "If you run clox now, it executes the chunk we hand-authored in the last chapter\nand spits out `1.2` to your terminal. We can see that it’s working, but that’s\nonly because our implementation of `OP_CONSTANT` has temporary code to log the\nvalue. Once that instruction is doing what it’s supposed to do and plumbing that\nconstant along to other operations that want to consume it, the VM will become a\nblack box. That makes our lives as VM implementers harder."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "To help ourselves out, now is a good time to add some diagnostic logging to the\nVM like we did with chunks themselves. In fact, we’ll even reuse the same code.\nWe don’t want this logging enabled all the time—it’s just for us VM hackers,\nnot Lox users—so first we create a flag to hide it behind."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "When this flag is defined, the VM disassembles and prints each instruction right\nbefore executing it. Where our previous disassembler walked an entire chunk\nonce, statically, this disassembles instructions dynamically, on the fly."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "Since `disassembleInstruction()` takes an integer byte *offset* and we store the\ncurrent instruction reference as a direct pointer, we first do a little pointer\nmath to convert `ip` back to a relative offset from the beginning of the\nbytecode. Then we disassemble the instruction that begins at that byte."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "As ever, we need to bring in the declaration of the function before we can call\nit."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "I know this code isn’t super impressive so far—it’s literally a switch\nstatement wrapped in a `for` loop but, believe it or not, this is one of the two\nmajor components of our VM. With this, we can imperatively execute instructions.\nIts simplicity is a virtue—the less work it does, the faster it can do it.\nContrast this with all of the complexity and overhead we had in jlox with the\nVisitor pattern for walking the AST."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "In addition to imperative side effects, Lox has expressions that produce,\nmodify, and consume values. Thus, our compiled bytecode needs a way to shuttle\nvalues around between the different instructions that need them. For example:"
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "We obviously need instructions for the constants 3 and 2, the `print` statement,\nand the subtraction. But how does the subtraction instruction know that 3 is\nthe minuend and 2 is the subtrahend? How does the print\ninstruction know to print the result of that?"
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Yes, I did have to look up “subtrahend” and “minuend” in a dictionary. But\naren’t they delightful words? “Minuend” sounds like a kind of Elizabethan dance\nand “subtrahend” might be some sort of underground Paleolithic monument."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "To put a finer point on it, look at this thing right here:"
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "I wrapped each subexpression in a call to `echo()` that prints and returns its\nargument. That side effect means we can see the exact order of operations."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Don’t worry about the VM for a minute. Think about just the semantics of Lox\nitself. The operands to an arithmetic operator obviously need to be evaluated\nbefore we can perform the operation itself. (It’s pretty hard to add `a + b` if\nyou don’t know what `a` and `b` are.) Also, when we implemented expressions in\njlox, we decided that the left operand must be\nevaluated before the right."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "We could have left evaluation order unspecified and let each implementation\ndecide. That leaves the door open for optimizing compilers to reorder arithmetic\nexpressions for efficiency, even in cases where the operands have visible side\neffects. C and Scheme leave evaluation order unspecified. Java specifies\nleft-to-right evaluation like we do for Lox."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "I think nailing down stuff like this is generally better for users. When\nexpressions are not evaluated in the order users intuit—possibly in different\norders across different implementations!—it can be a burning hellscape of\npain to figure out what’s going on."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "Here is the syntax tree for the `print` statement:"
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Given left-to-right evaluation, and the way the expressions are nested, any\ncorrect Lox implementation *must* print these numbers in this order:"
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Our old jlox interpreter accomplishes this by recursively traversing the AST. It\ndoes a postorder traversal. First it recurses down the left operand branch,\nthen the right operand, then finally it evaluates the node itself."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "After evaluating the left operand, jlox needs to store that result somewhere\ntemporarily while it’s busy traversing down through the right operand tree. We\nuse a local variable in Java for that. Our recursive tree-walk interpreter\ncreates a unique Java call frame for each node being evaluated, so we could have\nas many of these local variables as we needed."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "In clox, our `run()` function is not recursive—the nested expression tree is\nflattened out into a linear series of instructions. We don’t have the luxury of\nusing C local variables, so how and where should we store these temporary\nvalues? You can probably guess already, but I want to\nreally drill into this because it’s an aspect of programming that we take for\ngranted, but we rarely learn *why* computers are architected this way."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "Hint: it’s in the name of this section, and it’s how Java and C manage recursive\ncalls to functions."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "Let’s do a weird exercise. We’ll walk through the execution of the above program\na step at a time:"
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "On the left are the steps of code. On the right are the values we’re tracking.\nEach bar represents a number. It starts when the value is first produced—either a constant or the result of an addition. The length of the bar tracks\nwhen a previously produced value needs to be kept around, and it ends when that\nvalue finally gets consumed by an operation."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "As you step through, you see values appear and then later get eaten. The\nlongest-lived ones are the values produced from the left-hand side of an\naddition. Those stick around while we work through the right-hand operand\nexpression."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "In the above diagram, I gave each unique number its own visual column. Let’s be\na little more parsimonious. Once a number is consumed, we allow its column to be\nreused for another later value. In other words, we take all of those gaps\nup there and fill them in, pushing in numbers from the right:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "There’s some interesting stuff going on here. When we shift everything over,\neach number still manages to stay in a single column for its entire life. Also,\nthere are no gaps left. In other words, whenever a number appears earlier than\nanother, then it will live at least as long as that second one. The first number\nto appear is the last to be consumed. Hmm . . . last-in, first-out . . . why, that’s a\nstack!"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "This is also a stack:"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "In the second diagram, each time we introduce a number, we push it onto the\nstack from the right. When numbers are consumed, they are always popped off from\nrightmost to left."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "Since the temporary values we need to track naturally have stack-like behavior,\nour VM will use a stack to manage them. When an instruction “produces” a value,\nit pushes it onto the stack. When it needs to consume one or more values, it\ngets them by popping them off the stack."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "Maybe this doesn’t seem like a revelation, but I *love* stack-based VMs. When\nyou first see a magic trick, it feels like something actually magical. But then\nyou learn how it works—usually some mechanical gimmick or misdirection—and\nthe sense of wonder evaporates. There are a couple of\nideas in computer science where even after I pulled them apart and learned all\nthe ins and outs, some of the initial sparkle remained. Stack-based VMs are one\nof those."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "Heaps—[the data structure](https://en.wikipedia.org/wiki/Heap_(data_structure)), not [the memory management thing](https://en.wikipedia.org/wiki/Memory_management#HEAP)—are another. And Vaughan Pratt’s top-down operator precedence parsing scheme,\nwhich we’ll learn about [in due time](compiling-expressions.html)."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "As you’ll see in this chapter, executing instructions in a stack-based VM is\ndead simple. In later chapters, you’ll also discover\nthat compiling a source language to a stack-based instruction set is a piece of\ncake. And yet, this architecture is fast enough to be used by production\nlanguage implementations. It almost feels like cheating at the programming\nlanguage game."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "To take a bit of the sheen off: stack-based interpreters aren’t a silver bullet.\nThey’re often *adequate*, but modern implementations of the JVM, the CLR, and\nJavaScript all use sophisticated [just-in-time compilation](https://en.wikipedia.org/wiki/Just-in-time_compilation) pipelines to\ngenerate *much* faster native code on the fly."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Alrighty, it’s codin’ time! Here’s the stack:"
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "We implement the stack semantics ourselves on top of a raw C array. The bottom\nof the stack—the first value pushed and the last to be popped—is at\nelement zero in the array, and later pushed values follow it. If we push the\nletters of “crepe”—my favorite stackable breakfast item—onto the stack, in\norder, the resulting C array looks like this:"
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Since the stack grows and shrinks as values are pushed and popped, we need to\ntrack where the top of the stack is in the array. As with `ip`, we use a direct\npointer instead of an integer index since it’s faster to dereference the pointer\nthan calculate the offset from the index each time we need it."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "The pointer points at the array element just *past* the element containing the\ntop value on the stack. That seems a little odd, but almost every implementation\ndoes this. It means we can indicate that the stack is empty by pointing at\nelement zero in the array."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "If we pointed to the top element, then for an empty stack we’d need to point at\nelement -1. That’s undefined in C. As we push values\nonto the stack . . ."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "What about when the stack is *full*, you ask, Clever Reader? The C standard is\none step ahead of you. It *is* allowed and well-specified to have an array\npointer that points just past the end of an array."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": ". . . `stackTop` always points just past the last item.\n`stackTop`"
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "I remember it like this: `stackTop` points to where the next value to be pushed\nwill go. The maximum number of values we can store on the stack (for now, at\nleast) is:"
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Giving our VM a fixed stack size means it’s possible for some sequence of\ninstructions to push too many values and run out of stack space—the classic\n“stack overflow”. We could grow the stack dynamically as needed, but for now\nwe’ll keep it simple. Since VM uses Value, we need to include its declaration."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "Now that VM has some interesting state, we get to initialize it."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "That uses this helper function:"
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Since the stack array is declared directly inline in the VM struct, we don’t\nneed to allocate it. We don’t even need to clear the unused cells in the\narray—we simply won’t access them until after values have been stored in\nthem. The only initialization we need is to set `stackTop` to point to the\nbeginning of the array to indicate that the stack is empty."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "The stack protocol supports two operations:"
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "You can push a new value onto the top of the stack, and you can pop the most\nrecently pushed value back off. Here’s the first function:"
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "If you’re rusty on your C pointer syntax and operations, this is a good warm-up.\nThe first line stores `value` in the array element at the top of the stack.\nRemember, `stackTop` points just *past* the last used element, at the next\navailable one. This stores the value in that slot. Then we increment the pointer\nitself to point to the next unused slot in the array now that the previous slot\nis occupied."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Popping is the mirror image."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "First, we move the stack pointer *back* to get to the most recent used slot in\nthe array. Then we look up the value at that index and return it. We don’t need\nto explicitly “remove” it from the array—moving `stackTop` down is enough to\nmark that slot as no longer in use."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "We have a working stack, but it’s hard to *see* that it’s working. When we start\nimplementing more complex instructions and compiling and running larger pieces\nof code, we’ll end up with a lot of values crammed into that array. It would\nmake our lives as VM hackers easier if we had some visibility into the stack."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "To that end, whenever we’re tracing execution, we’ll also show the current\ncontents of the stack before we interpret each instruction."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "We loop, printing each value in the array, starting at the first (bottom of the\nstack) and ending when we reach the top. This lets us observe the effect of each\ninstruction on the stack. The output is pretty verbose, but it’s useful when\nwe’re surgically extracting a nasty bug from the bowels of the interpreter."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "Stack in hand, let’s revisit our two instructions. First up:"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "In the last chapter, I was hand-wavey about how the `OP_CONSTANT` instruction\n“loads” a constant. Now that we have a stack you know what it means to actually\nproduce a value: it gets pushed onto the stack."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Then we make `OP_RETURN` pop the stack and print the top value before exiting.\nWhen we add support for real functions to clox, we’ll change this code. But, for\nnow, it gives us a way to get the VM executing simple instruction sequences and\ndisplaying the result."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "The heart and soul of our VM are in place now. The bytecode loop dispatches and\nexecutes instructions. The stack grows and shrinks as values flow through it.\nThe two halves work, but it’s hard to get a feel for how cleverly they interact\nwith only the two rudimentary instructions we have so far. So let’s teach our\ninterpreter to do arithmetic."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "We’ll start with the simplest arithmetic operation, unary negation."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "The prefix `-` operator takes one operand, the value to negate. It produces a\nsingle result. We aren’t fussing with a parser yet, but we can add the\nbytecode instruction that the above syntax will compile to."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "We execute it like so:"
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "The instruction needs a value to operate on, which it gets by popping from the\nstack. It negates that, then pushes the result back on for later instructions to\nuse. Doesn’t get much easier than that. We can disassemble it too."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "And we can try it out in our test chunk."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "After loading the constant, but before returning, we execute the negate\ninstruction. That replaces the constant on the stack with its negation. Then the\nreturn instruction prints that out:"
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "Magical!"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "OK, unary operators aren’t *that* impressive. We still only ever have a single\nvalue on the stack. To really see some depth, we need binary operators. Lox has\nfour binary arithmetic operators: addition, subtraction,\nmultiplication, and division. We’ll go ahead and implement them all at the same\ntime."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Lox has some other binary operators—comparison and equality—but those\ndon’t produce numbers as a result, so we aren’t ready for them yet."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Back in the bytecode loop, they are executed like this:"
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "The only difference between these four instructions is which underlying C\noperator they ultimately use to combine the two operands. Surrounding that core\narithmetic expression is some boilerplate code to pull values off the stack and\npush the result. When we later add dynamic typing, that boilerplate will grow.\nTo avoid repeating that code four times, I wrapped it up in a macro."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "I admit this is a fairly adventurous use of the C\npreprocessor. I hesitated to do this, but you’ll be glad in later chapters when\nwe need to add the type checking for each operand and stuff. It would be a chore\nto walk you through the same code four times."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "Did you even know you can pass an *operator* as an argument to a macro? Now you\ndo. The preprocessor doesn’t care that operators aren’t first class in C. As far\nas it’s concerned, it’s all just text tokens."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "I know, you can just *feel* the temptation to abuse this, can’t you?"
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "If you aren’t familiar with the trick already, that outer `do while` loop\nprobably looks really weird. This macro needs to expand to a series of\nstatements. To be careful macro authors, we want to ensure those statements all\nend up in the same scope when the macro is expanded. Imagine if you defined:"
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "And then used it like:"
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "The intent is to execute both statements of the macro body only if `morning` is\ntrue. But it expands to:"
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "Oops. The `if` attaches only to the *first* statement. You might think you could\nfix this using a block."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "That’s better, but you still risk:"
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "Now you get a compile error on the `else` because of that trailing `;` after the\nmacro’s block. Using a `do while` loop in the macro looks funny, but it gives\nyou a way to contain multiple statements inside a block that *also* permits a\nsemicolon at the end."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Where were we? Right, so what the body of that macro does is straightforward. A\nbinary operator takes two operands, so it pops twice. It performs the operation\non those two values and then pushes the result."
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "Pay close attention to the *order* of the two pops. Note that we assign the\nfirst popped operand to `b`, not `a`. It looks backwards. When the operands\nthemselves are calculated, the left is evaluated first, then the right. That\nmeans the left operand gets pushed before the right operand. So the right\noperand will be on top of the stack. Thus, the first value we pop is `b`."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "For example, if we compile `3 - 1`, the data flow between the instructions looks\nlike so:"
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "As we did with the other macros inside `run()`, we clean up after ourselves at\nthe end of the function."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "Last is disassembler support."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "The arithmetic instruction formats are simple, like `OP_RETURN`. Even though the\narithmetic *operators* take operands—which are found on the stack—the\narithmetic *bytecode instructions* do not."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "Let’s put some of our new instructions through their paces by evaluating a\nlarger expression:"
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "Building on our existing example chunk, here’s the additional instructions we\nneed to hand-compile that AST to bytecode."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "The addition goes first. The instruction for the left constant, 1.2, is already\nthere, so we add another for 3.4. Then we add those two using `OP_ADD`, leaving\nit on the stack. That covers the left side of the division. Next we push the\n5.6, and divide the result of the addition by it. Finally, we negate the result\nof that."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "Note how the output of the `OP_ADD` implicitly flows into being an operand of\n`OP_DIVIDE` without either instruction being directly coupled to each other.\nThat’s the magic of the stack. It lets us freely compose instructions without\nthem needing any complexity or awareness of the data flow. The stack acts like a\nshared workspace that they all read from and write to."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "In this tiny example chunk, the stack still only gets two values tall, but when\nwe start compiling Lox source to bytecode, we’ll have chunks that use much more\nof the stack. In the meantime, try playing around with this hand-authored chunk\nto calculate different nested arithmetic expressions and see how values flow\nthrough the instructions and stack."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "You may as well get it out of your system now. This is the last chunk we’ll\nbuild by hand. When we next revisit bytecode, we will be writing a compiler to\ngenerate it for us."
+  },
+  {
+   "id": 132,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "What bytecode instruction sequences would you generate for the following\nexpressions:"
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "(Remember that Lox does not have a syntax for negative number literals, so\nthe `-5` is negating the number 5.)"
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "If we really wanted a minimal instruction set, we could eliminate either\n`OP_NEGATE` or `OP_SUBTRACT`. Show the bytecode instruction sequence you\nwould generate for:"
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "First, without using `OP_NEGATE`. Then, without using `OP_SUBTRACT`."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "Given the above, do you think it makes sense to have both instructions? Why\nor why not? Are there any other redundant instructions you would consider\nincluding?"
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "Our VM’s stack has a fixed size, and we don’t check if pushing a value\noverflows it. This means the wrong series of instructions could cause our\ninterpreter to crash or go into undefined behavior. Avoid that by\ndynamically growing the stack as needed."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "What are the costs and benefits of doing so?"
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "To interpret `OP_NEGATE`, we pop the operand, negate the value, and then\npush the result. That’s a simple implementation, but it increments and\ndecrements `stackTop` unnecessarily, since the stack ends up the same height\nin the end. It might be faster to simply negate the value in place on the\nstack and leave `stackTop` alone. Try that and see if you can measure a\nperformance difference."
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "Are there other instructions where you can do a similar optimization?"
+  },
+  {
+   "id": 142,
+   "kind": "plain",
+   "en": "For the remainder of this book, we’ll meticulously implement an interpreter\naround a stack-based bytecode instruction set. There’s another family of\nbytecode architectures out there—*register-based*. Despite the name, these\nbytecode instructions aren’t quite as difficult to work with as the registers in\nan actual chip like x64. With real hardware registers,\nyou usually have only a handful for the entire program, so you spend a lot of\neffort [trying to use them efficiently and shuttling stuff in and out of\nthem](https://en.wikipedia.org/wiki/Register_allocation)."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Register-based bytecode is a little closer to the [*register windows*](https://en.wikipedia.org/wiki/Register_window)\nsupported by SPARC chips."
+  },
+  {
+   "id": 144,
+   "kind": "plain",
+   "en": "In a register-based VM, you still have a stack. Temporary values still get\npushed onto it and popped when no longer needed. The main difference is that\ninstructions can read their inputs from anywhere in the stack and can store\ntheir outputs into specific stack slots."
+  },
+  {
+   "id": 145,
+   "kind": "plain",
+   "en": "Take this little Lox script:"
+  },
+  {
+   "id": 146,
+   "kind": "plain",
+   "en": "In our stack-based VM, the last statement will get compiled to something like:"
+  },
+  {
+   "id": 147,
+   "kind": "plain",
+   "en": "(Don’t worry if you don’t fully understand the load and store instructions yet.\nWe’ll go over them in much greater detail [when we implement\nvariables](global-variables.html).) We have four separate instructions. That means four\ntimes through the bytecode interpret loop, four instructions to decode and\ndispatch. It’s at least seven bytes of code—four for the opcodes and another\nthree for the operands identifying which locals to load and store. Three pushes\nand three pops. A lot of work!"
+  },
+  {
+   "id": 148,
+   "kind": "plain",
+   "en": "In a register-based instruction set, instructions can read from and store\ndirectly into local variables. The bytecode for the last statement above looks\nlike:"
+  },
+  {
+   "id": 149,
+   "kind": "plain",
+   "en": "The add instruction is bigger—it has three instruction operands that define\nwhere in the stack it reads its inputs from and writes the result to. But since\nlocal variables live on the stack, it can read directly from `a` and `b` and\nthen store the result right into `c`."
+  },
+  {
+   "id": 150,
+   "kind": "plain",
+   "en": "There’s only a single instruction to decode and dispatch, and the whole thing\nfits in four bytes. Decoding is more complex because of the additional operands,\nbut it’s still a net win. There’s no pushing and popping or other stack\nmanipulation."
+  },
+  {
+   "id": 151,
+   "kind": "plain",
+   "en": "The main implementation of Lua used to be stack-based. For Lua\n5.0, the implementers switched to a register instruction set and noted a\nspeed improvement. The amount of improvement, naturally, depends heavily on the\ndetails of the language semantics, specific instruction set, and compiler\nsophistication, but that should get your attention."
+  },
+  {
+   "id": 152,
+   "kind": "split",
+   "en": "The Lua dev team—Roberto Ierusalimschy, Waldemar Celes, and Luiz Henrique de\nFigueiredo—wrote a *fantastic* paper on this, one of my all time favorite\ncomputer science papers, “[The Implementation of Lua 5.0](https://www.lua.org/doc/jucs05.pdf)” (PDF)."
+  },
+  {
+   "id": 153,
+   "kind": "plain",
+   "en": "That raises the obvious question of why I’m going to spend the rest of the book\ndoing a stack-based bytecode. Register VMs are neat, but they are quite a bit\nharder to write a compiler for. For what is likely to be your very first\ncompiler, I wanted to stick with an instruction set that’s easy to generate and\neasy to execute. Stack-based bytecode is marvelously simple."
+  },
+  {
+   "id": 154,
+   "kind": "plain",
+   "en": "It’s also *much* better known in the literature and the community. Even though\nyou may eventually move to something more advanced, it’s a good common ground to\nshare with the rest of your language hacker peers."
+  }
+ ]
+}

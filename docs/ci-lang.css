@@ -29,6 +29,43 @@
   display: block;
 }
 
+/* 新版中文: the new translation (.ci-zh2) takes the place of the old one
+   (.ci-zh), and the English half behaves as in 中英对照. A block that had no
+   translation at all gets its English wrapped in .ci-en2, so that it hides and
+   shows the same way; in the two older modes nothing changes for it. */
+.ci-zh2 {
+  display: none;
+}
+
+.ci-new .ci-zh {
+  display: none;
+}
+
+.ci-new .ci-zh2 {
+  display: inline;
+}
+
+.ci-new p.ci-zh2 {
+  display: block;
+}
+
+.ci-new span.ci-en,
+.ci-new p.ci-en,
+.ci-new .ci-en2 {
+  display: none;
+  color: #666;
+}
+
+.ci-new .ci-open > span.ci-en,
+.ci-new .ci-open > .ci-en2 {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.ci-new p.ci-en.ci-open {
+  display: block;
+}
+
 #ci-lang {
   position: fixed;
   top: 12px;

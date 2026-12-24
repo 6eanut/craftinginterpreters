@@ -1,0 +1,966 @@
+{
+ "page": "methods-and-initializers.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "When you are on the dancefloor, there is nothing to do but dance."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "It is time for our virtual machine to bring its nascent objects to life with\nbehavior. That means methods and method calls. And, since they are a special\nkind of method, initializers too."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "All of this is familiar territory from our previous jlox interpreter. What’s new\nin this second trip is an important optimization we’ll implement to make method\ncalls over seven times faster than our baseline performance. But before we get\nto that fun, we gotta get the basic stuff working."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "We can’t optimize method calls before we have method calls, and we can’t call\nmethods without having methods to call, so we’ll start with declarations."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "We usually start in the compiler, but let’s knock the object model out first\nthis time. The runtime representation for methods in clox is similar to that of\njlox. Each class stores a hash table of methods. Keys are method names, and each\nvalue is an ObjClosure for the body of the method."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "A brand new class begins with an empty method table."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "The ObjClass struct owns the memory for this table, so when the memory manager\ndeallocates a class, the table should be freed too."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Speaking of memory managers, the GC needs to trace through classes into the\nmethod table. If a class is still reachable (likely through some instance),\nthen all of its methods certainly need to stick around too."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "We use the existing `markTable()` function, which traces through the key string\nand value in each table entry."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Storing a class’s methods is pretty familiar coming from jlox. The different\npart is how that table gets populated. Our previous interpreter had access to\nthe entire AST node for the class declaration and all of the methods it\ncontained. At runtime, the interpreter simply walked that list of declarations."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "Now every piece of information the compiler wants to shunt over to the runtime\nhas to squeeze through the interface of a flat series of bytecode instructions.\nHow do we take a class declaration, which can contain an arbitrarily large set\nof methods, and represent it as bytecode? Let’s hop over to the compiler and\nfind out."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "The last chapter left us with a compiler that parses classes but allows only an\nempty body. Now we insert a little code to compile a series of method\ndeclarations between the braces."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "Lox doesn’t have field declarations, so anything before the closing brace at the\nend of the class body must be a method. We stop compiling methods when we hit\nthat final curly or if we reach the end of the file. The latter check ensures\nour compiler doesn’t get stuck in an infinite loop if the user accidentally\nforgets the closing brace."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "The tricky part with compiling a class declaration is that a class may declare\nany number of methods. Somehow the runtime needs to look up and bind all of\nthem. That would be a lot to pack into a single `OP_CLASS` instruction. Instead,\nthe bytecode we generate for a class declaration will split the process into a\n*series* of instructions. The compiler already emits\nan `OP_CLASS` instruction that creates a new empty ObjClass object. Then it\nemits instructions to store the class in a variable with its name."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "We did something similar for closures. The `OP_CLOSURE` instruction needs to\nknow the type and index for each captured upvalue. We encoded that using a\nseries of pseudo-instructions following the main `OP_CLOSURE` instruction—basically a variable number of operands. The VM processes all of those extra\nbytes immediately when interpreting the `OP_CLOSURE` instruction."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "Here our approach is a little different because from the VM’s perspective, each\ninstruction to define a method is a separate stand-alone operation. Either\napproach would work. A variable-sized pseudo-instruction is possibly marginally\nfaster, but class declarations are rarely in hot loops, so it doesn’t matter\nmuch."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "Now, for each method declaration, we emit a new `OP_METHOD` instruction that\nadds a single method to that class. When all of the `OP_METHOD` instructions\nhave executed, we’re left with a fully formed class. While the user sees a class\ndeclaration as a single atomic operation, the VM implements it as a series of\nmutations."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "To define a new method, the VM needs three things:"
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "The name of the method."
+  },
+  {
+   "id": 20,
+   "kind": "plain",
+   "en": "The closure for the method body."
+  },
+  {
+   "id": 21,
+   "kind": "plain",
+   "en": "The class to bind the method to."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "We’ll incrementally write the compiler code to see how those all get through to\nthe runtime, starting here:"
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "Like `OP_GET_PROPERTY` and other instructions that need names at runtime, the\ncompiler adds the method name token’s lexeme to the constant table, getting back\na table index. Then we emit an `OP_METHOD` instruction with that index as the\noperand. That’s the name. Next is the method body:"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "We use the same `function()` helper that we wrote for compiling function\ndeclarations. That utility function compiles the subsequent parameter list and\nfunction body. Then it emits the code to create an ObjClosure and leave it on\ntop of the stack. At runtime, the VM will find the closure there."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "Last is the class to bind the method to. Where can the VM find that?\nUnfortunately, by the time we reach the `OP_METHOD` instruction, we don’t know\nwhere it is. It could be on the stack, if the user\ndeclared the class in a local scope. But a top-level class declaration ends up\nwith the ObjClass in the global variable table."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "If Lox supported declaring classes only at the top level, the VM could assume\nthat any class could be found by looking it up directly from the global\nvariable table. Alas, because we support local classes, we need to handle that\ncase too."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Fear not. The compiler does know the *name* of the class. We can capture it\nright after we consume its token."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "And we know that no other declaration with that name could possibly shadow the\nclass. So we do the easy fix. Before we start binding methods, we emit whatever\ncode is necessary to load the class back on top of the stack."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "Right before compiling the class body, we call\n`namedVariable()`. That helper function generates code to load a variable with\nthe given name onto the stack. Then we compile the methods."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "The preceding call to `defineVariable()` pops the class, so it seems silly to\ncall `namedVariable()` to load it right back onto the stack. Why not simply\nleave it on the stack in the first place? We could, but in the [next\nchapter](superclasses.html) we will insert code between these two calls to support\ninheritance. At that point, it will be simpler if the class isn’t sitting around\non the stack."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "This means that when we execute each `OP_METHOD` instruction, the stack has the\nmethod’s closure on top with the class right under it. Once we’ve reached the\nend of the methods, we no longer need the class and tell the VM to pop it off\nthe stack."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "Putting all of that together, here is an example class declaration to throw at\nthe compiler:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "Given that, here is what the compiler generates and how those instructions\naffect the stack at runtime:"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "All that remains for us is to implement the runtime for that new `OP_METHOD`\ninstruction."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "First we define the opcode."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "We disassemble it like other instructions that have string constant operands."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "And over in the interpreter, we add a new case too."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "There, we read the method name from the constant table and pass it here:"
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "The method closure is on top of the stack, above the class it will be bound to.\nWe read those two stack slots and store the closure in the class’s method table.\nThen we pop the closure since we’re done with it."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Note that we don’t do any runtime type checking on the closure or class object.\nThat `AS_CLASS()` call is safe because the compiler itself generated the code\nthat causes the class to be in that stack slot. The VM trusts its own compiler."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "The VM trusts that the instructions it executes are valid because the *only* way\nto get code to the bytecode interpreter is by going through clox’s own compiler.\nMany bytecode VMs, like the JVM and CPython, support executing bytecode that has\nbeen compiled separately. That leads to a different security story. Maliciously\ncrafted bytecode could crash the VM or worse."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "To prevent that, the JVM does a bytecode verification pass before it executes\nany loaded code. CPython says it’s up to the user to ensure any bytecode they\nrun is safe."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "After the series of `OP_METHOD` instructions is done and the `OP_POP` has popped\nthe class, we will have a class with a nicely populated method table, ready to\nstart doing things. The next step is pulling those methods back out and using\nthem."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Most of the time, methods are accessed and immediately called, leading to this\nfamiliar syntax:"
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "But remember, in Lox and some other languages, those two steps are distinct and\ncan be separated."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "Since users *can* separate the operations, we have to implement them separately.\nThe first step is using our existing dotted property syntax to access a method\ndefined on the instance’s class. That should return some kind of object that the\nuser can then call like a function."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "The obvious approach is to look up the method in the class’s method table and\nreturn the ObjClosure associated with that name. But we also need to remember\nthat when you access a method, `this` gets bound to the instance the method was\naccessed from. Here’s the example from [when we added methods to jlox](classes.html#methods-on-classes):"
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "This should print “Jane”, so the object returned by `.sayName` somehow needs to\nremember the instance it was accessed from when it later gets called. In jlox,\nwe implemented that “memory” using the interpreter’s existing heap-allocated\nEnvironment class, which handled all variable storage."
+  },
+  {
+   "id": 49,
+   "kind": "plain",
+   "en": "Our bytecode VM has a more complex architecture for storing state. [Local\nvariables and temporaries](local-variables.html#representing-local-variables) are on the stack, [globals](global-variables.html#variable-declarations) are in a hash\ntable, and variables in closures use [upvalues](closures.html#upvalues). That necessitates a somewhat\nmore complex solution for tracking a method’s receiver in clox, and a new\nruntime type."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "When the user executes a method access, we’ll find the closure for that method\nand wrap it in a new “bound method” object that tracks\nthe instance that the method was accessed from. This bound object can be called\nlater like a function. When invoked, the VM will do some shenanigans to wire up\n`this` to point to the receiver inside the method’s body."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "I took the name “bound method” from CPython. Python behaves similar to Lox here,\nand I used its implementation for inspiration."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Here’s the new object type:"
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "It wraps the receiver and the method closure together. The receiver’s type is\nValue even though methods can be called only on ObjInstances. Since the VM\ndoesn’t care what kind of receiver it has anyway, using Value means we don’t\nhave to keep converting the pointer back to a Value when it gets passed to more\ngeneral functions."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "The new struct implies the usual boilerplate you’re used to by now. A new case\nin the object type enum:"
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "A macro to check a value’s type:"
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Another macro to cast the value to an ObjBoundMethod pointer:"
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "A function to create a new ObjBoundMethod:"
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "And an implementation of that function here:"
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "The constructor-like function simply stores the given closure and receiver. When\nthe bound method is no longer needed, we free it."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "The bound method has a couple of references, but it doesn’t *own* them, so it\nfrees nothing but itself. However, those references do get traced by the garbage\ncollector."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "This ensures that a handle to a method keeps the\nreceiver around in memory so that `this` can still find the object when you\ninvoke the handle later. We also trace the method closure."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Tracing the method closure isn’t really necessary. The receiver is an\nObjInstance, which has a pointer to its ObjClass, which has a table for all of\nthe methods. But it feels dubious to me in some vague way to have ObjBoundMethod\nrely on that."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "The last operation all objects support is printing."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "A bound method prints exactly the same way as a function. From the user’s\nperspective, a bound method *is* a function. It’s an object they can call. We\ndon’t expose that the VM implements bound methods using a different object type."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "Put on your party hat because we just reached a little\nmilestone. ObjBoundMethod is the very last runtime type to add to clox. You’ve\nwritten your last `IS_` and `AS_` macros. We’re only a few chapters from the end\nof the book, and we’re getting close to a complete VM."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "Let’s get our new object type doing something. Methods are accessed using the\nsame “dot” property syntax we implemented in the last chapter. The compiler\nalready parses the right expressions and emits `OP_GET_PROPERTY` instructions\nfor them. The only changes we need to make are in the runtime."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "When a property access instruction executes, the instance is on top of the\nstack. The instruction’s job is to find a field or method with the given name\nand replace the top of the stack with the accessed property."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "The interpreter already handles fields, so we simply extend the\n`OP_GET_PROPERTY` case with another section."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "We insert this after the code to look up a field on the receiver instance.\nFields take priority over and shadow methods, so we look for a field first. If\nthe instance does not have a field with the given property name, then the name\nmay refer to a method."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "We take the instance’s class and pass it to a new `bindMethod()` helper. If that\nfunction finds a method, it places the method on the stack and returns `true`.\nOtherwise it returns `false` to indicate a method with that name couldn’t be\nfound. Since the name also wasn’t a field, that means we have a runtime error,\nwhich aborts the interpreter."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "Here is the good stuff:"
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "First we look for a method with the given name in the class’s method table. If\nwe don’t find one, we report a runtime error and bail out. Otherwise, we take\nthe method and wrap it in a new ObjBoundMethod. We grab the receiver from its\nhome on top of the stack. Finally, we pop the instance and replace the top of\nthe stack with the bound method."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "For example:"
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "Here is what happens when the VM executes the `bindMethod()` call for the\n`brunch.eggs` expression:"
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "That’s a lot of machinery under the hood, but from the user’s perspective, they\nsimply get a function that they can call."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Users can declare methods on classes, access them on instances, and get bound\nmethods onto the stack. They just can’t *do* anything\nuseful with those bound method objects. The operation we’re missing is calling\nthem. Calls are implemented in `callValue()`, so we add a case there for the new\nobject type."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "A bound method *is* a first-class value, so they can store it in variables, pass\nit to functions, and otherwise do “value”-y stuff with it."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "We pull the raw closure back out of the ObjBoundMethod and use the existing\n`call()` helper to begin an invocation of that closure by pushing a CallFrame\nfor it onto the call stack. That’s all it takes to be able to run this Lox\nprogram:"
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "That’s three big steps. We can declare, access, and invoke methods. But\nsomething is missing. We went to all that trouble to wrap the method closure in\nan object that binds the receiver, but when we invoke the method, we don’t use\nthat receiver at all."
+  },
+  {
+   "id": 80,
+   "kind": "plain",
+   "en": "[28 . 3This](#this)"
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "The reason bound methods need to keep hold of the receiver is so that it can be\naccessed inside the body of the method. Lox exposes a method’s receiver through\n`this` expressions. It’s time for some new syntax. The lexer already treats\n`this` as a special token type, so the first step is wiring that token up in the\nparse table."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "The underscore at the end of the name of the parser function is because `this`\nis a reserved word in C++ and we support compiling clox as C++."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "When the parser encounters a `this` in prefix position, it dispatches to a new\nparser function."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "We’ll apply the same implementation technique for `this` in clox that we used in\njlox. We treat `this` as a lexically scoped local variable whose value gets\nmagically initialized. Compiling it like a local variable means we get a lot of\nbehavior for free. In particular, closures inside a method that reference `this`\nwill do the right thing and capture the receiver in an upvalue."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "When the parser function is called, the `this` token has just been consumed and\nis stored as the previous token. We call our existing `variable()` function\nwhich compiles identifier expressions as variable accesses. It takes a single\nBoolean parameter for whether the compiler should look for a following `=`\noperator and parse a setter. You can’t assign to `this`, so we pass `false` to\ndisallow that."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "The `variable()` function doesn’t care that `this` has its own token type and\nisn’t an identifier. It is happy to treat the lexeme “this” as if it were a\nvariable name and then look it up using the existing scope resolution machinery.\nRight now, that lookup will fail because we never declared a variable whose name\nis “this”. It’s time to think about where the receiver should live in memory.\n`variable()`"
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "At least until they get captured by closures, clox stores every local variable\non the VM’s stack. The compiler keeps track of which slots in the function’s\nstack window are owned by which local variables. If you recall, the compiler\nsets aside stack slot zero by declaring a local variable whose name is an empty\nstring."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "For function calls, that slot ends up holding the function being called. Since\nthe slot has no name, the function body never accesses it. You can guess where\nthis is going. For *method* calls, we can repurpose that slot to store the\nreceiver. Slot zero will store the instance that `this` is bound to. In order to\ncompile `this` expressions, the compiler simply needs to give the correct name\nto that local variable."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "We want to do this only for methods. Function declarations don’t have a `this`.\nAnd, in fact, they *must not* declare a variable named “this”, so that if you\nwrite a `this` expression inside a function declaration which is itself inside a\nmethod, the `this` correctly resolves to the outer method’s receiver."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "This program should print “Nested instance”. To decide what name to give to\nlocal slot zero, the compiler needs to know whether it’s compiling a function or\nmethod declaration, so we add a new case to our FunctionType enum to distinguish\nmethods."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "When we compile a method, we use that type."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "Now we can correctly compile references to the special “this” variable, and the\ncompiler will emit the right `OP_GET_LOCAL` instructions to access it. Closures\ncan even capture `this` and store the receiver in upvalues. Pretty cool."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "Except that at runtime, the receiver isn’t actually *in* slot zero. The\ninterpreter isn’t holding up its end of the bargain yet. Here is the fix:"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "When a method is called, the top of the stack contains all of the arguments, and\nthen just under those is the closure of the called method. That’s where slot\nzero in the new CallFrame will be. This line of code inserts the receiver into\nthat slot. For example, given a method call like this:"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "We calculate the slot to store the receiver like so:"
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "The `-argCount` skips past the arguments and the `- 1` adjusts for the fact that\n`stackTop` points just *past* the last used stack slot.\n`-argCount`"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Our VM now supports users *correctly* using `this`, but we also need to make\nsure it properly handles users *mis*using `this`. Lox says it is a compile\nerror for a `this` expression to appear outside of the body of a method. These\ntwo wrong uses should be caught by the compiler:"
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "So how does the compiler know if it’s inside a method? The obvious answer is to\nlook at the FunctionType of the current Compiler. We did just add an enum case\nthere to treat methods specially. However, that wouldn’t correctly handle code\nlike the earlier example where you are inside a function which is, itself,\nnested inside a method."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "We could try to resolve “this” and then report an error if it wasn’t found in\nany of the surrounding lexical scopes. That would work, but would require us to\nshuffle around a bunch of code, since right now the code for resolving a\nvariable implicitly considers it a global access if no declaration is found."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "In the next chapter, we will need information about the nearest enclosing class.\nIf we had that, we could use it here to determine if we are inside a method. So\nwe may as well make our future selves’ lives a little easier and put that\nmachinery in place now."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "This module variable points to a struct representing the current, innermost\nclass being compiled. The new type looks like this:"
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "Right now we store only a pointer to the ClassCompiler for the enclosing class,\nif any. Nesting a class declaration inside a method in some other class is an\nuncommon thing to do, but Lox supports it. Just like the Compiler struct, this\nmeans ClassCompiler forms a linked list from the current innermost class being\ncompiled out through all of the enclosing classes."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "If we aren’t inside any class declaration at all, the module variable\n`currentClass` is `NULL`. When the compiler begins compiling a class, it pushes\na new ClassCompiler onto that implicit linked stack."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "The memory for the ClassCompiler struct lives right on the C stack, a handy\ncapability we get by writing our compiler using recursive descent. At the end of\nthe class body, we pop that compiler off the stack and restore the enclosing\none."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "When an outermost class body ends, `enclosing` will be `NULL`, so this resets\n`currentClass` to `NULL`. Thus, to see if we are inside a class—and therefore\ninside a method—we simply check that module variable."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "With that, `this` outside of a class is correctly forbidden. Now our methods\nreally feel like *methods* in the object-oriented sense. Accessing the receiver\nlets them affect the instance you called the method on. We’re getting there!"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "The reason object-oriented languages tie state and behavior together—one of\nthe core tenets of the paradigm—is to ensure that objects are always in a\nvalid, meaningful state. When the only way to touch an object’s state is through its methods, the methods can make sure nothing\ngoes awry. But that presumes the object is *already* in a proper state. What\nabout when it’s first created?"
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Of course, Lox does let outside code directly access and modify an instance’s\nfields without going through its methods. This is unlike Ruby and Smalltalk,\nwhich completely encapsulate state inside objects. Our toy scripting language,\nalas, isn’t so principled."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Object-oriented languages ensure that brand new objects are properly set up\nthrough constructors, which both produce a new instance and initialize its\nstate. In Lox, the runtime allocates new raw instances, and a class may declare\nan initializer to set up any fields. Initializers work mostly like normal\nmethods, with a few tweaks:"
+  },
+  {
+   "id": 110,
+   "kind": "plain",
+   "en": "The runtime automatically invokes the initializer method whenever an\ninstance of a class is created."
+  },
+  {
+   "id": 111,
+   "kind": "plain",
+   "en": "The caller that constructs an instance always gets the instance back after the initializer finishes, regardless of what\nthe initializer function itself returns. The initializer method doesn’t need\nto explicitly return `this`."
+  },
+  {
+   "id": 112,
+   "kind": "plain",
+   "en": "In fact, an initializer is *prohibited* from returning any value at all\nsince the value would never be seen anyway."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "It’s as if the initializer is implicitly wrapped in a bundle of code like this:"
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "Note how the value returned by `init()` is discarded."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "Now that we support methods, to add initializers, we merely need to implement\nthose three special rules. We’ll go in order."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "First, automatically calling `init()` on new instances:"
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "After the runtime allocates the new instance, we look for an `init()` method on\nthe class. If we find one, we initiate a call to it. This pushes a new CallFrame\nfor the initializer’s closure. Say we run this program:"
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "When the VM executes the call to `Brunch()`, it goes like this:"
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "Any arguments passed to the class when we called it are still sitting on the\nstack above the instance. The new CallFrame for the `init()` method shares that\nstack window, so those arguments implicitly get forwarded to the initializer."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "Lox doesn’t require a class to define an initializer. If omitted, the runtime\nsimply returns the new uninitialized instance. However, if there is no `init()`\nmethod, then it doesn’t make any sense to pass arguments to the class when\ncreating the instance. We make that an error."
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "When the class *does* provide an initializer, we also need to ensure that the\nnumber of arguments passed matches the initializer’s arity. Fortunately, the\n`call()` helper does that for us already."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "To call the initializer, the runtime looks up the `init()` method by name. We\nwant that to be fast since it happens every time an instance is constructed.\nThat means it would be good to take advantage of the string interning we’ve\nalready implemented. To do that, the VM creates an ObjString for “init” and\nreuses it. The string lives right in the VM struct."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "We create and intern the string when the VM boots up."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "We want it to stick around, so the GC considers it a root."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "Look carefully. See any bug waiting to happen? No? It’s a subtle one. The\ngarbage collector now reads `vm.initString`. That field is initialized from the\nresult of calling `copyString()`. But copying a string allocates memory, which\ncan trigger a GC. If the collector ran at just the wrong time, it would read\n`vm.initString` before it had been initialized. So, first we zero the field out."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "We clear the pointer when the VM shuts down since the next line will free it."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "OK, that lets us call initializers."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "The next step is ensuring that constructing an instance of a class with an\ninitializer always returns the new instance, and not `nil` or whatever the body\nof the initializer returns. Right now, if a class defines an initializer, then\nwhen an instance is constructed, the VM pushes a call to that initializer onto\nthe CallFrame stack. Then it just keeps on trucking."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "The user’s invocation on the class to create the instance will complete whenever\nthat initializer method returns, and will leave on the stack whatever value the\ninitializer puts there. That means that unless the user takes care to put\n`return this;` at the end of the initializer, no instance will come out. Not\nvery helpful."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "To fix this, whenever the front end compiles an initializer method, it will emit\ndifferent bytecode at the end of the body to return `this` from the method\ninstead of the usual implicit `nil` most functions return. In order to do\n*that*, the compiler needs to actually know when it is compiling an initializer.\nWe detect that by checking to see if the name of the method we’re compiling is\n“init”."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "We define a new function type to distinguish initializers from other methods."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "Whenever the compiler emits the implicit return at the end of a body, we check\nthe type to decide whether to insert the initializer-specific behavior."
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "In an initializer, instead of pushing `nil` onto the stack before returning,\nwe load slot zero, which contains the instance. This `emitReturn()` function is\nalso called when compiling a `return` statement without a value, so this also\ncorrectly handles cases where the user does an early return inside the\ninitializer."
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "The last step, the last item in our list of special features of initializers, is\nmaking it an error to try to return anything *else* from an initializer. Now\nthat the compiler tracks the method type, this is straightforward."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "We report an error if a `return` statement in an initializer has a value. We\nstill go ahead and compile the value afterwards so that the compiler doesn’t get\nconfused by the trailing expression and report a bunch of cascaded errors."
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "Aside from inheritance, which we’ll get to [soon](superclasses.html), we now have a\nfairly full-featured class system working in clox."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "Pretty fancy for a C program that would fit on an old floppy disk."
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "I acknowledge that “floppy disk” may no longer be a useful size reference for\ncurrent generations of programmers. Maybe I should have said “a few tweets” or\nsomething."
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "Our VM correctly implements the language’s semantics for method calls and\ninitializers. We could stop here. But the main reason we are building an entire\nsecond implementation of Lox from scratch is to execute faster than our old Java\ninterpreter. Right now, method calls even in clox are slow."
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "Lox’s semantics define a method invocation as two operations—accessing the\nmethod and then calling the result. Our VM must support those as separate\noperations because the user *can* separate them. You can access a method without\ncalling it and then invoke the bound method later. Nothing we’ve implemented so\nfar is unnecessary."
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "But *always* executing those as separate operations has a significant cost.\nEvery single time a Lox program accesses and invokes a method, the runtime\nheap allocates a new ObjBoundMethod, initializes its fields, then pulls them\nright back out. Later, the GC has to spend time freeing all of those ephemeral\nbound methods."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "Most of the time, a Lox program accesses a method and then immediately calls it.\nThe bound method is created by one bytecode instruction and then consumed by the\nvery next one. In fact, it’s so immediate that the compiler can even textually\n*see* that it’s happening—a dotted property access followed by an opening\nparenthesis is most likely a method call."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Since we can recognize this pair of operations at compile time, we have the\nopportunity to emit a new, special instruction that\nperforms an optimized method call."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "We start in the function that compiles dotted property expressions."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "If you spend enough time watching your bytecode VM run, you’ll notice it often\nexecutes the same series of bytecode instructions one after the other. A classic\noptimization technique is to define a new single instruction called a\n**superinstruction** that fuses those into a single instruction with the same\nbehavior as the entire sequence."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "One of the largest performance drains in a bytecode interpreter is the overhead\nof decoding and dispatching each instruction. Fusing several instructions into\none eliminates some of that."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "The challenge is determining *which* instruction sequences are common enough to\nbenefit from this optimization. Every new superinstruction claims an opcode for\nits own use and there are only so many of those to go around. Add too many, and\nyou’ll need a larger encoding for opcodes, which then increases code size and\nmakes decoding *all* instructions slower."
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "After the compiler has parsed the property name, we look for a left parenthesis.\nIf we match one, we switch to a new code path. There, we compile the argument\nlist exactly like we do when compiling a call expression. Then we emit a single\nnew `OP_INVOKE` instruction. It takes two operands:"
+  },
+  {
+   "id": 149,
+   "kind": "plain",
+   "en": "The index of the property name in the constant table."
+  },
+  {
+   "id": 150,
+   "kind": "plain",
+   "en": "The number of arguments passed to the method."
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "In other words, this single instruction combines the operands of the\n`OP_GET_PROPERTY` and `OP_CALL` instructions it replaces, in that order. It\nreally is a fusion of those two instructions. Let’s define it."
+  },
+  {
+   "id": 152,
+   "kind": "split",
+   "en": "And add it to the disassembler:"
+  },
+  {
+   "id": 153,
+   "kind": "split",
+   "en": "This is a new, special instruction format, so it needs a little custom\ndisassembly logic."
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "We read the two operands and then print out both the method name and the\nargument count. Over in the interpreter’s bytecode dispatch loop is where the\nreal action begins."
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "Most of the work happens in `invoke()`, which we’ll get to. Here, we look up the\nmethod name from the first operand and then read the argument count operand.\nThen we hand off to `invoke()` to do the heavy lifting. That function returns\n`true` if the invocation succeeds. As usual, a `false` return means a runtime\nerror occurred. We check for that here and abort the interpreter if disaster has\nstruck."
+  },
+  {
+   "id": 156,
+   "kind": "split",
+   "en": "Finally, assuming the invocation succeeded, then there is a new CallFrame on the\nstack, so we refresh our cached copy of the current frame in `frame`."
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "The interesting work happens here:"
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "First we grab the receiver off the stack. The arguments passed to the method are\nabove it on the stack, so we peek that many slots down. Then it’s a simple\nmatter to cast the object to an instance and invoke the method on it."
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "That does assume the object *is* an instance. As with `OP_GET_PROPERTY`\ninstructions, we also need to handle the case where a user incorrectly tries to\ncall a method on a value of the wrong type."
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "That’s a runtime error, so we report that and bail\nout. Otherwise, we get the instance’s class and jump over to this other new\nutility function:"
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "As you can guess by now, we split this code into a separate function because\nwe’re going to reuse it later—in this case for `super` calls."
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "This function combines the logic of how the VM implements `OP_GET_PROPERTY` and\n`OP_CALL` instructions, in that order. First we look up the method by name in\nthe class’s method table. If we don’t find one, we report that runtime error and\nexit."
+  },
+  {
+   "id": 163,
+   "kind": "split",
+   "en": "Otherwise, we take the method’s closure and push a call to it onto the CallFrame\nstack. We don’t need to heap allocate and initialize an ObjBoundMethod. In fact,\nwe don’t even need to juggle anything on the stack.\nThe receiver and method arguments are already right where they need to be."
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "This is a key reason *why* we use stack slot zero to store the receiver—it’s\nhow the caller already organizes the stack for a method call. An efficient\ncalling convention is an important part of a bytecode VM’s performance story."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "If you fire up the VM and run a little program that calls methods now, you\nshould see the exact same behavior as before. But, if we did our job right, the\n*performance* should be much improved. I wrote a little microbenchmark that\ndoes a batch of 10,000 method calls. Then it tests how many of these batches it\ncan execute in 10 seconds. On my computer, without the new `OP_INVOKE`\ninstruction, it got through 1,089 batches. With this new optimization, it\nfinished 8,324 batches in the same time. That’s *7.6 times faster*, which is a\nhuge improvement when it comes to programming language optimization."
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "We shouldn’t pat ourselves on the back *too* firmly. This performance\nimprovement is relative to our own unoptimized method call implementation which\nwas quite slow. Doing a heap allocation for every single method call isn’t going\nto win any races."
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "The fundamental creed of optimization is: “Thou shalt not break correctness.”\nUsers like it when a language implementation gives\nthem an answer faster, but only if it’s the *right* answer. Alas, our\nimplementation of faster method invocations fails to uphold that principle:"
+  },
+  {
+   "id": 168,
+   "kind": "split",
+   "en": "The last line looks like a method call. The compiler thinks that it is and\ndutifully emits an `OP_INVOKE` instruction for it. However, it’s not. What is\nactually happening is a *field* access that returns a function which then gets\ncalled. Right now, instead of executing that correctly, our VM reports a runtime\nerror when it can’t find a method named “field”."
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "There are cases where users may be satisfied when a program sometimes returns\nthe wrong answer in return for running significantly faster or with a better\nbound on the performance. These are the field of [**Monte Carlo\nalgorithms**](https://en.wikipedia.org/wiki/Monte_Carlo_algorithm). For some use cases, this is a good trade-off."
+  },
+  {
+   "id": 170,
+   "kind": "split",
+   "en": "The important part, though, is that the user is *choosing* to apply one of these\nalgorithms. We language implementers can’t unilaterally decide to sacrifice\ntheir program’s correctness."
+  },
+  {
+   "id": 171,
+   "kind": "split",
+   "en": "Earlier, when we implemented `OP_GET_PROPERTY`, we handled both field and method\naccesses. To squash this new bug, we need to do the same thing for `OP_INVOKE`."
+  },
+  {
+   "id": 172,
+   "kind": "split",
+   "en": "Pretty simple fix. Before looking up a method on the instance’s class, we look\nfor a field with the same name. If we find a field, then we store it on the\nstack in place of the receiver, *under* the argument list. This is how\n`OP_GET_PROPERTY` behaves since the latter instruction executes before a\nsubsequent parenthesized list of arguments has been evaluated."
+  },
+  {
+   "id": 173,
+   "kind": "split",
+   "en": "Then we try to call that field’s value like the callable that it hopefully is.\nThe `callValue()` helper will check the value’s type and call it as appropriate\nor report a runtime error if the field’s value isn’t a callable type like a\nclosure."
+  },
+  {
+   "id": 174,
+   "kind": "split",
+   "en": "That’s all it takes to make our optimization fully safe. We do sacrifice a\nlittle performance, unfortunately. But that’s the price you have to pay\nsometimes. You occasionally get frustrated by optimizations you *could* do if\nonly the language wouldn’t allow some annoying corner case. But, as language\nimplementers, we have to play the game we’re given."
+  },
+  {
+   "id": 175,
+   "kind": "split",
+   "en": "As language *designers*, our role is very different. If we do control the\nlanguage itself, we may sometimes choose to restrict or change the language in\nways that enable optimizations. Users want expressive languages, but they also\nwant fast implementations. Sometimes it is good language design to sacrifice a\nlittle power if you can give them perf in return."
+  },
+  {
+   "id": 176,
+   "kind": "split",
+   "en": "The code we wrote here follows a typical pattern in optimization:"
+  },
+  {
+   "id": 177,
+   "kind": "plain",
+   "en": "Recognize a common operation or sequence of operations that is performance\ncritical. In this case, it is a method access followed by a call."
+  },
+  {
+   "id": 178,
+   "kind": "plain",
+   "en": "Add an optimized implementation of that pattern. That’s our `OP_INVOKE`\ninstruction."
+  },
+  {
+   "id": 179,
+   "kind": "plain",
+   "en": "Guard the optimized code with some conditional logic that validates that the\npattern actually applies. If it does, stay on the fast path. Otherwise, fall\nback to a slower but more robust unoptimized behavior. Here, that means\nchecking that we are actually calling a method and not accessing a field."
+  },
+  {
+   "id": 180,
+   "kind": "split",
+   "en": "As your language work moves from getting the implementation working *at all* to\ngetting it to work *faster*, you will find yourself spending more and more\ntime looking for patterns like this and adding guarded optimizations for them.\nFull-time VM engineers spend much of their careers in this loop."
+  },
+  {
+   "id": 181,
+   "kind": "split",
+   "en": "But we can stop here for now. With this, clox now supports most of the features\nof an object-oriented programming language, and with respectable performance."
+  },
+  {
+   "id": 182,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 183,
+   "kind": "split",
+   "en": "The hash table lookup to find a class’s `init()` method is constant time,\nbut still fairly slow. Implement something faster. Write a benchmark and\nmeasure the performance difference."
+  },
+  {
+   "id": 184,
+   "kind": "split",
+   "en": "In a dynamically typed language like Lox, a single callsite may invoke a\nvariety of methods on a number of classes throughout a program’s execution.\nEven so, in practice, most of the time a callsite ends up calling the exact\nsame method on the exact same class for the duration of the run. Most calls\nare actually not polymorphic even if the language says they can be."
+  },
+  {
+   "id": 185,
+   "kind": "split",
+   "en": "How do advanced language implementations optimize based on that observation?"
+  },
+  {
+   "id": 186,
+   "kind": "split",
+   "en": "When interpreting an `OP_INVOKE` instruction, the VM has to do two hash\ntable lookups. First, it looks for a field that could shadow a method, and\nonly if that fails does it look for a method. The former check is rarely\nuseful—most fields do not contain functions. But it is *necessary*\nbecause the language says fields and methods are accessed using the same\nsyntax, and fields shadow methods."
+  },
+  {
+   "id": 187,
+   "kind": "split",
+   "en": "That is a language *choice* that affects the performance of our\nimplementation. Was it the right choice? If Lox were your language, what\nwould you do?"
+  },
+  {
+   "id": 188,
+   "kind": "plain",
+   "en": "I still remember the first time I wrote a tiny BASIC program on a TRS-80 and\nmade a computer do something it hadn’t done before. It felt like a superpower.\nThe first time I cobbled together just enough of a parser and interpreter to let\nme write a tiny program in *my own language* that made a computer do a thing was\nlike some sort of higher-order meta-superpower. It was and remains a wonderful\nfeeling."
+  },
+  {
+   "id": 189,
+   "kind": "plain",
+   "en": "I realized I could design a language that looked and behaved however I chose. It\nwas like I’d been going to a private school that required uniforms my whole life\nand then one day transferred to a public school where I could wear whatever I\nwanted. I don’t need to use curly braces for blocks? I can use something other\nthan an equals sign for assignment? I can do objects without classes? Multiple\ninheritance *and* multimethods? A dynamic language that overloads statically, by\narity?"
+  },
+  {
+   "id": 190,
+   "kind": "plain",
+   "en": "Naturally, I took that freedom and ran with it. I made the weirdest, most\narbitrary language design decisions. Apostrophes for generics. No commas between\narguments. Overload resolution that can fail at runtime. I did things\ndifferently just for difference’s sake."
+  },
+  {
+   "id": 191,
+   "kind": "plain",
+   "en": "This is a very fun experience that I highly recommend. We need more weird,\navant-garde programming languages. I want to see more art languages. I still\nmake oddball toy languages for fun sometimes."
+  },
+  {
+   "id": 192,
+   "kind": "plain",
+   "en": "*However*, if your goal is success where “success” is defined as a large number\nof users, then your priorities must be different. In that case, your primary\ngoal is to have your language loaded into the brains of as many people as\npossible. That’s *really hard*. It takes a lot of human effort to move a\nlanguage’s syntax and semantics from a computer into trillions of neurons."
+  }
+ ]
+}

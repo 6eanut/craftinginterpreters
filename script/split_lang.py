@@ -66,7 +66,7 @@ MARK_ZH = '<span class="ci-zh">'
 
 class Node:
     __slots__ = ("kind", "name", "start", "inner_start", "inner_end", "end",
-                 "children")
+                 "children", "parent")
 
 
 class Parser:
@@ -119,6 +119,7 @@ class Parser:
         node.kind = kind
         node.start, node.end = start, end
         node.children = []
+        node.parent = parent
         parent.children.append(node)
         return node
 

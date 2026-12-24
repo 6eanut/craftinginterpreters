@@ -94,27 +94,27 @@
 <p class="ci-en">When you are a Bear of Very Little Brain, and you Think of Things, you find
 sometimes that a Thing which seemed very Thingish inside you is quite
 different when it gets out into the open and has other people looking at it.</p>
-<p>你要是一只脑子很小的熊，当你想事情的时候，你会发现，有时在你心里看起来很像回事的事情，当它展示出来，让别人看着它的时候，就完全不同了。</p>
+<p class="ci-zh">你要是一只脑子很小的熊，当你想事情的时候，你会发现，有时在你心里看起来很像回事的事情，当它展示出来，让别人看着它的时候，就完全不同了。</p><p class="ci-zh2">当你是一只脑子很小的熊，在心里琢磨事情的时候，你会发现，有时候一件在心里觉得特别像那回事的事情，一旦摆到外面、让别人看见，就完全是另一副样子。</p>
 <p><cite>A. A. Milne, <em>Winnie-the-Pooh</em></cite>
 <cite>A. A. 米尔恩, <em>小熊维尼</em></cite></p>
 </blockquote>
 <p><span class="ci-en">The past few chapters were huge, packed full of complex techniques and pages of
 code. In this chapter, there&rsquo;s only one new concept to learn and a scattering of
 straightforward code. You&rsquo;ve earned a respite.
-</span><span class="ci-zh">前面的几章篇幅很长，充满了复杂的技术和一页又一页的代码。在本章中，只需要学习一个新概念和一些简单的代码。你获得了喘息的机会。</span></p>
+</span><span class="ci-zh">前面的几章篇幅很长，充满了复杂的技术和一页又一页的代码。在本章中，只需要学习一个新概念和一些简单的代码。你获得了喘息的机会。</span><span class="ci-zh2">前面几章篇幅巨大，塞满了复杂的技术和成页的代码。这一章只有一个新概念要学，代码也只有零星几段，而且都很直白。你该歇口气了。</span></p>
 <p><span class="ci-en">Lox is <span name="unityped">dynamically</span> typed. A single variable can
 hold a Boolean, number, or string at different points in time. At least, that&rsquo;s
 the idea. Right now, in clox, all values are numbers. By the end of the chapter,
 it will also support Booleans and <code>nil</code>. While those aren&rsquo;t super interesting,
 they force us to figure out how our value representation can dynamically handle
 different types.
-</span><span class="ci-zh">Lox是动态类型的。一个变量可以在不同的时间点持有布尔值、数字或字符串。至少，我们的想法是如此。现在，在clox中，所有的值都是数字。到本章结束时，它还将支持布尔值和<code>nil</code>。虽然这些不是特别有趣，但它们迫使我们弄清楚值表示如何动态地处理不同类型。</span></p>
+</span><span class="ci-zh">Lox是动态类型的。一个变量可以在不同的时间点持有布尔值、数字或字符串。至少，我们的想法是如此。现在，在clox中，所有的值都是数字。到本章结束时，它还将支持布尔值和<code>nil</code>。虽然这些不是特别有趣，但它们迫使我们弄清楚值表示如何动态地处理不同类型。</span><span class="ci-zh2">Lox 是动态类型的。同一个变量在不同的时间点可以装布尔值、数字或字符串。至少，设计意图是这样。而现在，在 clox 里所有值都是数字。到本章结束，它还会支持布尔值和 <code>nil</code>。这些类型本身并不怎么有趣，但它们逼着我们去想清楚：我们的值表示要怎样动态地处理不同的类型。</span></p>
 <aside name="unityped">
-<p>There is a third category next to statically typed and dynamically typed:
+<p><span class="ci-en2">There is a third category next to statically typed and dynamically typed:
 <strong>unityped</strong>. In that paradigm, all variables have a single type, usually a
 machine register integer. Unityped languages aren&rsquo;t common today, but some
-Forths and BCPL, the language that inspired C, worked like this.</p>
-<p>As of this moment, clox is unityped.</p>
+Forths and BCPL, the language that inspired C, worked like this.</span><span class="ci-zh2">在静态类型和动态类型之外，还有第三类：<strong>单一类型</strong>。在这种范式里，所有变量都只有一种类型，通常是机器寄存器整数。单一类型的语言今天已经不多见了，但某些 Forth 和启发了 C 的语言 BCPL 就是这么工作的。</span></p>
+<p><span class="ci-en2">As of this moment, clox is unityped.</span><span class="ci-zh2">此刻，clox 就是单一类型的。</span></p>
 <p>在静态类型和动态类型之外，还有第三类：单一类型（<strong>unityped</strong>）。在这种范式中，所有的变量都是一个类型，通常是一个机器寄存器整数。单一类型的语言在今天并不常见，但一些Forth派生语言和BCPL（启发了C的语言）是这样工作的。</p>
 <p>从这一刻起，clox是单一类型的。</p>
 </aside>
@@ -124,34 +124,34 @@ the raw bits up. The bad thing is that we <em>have</em> to do that. C doesn&rsqu
 much for free at compile time and even less at runtime. As far as C is
 concerned, the universe is an undifferentiated array of bytes. It&rsquo;s up to us to
 decide how many of those bytes to use and what they mean.
-</span><span class="ci-zh">使用C语言工作的好处是，我们可以从最基础的比特位开始构建数据结构。坏处是，我们必须这样做。C语言在编译时并没有提供多少免费的东西，在运行时就更少了。对C语言来说，宇宙是一个无差别的字节数组。由我们来决定使用多少个字节以及它们的含义。</span></p>
+</span><span class="ci-zh">使用C语言工作的好处是，我们可以从最基础的比特位开始构建数据结构。坏处是，我们必须这样做。C语言在编译时并没有提供多少免费的东西，在运行时就更少了。对C语言来说，宇宙是一个无差别的字节数组。由我们来决定使用多少个字节以及它们的含义。</span><span class="ci-zh2">用 C 干活的好处是，我们可以从最原始的比特开始一路向上搭建数据结构。坏处是，我们<em>不得不</em>这么做。C 在编译期几乎不白送你什么，在运行期就更少了。在 C 眼里，宇宙就是一个毫无差别的字节数组。要用多少字节、这些字节表示什么，全得由我们自己决定。</span></p>
 <p><span class="ci-en">In order to choose a value representation, we need to answer two key questions:
-</span><span class="ci-zh">为了选择一种值的表示形式，我们需要先回答两个关键问题：</span></p>
+</span><span class="ci-zh">为了选择一种值的表示形式，我们需要先回答两个关键问题：</span><span class="ci-zh2">要选定一种值表示，我们需要回答两个关键问题：</span></p>
 <ol>
 <li>
-<p><strong>How do we represent the type of a value?</strong> If you try to, say, multiply a
+<p><span class="ci-en2"><strong>How do we represent the type of a value?</strong> If you try to, say, multiply a
 number by <code>true</code>, we need to detect that error at runtime and report it. In
-order to do that, we need to be able to tell what a value&rsquo;s type is.</p>
+order to do that, we need to be able to tell what a value&rsquo;s type is.</span><span class="ci-zh2"><strong>怎样表示一个值的类型？</strong> 比如说，如果你拿一个数字去乘 <code>true</code>，我们需要在运行时发现这个错误并把它报告出来。要做到这一点，我们就得能判断出一个值的类型是什么。</span></p>
 <p><strong>我们如何表示一个值的类型？</strong> 比如说，如果你将一个数字乘以<code>true</code>，我们需要在运行时检测到这个错误并报告它。为此，我们需要知道值的类型是什么？</p>
 </li>
 <li>
-<p><strong>How do we store the value itself?</strong> We need to not only be able to tell
+<p><span class="ci-en2"><strong>How do we store the value itself?</strong> We need to not only be able to tell
 that three is a number, but that it&rsquo;s different from the number four. I
 know, seems obvious, right? But we&rsquo;re operating at a level where it&rsquo;s good
-to spell these things out.</p>
+to spell these things out.</span><span class="ci-zh2"><strong>怎样存储值本身？</strong> 我们不仅要能判断出 3 是一个数字，还要能判断出它和数字 4 不一样。我知道，这看起来显而易见，对吧？但我们正工作在这样一个层次上：把这类事情明明白白说清楚是有好处的。</span></p>
 <p><strong>我们如何存储该值本身？</strong> 我们不仅要能分辨出3是一个数字，还要能分辨出它与4是不同的。我知道，这是显而易见的对吧？但是在我们所讨论的层面，最好把这些事情说清楚。</p>
 </li>
 </ol>
 <p><span class="ci-en">Since we&rsquo;re not just designing this language but building it ourselves, when
 answering these two questions we also have to keep in mind the implementer&rsquo;s
 eternal quest: to do it <em>efficiently</em>.
-</span><span class="ci-zh">因为我们不仅仅是设计这门语言，还要自己构建它，所以在回答这两个问题时，我们还必须牢记实现者们永恒的追求：<em>高效</em>地完成它。</span></p>
+</span><span class="ci-zh">因为我们不仅仅是设计这门语言，还要自己构建它，所以在回答这两个问题时，我们还必须牢记实现者们永恒的追求：<em>高效</em>地完成它。</span><span class="ci-zh2">因为我们不光是在设计这门语言，还要亲手把它实现出来，所以在回答这两个问题时，还得时刻记住实现者的永恒追求：做得<em>高效</em>。</span></p>
 <p><span class="ci-en">Language hackers over the years have come up with a variety of clever ways to
 pack the above information into as few bits as possible. For now, we&rsquo;ll start
 with the simplest, classic solution: a <strong>tagged union</strong>. A value contains two
 parts: a type &ldquo;tag&rdquo;, and a payload for the actual value. To store the value&rsquo;s
 type, we define an enum for each kind of value the VM supports.
-</span><span class="ci-zh">多年来，语言黑客们想出了各种巧妙的方法，将上述信息打包成尽可能少的比特。现在，我们将从最简单、最经典的解决方案开始：<strong>带标签的联合体</strong>。一个值包含两个部分：一个类型“标签”，和一个实际值的有效载荷。为了存储值的类型，我们要为虚拟机支持的每一种值定义一个枚举。</span></p>
+</span><span class="ci-zh">多年来，语言黑客们想出了各种巧妙的方法，将上述信息打包成尽可能少的比特。现在，我们将从最简单、最经典的解决方案开始：<strong>带标签的联合体</strong>。一个值包含两个部分：一个类型“标签”，和一个实际值的有效载荷。为了存储值的类型，我们要为虚拟机支持的每一种值定义一个枚举。</span><span class="ci-zh2">这些年来，语言黑客们想出了各种巧妙的办法，把上面这些信息塞进尽可能少的比特里。眼下我们先从最简单、最经典的方案开始：<strong>带标签的联合体</strong>。一个值包含两部分：一个类型“标签”，以及存放实际值的载荷。为了存下值的类型，我们给 VM 支持的每一种值定义一个枚举项。</span></p>
 <div class="codehilite"><pre class="insert-before">#include &quot;common.h&quot;
 
 </pre><div class="source-file"><em>value.h</em></div>
@@ -166,11 +166,11 @@ type, we define an enum for each kind of value the VM supports.
 <div class="source-file-narrow"><em>value.h</em></div>
 
 <aside name="user-types">
-<p>The cases here cover each kind of value that has <em>built-in support in the VM</em>.
+<p><span class="ci-en2">The cases here cover each kind of value that has <em>built-in support in the VM</em>.
 When we get to adding classes to the language, each class the user defines
 doesn&rsquo;t need its own entry in this enum. As far as the VM is concerned, every
-instance of a class is the same type: &ldquo;instance&rdquo;.</p>
-<p>In other words, this is the VM&rsquo;s notion of &ldquo;type&rdquo;, not the user&rsquo;s.</p>
+instance of a class is the same type: &ldquo;instance&rdquo;.</span><span class="ci-zh2">这里的各个枚举项覆盖了每一种<em>在 VM 里有内建支持</em>的值。等我们给语言加上类的时候，用户定义的每个类都不需要在这个枚举里占一个条目。在 VM 看来，任何类的实例都是同一种类型：“实例”。</span></p>
+<p><span class="ci-en2">In other words, this is the VM&rsquo;s notion of &ldquo;type&rdquo;, not the user&rsquo;s.</span><span class="ci-zh2">换句话说，这是 VM 眼里的“类型”，而不是用户眼里的。</span></p>
 <p>这个案例中涵盖了<em>虚拟机中内置支持</em>的每一种值。等到我们在语言中添加类时，用户定义的每个类并不需要在这个枚举中添加对应的条目。对于虚拟机而言，一个类的每个实例都是相同的类型：“instance”。</p>
 <p>换句话说，这是虚拟机中的“类型”概念，而不是用户的。</p>
 </aside>
@@ -178,16 +178,16 @@ instance of a class is the same type: &ldquo;instance&rdquo;.</p>
 functions, and classes to clox. In addition to the type, we also need to store
 the data for the value<span class="em">&mdash;</span>the <code>double</code> for a number, <code>true</code> or <code>false</code> for a
 Boolean. We could define a struct with fields for each possible type.
-</span><span class="ci-zh">现在，我们只有这几种情况，但随着我们向clox中添加字符串、函数和类，这里也会越来越多。除了类型之外，我们还需要存储值的数据<span class="em">&mdash;</span>数字是<code>double</code>值，Boolean是<code>true</code>或<code>false</code>。我们可以定义一个结构体，其中包含每种可能的类型所对应的字段。</span></p><img src="image/types-of-values/struct.png" alt="A struct with two fields laid next to each other in memory." />
+</span><span class="ci-zh">现在，我们只有这几种情况，但随着我们向clox中添加字符串、函数和类，这里也会越来越多。除了类型之外，我们还需要存储值的数据<span class="em">&mdash;</span>数字是<code>double</code>值，Boolean是<code>true</code>或<code>false</code>。我们可以定义一个结构体，其中包含每种可能的类型所对应的字段。</span><span class="ci-zh2">目前我们只有两个枚举项，但随着我们给 clox 加上字符串、函数和类，它会慢慢变长。除了类型，我们还要存下值的数据——数字的 <code>double</code>，布尔值的 <code>true</code> 或 <code>false</code>。我们可以定义一个结构体，给每一种可能的类型都留一个字段。</span></p><img src="image/types-of-values/struct.png" alt="A struct with two fields laid next to each other in memory." />
 <p><span class="ci-en">But this is a waste of memory. A value can&rsquo;t simultaneously be both a number and
 a Boolean. So at any point in time, only one of those fields will be used. C
 lets you optimize this by defining a <span name="sum">union</span>. A union
 looks like a struct except that all of its fields overlap in memory.
-</span><span class="ci-zh">但这是对内存的一种浪费。一个值不可能同时是数字和布尔值。所以在任何时候，这些字段中只有一个会被使用。C语言中允许定义联合体来优化这一点。联合体看起来很像是结构体，区别在于其中的所有字段在内存中是重叠的。</span></p>
+</span><span class="ci-zh">但这是对内存的一种浪费。一个值不可能同时是数字和布尔值。所以在任何时候，这些字段中只有一个会被使用。C语言中允许定义联合体来优化这一点。联合体看起来很像是结构体，区别在于其中的所有字段在内存中是重叠的。</span><span class="ci-zh2">但这是对内存的浪费。一个值不可能同时既是数字又是布尔值。所以在任意时刻，这些字段里只有一个会被用到。C 允许你定义一个联合体来优化这一点。联合体看起来和结构体差不多，唯一不同的是它的所有字段在内存里是重叠的。</span></p>
 <aside name="sum">
-<p>If you&rsquo;re familiar with a language in the ML family, structs and unions in C
+<p><span class="ci-en2">If you&rsquo;re familiar with a language in the ML family, structs and unions in C
 roughly mirror the difference between product and sum types, between tuples
-and algebraic data types.</p>
+and algebraic data types.</span><span class="ci-zh2">如果你熟悉 ML 家族的语言，C 里的结构体和联合体大致对应于积类型与和类型之间的区别，也就是元组与代数数据类型之间的区别。</span></p>
 <p>如果您熟悉 ML 系列语言，那么 C 语言中的结构体和联合体大致反映了乘积与总和、元组与代数数据类型之间的区别。</p>
 </aside><img src="image/types-of-values/union.png" alt="A union with two fields overlapping in memory." />
 <p><span class="ci-en">The size of a union is the size of its largest field. Since the fields all reuse
@@ -195,17 +195,17 @@ the same bits, you have to be very careful when working with them. If you store
 data using one field and then access it using <span
 name="reinterpret">another</span>, you will reinterpret what the underlying bits
 mean.
-</span><span class="ci-zh">联合体的大小就是其最大字段的大小。由于这些字段都复用相同的比特位，你在使用它们时必须要非常小心。如果你使用一个字段存储数据，然后用另一个字段访问数据，那你需要重新解释底层比特位的含义。</span></p>
+</span><span class="ci-zh">联合体的大小就是其最大字段的大小。由于这些字段都复用相同的比特位，你在使用它们时必须要非常小心。如果你使用一个字段存储数据，然后用另一个字段访问数据，那你需要重新解释底层比特位的含义。</span><span class="ci-zh2">联合体的大小等于它最大字段的大小。由于所有字段复用同一批比特，操作它们时必须格外小心。如果你用某个字段存了数据，却用另一个字段去读它，你就重新解释了底层那些比特的含义。</span></p>
 <aside name="reinterpret">
-<p>Using a union to interpret bits as different types is the quintessence of C. It
+<p><span class="ci-en2">Using a union to interpret bits as different types is the quintessence of C. It
 opens up a number of clever optimizations and lets you slice and dice each byte
 of memory in ways that memory-safe languages disallow. But it is also wildly
-unsafe and will happily saw your fingers off if you don&rsquo;t watch out.</p>
+unsafe and will happily saw your fingers off if you don&rsquo;t watch out.</span><span class="ci-zh2">用联合体把同一批比特解释成不同的类型，这正是 C 的精髓所在。它打开了许多巧妙优化的大门，让你能够以内存安全语言所不允许的方式随意切分内存里的每一个字节。但它也极其不安全，你稍不留神，它就会痛痛快快地锯掉你的手指。</span></p>
 <p>使用联合体将比特位解释为不同类型是C语言的精髓。它提供了许多巧妙的优化，让你能够以内存安全型语言中不允许的方式对内存中的每个字节进行切分。但它也是非常不安全的，如果你不小心，它就可能会锯掉你的手指。</p>
 </aside>
 <p><span class="ci-en">As the name &ldquo;tagged union&rdquo; implies, our new value representation combines these
 two parts into a single struct.
-</span><span class="ci-zh">顾名思义，“带标签的联合体”说明，我们新的值表示形式中将这两部分合并成一个结构体。</span></p>
+</span><span class="ci-zh">顾名思义，“带标签的联合体”说明，我们新的值表示形式中将这两部分合并成一个结构体。</span><span class="ci-zh2">正如“带标签的联合体”这个名字所暗示的，我们新的值表示把这两部分合进了一个结构体。</span></p>
 <div class="codehilite"><pre class="insert-before">} ValueType;
 
 </pre><div class="source-file"><em>value.h</em><br>
@@ -227,11 +227,11 @@ typedef struct {
 <p><span class="ci-en">There&rsquo;s a field for the type tag, and then a second field containing the union
 of all of the underlying values. On a 64-bit machine with a typical C compiler,
 the layout looks like this:
-</span><span class="ci-zh">有一个字段用作类型标签，然后是第二个字段，一个包含所有底层值的联合体。在使用典型的C语言编译器的64位机器上，布局看起来如下：</span></p>
+</span><span class="ci-zh">有一个字段用作类型标签，然后是第二个字段，一个包含所有底层值的联合体。在使用典型的C语言编译器的64位机器上，布局看起来如下：</span><span class="ci-zh2">一个字段放类型标签，第二个字段是包含所有底层值的联合体。在一台 64 位机器上，用一个典型的 C 编译器，内存布局是这样的：</span></p>
 <aside name="as">
-<p>A smart language hacker gave me the idea to use &ldquo;as&rdquo; for the name of the union
+<p><span class="ci-en2">A smart language hacker gave me the idea to use &ldquo;as&rdquo; for the name of the union
 field because it reads nicely, almost like a cast, when you pull the various
-values out.</p>
+values out.</span><span class="ci-zh2">一位聪明的语言黑客建议我把联合体字段命名为“as”，因为把各种值取出来的时候，这样读起来很顺，几乎就像一次类型转换。</span></p>
 <p>一个聪明的语言黑客给了我一个想法，把“as”作为联合体字段名称，因为当你取出各种值时，读起来感觉很好，就像是强制转换一样。</p>
 </aside><img src="image/types-of-values/value.png" alt="The full value struct, with the type and as fields next to each other in memory." />
 <p><span class="ci-en">The four-byte type tag comes first, then the union. Most architectures prefer
@@ -241,12 +241,12 @@ the type field to keep that double on the nearest eight-byte boundary. That
 means we&rsquo;re effectively spending eight bytes on the type tag, which only needs
 to represent a number between zero and three. We could stuff the enum in a
 smaller size, but all that would do is increase the padding.
-</span><span class="ci-zh">首先是4字节的类型标签，然后是联合体。大多数体系结构都喜欢将值与它们的字长对齐。由于联合体字段中包含一个8字节的double值，所以编译器在类型字段后添加了4个字节的填充，以使该double值保持在最近的8字节边界上。这意味着我们实际在类型标签上花费了8个字节，而它只需要表示0到3之间的数字。我们可以把枚举放在一个占位更少的变量中，但这样做只会增加填充量。</span></p>
+</span><span class="ci-zh">首先是4字节的类型标签，然后是联合体。大多数体系结构都喜欢将值与它们的字长对齐。由于联合体字段中包含一个8字节的double值，所以编译器在类型字段后添加了4个字节的填充，以使该double值保持在最近的8字节边界上。这意味着我们实际在类型标签上花费了8个字节，而它只需要表示0到3之间的数字。我们可以把枚举放在一个占位更少的变量中，但这样做只会增加填充量。</span><span class="ci-zh2">四字节的类型标签在前，然后是联合体。大多数体系结构都希望值按自身的大小对齐。由于联合体字段里装着一个八字节的 double，编译器会在类型字段后面补上四字节的填充，好让那个 double 落在最近的八字节边界上。这意味着我们在类型标签上实际花掉了八个字节，而它只需要表示 0 到 3 之间的一个数。我们可以把枚举塞进更小的空间里，但那样只会让填充变多。</span></p>
 <aside name="pad">
-<p>We could move the tag field <em>after</em> the union, but that doesn&rsquo;t help much
+<p><span class="ci-en2">We could move the tag field <em>after</em> the union, but that doesn&rsquo;t help much
 either. Whenever we create an array of Values<span class="em">&mdash;</span>which is where most of our
 memory usage for Values will be<span class="em">&mdash;</span>the C compiler will insert that same padding
-<em>between</em> each Value to keep the doubles aligned.</p>
+<em>between</em> each Value to keep the doubles aligned.</span><span class="ci-zh2">我们可以把标签字段挪到联合体<em>后面</em>，但这同样帮不上多少忙。每当我们创建一个 Value 数组时——我们为 Value 花掉的大部分内存都会花在这里——C 编译器都会在每个 Value <em>之间</em>插入同样多的填充，以保证 double 的对齐。</span></p>
 <p>我们可以把标签字段移动到联合体字段之后，但这也没有多大帮助。每当我们创建一个Value数组时（这也是我们对Value的主要内存使用），C编译器都会在每个数值 <em>之间</em> 插入相同的填充，以保持双精度数对齐。</p>
 </aside>
 <p><span class="ci-en">So our Values are 16 bytes, which seems a little large. We&rsquo;ll improve it
@@ -256,20 +256,20 @@ only types we support so far are <strong>immutable</strong>. If we pass a copy o
 containing the number three to some function, we don&rsquo;t need to worry about the
 caller seeing modifications to the value. You can&rsquo;t &ldquo;modify&rdquo; three. It&rsquo;s three
 forever.
-</span><span class="ci-zh">所以我们的Value是16个字节，这似乎有点大。我们稍后会改进它。同时，它们也足够小，可以存储在C语言的堆栈中，并按值传递。Lox的语义允许这样做，因为到目前为止我们只支持<strong>不可变</strong>类型。如果我们把一个包含数字3的Value的副本传递给某个函数，我们不需要担心调用者会看到对该值的修改。你不能“修改”3，它永远都是3。</span></p>
+</span><span class="ci-zh">所以我们的Value是16个字节，这似乎有点大。我们稍后会改进它。同时，它们也足够小，可以存储在C语言的堆栈中，并按值传递。Lox的语义允许这样做，因为到目前为止我们只支持<strong>不可变</strong>类型。如果我们把一个包含数字3的Value的副本传递给某个函数，我们不需要担心调用者会看到对该值的修改。你不能“修改”3，它永远都是3。</span><span class="ci-zh2">所以我们的 Value 是 16 字节，看起来有点大。我们<a href="optimization.html">稍后</a>会改进这一点。在此期间，它们仍然足够小，可以放在 C 的栈上，也可以按值传递。Lox 的语义允许这样做，因为到目前为止我们支持的类型都是<strong>不可变</strong>的。如果我们把一个装着数字 3 的 Value 的副本传给某个函数，就不用担心调用者会看到这个值被改动。你没法“修改”3。它永远是 3。</span></p>
 <h2><a href="#lox的值和c语言的值" id="lox的值和c语言的值"><small>18&#8202;.&#8202;2</small>Lox的值和C语言的值</a></h2>
 <p><span class="ci-en">That&rsquo;s our new value representation, but we aren&rsquo;t done. Right now, the rest of
 clox assumes Value is an alias for <code>double</code>. We have code that does a straight C
 cast from one to the other. That code is all broken now. So sad.
-</span><span class="ci-zh">这就是我们新的值表示形式，但是我们还没有做完。现在，clox的其余部分都假定了Value是<code>double</code>的别名。我们有一些代码是直接用C语言将一个值转换为另一个值。这些代码现在都被破坏了，好伤心。</span></p>
+</span><span class="ci-zh">这就是我们新的值表示形式，但是我们还没有做完。现在，clox的其余部分都假定了Value是<code>double</code>的别名。我们有一些代码是直接用C语言将一个值转换为另一个值。这些代码现在都被破坏了，好伤心。</span><span class="ci-zh2">这就是我们新的值表示，但事情还没完。现在，clox 的其余部分都假定 Value 是 <code>double</code> 的别名。有些代码会直接在两者之间做 C 语言的强制转换。这些代码现在全坏了。真让人难过。</span></p>
 <p><span class="ci-en">With our new representation, a Value can <em>contain</em> a double, but it&rsquo;s not
 <em>equivalent</em> to it. There is a mandatory conversion step to get from one to the
 other. We need to go through the code and insert those conversions to get clox
 working again.
-</span><span class="ci-zh">在我们新的表示形式中，Value可以<em>包含</em>一个double值，但它并不等同于double类型。有一个强制性的转换步骤可以实现从一个值到另一个值的转换。我们需要遍历代码并插入这些转换步骤，以使clox重新工作。</span></p>
+</span><span class="ci-zh">在我们新的表示形式中，Value可以<em>包含</em>一个double值，但它并不等同于double类型。有一个强制性的转换步骤可以实现从一个值到另一个值的转换。我们需要遍历代码并插入这些转换步骤，以使clox重新工作。</span><span class="ci-zh2">在新的表示下，一个 Value 可以<em>包含</em>一个 double，但它并不<em>等同于</em>一个 double。从一个到另一个，中间必须经过一次转换。我们需要把代码过一遍，插入这些转换，才能让 clox 重新跑起来。</span></p>
 <p><span class="ci-en">We&rsquo;ll implement these conversions as a handful of macros, one for each type and
 operation. First, to promote a native C value to a clox Value:
-</span><span class="ci-zh">我们会用少量的宏来实现这些转换，每个宏对应一个类型和操作。首先，将原生的C值转换为clox Value：</span></p>
+</span><span class="ci-zh">我们会用少量的宏来实现这些转换，每个宏对应一个类型和操作。首先，将原生的C值转换为clox Value：</span><span class="ci-zh2">我们用几个宏来实现这些转换，每种类型和每种操作各一个。先看把一个原生 C 值提升为 clox 的 Value：</span></p>
 <div class="codehilite"><pre class="insert-before">} Value;
 </pre><div class="source-file"><em>value.h</em><br>
 add after struct <em>Value</em></div>
@@ -289,7 +289,7 @@ that has the correct type tag and contains the underlying value. This hoists
 statically typed values up into clox&rsquo;s dynamically typed universe. In order to
 <em>do</em> anything with a Value, though, we need to unpack it and get the C value
 back out.
-</span><span class="ci-zh">其中每个宏都接收一个适当类型的C值，并生成一个Value，其具有正确类型标签并包含底层的值。这就把静态类型的值提升到了clox的动态类型的世界。但是为了能对Value做任何操作，我们需要将其拆包并取出对应的C值。</span></p>
+</span><span class="ci-zh">其中每个宏都接收一个适当类型的C值，并生成一个Value，其具有正确类型标签并包含底层的值。这就把静态类型的值提升到了clox的动态类型的世界。但是为了能对Value做任何操作，我们需要将其拆包并取出对应的C值。</span><span class="ci-zh2">其中每一个都接收一个相应类型的 C 值，生成一个带有正确类型标签、并且装着这个底层值的 Value。这相当于把静态类型的值提升进了 clox 那个动态类型的宇宙。不过，要对一个 Value <em>做</em>任何事情，我们都得先把它拆开，把里面的 C 值取出来。</span></p>
 <div class="codehilite"><pre class="insert-before">} Value;
 </pre><div class="source-file"><em>value.h</em><br>
 add after struct <em>Value</em></div>
@@ -304,22 +304,22 @@ add after struct <em>Value</em></div>
 <div class="source-file-narrow"><em>value.h</em>, add after struct <em>Value</em></div>
 
 <aside name="as-null">
-<p>There&rsquo;s no <code>AS_NIL</code> macro because there is only one <code>nil</code> value, so a Value with
-type <code>VAL_NIL</code> doesn&rsquo;t carry any extra data.</p>
+<p><span class="ci-en2">There&rsquo;s no <code>AS_NIL</code> macro because there is only one <code>nil</code> value, so a Value with
+type <code>VAL_NIL</code> doesn&rsquo;t carry any extra data.</span><span class="ci-zh2">没有 <code>AS_NIL</code> 宏，因为 <code>nil</code> 只有一个值，所以类型为 <code>VAL_NIL</code> 的 Value 不携带任何额外数据。</span></p>
 <p>没有<code>AS_NIL</code>宏，因为只有一个<code>nil</code>值，所以一个类型为<code>VAL_NIL</code>的Value不会携带任何额外的数据。</p>
 </aside>
 <p><span class="ci-en"><span name="as-null">These</span> macros go in the opposite direction. Given a
 Value of the right type, they unwrap it and return the corresponding raw C
 value. The &ldquo;right type&rdquo; part is important! These macros directly access the
 union fields. If we were to do something like:
-</span><span class="ci-zh">这些宏的作用是反方向的。给定一个正确类型的Value，它们会将其解包并返回对应的原始C值。“正确类型”很重要！这些宏会直接访问联合体字段。如果我们要这样做：</span></p>
+</span><span class="ci-zh">这些宏的作用是反方向的。给定一个正确类型的Value，它们会将其解包并返回对应的原始C值。“正确类型”很重要！这些宏会直接访问联合体字段。如果我们要这样做：</span><span class="ci-zh2">这些宏的方向正好相反。给定一个类型正确的 Value，它们把它拆开，返回对应的原始 C 值。“类型正确”这一点很重要！这些宏会直接访问联合体的字段。如果我们写出下面这样的东西：</span></p>
 <div class="codehilite"><pre><span class="t">Value</span> <span class="i">value</span> = <span class="a">BOOL_VAL</span>(<span class="k">true</span>);
 <span class="t">double</span> <span class="i">number</span> = <span class="a">AS_NUMBER</span>(<span class="i">value</span>);
 </pre></div>
 <p><span class="ci-en">Then we may open a smoldering portal to the Shadow Realm. It&rsquo;s not safe to use
 any of the <code>AS_</code> macros unless we know the Value contains the appropriate type.
 To that end, we define a last few macros to check a Value&rsquo;s type.
-</span><span class="ci-zh">那我们可能会打开一个通往暗影王国的阴燃之门。除非我们知道Value包含适当的类型，否则使用任何的<code>AS_</code>宏都是不安全的。为此，我们定义最后几个宏来检查Value的类型。</span></p>
+</span><span class="ci-zh">那我们可能会打开一个通往暗影王国的阴燃之门。除非我们知道Value包含适当的类型，否则使用任何的<code>AS_</code>宏都是不安全的。为此，我们定义最后几个宏来检查Value的类型。</span><span class="ci-zh2">那我们就有可能打开一道通往暗影界的冒烟传送门。除非我们确知 Value 里装的是相应的类型，否则使用任何 <code>AS_</code> 宏都是不安全的。为此，我们再定义最后几个宏，用来检查一个 Value 的类型。</span></p>
 <div class="codehilite"><pre class="insert-before">} Value;
 </pre><div class="source-file"><em>value.h</em><br>
 add after struct <em>Value</em></div>
@@ -338,11 +338,11 @@ add after struct <em>Value</em></div>
 type. Any time we call one of the <code>AS_</code> macros, we need to guard it behind a
 call to one of these first. With these eight macros, we can now safely shuttle
 data between Lox&rsquo;s dynamic world and C&rsquo;s static one.
-</span><span class="ci-zh">如果Value具有对应类型，这些宏会返回<code>true</code>。每当我们调用一个<code>AS_</code>宏时，我们都需要保证首先调用了这些宏。有了这8个宏，我们现在可以安全地在Lox的动态世界和C的静态世界之间传输数据了。</span></p>
+</span><span class="ci-zh">如果Value具有对应类型，这些宏会返回<code>true</code>。每当我们调用一个<code>AS_</code>宏时，我们都需要保证首先调用了这些宏。有了这8个宏，我们现在可以安全地在Lox的动态世界和C的静态世界之间传输数据了。</span><span class="ci-zh2">如果 Value 属于该类型，这些宏就返回 <code>true</code>。任何时候调用 <code>AS_</code> 宏之前，我们都要先调用其中一个宏把好关。有了这八个宏，我们现在就可以在 Lox 的动态世界和 C 的静态世界之间安全地来回运送数据了。</span></p>
 <aside name="universe"><img src="image/types-of-values/universe.png" alt="The earthly C firmament with the Lox heavens above." />
 <p><span class="ci-en">The <code>_VAL</code> macros lift a C value into the heavens. The <code>AS_</code> macros bring it
 back down.
-<code>_VAL</code></span><span class="ci-zh"> 宏将 C 值带到到天上。<code>AS_</code> 宏则把它拉回来。</span></p>
+<code>_VAL</code></span><span class="ci-zh"> 宏将 C 值带到到天上。<code>AS_</code> 宏则把它拉回来。</span><span class="ci-zh2"><code>_VAL</code> 宏把 C 值托上天堂，<code>AS_</code> 宏再把它接回人间。<code>_VAL</code></span></p>
 </aside>
 <h2><a href="#动态类型数字" id="动态类型数字"><small>18&#8202;.&#8202;3</small>动态类型数字</a></h2>
 <p><span class="ci-en">We&rsquo;ve got our value representation and the tools to convert to and from it. All
@@ -350,11 +350,11 @@ that&rsquo;s left to get clox running again is to grind through the code and fix
 place where data moves across that boundary. This is one of those sections of
 the book that isn&rsquo;t exactly mind-blowing, but I promised I&rsquo;d show you every
 single line of code, so here we are.
-</span><span class="ci-zh">我们已经有了值的表示形式和转换的工具。要想让clox重新运行起来，剩下的工作就是仔细检查代码，修复每个数据跨边界传递的地方。这是本书中不太让人兴奋的章节之一，但我保证会给你展示每一行代码，所以我们开始吧。</span></p>
+</span><span class="ci-zh">我们已经有了值的表示形式和转换的工具。要想让clox重新运行起来，剩下的工作就是仔细检查代码，修复每个数据跨边界传递的地方。这是本书中不太让人兴奋的章节之一，但我保证会给你展示每一行代码，所以我们开始吧。</span><span class="ci-zh2">值表示有了，在它和 C 值之间来回转换的工具也有了。要让 clox 重新跑起来，剩下的就是老老实实把代码过一遍，把每一处数据跨越这条边界的地方都修好。这是书里那种算不上令人拍案叫绝的章节，但我答应过要让你看到每一行代码，所以我们就动手吧。</span></p>
 <p><span class="ci-en">The first values we create are the constants generated when we compile number
 literals. After we convert the lexeme to a C double, we simply wrap it in a
 Value before storing it in the constant table.
-</span><span class="ci-zh">我们创建的第一个值是在编译数值字面量时生成的常量。在我们将词素转换为C语言的double之后，我们简单地将其包装在一个Value中，然后再存储到常量表中。</span></p>
+</span><span class="ci-zh">我们创建的第一个值是在编译数值字面量时生成的常量。在我们将词素转换为C语言的double之后，我们简单地将其包装在一个Value中，然后再存储到常量表中。</span><span class="ci-zh2">我们创建的第一批值，是编译数字字面量时生成的常量。把词素转换成 C 的 double 之后，我们只要把它包进一个 Value，再存进常量表就行了。</span></p>
 <div class="codehilite"><pre class="insert-before">  double value = strtod(parser.previous.start, NULL);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>number</em>()<br>
@@ -365,7 +365,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>number</em>(), replace 1 line</div>
 
 <p><span class="ci-en">Over in the runtime, we have a function to print values.
-</span><span class="ci-zh">在运行时，我们有一个函数来打印值。</span></p>
+</span><span class="ci-zh">在运行时，我们有一个函数来打印值。</span><span class="ci-zh2">在运行时那一侧，我们有一个用来打印值的函数。</span></p>
 <div class="codehilite"><pre class="insert-before">void printValue(Value value) {
 </pre><div class="source-file"><em>value.c</em><br>
 in <em>printValue</em>()<br>
@@ -378,20 +378,20 @@ replace 1 line</div>
 <p><span class="ci-en">Right before we send the Value to <code>printf()</code>, we unwrap it and extract the
 double value. We&rsquo;ll revisit this function shortly to add the other types, but
 let&rsquo;s get our existing code working first.
-</span><span class="ci-zh">在我们将Value发送给<code>printf()</code>之前，我们将其拆装并提取出double值。我们很快会重新回顾这个函数并添加其它类型，但是我们先让现有的代码工作起来。</span></p>
+</span><span class="ci-zh">在我们将Value发送给<code>printf()</code>之前，我们将其拆装并提取出double值。我们很快会重新回顾这个函数并添加其它类型，但是我们先让现有的代码工作起来。</span><span class="ci-zh2">在把 Value 交给 <code>printf()</code> 之前，我们先把它拆开，取出里面的 double 值。稍后我们会回来给这个函数加上其他类型，不过先把现有的代码弄跑起来再说。</span></p>
 <h3><a href="#一元取负与运行时错误" id="一元取负与运行时错误"><small>18&#8202;.&#8202;3&#8202;.&#8202;1</small>一元取负与运行时错误</a></h3>
 <p><span class="ci-en">The next simplest operation is unary negation. It pops a value off the stack,
 negates it, and pushes the result. Now that we have other types of values, we
 can&rsquo;t assume the operand is a number anymore. The user could just as well do:
-</span><span class="ci-zh">接下来最简单的操作是一元取负。它会从栈中弹出一个值，对其取负，并将结果压入栈。现在我们有了其它类型的值，我们不能再假设操作数是一个数字。用户也可以这样做：</span></p>
+</span><span class="ci-zh">接下来最简单的操作是一元取负。它会从栈中弹出一个值，对其取负，并将结果压入栈。现在我们有了其它类型的值，我们不能再假设操作数是一个数字。用户也可以这样做：</span><span class="ci-zh2">下一个最简单的操作是一元取负。它从栈上弹出一个值，取负，再把结果压回去。现在我们有了其他类型的值，就不能再假定操作数一定是数字了。用户完全可能这么写：</span></p>
 <div class="codehilite"><pre><span class="k">print</span> -<span class="k">false</span>; <span class="c">// Uh...</span>
 </pre></div>
 <p><span class="ci-en">We need to handle that gracefully, which means it&rsquo;s time for <em>runtime errors</em>.
 Before performing an operation that requires a certain type, we need to make
 sure the Value <em>is</em> that type.
-</span><span class="ci-zh">我们需要优雅地处理这个问题，这意味着是时候讨论运行时错误了。在执行需要特定类型的操作之前，我们需要确保Value是该类型。</span></p>
+</span><span class="ci-zh">我们需要优雅地处理这个问题，这意味着是时候讨论运行时错误了。在执行需要特定类型的操作之前，我们需要确保Value是该类型。</span><span class="ci-zh2">我们得体面地处理这种情况，也就是说，该轮到<em>运行时错误</em>登场了。在执行一个要求特定类型的操作之前，我们得先确认这个 Value <em>就是</em>那个类型。</span></p>
 <p><span class="ci-en">For unary negation, the check looks like this:
-</span><span class="ci-zh">对于一元取负来说，检查是这样的：</span></p>
+</span><span class="ci-zh">对于一元取负来说，检查是这样的：</span><span class="ci-zh2">对于一元取负，检查是这样的：</span></p>
 <div class="codehilite"><pre class="insert-before">      case OP_DIVIDE:   BINARY_OP(/); break;
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()<br>
@@ -411,16 +411,16 @@ replace 1 line</div>
 not, we report the runtime error and <span name="halt">stop</span> the
 interpreter. Otherwise, we keep going. Only after this validation do we unwrap
 the operand, negate it, wrap the result and push it.
-</span><span class="ci-zh">首先，我们检查栈顶的Value是否是一个数字。如果不是，则报告运行时错误并停止解释器。否则，我们就继续运行。只有在验证之后，我们才会拆装操作数，取负，将结果封装并压入栈。</span></p>
+</span><span class="ci-zh">首先，我们检查栈顶的Value是否是一个数字。如果不是，则报告运行时错误并停止解释器。否则，我们就继续运行。只有在验证之后，我们才会拆装操作数，取负，将结果封装并压入栈。</span><span class="ci-zh2">首先，我们检查栈顶的 Value 是不是数字。如果不是，就报告运行时错误并停掉解释器。否则就继续往下走。只有在通过了这道验证之后，我们才拆开操作数、取负、把结果包起来再压栈。</span></p>
 <aside name="halt">
-<p>Lox&rsquo;s approach to error-handling is rather<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><em>spare</em>. All errors are fatal and
+<p><span class="ci-en2">Lox&rsquo;s approach to error-handling is rather<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><em>spare</em>. All errors are fatal and
 immediately halt the interpreter. There&rsquo;s no way for user code to recover from
 an error. If Lox were a real language, this is one of the first things I would
-remedy.</p>
+remedy.</span><span class="ci-zh2">Lox 处理错误的办法相当……<em>朴素</em>。所有错误都是致命的，会立刻让解释器停下来。用户代码没有任何办法从错误中恢复。如果 Lox 是一门真正的语言，这是我最想先改掉的几件事之一。</span></p>
 <p>Lox的错误处理方法是相当<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><em>简朴</em> 的。所有的错误都是致命的，会立即停止解释器。用户代码无法从错误中恢复。如果Lox是一种真正的语言，这是我首先要补救的事情之一。</p>
 </aside>
 <p><span class="ci-en">To access the Value, we use a new little function.
-</span><span class="ci-zh">为了访问Value，我们使用一个新的小函数。</span></p>
+</span><span class="ci-zh">为了访问Value，我们使用一个新的小函数。</span><span class="ci-zh2">为了访问这个 Value，我们用一个新的小函数。</span></p>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 add after <em>pop</em>()</div>
 <pre><span class="k">static</span> <span class="t">Value</span> <span class="i">peek</span>(<span class="t">int</span> <span class="i">distance</span>) {
@@ -432,17 +432,17 @@ add after <em>pop</em>()</div>
 <p><span class="ci-en">It returns a Value from the stack but doesn&rsquo;t <span name="peek">pop</span> it.
 The <code>distance</code> argument is how far down from the top of the stack to look: zero
 is the top, one is one slot down, etc.
-</span><span class="ci-zh">它从堆栈中返回一个Value，但是并不弹出它。<code>distance</code>参数是指要从堆栈顶部向下看多远：0是栈顶，1是下一个槽，以此类推。</span></p>
+</span><span class="ci-zh">它从堆栈中返回一个Value，但是并不弹出它。<code>distance</code>参数是指要从堆栈顶部向下看多远：0是栈顶，1是下一个槽，以此类推。</span><span class="ci-zh2">它从栈上返回一个 Value，但并不把它弹出来。<code>distance</code> 参数表示要从栈顶往下数多远：0 就是栈顶，1 就是往下数一个槽位，依此类推。</span></p>
 <aside name="peek">
-<p>Why not just pop the operand and then validate it? We could do that. In later
+<p><span class="ci-en2">Why not just pop the operand and then validate it? We could do that. In later
 chapters, it will be important to leave operands on the stack to ensure the
 garbage collector can find them if a collection is triggered in the middle of
-the operation. I do the same thing here mostly out of habit.</p>
+the operation. I do the same thing here mostly out of habit.</span><span class="ci-zh2">为什么不直接把操作数弹出来再验证呢？那样也可以。在后面的章节里，把操作数留在栈上是很重要的，这样如果操作中途触发了垃圾回收，回收器还能找到它们。我在这里也这么做，多半是出于习惯。</span></p>
 <p>为什么不直接弹出操作数然后验证它呢？我们可以这么做。在后面的章节中，将操作数留在栈上是很重要的，可以确保在运行过程中触发垃圾收集时，垃圾收集器能够找到它们。我在这里做了同样的事情，主要是出于习惯。</p>
 </aside>
 <p><span class="ci-en">We report the runtime error using a new function that we&rsquo;ll get a lot of mileage
 out of over the remainder of the book.
-</span><span class="ci-zh">我们使用一个新函数来报告运行时错误，在本书的剩余部分，我们会从中得到很多的好处。</span></p>
+</span><span class="ci-zh">我们使用一个新函数来报告运行时错误，在本书的剩余部分，我们会从中得到很多的好处。</span><span class="ci-zh2">我们用一个新函数来报告运行时错误，在本书剩下的篇幅里，这个函数我们会经常用到。</span></p>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 add after <em>resetStack</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">runtimeError</span>(<span class="k">const</span> <span class="t">char</span>* <span class="i">format</span>, ...) {
@@ -467,11 +467,11 @@ skim over it here, but basically the <code>...</code> and <code>va_list</code> s
 arbitrary number of arguments to <code>runtimeError()</code>. It forwards those on to
 <code>vfprintf()</code>, which is the flavor of <code>printf()</code> that takes an explicit
 <code>va_list</code>.
-</span><span class="ci-zh">你以前肯定在C语言中调用过变参函数<span class="em">&mdash;</span>接受不同数量参数的函数：<code>printf()</code>就是其中之一。但你可能还没<em>定义</em>过自己的变参函数。这本书不是C语言教程，所以我在这里略过了，但是基本上是<code>...</code>和<code>va_list</code>让我们可以向<code>runtimeError()</code>传递任意数量的参数。它将这些参数转发给<code>vfprintf()</code>，这是<code>printf()</code>的一个变体，需要一个显式地<code>va_list</code>。</span></p>
+</span><span class="ci-zh">你以前肯定在C语言中调用过变参函数<span class="em">&mdash;</span>接受不同数量参数的函数：<code>printf()</code>就是其中之一。但你可能还没<em>定义</em>过自己的变参函数。这本书不是C语言教程，所以我在这里略过了，但是基本上是<code>...</code>和<code>va_list</code>让我们可以向<code>runtimeError()</code>传递任意数量的参数。它将这些参数转发给<code>vfprintf()</code>，这是<code>printf()</code>的一个变体，需要一个显式地<code>va_list</code>。</span><span class="ci-zh2">你肯定在 C 里<em>调用</em>过可变参数函数——也就是参数个数可以变化的函数：<code>printf()</code> 就是一个。但你未必自己<em>定义</em>过。这本书不是 C 语言教程，所以我在这里只略讲一下：简单来说，<code>...</code> 和 <code>va_list</code> 这套东西让我们可以给 <code>runtimeError()</code> 传任意个数的参数。它再把这些参数转发给 <code>vfprintf()</code>，也就是 <code>printf()</code> 家族中接收显式 <code>va_list</code> 的那一款。</span></p>
 <aside name="tutorial">
-<p>If you are looking for a C tutorial, I love <em><a href="https://www.cs.princeton.edu/~bwk/cbook.html">The C Programming Language</a></em>,
+<p><span class="ci-en2">If you are looking for a C tutorial, I love <em><a href="https://www.cs.princeton.edu/~bwk/cbook.html">The C Programming Language</a></em>,
 usually called &ldquo;K&amp;R&rdquo; in honor of its authors. It&rsquo;s not entirely up to date, but
-the quality of the writing more than makes up for it.</p>
+the quality of the writing more than makes up for it.</span><span class="ci-zh2">如果你想找一本 C 语言教程，我很推崇<em>[The C Programming Language](https://www.cs.princeton.edu/~bwk/cbook.html)</em>，为了纪念它的作者，人们通常叫它“K&amp;R”。它不完全是最新的，但文字质量足以弥补这一点。</span></p>
 <p>如果你在寻找一个C教程，我喜欢<a href="https://www.cs.princeton.edu/~bwk/cbook.html">C程序设计语言</a>，通常被称为“K&amp;R”，以纪念它的作者。它并不完全是最新的，但是写作质量足以弥补这一点。</p>
 </aside>
 <p><span class="ci-en">Callers can pass a format string to <code>runtimeError()</code> followed by a number of
@@ -479,28 +479,28 @@ arguments, just like they can when calling <code>printf()</code> directly. <code
 then formats and prints those arguments. We won&rsquo;t take advantage of that in this
 chapter, but later chapters will produce formatted runtime error messages that
 contain other data.
-</span><span class="ci-zh">调用者可以向<code>runtimeError()</code>传入一个格式化字符串，后跟一些参数，就像他们直接调用<code>printf()</code>一样。然后<code>runtimeError()</code>格式化并打印这些参数。在本章中我们不会利用这一点，但后面的章节中将生成包含其它数据的格式化运行时错误信息。</span></p>
+</span><span class="ci-zh">调用者可以向<code>runtimeError()</code>传入一个格式化字符串，后跟一些参数，就像他们直接调用<code>printf()</code>一样。然后<code>runtimeError()</code>格式化并打印这些参数。在本章中我们不会利用这一点，但后面的章节中将生成包含其它数据的格式化运行时错误信息。</span><span class="ci-zh2">调用者可以给 <code>runtimeError()</code> 传一个格式字符串，后面再跟若干个参数，就像直接调用 <code>printf()</code> 时一样。<code>runtimeError()</code> 随后会格式化并打印这些参数。这一章我们还用不上这一点，但后面的章节会生成带有其他数据的格式化运行时错误信息。</span></p>
 <p><span class="ci-en">After we show the hopefully helpful error message, we tell the user which <span
 name="stack">line</span> of their code was being executed when the error
 occurred. Since we left the tokens behind in the compiler, we look up the line
 in the debug information compiled into the chunk. If our compiler did its job
 right, that corresponds to the line of source code that the bytecode was
 compiled from.
-</span><span class="ci-zh">在显示了希望有帮助的错误信息之后，我们还会告诉用户，当错误发生时正在执行代码中的哪一行。因为我们在编译器中留下了标识，所以我们可以从编译到字节码块中的调试信息中查找行号。如果我们的编译器正确完成了它的工作，就能对应到字节码被编译出来的那一行源代码。</span></p>
+</span><span class="ci-zh">在显示了希望有帮助的错误信息之后，我们还会告诉用户，当错误发生时正在执行代码中的哪一行。因为我们在编译器中留下了标识，所以我们可以从编译到字节码块中的调试信息中查找行号。如果我们的编译器正确完成了它的工作，就能对应到字节码被编译出来的那一行源代码。</span><span class="ci-zh2">在显示出（希望对用户有帮助的）错误信息之后，我们还要告诉用户出错时正在执行的是他代码里的哪一行。由于我们把标记都留在了编译器那一侧，所以要到编译进字节码块的调试信息里查出这一行。如果我们的编译器干得没错，它对应的就是那段字节码所编译自的那一行源代码。</span></p>
 <p><span class="ci-en">We look into the chunk&rsquo;s debug line array using the current bytecode instruction
 index <em>minus one</em>. That&rsquo;s because the interpreter advances past each instruction
 before executing it. So, at the point that we call <code>runtimeError()</code>, the failed
 instruction is the previous one.
-</span><span class="ci-zh">我们使用当前字节码指令索引减1来查看字节码块的调试行数组。这是因为解释器在之前每条指令之前都会向前推进。所以，当我们调用 <code>runtimeError()</code>，失败的指令就是前一条。</span></p>
+</span><span class="ci-zh">我们使用当前字节码指令索引减1来查看字节码块的调试行数组。这是因为解释器在之前每条指令之前都会向前推进。所以，当我们调用 <code>runtimeError()</code>，失败的指令就是前一条。</span><span class="ci-zh2">我们用当前字节码指令的索引<em>减一</em>去查字节码块的调试行号数组。这是因为解释器在执行每条指令之前都会先越过它。所以在我们调用 <code>runtimeError()</code> 的这一刻，出错的那条指令是前一条。</span></p>
 <aside name="stack">
-<p>Just showing the immediate line where the error occurred doesn&rsquo;t provide much
+<p><span class="ci-en2">Just showing the immediate line where the error occurred doesn&rsquo;t provide much
 context. Better would be a full stack trace. But we don&rsquo;t even have functions to
-call yet, so there is no call stack to trace.</p>
+call yet, so there is no call stack to trace.</span><span class="ci-zh2">只显示出错的那一行，提供不了多少上下文。更好的做法是给出完整的栈回溯。但我们连可调用的函数都还没有，所以也就没有调用栈可供回溯。</span></p>
 <p>仅仅显示发生错误的那一行并不能提供太多的上下文信息。最后是提供完整的堆栈跟踪，但是我们目前甚至还没有函数调用，所以也没有调用堆栈可以跟踪。</p>
 </aside>
 <p><span class="ci-en">In order to use <code>va_list</code> and the macros for working with it, we need to bring
 in a standard header.
-</span><span class="ci-zh">为了使用<code>va_list</code>和相关的宏，我们需要引入一个标准头文件。</span></p>
+</span><span class="ci-zh">为了使用<code>va_list</code>和相关的宏，我们需要引入一个标准头文件。</span><span class="ci-zh2">为了使用 <code>va_list</code> 以及操作它的那些宏，我们需要引入一个标准头文件。</span></p>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 add to top of file</div>
 <pre class="insert"><span class="a">#include &lt;stdarg.h&gt;</span>
@@ -511,7 +511,7 @@ add to top of file</div>
 <p><span class="ci-en">With this, our VM can not only do the right thing when we negate numbers (like
 it used to before we broke it), but it also gracefully handles erroneous
 attempts to negate other types (which we don&rsquo;t have yet, but still).
-</span><span class="ci-zh">有了它，我们的虚拟机不仅可以在对数字取负时正确执行（原本就会这样做），而且还可以优雅地处理对其它类型取负的错误尝试（目前还没有，但仍然存在）。</span></p>
+</span><span class="ci-zh">有了它，我们的虚拟机不仅可以在对数字取负时正确执行（原本就会这样做），而且还可以优雅地处理对其它类型取负的错误尝试（目前还没有，但仍然存在）。</span><span class="ci-zh2">这样一来，我们的 VM 不但在取负数字时能做出正确的处理（就像我们把它弄坏之前那样），还能体面地应对那些对其他类型取负的错误尝试（虽然这些类型我们还没有，但道理是一样的）。</span></p>
 <h3><a href="#二元数字运算符" id="二元数字运算符"><small>18&#8202;.&#8202;3&#8202;.&#8202;2</small>二元数字运算符</a></h3>
 <p><span class="ci-en">We have our runtime error machinery in place now, so fixing the binary operators
 is easier even though they&rsquo;re more complex. We support four binary operators
@@ -519,11 +519,11 @@ today: <code>+</code>, <code>-</code>, <code>*</code>, and <code>/</code>. The o
 underlying C operator they use. To minimize redundant code between the four
 operators, we wrapped up the commonality in a big preprocessor macro that takes
 the operator token as a parameter.
-</span><span class="ci-zh">我们现在已经有了运行时错误机制，所以修复二元运算符更容易，尽管它们更复杂。现在我们支持四种二元运算符：<code>+</code>、<code>-</code>、<code>*</code>和<code>/</code>。它们之间唯一的区别就是使用的是哪种底层C运算符。为了尽量减少这四个运算符之间的冗余代码，我们将它们的共性封装在一个大的预处理宏中，该宏以运算符标识作为参数。</span></p>
+</span><span class="ci-zh">我们现在已经有了运行时错误机制，所以修复二元运算符更容易，尽管它们更复杂。现在我们支持四种二元运算符：<code>+</code>、<code>-</code>、<code>*</code>和<code>/</code>。它们之间唯一的区别就是使用的是哪种底层C运算符。为了尽量减少这四个运算符之间的冗余代码，我们将它们的共性封装在一个大的预处理宏中，该宏以运算符标识作为参数。</span><span class="ci-zh2">运行时错误的机制现在已经就位，所以修补二元运算符反而更容易，尽管它们本身更复杂。目前我们支持四个二元运算符：<code>+</code>、<code>-</code>、<code>*</code> 和 <code>/</code>。它们之间唯一的区别就是各自用的是哪个 C 运算符。为了减少这四个运算符之间重复的代码，我们把它们的共同部分包进了一个巨大的预处理宏里，并把运算符标记作为参数传给它。</span></p>
 <p><span class="ci-en">That macro seemed like overkill a <a href="a-virtual-machine.html#binary-operators">few chapters ago</a>, but we get the benefit
 from it today. It lets us add the necessary type checking and conversions in one
 place.
-</span><span class="ci-zh">这个宏在前几章中似乎是多余的，但现在我们却从中受益。它让我们可以在某个地方添加必要的类型检查和转换。</span></p>
+</span><span class="ci-zh">这个宏在前几章中似乎是多余的，但现在我们却从中受益。它让我们可以在某个地方添加必要的类型检查和转换。</span><span class="ci-zh2"><a href="a-virtual-machine.html#binary-operators">几章之前</a>那个宏看起来像是用力过猛，但今天我们尝到了它的甜头。它让我们可以在一处地方加上所需的类型检查和转换。</span></p>
 <div class="codehilite"><pre class="insert-before">#define READ_CONSTANT() (vm.chunk-&gt;constants.values[READ_BYTE()])
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()<br>
@@ -548,16 +548,16 @@ replace 6 lines</div>
 good C practice, but let&rsquo;s roll with it. The changes are similar to what we did
 for unary negate. First, we check that the two operands are both numbers. If
 either isn&rsquo;t, we report a runtime error and yank the ejection seat lever.
-</span><span class="ci-zh">是的，我知道这是一个巨大的宏。这不是我通常认为的好的C语言实践，但我们还是用它吧。这些调整与我们对一元取负所做的相似。首先，我们检查两个操作数是否都是数字。如果其中一个不是，我们就报告一个运行时错误，并拉下弹射座椅手柄。</span></p>
+</span><span class="ci-zh">是的，我知道这是一个巨大的宏。这不是我通常认为的好的C语言实践，但我们还是用它吧。这些调整与我们对一元取负所做的相似。首先，我们检查两个操作数是否都是数字。如果其中一个不是，我们就报告一个运行时错误，并拉下弹射座椅手柄。</span><span class="ci-zh2">是的，我承认那是个庞然大物般的宏。平常我不会认为这是好的 C 实践，但我们就先这么用着吧。这里的改动和一元取负时做的很像。首先，我们检查两个操作数是不是都是数字。只要有一个不是，我们就报告运行时错误，然后拉下弹射座椅的拉杆。</span></p>
 <p><span class="ci-en">If the operands are fine, we pop them both and unwrap them. Then we apply the
 given operator, wrap the result, and push it back on the stack. Note that we
 don&rsquo;t wrap the result by directly using <code>NUMBER_VAL()</code>. Instead, the wrapper to
 use is passed in as a macro <span name="macro">parameter</span>. For our
 existing arithmetic operators, the result is a number, so we pass in the
 <code>NUMBER_VAL</code> macro.
-</span><span class="ci-zh">如果操作数都没有问题，我们就把它们都弹出栈并进行拆装。然后我们应用给定的运算符，包装结果并将其压回栈中。注意，我们没有直接使用<code>NUMBER_VAL()</code>来包装结果。相反，我们要使用的包装器是作为宏参数传入的。对于我们现有的数字运算符来说，结果是一个数字，所以我们传入<code>NUMBER_VAL</code>宏。</span></p>
+</span><span class="ci-zh">如果操作数都没有问题，我们就把它们都弹出栈并进行拆装。然后我们应用给定的运算符，包装结果并将其压回栈中。注意，我们没有直接使用<code>NUMBER_VAL()</code>来包装结果。相反，我们要使用的包装器是作为宏参数传入的。对于我们现有的数字运算符来说，结果是一个数字，所以我们传入<code>NUMBER_VAL</code>宏。</span><span class="ci-zh2">如果操作数没问题，我们就把它们都弹出来并拆开。然后套用给定的运算符，把结果包起来，再压回栈上。注意，我们并不是直接用 <code>NUMBER_VAL()</code> 来包装结果。要用哪个包装宏，是作为宏参数传进来的。对于现有的算术运算符，结果是数字，所以我们传的是 <code>NUMBER_VAL</code> 宏。</span></p>
 <aside name="macro">
-<p>Did you know you can pass macros as parameters to macros? Now you do!</p>
+<p><span class="ci-en2">Did you know you can pass macros as parameters to macros? Now you do!</span><span class="ci-zh2">你知道宏还能当参数传给宏吗？现在你知道了！</span></p>
 <p>你知道可以将宏作为参数传递给宏吗？现在你知道了！</p>
 </aside>
 <div class="codehilite"><pre class="insert-before">      }
@@ -573,42 +573,42 @@ replace 4 lines</div>
 <div class="source-file-narrow"><em>vm.c</em>, in <em>run</em>(), replace 4 lines</div>
 
 <p><span class="ci-en">Soon, I&rsquo;ll show you why we made the wrapping macro an argument.
-</span><span class="ci-zh">很快，我就会告诉你为什么我们要将包装宏作为参数。</span></p>
+</span><span class="ci-zh">很快，我就会告诉你为什么我们要将包装宏作为参数。</span><span class="ci-zh2">很快我就会告诉你，为什么我们要把包装宏做成参数。</span></p>
 <h2><a href="#两个新类型" id="两个新类型"><small>18&#8202;.&#8202;4</small>两个新类型</a></h2>
 <p><span class="ci-en">All of our existing clox code is back in working order. Finally, it&rsquo;s time to
 add some new types. We&rsquo;ve got a running numeric calculator that now does a
 number of pointless paranoid runtime type checks. We can represent other types
 internally, but there&rsquo;s no way for a user&rsquo;s program to ever create a Value of
 one of those types.
-</span><span class="ci-zh">我们现有的所有clox代码都恢复正常工作了。最后，是时候添加一些新类型了。我们有一个正在运行的数字计算器，它现在做了一些毫无意义的偏执的运行时类型检查。我们可以在内部表示其它类型，但用户的程序无法创建这些类型的Value。</span></p>
+</span><span class="ci-zh">我们现有的所有clox代码都恢复正常工作了。最后，是时候添加一些新类型了。我们有一个正在运行的数字计算器，它现在做了一些毫无意义的偏执的运行时类型检查。我们可以在内部表示其它类型，但用户的程序无法创建这些类型的Value。</span><span class="ci-zh2">clox 现有的代码全部恢复正常了。终于到了加新类型的时候。我们现在有了一个能跑的数字计算器，它还做着一堆毫无意义、疑神疑鬼的运行时类型检查。我们已经能在内部表示其他类型，但用户程序还没有任何办法创建出这些类型的 Value。</span></p>
 <p><span class="ci-en">Not until now, that is. We&rsquo;ll start by adding compiler support for the three new
 literals: <code>true</code>, <code>false</code>, and <code>nil</code>. They&rsquo;re all pretty simple, so we&rsquo;ll do all
 three in a single batch.
-</span><span class="ci-zh">现在还不能。首先，我们向编译器添加对三个新字面量的支持：<code>true</code>、<code>false</code>、<code>nil</code>。它们都很简单，所以我们一次性完成这三个。</span></p>
+</span><span class="ci-zh">现在还不能。首先，我们向编译器添加对三个新字面量的支持：<code>true</code>、<code>false</code>、<code>nil</code>。它们都很简单，所以我们一次性完成这三个。</span><span class="ci-zh2">准确地说是，直到现在才有了。我们先给三个新的字面量加上编译器支持：<code>true</code>、<code>false</code> 和 <code>nil</code>。它们都很简单，所以三个一批全做了。</span></p>
 <p><span class="ci-en">With number literals, we had to deal with the fact that there are billions of
 possible numeric values. We attended to that by storing the literal&rsquo;s value in
 the chunk&rsquo;s constant table and emitting a bytecode instruction that simply
 loaded that constant. We could do the same thing for the new types. We&rsquo;d store,
 say, <code>true</code>, in the constant table, and use an <code>OP_CONSTANT</code> to read it out.
-</span><span class="ci-zh">对于数字字面量，我们要面对这样一个事实：有数十亿个可能的数字值。为此，我们将字面量的值保存在字节码块的常量表中，并生成一个加载该常量的字节码指令。我们可以对这些新类型做同样的事。我们在常量表中存储值，比如<code>true</code>，并使用<code>OP_CONSTANT</code>来读取它。</span></p>
+</span><span class="ci-zh">对于数字字面量，我们要面对这样一个事实：有数十亿个可能的数字值。为此，我们将字面量的值保存在字节码块的常量表中，并生成一个加载该常量的字节码指令。我们可以对这些新类型做同样的事。我们在常量表中存储值，比如<code>true</code>，并使用<code>OP_CONSTANT</code>来读取它。</span><span class="ci-zh2">处理数字字面量时，我们得面对一个事实：可能的数值有几十亿种。我们的办法是把字面量的值存进字节码块的常量表，再生成一条只负责加载这个常量的字节码指令。对新类型我们也可以照方抓药。比如把 <code>true</code> 存进常量表，再用一条 <code>OP_CONSTANT</code> 把它读出来。</span></p>
 <p><span class="ci-en">But given that there are literally (heh) only three possible values we need to
 worry about with these new types, it&rsquo;s gratuitous<span class="em">&mdash;</span>and <span
 name="small">slow!</span><span class="em">&mdash;</span>to waste a two-byte instruction and a constant
 table entry on them. Instead, we&rsquo;ll define three dedicated instructions to push
 each of these literals on the stack.
-</span><span class="ci-zh">但是考虑到这些新类型实际上只有三种可能的值，这样做是没有必要的<span class="em">&mdash;</span>而且速度很慢！<span class="em">&mdash;</span>浪费了一个两字节的指令和常量表中的一个项。相反，我们会定义三个专用指令来将这些字面量压入栈中。</span></p>
+</span><span class="ci-zh">但是考虑到这些新类型实际上只有三种可能的值，这样做是没有必要的<span class="em">&mdash;</span>而且速度很慢！<span class="em">&mdash;</span>浪费了一个两字节的指令和常量表中的一个项。相反，我们会定义三个专用指令来将这些字面量压入栈中。</span><span class="ci-zh2">但是，考虑到（嘿嘿，字面意义上的）这些新类型一共只有三个可能的值，为它们浪费一条两字节的指令外加一个常量表项，实在毫无必要——而且还慢！不如我们定义三条专门的指令，分别把这三个字面量压到栈上。</span></p>
 <aside name="small" class="bottom">
 <p><span class="ci-en">I&rsquo;m not kidding about dedicated operations for certain constant values being
 faster. A bytecode VM spends much of its execution time reading and decoding
 instructions. The fewer, simpler instructions you need for a given piece of
 behavior, the faster it goes. Short instructions dedicated to common operations
 are a classic optimization.
-</span><span class="ci-zh">我不是在开玩笑，对于某些常量值的专用操作会更快。字节码虚拟机的大部分执行时间都花在读取和解码指令上。对于一个特定的行为，你需要的指令越少、越简单，它就越快。专用于常见操作的短指令是一种典型的优化。</span></p>
+</span><span class="ci-zh">我不是在开玩笑，对于某些常量值的专用操作会更快。字节码虚拟机的大部分执行时间都花在读取和解码指令上。对于一个特定的行为，你需要的指令越少、越简单，它就越快。专用于常见操作的短指令是一种典型的优化。</span><span class="ci-zh2">我说为某些常量值设置专门的操作会更快，这可不是开玩笑。字节码 VM 的执行时间有相当一部分花在读取和解码指令上。为了实现某个行为所需要的指令越少、越简单，跑得就越快。为常见操作设置简短的专用指令，是一种经典的优化手段。</span></p>
 <p><span class="ci-en">For example, the Java bytecode instruction set has dedicated instructions for
 loading 0.0, 1.0, 2.0, and the integer values from -1 through 5. (This ends up
 being a vestigial optimization given that most mature JVMs now JIT-compile the
 bytecode to machine code before execution anyway.)
-</span><span class="ci-zh">例如，Java字节码指令集中有专门的指令用于加载0.0、1.0、2.0以及从-1到5之间的整数。（考虑到大多数成熟的JVM在执行前都会对字节码进行JIT编译，这最终成为了一种残留的优化）</span></p>
+</span><span class="ci-zh">例如，Java字节码指令集中有专门的指令用于加载0.0、1.0、2.0以及从-1到5之间的整数。（考虑到大多数成熟的JVM在执行前都会对字节码进行JIT编译，这最终成为了一种残留的优化）</span><span class="ci-zh2">举例来说，Java 的字节码指令集就有专门的指令用来加载 0.0、1.0、2.0 以及 -1 到 5 的整数值。（鉴于大多数成熟的 JVM 现在都会在执行前把字节码 JIT 编译成机器码，这项优化最终只剩下一点残余的意义。）</span></p>
 </aside>
 <div class="codehilite"><pre class="insert-before">  OP_CONSTANT,
 </pre><div class="source-file"><em>chunk.h</em><br>
@@ -624,7 +624,7 @@ in enum <em>OpCode</em></div>
 skip right to the parser. With our table-based Pratt parser, we just need to
 slot parser functions into the rows associated with those keyword token types.
 We&rsquo;ll use the same function in all three slots. Here:
-</span><span class="ci-zh">我们的扫描器已经将<code>true</code>、<code>false</code>和<code>nil</code>视为关键字，所以我们可以直接调到解析器。对于我们这个基于表格的Pratt解析器，只需要将解析器函数插入到与这些关键字标识类型相对应的行中。我们会在三个槽中使用相同的函数。这里：</span></p>
+</span><span class="ci-zh">我们的扫描器已经将<code>true</code>、<code>false</code>和<code>nil</code>视为关键字，所以我们可以直接调到解析器。对于我们这个基于表格的Pratt解析器，只需要将解析器函数插入到与这些关键字标识类型相对应的行中。我们会在三个槽中使用相同的函数。这里：</span><span class="ci-zh2">我们的扫描器已经把 <code>true</code>、<code>false</code> 和 <code>nil</code> 当作关键字处理了，所以可以直接跳到解析器。用我们基于表的普拉特解析器，只需要把解析函数填进这些关键字标记类型所对应的行里。三个槽位我们用同一个函数。这里：</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_ELSE]          = {NULL,     NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -634,7 +634,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>compiler.c</em>, replace 1 line</div>
 
 <p><span class="ci-en">Here:
-</span><span class="ci-zh">这里:</span></p>
+</span><span class="ci-zh">这里:</span><span class="ci-zh2">这里：</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_THIS]          = {NULL,     NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -644,7 +644,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>compiler.c</em>, replace 1 line</div>
 
 <p><span class="ci-en">And here:
-</span><span class="ci-zh">还有这里:</span></p>
+</span><span class="ci-zh">还有这里:</span><span class="ci-zh2">还有这里：</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_IF]            = {NULL,     NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -655,7 +655,7 @@ replace 1 line</div>
 
 <p><span class="ci-en">When the parser encounters <code>false</code>, <code>nil</code>, or <code>true</code>, in prefix position, it
 calls this new parser function:
-</span><span class="ci-zh">当解析器在前缀位置遇到<code>false</code>、<code>nil</code>或 <code>true</code>时，它会调用这个新的解析器函数：</span></p>
+</span><span class="ci-zh">当解析器在前缀位置遇到<code>false</code>、<code>nil</code>或 <code>true</code>时，它会调用这个新的解析器函数：</span><span class="ci-zh2">当解析器在前缀位置遇到 <code>false</code>、<code>nil</code> 或 <code>true</code> 时，它会调用这个新的解析函数：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>binary</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">literal</span>() {
@@ -674,11 +674,11 @@ do is output the proper instruction. We <span name="switch">figure</span> that
 out based on the type of token we parsed. Our front end can now compile Boolean
 and nil literals to bytecode. Moving down the execution pipeline, we reach the
 interpreter.
-</span><span class="ci-zh">因为<code>parsePrecedence()</code>已经消耗了关键字标识，我们需要做的就是输出正确的指令。我们根据解析出的标识的类型来确定指令。我们的前端现在可以将布尔值和<code>nil</code>字面量编译为字节码。沿着执行管道向下移动，我们就到了解释器。</span></p>
+</span><span class="ci-zh">因为<code>parsePrecedence()</code>已经消耗了关键字标识，我们需要做的就是输出正确的指令。我们根据解析出的标识的类型来确定指令。我们的前端现在可以将布尔值和<code>nil</code>字面量编译为字节码。沿着执行管道向下移动，我们就到了解释器。</span><span class="ci-zh2">既然 <code>parsePrecedence()</code> 已经把关键字标记吃掉了，我们要做的就是输出相应的指令。输出哪一条，取决于我们解析到的是哪种类型的标记。现在我们的前端可以把布尔字面量和 nil 字面量编译成字节码了。顺着执行流水线往下走，就到了解释器。</span></p>
 <aside name="switch">
-<p>We could have used separate parser functions for each literal and saved
+<p><span class="ci-en2">We could have used separate parser functions for each literal and saved
 ourselves a switch but that felt needlessly verbose to me. I think it&rsquo;s mostly a
-matter of taste.</p>
+matter of taste.</span><span class="ci-zh2">我们本可以给每个字面量各写一个解析函数，省掉一个 switch，但我觉得那样啰嗦得没必要。这多半只是口味问题。</span></p>
 <p>我们本可以为每个字面意思使用单独的解析器函数，这样就省去了一个开关，但我觉得这样做太冗长了。我认为这主要是品味问题。</p>
 </aside>
 <div class="codehilite"><pre class="insert-before">      case OP_CONSTANT: {
@@ -697,7 +697,7 @@ in <em>run</em>()</div>
 
 <p><span class="ci-en">This is pretty self-explanatory. Each instruction summons the appropriate value
 and pushes it onto the stack. We shouldn&rsquo;t forget our disassembler either.
-</span><span class="ci-zh">这一点是不言而喻的。每条指令都会召唤出相应的值并将其压入堆栈。我们也不能忘记反汇编程序。</span></p>
+</span><span class="ci-zh">这一点是不言而喻的。每条指令都会召唤出相应的值并将其压入堆栈。我们也不能忘记反汇编程序。</span><span class="ci-zh2">这段代码基本上不言自明。每条指令召来相应的值，把它压到栈上。反汇编器我们也不能忘了。</span></p>
 <div class="codehilite"><pre class="insert-before">    case OP_CONSTANT:
       return constantInstruction(&quot;OP_CONSTANT&quot;, chunk, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
@@ -713,12 +713,12 @@ in <em>disassembleInstruction</em>()</div>
 <div class="source-file-narrow"><em>debug.c</em>, in <em>disassembleInstruction</em>()</div>
 
 <p><span class="ci-en">With this in place, we can run this Earth-shattering program:
-</span><span class="ci-zh">有了这些，我们就可以运行这个惊天动地的程序：</span></p>
+</span><span class="ci-zh">有了这些，我们就可以运行这个惊天动地的程序：</span><span class="ci-zh2">有了这些，我们就能运行下面这个惊天动地的程序了：</span></p>
 <div class="codehilite"><pre><span class="k">true</span>
 </pre></div>
 <p><span class="ci-en">Except that when the interpreter tries to print the result, it blows up. We need
 to extend <code>printValue()</code> to handle the new types too:
-</span><span class="ci-zh">只是当解释器试图打印结果时，就崩溃了。我们也需要扩展<code>printValue()</code>来处理新类型：</span></p>
+</span><span class="ci-zh">只是当解释器试图打印结果时，就崩溃了。我们也需要扩展<code>printValue()</code>来处理新类型：</span><span class="ci-zh2">只不过，解释器在试图打印结果的时候会直接崩掉。我们还得扩展 <code>printValue()</code>，让它也能处理新类型：</span></p>
 <div class="codehilite"><pre class="insert-before">void printValue(Value value) {
 </pre><div class="source-file"><em>value.c</em><br>
 in <em>printValue</em>()<br>
@@ -738,14 +738,14 @@ replace 1 line</div>
 from the literals, you can&rsquo;t really <em>do</em> anything with them. It will be a while
 before <code>nil</code> comes into play, but we can start putting Booleans to work in the
 logical operators.
-</span><span class="ci-zh">我们继续！现在我们有了一些新的类型，只是它们目前还不是很有用。除了字面量之外，你无法真正对其做任何事。还需要一段时间<code>nil</code>才会发挥作用，但我们可以先让布尔值在逻辑运算符中发挥作用。</span></p>
+</span><span class="ci-zh">我们继续！现在我们有了一些新的类型，只是它们目前还不是很有用。除了字面量之外，你无法真正对其做任何事。还需要一段时间<code>nil</code>才会发挥作用，但我们可以先让布尔值在逻辑运算符中发挥作用。</span><span class="ci-zh2">这下好了！现在我们有了几个新类型。只是它们还不太有用。除了字面量本身，你还没法拿它们<em>做</em>任何事。<code>nil</code> 还要过一阵子才派得上用场，不过我们可以先让布尔值在逻辑运算符里干起活来。</span></p>
 <h3><a href="#逻辑非和false" id="逻辑非和false"><small>18&#8202;.&#8202;4&#8202;.&#8202;1</small>逻辑非和false</a></h3>
 <p><span class="ci-en">The simplest logical operator is our old exclamatory friend unary not.
-</span><span class="ci-zh">最简单的逻辑运算符是我们充满感叹意味的老朋友一元取非。</span></p>
+</span><span class="ci-zh">最简单的逻辑运算符是我们充满感叹意味的老朋友一元取非。</span><span class="ci-zh2">最简单的逻辑运算符是我们那位爱感叹的老朋友——一元逻辑非。</span></p>
 <div class="codehilite"><pre><span class="k">print</span> !<span class="k">true</span>; <span class="c">// &quot;false&quot;</span>
 </pre></div>
 <p><span class="ci-en">This new operation gets a new instruction.
-</span><span class="ci-zh">这个新操作会有一条新指令。</span></p>
+</span><span class="ci-zh">这个新操作会有一条新指令。</span><span class="ci-zh2">这个新操作需要一条新指令。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_DIVIDE,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -756,7 +756,7 @@ in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">We can reuse the <code>unary()</code> parser function we wrote for unary negation to
 compile a not expression. We just need to slot it into the parsing table.
-</span><span class="ci-zh">我们可以重用为一元取负所写的解析函数来编译一个逻辑非表达式。我们只需要将其插入到解析表格中。</span></p>
+</span><span class="ci-zh">我们可以重用为一元取负所写的解析函数来编译一个逻辑非表达式。我们只需要将其插入到解析表格中。</span><span class="ci-zh2">我们可以复用为一元取负写的 <code>unary()</code> 解析函数来编译 not 表达式。只要把它填进解析表就行。</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_STAR]          = {NULL,     binary, PREC_FACTOR},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -768,7 +768,7 @@ replace 1 line</div>
 <p><span class="ci-en">Because I knew we were going to do this, the <code>unary()</code> function already has a
 switch on the token type to figure out which bytecode instruction to output. We
 merely add another case.
-</span><span class="ci-zh">因为我之前已知道我们要这样做，<code>unary()</code>函数已经有了关于标识类型的switch语句，来判断要输出哪个字节码指令。我们只需要增加一个分支即可。</span></p>
+</span><span class="ci-zh">因为我之前已知道我们要这样做，<code>unary()</code>函数已经有了关于标识类型的switch语句，来判断要输出哪个字节码指令。我们只需要增加一个分支即可。</span><span class="ci-zh2">因为我早就知道我们会这么干，所以 <code>unary()</code> 函数里已经有一个按标记类型分支的 switch，用来决定输出哪条字节码指令。我们只需要再加一个 case。</span></p>
 <div class="codehilite"><pre class="insert-before">  switch (operatorType) {
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>unary</em>()</div>
@@ -781,7 +781,7 @@ in <em>unary</em>()</div>
 
 <p><span class="ci-en">That&rsquo;s it for the front end. Let&rsquo;s head over to the VM and conjure this
 instruction into life.
-</span><span class="ci-zh">前端就这样了。让我们去虚拟机那里，并将这个指令变成现实。</span></p>
+</span><span class="ci-zh">前端就这样了。让我们去虚拟机那里，并将这个指令变成现实。</span><span class="ci-zh2">前端的部分就这些。我们到 VM 那边去，把这条指令变活。</span></p>
 <div class="codehilite"><pre class="insert-before">      case OP_DIVIDE:   BINARY_OP(NUMBER_VAL, /); break;
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -796,7 +796,7 @@ in <em>run</em>()</div>
 operation, and pushes the result. And, as we did there, we have to worry about
 dynamic typing. Taking the logical not of <code>true</code> is easy, but there&rsquo;s nothing
 preventing an unruly programmer from writing something like this:
-</span><span class="ci-zh">跟之前的一元运算符一样，它会弹出一个操作数，执行操作，并将结果压入栈中。正如我们所做的那样，我们必须考虑动态类型。对<code>true</code>进行逻辑取非很容易，但没什么能阻止一个不守规矩的程序员写出这样的东西：</span></p>
+</span><span class="ci-zh">跟之前的一元运算符一样，它会弹出一个操作数，执行操作，并将结果压入栈中。正如我们所做的那样，我们必须考虑动态类型。对<code>true</code>进行逻辑取非很容易，但没什么能阻止一个不守规矩的程序员写出这样的东西：</span><span class="ci-zh2">和前面那个一元运算符一样，它弹出唯一的操作数，执行运算，再把结果压回去。而且就像在那里一样，我们得考虑动态类型。对 <code>true</code> 取逻辑非很容易，但谁也拦不住一个不守规矩的程序员写出下面这样的东西：</span></p>
 <div class="codehilite"><pre><span class="k">print</span> !<span class="k">nil</span>;
 </pre></div>
 <p><span class="ci-en">For unary minus, we made it an error to negate anything that isn&rsquo;t a <span
@@ -804,11 +804,11 @@ name="negate">number</span>. But Lox, like most scripting languages, is more
 permissive when it comes to <code>!</code> and other contexts where a Boolean is expected.
 The rule for how other types are handled is called &ldquo;falsiness&rdquo;, and we implement
 it here:
-</span><span class="ci-zh">对于一元取负，我们把对任何非数字的东西进行取负当作一个错误。但是Lox，像大多数脚本语言一样，在涉及到<code>!</code>和其它期望出现布尔值的情况下，是比较宽容的。处理其它类型的规则被称为“falsiness”，我们在这里实现它：</span></p>
+</span><span class="ci-zh">对于一元取负，我们把对任何非数字的东西进行取负当作一个错误。但是Lox，像大多数脚本语言一样，在涉及到<code>!</code>和其它期望出现布尔值的情况下，是比较宽容的。处理其它类型的规则被称为“falsiness”，我们在这里实现它：</span><span class="ci-zh2">对于一元减号，我们把对任何非数字取负都定为错误。但 Lox 和大多数脚本语言一样，在 <code>!</code> 以及其他期望布尔值的场合要宽松得多。其他类型该怎么处理，这套规则叫做“假值性”，我们在这里实现它：</span></p>
 <aside name="negate">
-<p>Now I can&rsquo;t help but try to figure out what it would mean to negate other types
+<p><span class="ci-en2">Now I can&rsquo;t help but try to figure out what it would mean to negate other types
 of values. <code>nil</code> is probably its own negation, sort of like a weird pseudo-zero.
-Negating a string could, uh, reverse it?</p>
+Negating a string could, uh, reverse it?</span><span class="ci-zh2">现在我忍不住要去想，对其他类型的值取负会是什么意思。<code>nil</code> 大概就是它自己的相反数，有点像一个古怪的伪零。对字符串取负，呃，可以把它反转？</span></p>
 <p>现在我忍不住想弄清楚，对其它类型的值取反意味着什么。<code>nil</code>可能有自己的非值，有点像一个奇怪的伪零。对字符串取反可以，emmm，反转？</p>
 </aside>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
@@ -822,7 +822,7 @@ add after <em>peek</em>()</div>
 <p><span class="ci-en">Lox follows Ruby in that <code>nil</code> and <code>false</code> are falsey and every other value
 behaves like <code>true</code>. We&rsquo;ve got a new instruction we can generate, so we also
 need to be able to <em>un</em>generate it in the disassembler.
-</span><span class="ci-zh">Lox遵循Ruby的规定，<code>nil</code>和<code>false</code>是假的，其它的值都表现为<code>true</code>。我们已经有了一条可以生成的新指令，所以我们也需要能够在反汇编程序中反生成它。</span></p>
+</span><span class="ci-zh">Lox遵循Ruby的规定，<code>nil</code>和<code>false</code>是假的，其它的值都表现为<code>true</code>。我们已经有了一条可以生成的新指令，所以我们也需要能够在反汇编程序中反生成它。</span><span class="ci-zh2">Lox 跟 Ruby 一样，<code>nil</code> 和 <code>false</code> 是假值，其他所有值都表现得像 <code>true</code>。我们既然能生成一条新指令，也就要能在反汇编器里把它<em>还原</em>出来。</span></p>
 <div class="codehilite"><pre class="insert-before">    case OP_DIVIDE:
       return simpleInstruction(&quot;OP_DIVIDE&quot;, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
@@ -839,9 +839,9 @@ and comparison operators too: <code>==</code>, <code>!=</code>, <code>&lt;</code
 all of the operators that return Boolean results except the logical operators
 <code>and</code> and <code>or</code>. Since those need to short-circuit (basically do a little
 control flow) we aren&rsquo;t ready for them yet.
-</span><span class="ci-zh">还不算太糟。让我们继续保持这种势头，搞定相等与比较运算符： <code>==</code>，<code>!=</code>，<code>&lt;</code>，<code>&gt;</code>，<code>&lt;=</code>和<code>&gt;=</code>。这涵盖了所有会返回布尔值的运算符，除了逻辑运算符<code>and</code>和<code>or</code>。因为这些运算符需要短路计算（基本上是做一个小小的控制流），我们还没准备好。</span></p>
+</span><span class="ci-zh">还不算太糟。让我们继续保持这种势头，搞定相等与比较运算符： <code>==</code>，<code>!=</code>，<code>&lt;</code>，<code>&gt;</code>，<code>&lt;=</code>和<code>&gt;=</code>。这涵盖了所有会返回布尔值的运算符，除了逻辑运算符<code>and</code>和<code>or</code>。因为这些运算符需要短路计算（基本上是做一个小小的控制流），我们还没准备好。</span><span class="ci-zh2">这还不算太糟。我们乘胜追击，把相等和比较运算符也一并拿下：<code>==</code>、<code>!=</code>、<code>&lt;</code>、<code>&gt;</code>、<code>&lt;=</code> 和 <code>&gt;=</code>。除了逻辑运算符 <code>and</code> 和 <code>or</code> 之外，返回布尔结果的运算符就全齐了。由于它们需要短路（本质上要做一点控制流），我们还没准备好处理它们。</span></p>
 <p><span class="ci-en">Here are the new instructions for those operators:
-</span><span class="ci-zh">下面是这些运算符对应的新指令：</span></p>
+</span><span class="ci-zh">下面是这些运算符对应的新指令：</span><span class="ci-zh2">下面是这些运算符对应的新指令：</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_FALSE,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -855,32 +855,32 @@ in enum <em>OpCode</em></div>
 <p><span class="ci-en">Wait, only three? What about <code>!=</code>, <code>&lt;=</code>, and <code>&gt;=</code>? We could create instructions
 for those too. Honestly, the VM would execute faster if we did, so we <em>should</em>
 do that if the goal is performance.
-</span><span class="ci-zh">等一下，只有三个？那<code>!=</code>、<code>&lt;=</code>和<code>&gt;=</code>呢？我们也可以为它们创建指令。老实说，如果我们这样做，虚拟机的执行速度会更快。所以如果我们的目标是追求性能，那就<em>应该</em>这样做。</span></p>
+</span><span class="ci-zh">等一下，只有三个？那<code>!=</code>、<code>&lt;=</code>和<code>&gt;=</code>呢？我们也可以为它们创建指令。老实说，如果我们这样做，虚拟机的执行速度会更快。所以如果我们的目标是追求性能，那就<em>应该</em>这样做。</span><span class="ci-zh2">等等，只有三条？那 <code>!=</code>、<code>&lt;=</code> 和 <code>&gt;=</code> 呢？我们当然也可以给它们各造一条指令。老实说，那样 VM 会执行得更快，所以如果目标是性能，我们<em>应该</em>那么做。</span></p>
 <p><span class="ci-en">But my main goal is to teach you about bytecode compilers. I want you to start
 internalizing the idea that the bytecode instructions don&rsquo;t need to closely
 follow the user&rsquo;s source code. The VM has total freedom to use whatever
 instruction set and code sequences it wants as long as they have the right
 user-visible behavior.
-</span><span class="ci-zh">但我的主要目标是教你有关字节码编译器的知识。我想要你开始内化一个想法：字节码指令不需要紧跟用户的源代码。虚拟机可以完全自由地使用它想要的任何指令集和代码序列，只要它们有正确的用户可见的行为。</span></p>
+</span><span class="ci-zh">但我的主要目标是教你有关字节码编译器的知识。我想要你开始内化一个想法：字节码指令不需要紧跟用户的源代码。虚拟机可以完全自由地使用它想要的任何指令集和代码序列，只要它们有正确的用户可见的行为。</span><span class="ci-zh2">但我的主要目标是教你字节码编译器。我希望你开始形成这样一个观念：字节码指令并不需要紧贴用户的源代码。只要对用户表现出来的行为是对的，VM 完全有自由去使用它想用的任何指令集和代码序列。</span></p>
 <p><span class="ci-en">The expression <code>a != b</code> has the same semantics as <code>!(a == b)</code>, so the compiler
 is free to compile the former as if it were the latter. Instead of a dedicated
 <code>OP_NOT_EQUAL</code> instruction, it can output an <code>OP_EQUAL</code> followed by an <code>OP_NOT</code>.
 Likewise, <code>a &lt;= b</code> is the <span name="same">same</span> as <code>!(a &gt; b)</code> and <code>a &gt;= b</code> is <code>!(a &lt; b)</code>. Thus, we only need three new instructions.
-</span><span class="ci-zh">表达式<code>a!=b</code>与<code>!(a==b)</code>具有相同的语义，所以编译器可以自由地编译前者，就好像它是后者一样。它可以输出一条<code>OP_EQUAL</code>指令，之后是一条<code>OP_NOT</code>，而不是一条专用的<code>OP_NOT_EQUAL</code>指令。同样地，<code>a&lt;=b</code>与<code>!(a&gt;b)</code>相同，而<code>a&gt;=b</code>与<code>!(a&lt;b)</code>相同，所以我们只需要三条新指令。</span></p>
+</span><span class="ci-zh">表达式<code>a!=b</code>与<code>!(a==b)</code>具有相同的语义，所以编译器可以自由地编译前者，就好像它是后者一样。它可以输出一条<code>OP_EQUAL</code>指令，之后是一条<code>OP_NOT</code>，而不是一条专用的<code>OP_NOT_EQUAL</code>指令。同样地，<code>a&lt;=b</code>与<code>!(a&gt;b)</code>相同，而<code>a&gt;=b</code>与<code>!(a&lt;b)</code>相同，所以我们只需要三条新指令。</span><span class="ci-zh2">表达式 <code>a != b</code> 和 <code>!(a == b)</code> 的语义相同，所以编译器完全可以把前者按后者的样子来编译。它不必用专门的 <code>OP_NOT_EQUAL</code> 指令，而是可以输出一条 <code>OP_EQUAL</code> 再跟一条 <code>OP_NOT</code>。同样，<code>a &lt;= b</code> 等同于 <code>!(a &gt; b)</code>，<code>a &gt;= b</code> 等同于 <code>!(a &lt; b)</code>。因此，我们只需要三条新指令。</span></p>
 <aside name="same" class="bottom">
-<p><em>Is</em> <code>a &lt;= b</code> always the same as <code>!(a &gt; b)</code>? According to <a href="https://en.wikipedia.org/wiki/IEEE_754">IEEE 754</a>, all
+<p><span class="ci-en2"><em>Is</em> <code>a &lt;= b</code> always the same as <code>!(a &gt; b)</code>? According to <a href="https://en.wikipedia.org/wiki/IEEE_754">IEEE 754</a>, all
 comparison operators return false when an operand is NaN. That means <code>NaN &lt;= 1</code>
 is false and <code>NaN &gt; 1</code> is also false. But our desugaring assumes the latter is
-always the negation of the former.</p>
+always the negation of the former.</span><span class="ci-zh2"><code>a &lt;= b</code> <em>真的</em>永远等同于 <code>!(a &gt; b)</code> 吗？根据 <a href="https://en.wikipedia.org/wiki/IEEE_754">IEEE 754</a>，只要有一个操作数是 NaN，所有比较运算符都返回假。这意味着 <code>NaN &lt;= 1</code> 为假，而 <code>NaN &gt; 1</code> 也为假。可我们的脱糖却假定后者永远是前者的否定。</span></p>
 <p><code>a&lt;=b</code>总是与<code>!(a&gt;b)</code>相同吗？根据IEEE 754标准，当操作数为NaN时，所有的比较运算符都返回假。这意味着<code>NaN &lt;= 1</code>是假的，<code>NaN &gt; 1</code>也是假的。但我们的脱糖操作假定了后者是前者的非值。</p>
-<p>For the book, we won&rsquo;t get hung up on this, but these kinds of details will
-matter in your real language implementations.</p>
+<p><span class="ci-en2">For the book, we won&rsquo;t get hung up on this, but these kinds of details will
+matter in your real language implementations.</span><span class="ci-zh2">在本书里我们不打算在这个问题上纠缠，但这类细节在你自己真正实现一门语言时是会要命的。</span></p>
 <p>在本书中，我们不必纠结于此，但这些细节在你的真正的语言实现中会很重要。</p>
 </aside>
 <p><span class="ci-en">Over in the parser, though, we do have six new operators to slot into the parse
 table. We use the same <code>binary()</code> parser function from before. Here&rsquo;s the row
 for <code>!=</code>:
-</span><span class="ci-zh">不过，在解析器中，我们确实有6个新的操作符要加入到解析表中。我们使用与之前相同的<code>binary()</code>解析函数。下面是<code>!=</code>对应的行：</span></p>
+</span><span class="ci-zh">不过，在解析器中，我们确实有6个新的操作符要加入到解析表中。我们使用与之前相同的<code>binary()</code>解析函数。下面是<code>!=</code>对应的行：</span><span class="ci-zh2">不过在解析器那边，我们确实有六个新运算符要填进解析表。我们沿用之前那个 <code>binary()</code> 解析函数。下面是 <code>!=</code> 所在的那一行：</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_BANG]          = {unary,    NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -890,7 +890,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>compiler.c</em>, replace 1 line</div>
 
 <p><span class="ci-en">The remaining five operators are a little farther down in the table.
-</span><span class="ci-zh">其余五个运算符在表的最下方。</span></p>
+</span><span class="ci-zh">其余五个运算符在表的最下方。</span><span class="ci-zh2">剩下五个运算符在表里稍微靠下一点。</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_EQUAL]         = {NULL,     NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 5 lines</div>
@@ -905,7 +905,7 @@ replace 5 lines</div>
 
 <p><span class="ci-en">Inside <code>binary()</code> we already have a switch to generate the right bytecode for
 each token type. We add cases for the six new operators.
-</span><span class="ci-zh">在<code>binary()</code>中，我们已经有了一个switch语句，为每种标识类型生成正确的字节码。我们为这六个新运算符添加分支。</span></p>
+</span><span class="ci-zh">在<code>binary()</code>中，我们已经有了一个switch语句，为每种标识类型生成正确的字节码。我们为这六个新运算符添加分支。</span><span class="ci-zh2">在 <code>binary()</code> 内部，我们已经有一个 switch，会为每种标记类型生成相应的字节码。我们为这六个新运算符各加一个 case。</span></p>
 <div class="codehilite"><pre class="insert-before">  switch (operatorType) {
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>binary</em>()</div>
@@ -922,10 +922,10 @@ in <em>binary</em>()</div>
 <p><span class="ci-en">The <code>==</code>, <code>&lt;</code>, and <code>&gt;</code> operators output a single instruction. The others output
 a pair of instructions, one to evalute the inverse operation, and then an
 <code>OP_NOT</code> to flip the result. Six operators for the price of three instructions!
-<code>==</code></span><span class="ci-zh">、<code>&lt;</code>和<code>&gt;</code> 运算符输出单个指令。其它运算符则输出一对指令，一条用于计算逆运算，然后用<code>OP_NOT</code>来反转结果。仅仅使用三种指令就表达出了六种运算符的效果！</span></p>
+<code>==</code></span><span class="ci-zh">、<code>&lt;</code>和<code>&gt;</code> 运算符输出单个指令。其它运算符则输出一对指令，一条用于计算逆运算，然后用<code>OP_NOT</code>来反转结果。仅仅使用三种指令就表达出了六种运算符的效果！</span><span class="ci-zh2"><code>==</code>、<code>&lt;</code> 和 <code>&gt;</code> 运算符各输出一条指令。其余的则输出一对指令：一条用来求相反的运算，再加一条 <code>OP_NOT</code> 把结果翻转过来。用三条指令换来六个运算符！<code>==</code></span></p>
 <p><span class="ci-en">That means over in the VM, our job is simpler. Equality is the most general
 operation.
-</span><span class="ci-zh">这意味着在虚拟机中，我们的工作更简单了。相等是最普遍的操作。</span></p>
+</span><span class="ci-zh">这意味着在虚拟机中，我们的工作更简单了。相等是最普遍的操作。</span><span class="ci-zh2">这意味着在 VM 那边，我们的活儿变简单了。相等性是其中最通用的操作。</span></p>
 <div class="codehilite"><pre class="insert-before">      case OP_FALSE: push(BOOL_VAL(false)); break;
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -944,7 +944,7 @@ There&rsquo;s enough complexity that it makes sense to shunt that logic over to 
 separate function. That function always returns a C <code>bool</code>, so we can safely
 wrap the result in a <code>BOOL_VAL</code>. The function relates to Values, so it lives
 over in the &ldquo;value&rdquo; module.
-</span><span class="ci-zh">你可以对任意一对对象执行<code>==</code>，即使这些对象是不同类型的。这有足够的复杂性，所以有必要把这个逻辑分流到一个单独的函数中。这个函数会一个C语言的<code>bool</code>值，所以我们可以安全地把结果包装在一个<code>BOLL_VAL</code>中。这个函数与Value有关，所以它位于“value”模块中。</span></p>
+</span><span class="ci-zh">你可以对任意一对对象执行<code>==</code>，即使这些对象是不同类型的。这有足够的复杂性，所以有必要把这个逻辑分流到一个单独的函数中。这个函数会一个C语言的<code>bool</code>值，所以我们可以安全地把结果包装在一个<code>BOLL_VAL</code>中。这个函数与Value有关，所以它位于“value”模块中。</span><span class="ci-zh2">你可以对任意一对对象求 <code>==</code>，哪怕它们类型不同。这里面的复杂度已经足够让我们把这套逻辑挪到一个单独的函数里。那个函数总是返回一个 C 的 <code>bool</code>，所以我们可以放心地把结果包进 <code>BOOL_VAL</code>。这个函数和 Value 有关，所以它放在“value”模块里。</span></p>
 <div class="codehilite"><pre class="insert-before">} ValueArray;
 
 </pre><div class="source-file"><em>value.h</em><br>
@@ -955,7 +955,7 @@ add after struct <em>ValueArray</em></div>
 <div class="source-file-narrow"><em>value.h</em>, add after struct <em>ValueArray</em></div>
 
 <p><span class="ci-en">And here&rsquo;s the implementation:
-</span><span class="ci-zh">下面是实现：</span></p>
+</span><span class="ci-zh">下面是实现：</span><span class="ci-zh2">下面是它的实现：</span></p>
 <div class="codehilite"><div class="source-file"><em>value.c</em><br>
 add after <em>printValue</em>()</div>
 <pre><span class="t">bool</span> <span class="i">valuesEqual</span>(<span class="t">Value</span> <span class="i">a</span>, <span class="t">Value</span> <span class="i">b</span>) {
@@ -973,23 +973,23 @@ add after <em>printValue</em>()</div>
 <p><span class="ci-en">First, we check the types. If the Values have <span
 name="equal">different</span> types, they are definitely not equal. Otherwise,
 we unwrap the two Values and compare them directly.
-</span><span class="ci-zh">首先，我们检查类型。如果两个Value的类型不同，它们肯定不相等。否则，我们就把这两个Value拆装并直接进行比较。</span></p>
+</span><span class="ci-zh">首先，我们检查类型。如果两个Value的类型不同，它们肯定不相等。否则，我们就把这两个Value拆装并直接进行比较。</span><span class="ci-zh2">首先，我们检查类型。如果两个 Value 的类型不同，它们肯定不相等。否则就把两个 Value 拆开，直接比较。</span></p>
 <aside name="equal">
 <p><span class="ci-en">Some languages have &ldquo;implicit conversions&rdquo; where values of different types may
 be considered equal if one can be converted to the other&rsquo;s type. For example,
 the number 0 is equivalent to the string &ldquo;0&rdquo; in JavaScript. This looseness was a
 large enough source of pain that JS added a separate &ldquo;strict equality&rdquo; operator,
 <code>===</code>.
-</span><span class="ci-zh">有些语言支持“隐式转换”，如果某个类型的值可以转换为另一个类型，那么这两种类型的值就可以被认为是相等的。举例来说，在JavaScript中，数字0等同于字符串“0”。这种松散性导致JS增加了一个单独的“严格相等”运算符，<code>===</code>。</span></p>
+</span><span class="ci-zh">有些语言支持“隐式转换”，如果某个类型的值可以转换为另一个类型，那么这两种类型的值就可以被认为是相等的。举例来说，在JavaScript中，数字0等同于字符串“0”。这种松散性导致JS增加了一个单独的“严格相等”运算符，<code>===</code>。</span><span class="ci-zh2">有些语言有“隐式转换”：如果一个值能转换成另一个值的类型，那么不同类型的值也可能被视为相等。比如在 JavaScript 里，数字 0 就等同于字符串“0”。这种宽松带来了足够多的痛苦，于是 JS 专门加了一个“严格相等”运算符 <code>===</code>。</span></p>
 <p><span class="ci-en">PHP considers the strings &ldquo;1&rdquo; and &ldquo;01&rdquo; to be equivalent because both can be
 converted to equivalent numbers, though the ultimate reason is because PHP was
 designed by a Lovecraftian eldritch god to destroy the mind.
-</span><span class="ci-zh">PHP认为字符串 &ldquo;1&rdquo; 和 &ldquo;01&rdquo; 是等价的，因为两者都可以转换成等价的数字，但是最根本的原因在于PHP是由Lovecraftian的邪神设计的，目的是摧毁人类心智。</span></p>
+</span><span class="ci-zh">PHP认为字符串 &ldquo;1&rdquo; 和 &ldquo;01&rdquo; 是等价的，因为两者都可以转换成等价的数字，但是最根本的原因在于PHP是由Lovecraftian的邪神设计的，目的是摧毁人类心智。</span><span class="ci-zh2">PHP 认为字符串“1”和“01”是等同的，因为两者都能转换成相等的数字；不过最根本的原因在于，PHP 是由某位洛夫克拉夫特式的旧日支配者设计出来毁灭心智的。</span></p>
 <p><span class="ci-en">Most dynamically typed languages that have separate integer and floating-point
 number types consider values of different number types equal if the numeric
 values are the same (so, say, 1.0 is equal to 1), though even that seemingly
 innocuous convenience can bite the unwary.
-</span><span class="ci-zh">大多数具有单独的整数和浮点数类型的动态类型语言认为，如果数值相同，则不同数字类型的值是相等的（所以说，1.0等于1），但即便是这种看似无害的便利，如果一不小心也会让人吃不消。</span></p>
+</span><span class="ci-zh">大多数具有单独的整数和浮点数类型的动态类型语言认为，如果数值相同，则不同数字类型的值是相等的（所以说，1.0等于1），但即便是这种看似无害的便利，如果一不小心也会让人吃不消。</span><span class="ci-zh2">大多数同时区分整数和浮点数类型的动态类型语言，都认为不同数字类型的值在数值相同时是相等的（比如 1.0 就等于 1），不过就连这种看似无害的便利，也会咬到不留神的人。</span></p>
 </aside>
 <p><span class="ci-en">For each value type, we have a separate case that handles comparing the value
 itself. Given how similar the cases are, you might wonder why we can&rsquo;t simply
@@ -997,13 +997,13 @@ itself. Given how similar the cases are, you might wonder why we can&rsquo;t sim
 because of padding and different-sized union fields, a Value contains unused
 bits. C gives no guarantee about what is in those, so it&rsquo;s possible that two
 equal Values actually differ in memory that isn&rsquo;t used.
-</span><span class="ci-zh">对于每一种值类型，我们都有一个单独的case分支来处理值本身的比较。考虑到这些分支的相似性，你可能会想，为什么我们不能简单地对两个Value结构体进行<code>memcmp()</code>，然后就可以了。问题在于，因为填充以及联合体字段的大小不同，Value中会包含无用的比特位。C语言不能保证这些值是什么，所以两个相同的Value在未使用的内存中可能是完全不同的。</span></p><img src="image/types-of-values/memcmp.png" alt="The memory respresentations of two equal values that differ in unused bytes." />
+</span><span class="ci-zh">对于每一种值类型，我们都有一个单独的case分支来处理值本身的比较。考虑到这些分支的相似性，你可能会想，为什么我们不能简单地对两个Value结构体进行<code>memcmp()</code>，然后就可以了。问题在于，因为填充以及联合体字段的大小不同，Value中会包含无用的比特位。C语言不能保证这些值是什么，所以两个相同的Value在未使用的内存中可能是完全不同的。</span><span class="ci-zh2">对于每一种值类型，我们各有一个 case 来处理值本身的比较。既然这些 case 如此相似，你可能会想，为什么不干脆对两个 Value 结构体 <code>memcmp()</code> 一下就完事呢？问题在于，由于填充和大小不一的联合体字段，一个 Value 里含有未被使用的比特。C 并不保证这些比特里是什么，所以两个相等的 Value 在那些没被用到的内存上完全可能不一样。</span></p><img src="image/types-of-values/memcmp.png" alt="The memory respresentations of two equal values that differ in unused bytes." />
 <p><span class="ci-en">(You wouldn&rsquo;t believe how much pain I went through before learning this fact.)
-</span><span class="ci-zh">(你无法想象在了解这个事实之前我经历了多少痛苦。)</span></p>
+</span><span class="ci-zh">(你无法想象在了解这个事实之前我经历了多少痛苦。)</span><span class="ci-zh2">（你不会相信，在弄明白这个事实之前我吃了多少苦头。）</span></p>
 <p><span class="ci-en">Anyway, as we add more types to clox, this function will grow new cases. For
 now, these three are sufficient. The other comparison operators are easier since
 they work only on numbers.
-</span><span class="ci-zh">总之，随着我们向clox中添加更多的类型，这个函数也会增加更多的case分支。就目前而言，这三个已经足够了。其它的比较运算符更简单，因为它们只处理数字。</span></p>
+</span><span class="ci-zh">总之，随着我们向clox中添加更多的类型，这个函数也会增加更多的case分支。就目前而言，这三个已经足够了。其它的比较运算符更简单，因为它们只处理数字。</span><span class="ci-zh2">总之，随着我们给 clox 加更多类型，这个函数会不断长出新的 case。目前这三个已经够用了。其他的比较运算符更简单，因为它们只作用于数字。</span></p>
 <div class="codehilite"><pre class="insert-before">        push(BOOL_VAL(valuesEqual(a, b)));
         break;
       }
@@ -1018,9 +1018,9 @@ in <em>run</em>()</div>
 <p><span class="ci-en">We already extended the <code>BINARY_OP</code> macro to handle operators that return
 non-numeric types. Now we get to use that. We pass in <code>BOOL_VAL</code> since the
 result value type is Boolean. Otherwise, it&rsquo;s no different from plus or minus.
-</span><span class="ci-zh">我们已经扩展了<code>BINARY_OP</code>宏，来处理返回非数字类型的运算符。现在我们要用到它了。因为结果值类型是布尔型，所以我们传入<code>BOOL_VAL</code>。除此之外，这与加减运算没有区别。</span></p>
+</span><span class="ci-zh">我们已经扩展了<code>BINARY_OP</code>宏，来处理返回非数字类型的运算符。现在我们要用到它了。因为结果值类型是布尔型，所以我们传入<code>BOOL_VAL</code>。除此之外，这与加减运算没有区别。</span><span class="ci-zh2">我们之前已经扩展过 <code>BINARY_OP</code> 宏，让它能处理返回非数值类型的运算符。现在正好派上用场。因为结果值的类型是布尔值，所以我们传入 <code>BOOL_VAL</code>。除此之外，它和加号减号没什么两样。</span></p>
 <p><span class="ci-en">As always, the coda to today&rsquo;s aria is disassembling the new instructions.
-</span><span class="ci-zh">与往常一样，今天的咏叹调的尾声是对新指令进行反汇编。</span></p>
+</span><span class="ci-zh">与往常一样，今天的咏叹调的尾声是对新指令进行反汇编。</span><span class="ci-zh2">照例，今天这段咏叹调的尾声是给这些新指令写反汇编。</span></p>
 <div class="codehilite"><pre class="insert-before">    case OP_FALSE:
       return simpleInstruction(&quot;OP_FALSE&quot;, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
@@ -1037,7 +1037,7 @@ in <em>disassembleInstruction</em>()</div>
 
 <p><span class="ci-en">With that, our numeric calculator has become something closer to a general
 expression evaluator. Fire up clox and type in:
-</span><span class="ci-zh">这样一来，我们的数字计算器就变得更接近于一个通用的表达式求值器。启动clox并输入：</span></p>
+</span><span class="ci-zh">这样一来，我们的数字计算器就变得更接近于一个通用的表达式求值器。启动clox并输入：</span><span class="ci-zh2">这样一来，我们的数字计算器就已经更像一个通用的表达式求值器了。启动 clox，输入：</span></p>
 <div class="codehilite"><pre>!(<span class="n">5</span> - <span class="n">4</span> &gt; <span class="n">3</span> * <span class="n">2</span> == !<span class="k">nil</span>)
 </pre></div>
 <p><span class="ci-en">OK, I&rsquo;ll admit that&rsquo;s maybe not the most <em>useful</em> expression, but we&rsquo;re making
@@ -1045,22 +1045,22 @@ progress. We have one missing built-in type with its own literal form: strings.
 Those are much more complex because strings can vary in size. That tiny
 difference turns out to have implications so large that we give strings <a href="strings.html">their
 very own chapter</a>.
-</span><span class="ci-zh">好吧，我承认这可能不是最<em>有用的</em>表达式，但我们正在取得进展。我们还缺少一种自带字面量形式的内置类型：字符串。它们要复杂得多，因为字符串的大小可以不同。这个微小的差异会产生巨大的影响，以至于我们给字符串单独开了一章。</span></p>
+</span><span class="ci-zh">好吧，我承认这可能不是最<em>有用的</em>表达式，但我们正在取得进展。我们还缺少一种自带字面量形式的内置类型：字符串。它们要复杂得多，因为字符串的大小可以不同。这个微小的差异会产生巨大的影响，以至于我们给字符串单独开了一章。</span><span class="ci-zh2">好吧，我承认这大概算不上最<em>有用</em>的表达式，但我们在进步。内置类型里还有一种带字面量形式的类型没做：字符串。字符串要复杂得多，因为它的长度可变。这一个小小的差别带来的影响之大，足以让我们给字符串<a href="strings.html">单独开一章</a>。</span></p>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">We could reduce our binary operators even further than we did here. Which
 other instructions can you eliminate, and how would the compiler cope with
 their absence?
-</span><span class="ci-zh">我们可以进一步简化二元操作符。还有哪些指令可以取消，编译器如何应对这些指令的缺失？</span></p>
+</span><span class="ci-zh">我们可以进一步简化二元操作符。还有哪些指令可以取消，编译器如何应对这些指令的缺失？</span><span class="ci-zh2">我们还可以把二元运算符进一步精简下去。你还能去掉哪些指令？编译器又该如何应对这些指令的缺席？</span></p>
 </li>
 <li>
 <p><span class="ci-en">Conversely, we can improve the speed of our bytecode VM by adding more
 specific instructions that correspond to higher-level operations. What
 instructions would you define to speed up the kind of user code we added
 support for in this chapter?
-</span><span class="ci-zh">相反，我们可以通过添加更多对应于高级操作的专用指令来提高字节码虚拟机的速度。你会定义什么指令来加速我们在本章中添加的那种用户代码？</span></p>
+</span><span class="ci-zh">相反，我们可以通过添加更多对应于高级操作的专用指令来提高字节码虚拟机的速度。你会定义什么指令来加速我们在本章中添加的那种用户代码？</span><span class="ci-zh2">反过来，我们也可以通过增加对应于更高层操作的专用指令来提升字节码 VM 的速度。为了加速本章新支持的那类用户代码，你会定义哪些指令？</span></p>
 </li>
 </ol>
 </div>

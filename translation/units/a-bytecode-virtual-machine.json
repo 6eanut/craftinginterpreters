@@ -1,0 +1,25 @@
+{
+ "page": "a-bytecode-virtual-machine.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "plain",
+   "en": "III"
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "Our Java interpreter, jlox, taught us many of the fundamentals of programming\nlanguages, but we still have much to learn. First, if you run any interesting\nLox programs in jlox, you’ll discover it’s achingly slow. The style of\ninterpretation it uses—walking the AST directly—is good enough for *some*\nreal-world uses, but leaves a lot to be desired for a general-purpose scripting\nlanguage."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Also, we implicitly rely on runtime features of the JVM itself. We take for\ngranted that things like `instanceof` in Java work *somehow*. And we never for a\nsecond worry about memory management because the JVM’s garbage collector takes\ncare of it for us."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "When we were focused on high-level concepts, it was fine to gloss over those.\nBut now that we know our way around an interpreter, it’s time to dig down to\nthose lower layers and build our own virtual machine from scratch using nothing\nmore than the C standard library . . ."
+  }
+ ]
+}

@@ -1,0 +1,171 @@
+{
+ "page": "garbage-collection.html",
+ "part": 2,
+ "units": [
+  {
+   "id": 184,
+   "kind": "split",
+   "en": "But I aim to teach you not just the theory of programming languages but the\nsometimes painful reality. I am going to roll over a rotten log and show you the\nnasty bugs that live under it, and garbage collector bugs really are some of the\ngrossest invertebrates out there."
+  },
+  {
+   "id": 185,
+   "kind": "split",
+   "en": "The collector’s job is to free dead objects and preserve live ones. Mistakes are\neasy to make in both directions. If the VM fails to free objects that aren’t\nneeded, it slowly leaks memory. If it frees an object that is in use, the user’s\nprogram can access invalid memory. These failures often don’t immediately cause\na crash, which makes it hard for us to trace backward in time to find the bug."
+  },
+  {
+   "id": 186,
+   "kind": "split",
+   "en": "This is made harder by the fact that we don’t know when the collector will run.\nAny call that eventually allocates some memory is a place in the VM where a\ncollection could happen. It’s like musical chairs. At any point, the GC might\nstop the music. Every single heap-allocated object that we want to keep needs to\nfind a chair quickly—get marked as a root or stored as a reference in some\nother object—before the sweep phase comes to kick it out of the game."
+  },
+  {
+   "id": 187,
+   "kind": "split",
+   "en": "How is it possible for the VM to use an object later—one that the GC itself\ndoesn’t see? How can the VM find it? The most common answer is through a pointer\nstored in some local variable on the C stack. The GC walks the *VM’s* value and\nCallFrame stacks, but the C stack is hidden to it."
+  },
+  {
+   "id": 188,
+   "kind": "split",
+   "en": "Our GC can’t find addresses in the C stack, but many can. Conservative garbage\ncollectors look all through memory, including the native stack. The most\nwell-known of this variety is the [**Boehm–Demers–Weiser garbage\ncollector**](https://en.wikipedia.org/wiki/Boehm_garbage_collector), usually just called the “Boehm collector”. (The shortest\npath to fame in CS is a last name that’s alphabetically early so that it shows\nup first in sorted lists of names.)"
+  },
+  {
+   "id": 189,
+   "kind": "split",
+   "en": "Many precise GCs walk the C stack too. Even those have to be careful about\npointers to live objects that exist only in *CPU registers*."
+  },
+  {
+   "id": 190,
+   "kind": "split",
+   "en": "In previous chapters, we wrote seemingly pointless code that pushed an object\nonto the VM’s value stack, did a little work, and then popped it right back off.\nMost times, I said this was for the GC’s benefit. Now you see why. The code\nbetween pushing and popping potentially allocates memory and thus can trigger a\nGC. We had to make sure the object was on the value stack so that the\ncollector’s mark phase would find it and keep it alive."
+  },
+  {
+   "id": 191,
+   "kind": "split",
+   "en": "I wrote the entire clox implementation before splitting it into chapters and\nwriting the prose, so I had plenty of time to find all of these corners and\nflush out most of these bugs. The stress testing code we put in at the beginning\nof this chapter and a pretty good test suite were very helpful."
+  },
+  {
+   "id": 192,
+   "kind": "split",
+   "en": "But I fixed only *most* of them. I left a couple in because I want to give you a\nhint of what it’s like to encounter these bugs in the wild. If you enable the\nstress test flag and run some toy Lox programs, you can probably stumble onto a\nfew. Give it a try and *see if you can fix any yourself*."
+  },
+  {
+   "id": 193,
+   "kind": "split",
+   "en": "You are very likely to hit the first bug. The constant table each chunk owns is\na dynamic array. When the compiler adds a new constant to the current function’s\ntable, that array may need to grow. The constant itself may also be some\nheap-allocated object like a string or a nested function."
+  },
+  {
+   "id": 194,
+   "kind": "split",
+   "en": "The new object being added to the constant table is passed to `addConstant()`.\nAt that moment, the object can be found only in the parameter to that function\non the C stack. That function appends the object to the constant table. If the\ntable doesn’t have enough capacity and needs to grow, it calls `reallocate()`.\nThat in turn triggers a GC, which fails to mark the new constant object and\nthus sweeps it right before we have a chance to add it to the table. Crash."
+  },
+  {
+   "id": 195,
+   "kind": "split",
+   "en": "The fix, as you’ve seen in other places, is to push the constant onto the stack\ntemporarily."
+  },
+  {
+   "id": 196,
+   "kind": "split",
+   "en": "Once the constant table contains the object, we pop it off the stack."
+  },
+  {
+   "id": 197,
+   "kind": "split",
+   "en": "When the GC is marking roots, it walks the chain of compilers and marks each of\ntheir functions, so the new constant is reachable now. We do need an include\nto call into the VM from the “chunk” module."
+  },
+  {
+   "id": 198,
+   "kind": "split",
+   "en": "Here’s another similar one. All strings are interned in clox, so whenever we\ncreate a new string, we also add it to the intern table. You can see where this\nis going. Since the string is brand new, it isn’t reachable anywhere. And\nresizing the string pool can trigger a collection. Again, we go ahead and stash\nthe string on the stack first."
+  },
+  {
+   "id": 199,
+   "kind": "split",
+   "en": "And then pop it back off once it’s safely nestled in the table."
+  },
+  {
+   "id": 200,
+   "kind": "split",
+   "en": "This ensures the string is safe while the table is being resized. Once it\nsurvives that, `allocateString()` will return it to some caller which can then\ntake responsibility for ensuring the string is still reachable before the next\nheap allocation occurs."
+  },
+  {
+   "id": 201,
+   "kind": "split",
+   "en": "One last example: Over in the interpreter, the `OP_ADD` instruction can be used\nto concatenate two strings. As it does with numbers, it pops the two operands\nfrom the stack, computes the result, and pushes that new value back onto the\nstack. For numbers that’s perfectly safe."
+  },
+  {
+   "id": 202,
+   "kind": "split",
+   "en": "But concatenating two strings requires allocating a new character array on the\nheap, which can in turn trigger a GC. Since we’ve already popped the operand\nstrings by that point, they can potentially be missed by the mark phase and get\nswept away. Instead of popping them off the stack eagerly, we peek them."
+  },
+  {
+   "id": 203,
+   "kind": "split",
+   "en": "That way, they are still hanging out on the stack when we create the result\nstring. Once that’s done, we can safely pop them off and replace them with the\nresult."
+  },
+  {
+   "id": 204,
+   "kind": "split",
+   "en": "Those were all pretty easy, especially because I *showed* you where the fix was.\nIn practice, *finding* them is the hard part. All you see is an object that\n*should* be there but isn’t. It’s not like other bugs where you’re looking for\nthe code that *causes* some problem. You’re looking for the *absence* of code\nwhich fails to *prevent* a problem, and that’s a much harder search."
+  },
+  {
+   "id": 205,
+   "kind": "split",
+   "en": "But, for now at least, you can rest easy. As far as I know, we’ve found all of\nthe collection bugs in clox, and now we have a working, robust, self-tuning,\nmark-sweep garbage collector."
+  },
+  {
+   "id": 206,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 207,
+   "kind": "split",
+   "en": "The Obj header struct at the top of each object now has three fields:\n`type`, `isMarked`, and `next`. How much memory do those take up (on your\nmachine)? Can you come up with something more compact? Is there a runtime\ncost to doing so?"
+  },
+  {
+   "id": 208,
+   "kind": "split",
+   "en": "When the sweep phase traverses a live object, it clears the `isMarked`\nfield to prepare it for the next collection cycle. Can you come up with a\nmore efficient approach?"
+  },
+  {
+   "id": 209,
+   "kind": "split",
+   "en": "Mark-sweep is only one of a variety of garbage collection algorithms out\nthere. Explore those by replacing or augmenting the current collector with\nanother one. Good candidates to consider are reference counting, Cheney’s\nalgorithm, or the Lisp 2 mark-compact algorithm."
+  },
+  {
+   "id": 210,
+   "kind": "plain",
+   "en": "A collector loses throughput if it spends a long time re-visiting objects that\nare still alive. But it can increase latency if it avoids collecting and\naccumulates a large pile of garbage to wade through. If only there were some way\nto tell which objects were likely to be long-lived and which weren’t. Then the\nGC could avoid revisiting the long-lived ones as often and clean up the\nephemeral ones more frequently."
+  },
+  {
+   "id": 211,
+   "kind": "plain",
+   "en": "It turns out there kind of is. Many years ago, GC researchers gathered metrics\non the lifetime of objects in real-world running programs. They tracked every\nobject when it was allocated, and eventually when it was no longer needed, and\nthen graphed out how long objects tended to live."
+  },
+  {
+   "id": 212,
+   "kind": "plain",
+   "en": "They discovered something they called the **generational hypothesis**, or the\nmuch less tactful term **infant mortality**. Their observation was that most\nobjects are very short-lived but once they survive beyond a certain age, they\ntend to stick around quite a long time. The longer an object *has* lived, the\nlonger it likely will *continue* to live. This observation is powerful because\nit gave them a handle on how to partition objects into groups that benefit from\nfrequent collections and those that don’t."
+  },
+  {
+   "id": 213,
+   "kind": "plain",
+   "en": "They designed a technique called **generational garbage collection**. It works\nlike this: Every time a new object is allocated, it goes into a special,\nrelatively small region of the heap called the “nursery”. Since objects tend to\ndie young, the garbage collector is invoked frequently over the objects just in this region."
+  },
+  {
+   "id": 214,
+   "kind": "split",
+   "en": "Nurseries are also usually managed using a copying collector which is faster at\nallocating and freeing objects than a mark-sweep collector."
+  },
+  {
+   "id": 215,
+   "kind": "plain",
+   "en": "Each time the GC runs over the nursery is called a “generation”. Any objects\nthat are no longer needed get freed. Those that survive are now considered one\ngeneration older, and the GC tracks this for each object. If an object survives\na certain number of generations—often just a single collection—it gets\n*tenured*. At this point, it is copied out of the nursery into a much larger\nheap region for long-lived objects. The garbage collector runs over that region\ntoo, but much less frequently since odds are good that most of those objects\nwill still be alive."
+  },
+  {
+   "id": 216,
+   "kind": "plain",
+   "en": "Generational collectors are a beautiful marriage of empirical data—the\nobservation that object lifetimes are *not* evenly distributed—and clever\nalgorithm design that takes advantage of that fact. They’re also conceptually\nquite simple. You can think of one as just two separately tuned GCs and a pretty\nsimple policy for moving objects from one to the other."
+  }
+ ]
+}

@@ -1,0 +1,676 @@
+{
+ "page": "evaluating-expressions.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "You are my creator, but I am your master; Obey!"
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "If you want to properly set the mood for this chapter, try to conjure up a\nthunderstorm, one of those swirling tempests that likes to yank open shutters at\nthe climax of the story. Maybe toss in a few bolts of lightning. In this\nchapter, our interpreter will take breath, open its eyes, and execute some code."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "A decrepit Victorian mansion is optional, but adds to the ambiance."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "There are all manner of ways that language implementations make a computer do\nwhat the user’s source code commands. They can compile it to machine code,\ntranslate it to another high-level language, or reduce it to some bytecode\nformat for a virtual machine to run. For our first interpreter, though, we are\ngoing to take the simplest, shortest path and execute the syntax tree itself."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Right now, our parser only supports expressions. So, to “execute” code, we will\nevaluate an expression and produce a value. For each kind of expression syntax\nwe can parse—literal, operator, etc.—we need a corresponding chunk of code\nthat knows how to evaluate that tree and produce a result. That raises two\nquestions:"
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "What kinds of values do we produce?"
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "How do we organize those chunks of code?"
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Taking them on one at a time . . ."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "In Lox, values are created by literals, computed by\nexpressions, and stored in variables. The user sees these as *Lox* objects, but\nthey are implemented in the underlying language our interpreter is written in.\nThat means bridging the lands of Lox’s dynamic typing and Java’s static types. A\nvariable in Lox can store a value of any (Lox) type, and can even store values\nof different types at different points in time. What Java type might we use to\nrepresent that?"
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Here, I’m using “value” and “object” pretty much interchangeably."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "Later in the C interpreter we’ll make a slight distinction between them, but\nthat’s mostly to have unique terms for two different corners of the\nimplementation—in-place versus heap-allocated data. From the user’s\nperspective, the terms are synonymous."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "Given a Java variable with that static type, we must also be able to determine\nwhich kind of value it holds at runtime. When the interpreter executes a `+`\noperator, it needs to tell if it is adding two numbers or concatenating two\nstrings. Is there a Java type that can hold numbers, strings, Booleans, and\nmore? Is there one that can tell us what its runtime type is? There is! Good old\njava.lang.Object."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "In places in the interpreter where we need to store a Lox value, we can use\nObject as the type. Java has boxed versions of its primitive types that all\nsubclass Object, so we can use those for Lox’s built-in types:"
+  },
+  {
+   "id": 14,
+   "kind": "plain",
+   "en": "Lox type"
+  },
+  {
+   "id": 15,
+   "kind": "plain",
+   "en": "Java representation"
+  },
+  {
+   "id": 16,
+   "kind": "plain",
+   "en": "Any Lox value"
+  },
+  {
+   "id": 17,
+   "kind": "plain",
+   "en": "Object"
+  },
+  {
+   "id": 18,
+   "kind": "plain",
+   "en": "`nil`"
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "`null`"
+  },
+  {
+   "id": 20,
+   "kind": "plain",
+   "en": "Boolean"
+  },
+  {
+   "id": 21,
+   "kind": "plain",
+   "en": "Boolean"
+  },
+  {
+   "id": 22,
+   "kind": "plain",
+   "en": "number"
+  },
+  {
+   "id": 23,
+   "kind": "plain",
+   "en": "Double"
+  },
+  {
+   "id": 24,
+   "kind": "plain",
+   "en": "string"
+  },
+  {
+   "id": 25,
+   "kind": "plain",
+   "en": "String"
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Given a value of static type Object, we can determine if the runtime value is a\nnumber or a string or whatever using Java’s built-in `instanceof` operator. In\nother words, the JVM’s own object representation\nconveniently gives us everything we need to implement Lox’s built-in types.\nWe’ll have to do a little more work later when we add Lox’s notions of\nfunctions, classes, and instances, but Object and the boxed primitive classes\nare sufficient for the types we need right now."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Another thing we need to do with values is manage their memory, and Java does\nthat too. A handy object representation and a really nice garbage collector are\nthe main reasons we’re writing our first interpreter in Java."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Next, we need blobs of code to implement the evaluation logic for each kind of\nexpression we can parse. We could stuff that code into the syntax tree classes\nin something like an `interpret()` method. In effect, we could tell each syntax\ntree node, “Interpret thyself”. This is the Gang of Four’s\n[Interpreter design pattern](https://en.wikipedia.org/wiki/Interpreter_pattern). It’s a neat pattern, but like I mentioned\nearlier, it gets messy if we jam all sorts of logic into the tree classes."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "Instead, we’re going to reuse our groovy [Visitor pattern](representing-code.html#the-visitor-pattern). In the previous\nchapter, we created an AstPrinter class. It took in a syntax tree and\nrecursively traversed it, building up a string which it ultimately returned.\nThat’s almost exactly what a real interpreter does, except instead of\nconcatenating strings, it computes values."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "We start with a new class."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "The class declares that it’s a visitor. The return type of the visit methods\nwill be Object, the root class that we use to refer to a Lox value in our Java\ncode. To satisfy the Visitor interface, we need to define visit methods for each\nof the four expression tree classes our parser produces. We’ll start with the\nsimplest . . ."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "The leaves of an expression tree—the atomic bits of syntax that all other\nexpressions are composed of—are literals. Literals\nare almost values already, but the distinction is important. A literal is a *bit\nof syntax* that produces a value. A literal always appears somewhere in the\nuser’s source code. Lots of values are produced by computation and don’t exist\nanywhere in the code itself. Those aren’t literals. A literal comes from the\nparser’s domain. Values are an interpreter concept, part of the runtime’s world."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "In the [next chapter](statements-and-state.html), when we implement variables, we’ll add identifier\nexpressions, which are also leaf nodes."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "So, much like we converted a literal *token* into a literal *syntax tree node*\nin the parser, now we convert the literal tree node into a runtime value. That\nturns out to be trivial."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "We eagerly produced the runtime value way back during scanning and stuffed it in\nthe token. The parser took that value and stuck it in the literal tree node,\nso to evaluate a literal, we simply pull it back out."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "The next simplest node to evaluate is grouping—the node you get as a result\nof using explicit parentheses in an expression."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "A grouping node has a reference to an inner node\nfor the expression contained inside the parentheses. To evaluate the grouping\nexpression itself, we recursively evaluate that subexpression and return it."
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "We rely on this helper method which simply sends the expression back into the\ninterpreter’s visitor implementation:"
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "Some parsers don’t define tree nodes for parentheses. Instead, when parsing a\nparenthesized expression, they simply return the node for the inner expression.\nWe do create a node for parentheses in Lox because we’ll need it later to\ncorrectly handle the left-hand sides of assignment expressions."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Like grouping, unary expressions have a single subexpression that we must\nevaluate first. The difference is that the unary expression itself does a little\nwork afterwards."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "First, we evaluate the operand expression. Then we apply the unary operator\nitself to the result of that. There are two different unary expressions,\nidentified by the type of the operator token."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "Shown here is `-`, which negates the result of the subexpression. The\nsubexpression must be a number. Since we don’t *statically* know that in Java,\nwe cast it before performing the operation. This type\ncast happens at runtime when the `-` is evaluated. That’s the core of what makes\na language dynamically typed right there."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "You’re probably wondering what happens if the cast fails. Fear not, we’ll get\ninto that soon."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "You can start to see how evaluation recursively traverses the tree. We can’t\nevaluate the unary operator itself until after we evaluate its operand\nsubexpression. That means our interpreter is doing a **post-order traversal**—each node evaluates its children before doing its own work."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "The other unary operator is logical not."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "The implementation is simple, but what is this “truthy” thing about? We need to\nmake a little side trip to one of the great questions of Western philosophy:\n*What is truth?*"
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "OK, maybe we’re not going to really get into the universal question, but at\nleast inside the world of Lox, we need to decide what happens when you use\nsomething other than `true` or `false` in a logic operation like `!` or any\nother place where a Boolean is expected."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "We *could* just say it’s an error because we don’t roll with implicit\nconversions, but most dynamically typed languages aren’t that ascetic. Instead,\nthey take the universe of values of all types and partition them into two sets,\none of which they define to be “true”, or “truthful”, or (my favorite) “truthy”,\nand the rest which are “false” or “falsey”. This partitioning is somewhat\narbitrary and gets weird in a few languages."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "In JavaScript, strings are truthy, but empty strings are not. Arrays are truthy\nbut empty arrays are . . . also truthy. The number `0` is falsey, but the *string*\n`\"0\"` is truthy."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "In Python, empty strings are falsey like in JS, but other empty sequences are\nfalsey too."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "In PHP, both the number `0` and the string `\"0\"` are falsey. Most other\nnon-empty strings are truthy."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "Get all that?"
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Lox follows Ruby’s simple rule: `false` and `nil` are falsey, and everything else\nis truthy. We implement that like so:"
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "On to the last expression tree class, binary operators. There’s a handful of\nthem, and we’ll start with the arithmetic ones."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Did you notice we pinned down a subtle corner of the language semantics here?\nIn a binary expression, we evaluate the operands in left-to-right order. If\nthose operands have side effects, that choice is user visible, so this isn’t\nsimply an implementation detail."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "If we want our two interpreters to be consistent (hint: we do), we’ll need to\nmake sure clox does the same thing."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "I think you can figure out what’s going on here. The main difference from the\nunary negation operator is that we have two operands to evaluate."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "I left out one arithmetic operator because it’s a little special."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "The `+` operator can also be used to concatenate two strings. To handle that, we\ndon’t just assume the operands are a certain type and *cast* them, we\ndynamically *check* the type and choose the appropriate operation. This is why\nwe need our object representation to support `instanceof`.\n`+`"
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "We could have defined an operator specifically for string concatenation. That’s\nwhat Perl (`.`), Lua (`..`), Smalltalk (`,`), Haskell (`++`), and others do."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "I thought it would make Lox a little more approachable to use the same syntax as\nJava, JavaScript, Python, and others. This means that the `+` operator is\n**overloaded** to support both adding numbers and concatenating strings. Even in\nlanguages that don’t use `+` for strings, they still often overload it for\nadding both integers and floating-point numbers."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "Next up are the comparison operators."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "They are basically the same as arithmetic. The only difference is that where the\narithmetic operators produce a value whose type is the same as the operands\n(numbers or strings), the comparison operators always produce a Boolean."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "The last pair of operators are equality."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "Unlike the comparison operators which require numbers, the equality operators\nsupport operands of any type, even mixed ones. You can’t ask Lox if 3 is *less*\nthan `\"three\"`, but you can ask if it’s *equal* to\nit."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "Spoiler alert: it’s not."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "Like truthiness, the equality logic is hoisted out into a separate method."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "This is one of those corners where the details of how we represent Lox objects\nin terms of Java matter. We need to correctly implement *Lox’s* notion of\nequality, which may be different from Java’s."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "Fortunately, the two are pretty similar. Lox doesn’t do implicit conversions in\nequality and Java does not either. We do have to handle `nil`/`null` specially\nso that we don’t throw a NullPointerException if we try to call `equals()` on\n`null`. Otherwise, we’re fine. Java’s `equals()` method\non Boolean, Double, and String have the behavior we want for Lox."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "What do you expect this to evaluate to:"
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "According to [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754), which specifies the behavior of double-precision\nnumbers, dividing a zero by zero gives you the special **NaN** (“not a number”)\nvalue. Strangely enough, NaN is *not* equal to itself."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "In Java, the `==` operator on primitive doubles preserves that behavior, but the\n`equals()` method on the Double class does not. Lox uses the latter, so doesn’t\nfollow IEEE. These kinds of subtle incompatibilities occupy a dismaying fraction\nof language implementers’ lives."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "And that’s it! That’s all the code we need to correctly interpret a valid Lox\nexpression. But what about an *invalid* one? In particular, what happens when a\nsubexpression evaluates to an object of the wrong type for the operation being\nperformed?"
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "I was cavalier about jamming casts in whenever a subexpression produces an\nObject and the operator requires it to be a number or a string. Those casts can\nfail. Even though the user’s code is erroneous, if we want to make a usable language, we are responsible for handling that error\ngracefully."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "We could simply not detect or report a type error at all. This is what C does if\nyou cast a pointer to some type that doesn’t match the data that is actually\nbeing pointed to. C gains flexibility and speed by allowing that, but is\nalso famously dangerous. Once you misinterpret bits in memory, all bets are off."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Few modern languages accept unsafe operations like that. Instead, most are\n**memory safe** and ensure—through a combination of static and runtime checks—that a program can never incorrectly interpret the value stored in a piece of\nmemory."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "It’s time for us to talk about **runtime errors**. I spilled a lot of ink in the\nprevious chapters talking about error handling, but those were all *syntax* or\n*static* errors. Those are detected and reported before *any* code is executed.\nRuntime errors are failures that the language semantics demand we detect and\nreport while the program is running (hence the name)."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "Right now, if an operand is the wrong type for the operation being performed,\nthe Java cast will fail and the JVM will throw a ClassCastException. That\nunwinds the whole stack and exits the application, vomiting a Java stack trace\nonto the user. That’s probably not what we want. The fact that Lox is\nimplemented in Java should be a detail hidden from the user. Instead, we want\nthem to understand that a *Lox* runtime error occurred, and give them an error\nmessage relevant to our language and their program."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "The Java behavior does have one thing going for it, though. It correctly stops\nexecuting any code when the error occurs. Let’s say the user enters some\nexpression like:"
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "You can’t negate a muffin, so we need to report a\nruntime error at that inner `-` expression. That in turn means we can’t evaluate\nthe `/` expression since it has no meaningful right operand. Likewise for the\n`*`. So when a runtime error occurs deep in some expression, we need to escape\nall the way out."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "I don’t know, man, *can* you negate a muffin?"
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "We could print a runtime error and then abort the process and exit the\napplication entirely. That has a certain melodramatic flair. Sort of the\nprogramming language interpreter equivalent of a mic drop."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Tempting as that is, we should probably do something a little less cataclysmic.\nWhile a runtime error needs to stop evaluating the *expression*, it shouldn’t\nkill the *interpreter*. If a user is running the REPL and has a typo in a line\nof code, they should still be able to keep the session going and enter more code\nafter that."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Our tree-walk interpreter evaluates nested expressions using recursive method\ncalls, and we need to unwind out of all of those. Throwing an exception in Java\nis a fine way to accomplish that. However, instead of using Java’s own cast\nfailure, we’ll define a Lox-specific one so that we can handle it how we want."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "Before we do the cast, we check the object’s type ourselves. So, for unary `-`,\nwe add:"
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "The code to check the operand is:"
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "When the check fails, it throws one of these:"
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "Unlike the Java cast exception, our class tracks the\ntoken that identifies where in the user’s code the runtime error came from. As\nwith static errors, this helps the user know where to fix their code."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "I admit the name “RuntimeError” is confusing since Java defines a\nRuntimeException class. An annoying thing about building interpreters is your\nnames often collide with ones already taken by the implementation language. Just\nwait until we support Lox classes."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "We need similar checking for the binary operators. Since I promised you every\nsingle line of code needed to implement the interpreters, I’ll run through them\nall."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Greater than:"
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "Greater than or equal to:"
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "Less than:"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "Less than or equal to:"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "Subtraction:"
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "Division:"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Multiplication:"
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "All of those rely on this validator, which is virtually the same as the unary\none:"
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Another subtle semantic choice: We evaluate *both* operands before checking the\ntype of *either*. Imagine we have a function `say()` that prints its argument\nthen returns it. Using that, we write:"
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Our interpreter prints “left” and “right” before reporting the runtime error. We\ncould have instead specified that the left operand is checked before even\nevaluating the right."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "The last remaining operator, again the odd one out, is addition. Since `+` is\noverloaded for numbers and strings, it already has code to check the types. All\nwe need to do is fail if neither of the two success cases match."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "That gets us detecting runtime errors deep in the innards of the evaluator. The\nerrors are getting thrown. The next step is to write the code that catches them.\nFor that, we need to wire up the Interpreter class into the main Lox class that\ndrives it."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "The visit methods are sort of the guts of the Interpreter class, where the real\nwork happens. We need to wrap a skin around them to interface with the rest of\nthe program. The Interpreter’s public API is simply one method."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "This takes in a syntax tree for an expression and evaluates it. If that\nsucceeds, `evaluate()` returns an object for the result value. `interpret()`\nconverts that to a string and shows it to the user. To convert a Lox value to a\nstring, we rely on:"
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "This is another of those pieces of code like `isTruthy()` that crosses the\nmembrane between the user’s view of Lox objects and their internal\nrepresentation in Java."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "It’s pretty straightforward. Since Lox was designed to be familiar to someone\ncoming from Java, things like Booleans look the same in both languages. The two\nedge cases are `nil`, which we represent using Java’s `null`, and numbers."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "Lox uses double-precision numbers even for integer values. In that case, they\nshould print without a decimal point. Since Java has both floating point and\ninteger types, it wants you to know which one you’re using. It tells you by\nadding an explicit `.0` to integer-valued doubles. We don’t care about that, so\nwe hack it off the end."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Yet again, we take care of this edge case with numbers to ensure that jlox and\nclox work the same. Handling weird corners of the language like this will drive\nyou crazy but is an important part of the job."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Users rely on these details—either deliberately or inadvertently—and if\nthe implementations aren’t consistent, their program will break when they run it\non different interpreters."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "If a runtime error is thrown while evaluating the expression, `interpret()`\ncatches it. This lets us report the error to the user and then gracefully\ncontinue. All of our existing error reporting code lives in the Lox class, so we\nput this method there too:"
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "We use the token associated with the RuntimeError to tell the user what line of\ncode was executing when the error occurred. Even better would be to give the\nuser an entire call stack to show how they *got* to be executing that code. But\nwe don’t have function calls yet, so I guess we don’t have to worry about it."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "After showing the error, `runtimeError()` sets this field:"
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "That field plays a small but important role."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "If the user is running a Lox script from a file and a\nruntime error occurs, we set an exit code when the process quits to let the\ncalling process know. Not everyone cares about shell etiquette, but we do."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "If the user is running the REPL, we don’t care about tracking runtime errors.\nAfter they are reported, we simply loop around and let them input new code and\nkeep going."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "Now that we have an interpreter, the Lox class can start using it."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "We make the field static so that successive calls to `run()` inside a REPL\nsession reuse the same interpreter. That doesn’t make a difference now, but it\nwill later when the interpreter stores global variables. Those variables should\npersist throughout the REPL session."
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "Finally, we remove the line of temporary code from the [last chapter](parsing-expressions.html) for\nprinting the syntax tree and replace it with this:"
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "We have an entire language pipeline now: scanning, parsing, and\nexecution. Congratulations, you now have your very own arithmetic calculator."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "As you can see, the interpreter is pretty bare bones. But the Interpreter class\nand the Visitor pattern we’ve set up today form the skeleton that later chapters\nwill stuff full of interesting guts—variables, functions, etc. Right now, the\ninterpreter doesn’t do very much, but it’s alive!"
+  },
+  {
+   "id": 121,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "Allowing comparisons on types other than numbers could be useful. The\noperators might have a reasonable interpretation for strings. Even\ncomparisons among mixed types, like `3 < \"pancake\"` could be handy to enable\nthings like ordered collections of heterogeneous types. Or it could simply\nlead to bugs and confusion."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "Would you extend Lox to support comparing other types? If so, which pairs of\ntypes do you allow and how do you define their ordering? Justify your\nchoices and compare them to other languages."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "Many languages define `+` such that if *either* operand is a string, the\nother is converted to a string and the results are then concatenated. For\nexample, `\"scone\" + 4` would yield `scone4`. Extend the code in\n`visitBinaryExpr()` to support that."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "What happens right now if you divide a number by zero? What do you think\nshould happen? Justify your choice. How do other languages you know handle\ndivision by zero, and why do they make the choices they do?"
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "Change the implementation in `visitBinaryExpr()` to detect and report a\nruntime error for this case."
+  },
+  {
+   "id": 127,
+   "kind": "plain",
+   "en": "Some languages, like Java, are statically typed which means type errors are\ndetected and reported at compile time before any code is run. Others, like Lox,\nare dynamically typed and defer checking for type errors until runtime right\nbefore an operation is attempted. We tend to consider this a black-and-white\nchoice, but there is actually a continuum between them."
+  },
+  {
+   "id": 128,
+   "kind": "plain",
+   "en": "It turns out even most statically typed languages do *some* type checks at\nruntime. The type system checks most type rules statically, but inserts runtime\nchecks in the generated code for other operations."
+  },
+  {
+   "id": 129,
+   "kind": "plain",
+   "en": "For example, in Java, the *static* type system assumes a cast expression will\nalways safely succeed. After you cast some value, you can statically treat it as\nthe destination type and not get any compile errors. But downcasts can fail,\nobviously. The only reason the static checker can presume that casts always\nsucceed without violating the language’s soundness guarantees, is because the\ncast is checked *at runtime* and throws an exception on failure."
+  },
+  {
+   "id": 130,
+   "kind": "plain",
+   "en": "A more subtle example is [covariant arrays](https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)#Covariant_arrays_in_Java_and_C.23) in Java and C#. The static\nsubtyping rules for arrays allow operations that are not sound. Consider:"
+  },
+  {
+   "id": 131,
+   "kind": "plain",
+   "en": "This code compiles without any errors. The first line upcasts the Integer array\nand stores it in a variable of type Object array. The second line stores a\nstring in one of its cells. The Object array type statically allows that—strings *are* Objects—but the actual Integer array that `stuff` refers to\nat runtime should never have a string in it! To avoid that catastrophe, when you\nstore a value in an array, the JVM does a *runtime* check to make sure it’s an\nallowed type. If not, it throws an ArrayStoreException."
+  },
+  {
+   "id": 132,
+   "kind": "plain",
+   "en": "Java could have avoided the need to check this at runtime by disallowing the\ncast on the first line. It could make arrays *invariant* such that an array of\nIntegers is *not* an array of Objects. That’s statically sound, but it prohibits\ncommon and safe patterns of code that only read from arrays. Covariance is safe\nif you never *write* to the array. Those patterns were particularly important\nfor usability in Java 1.0 before it supported generics. James Gosling and the\nother Java designers traded off a little static safety and performance—those\narray store checks take time—in return for some flexibility."
+  },
+  {
+   "id": 133,
+   "kind": "plain",
+   "en": "There are few modern statically typed languages that don’t make that trade-off\n*somewhere*. Even Haskell will let you run code with non-exhaustive matches. If\nyou find yourself designing a statically typed language, keep in mind that you\ncan sometimes give users more flexibility without sacrificing *too* many of the\nbenefits of static safety by deferring some type checks until runtime."
+  },
+  {
+   "id": 134,
+   "kind": "plain",
+   "en": "On the other hand, a key reason users choose statically typed languages is\nbecause of the confidence the language gives them that certain kinds of errors\ncan *never* occur when their program is run. Defer too many type checks until\nruntime, and you erode that confidence."
+  }
+ ]
+}

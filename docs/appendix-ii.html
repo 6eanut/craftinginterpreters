@@ -81,13 +81,13 @@
 
     <p><span class="ci-en">For your edification, here is the code produced by <a href="representing-code.html#metaprogramming-the-trees">the little script
 we built</a> to automate generating the syntax tree classes for jlox.
-</span><span class="ci-zh">为了方便你们学习，下面是我们为自动生成jlox语法树类而<a href="http://www.craftinginterpreters.com/representing-code.html#metaprogramming-the-trees">构建的小脚本</a>所产生的代码。</span></p>
+</span><span class="ci-zh">为了方便你们学习，下面是我们为自动生成jlox语法树类而<a href="http://www.craftinginterpreters.com/representing-code.html#metaprogramming-the-trees">构建的小脚本</a>所产生的代码。</span><span class="ci-zh2">为了让你一饱眼福，下面是<a href="representing-code.html#metaprogramming-the-trees">我们写的那个小脚本</a>生成的代码，它能自动为 jlox 生成语法树类。</span></p>
 <h2><a href="#expressions--表达式" id="expressions--表达式"><small>A2&#8202;.&#8202;1</small>Expressions  表达式</a></h2>
 <p><span class="ci-en">Expressions are the first syntax tree nodes we see, introduced in &ldquo;<a href="representing-code.html">Representing
 Code</a>&rdquo;. The main Expr class defines the visitor
 interface used to dispatch against the specific expression types, and contains
 the other expression subclasses as nested classes.
-</span><span class="ci-zh">表达式是我们看到的第一个语法树节点，在“表示代码”中介绍过。主要的Expr类定义了用于针对特定表达式类型进行调度的访问者接口，并将其它表达式子类作为嵌套类包含其中。</span></p>
+</span><span class="ci-zh">表达式是我们看到的第一个语法树节点，在“表示代码”中介绍过。主要的Expr类定义了用于针对特定表达式类型进行调度的访问者接口，并将其它表达式子类作为嵌套类包含其中。</span><span class="ci-zh2">表达式是我们见到的第一批语法树节点，在《<a href="representing-code.html">表示代码</a>》中引入。主类 Expr 定义了 visitor 接口，用来针对具体的表达式类型进行分派，并把其他表达式子类作为嵌套类包含在内。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 create new file</div>
 <pre><span class="k">package</span> <span class="i">com.craftinginterpreters.lox</span>;
@@ -117,10 +117,10 @@ create new file</div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, create new file</div>
 
-<h3><a href="#assign-expression" id="assign-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;1</small>Assign expression</a></h3>
+<h3 id="assign-expression"><span class="ci-en2"><a href="#assign-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;1</small>Assign expression</a></span><span class="ci-zh2"><a href="#assign-expression">A2 . 1 . 1赋值表达式</a></span></h3>
 <p><span class="ci-en">Variable assignment is introduced in &ldquo;<a href="statements-and-state.html#assignment">Statements and
 State</a>&rdquo;.
-</span><span class="ci-zh">变量赋值在“表达式与状态”中介绍过。</span></p>
+</span><span class="ci-zh">变量赋值在“表达式与状态”中介绍过。</span><span class="ci-zh2">变量赋值在《<a href="statements-and-state.html#assignment">语句和状态</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Assign</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -140,10 +140,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#binary-expression" id="binary-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;2</small>Binary expression</a></h3>
+<h3 id="binary-expression"><span class="ci-en2"><a href="#binary-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;2</small>Binary expression</a></span><span class="ci-zh2"><a href="#binary-expression">A2 . 1 . 2二元表达式</a></span></h3>
 <p><span class="ci-en">Binary operators are introduced in &ldquo;<a href="representing-code.html">Representing
 Code</a>&rdquo;.
-</span><span class="ci-zh">二元运算符在“表示代码”中介绍过。</span></p>
+</span><span class="ci-zh">二元运算符在“表示代码”中介绍过。</span><span class="ci-zh2">二元运算符在《<a href="representing-code.html">表示代码</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Binary</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -165,10 +165,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#call-expression" id="call-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;3</small>Call expression</a></h3>
+<h3 id="call-expression"><span class="ci-en2"><a href="#call-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;3</small>Call expression</a></span><span class="ci-zh2"><a href="#call-expression">A2 . 1 . 3调用表达式</a></span></h3>
 <p><span class="ci-en">Function call expressions are introduced in
 &ldquo;<a href="functions.html#function-calls">Functions</a>&rdquo;.
-</span><span class="ci-zh">函数调用语句在“函数”中介绍过。</span></p>
+</span><span class="ci-zh">函数调用语句在“函数”中介绍过。</span><span class="ci-zh2">函数调用表达式在《<a href="functions.html#function-calls">函数</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Call</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -190,10 +190,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#get-expression" id="get-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;4</small>Get expression</a></h3>
+<h3 id="get-expression"><span class="ci-en2"><a href="#get-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;4</small>Get expression</a></span><span class="ci-zh2"><a href="#get-expression">A2 . 1 . 4Get 表达式</a></span></h3>
 <p><span class="ci-en">Property access, or &ldquo;get&rdquo; expressions are introduced in
 &ldquo;<a href="classes.html#properties-on-instances">Classes</a>&rdquo;.
-</span><span class="ci-zh">属性访问，或者说“get”表达式，在“类”中介绍过。</span></p>
+</span><span class="ci-zh">属性访问，或者说“get”表达式，在“类”中介绍过。</span><span class="ci-zh2">属性访问，也就是“get”表达式，在《<a href="classes.html#properties-on-instances">类</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Get</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -213,10 +213,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#grouping-expression" id="grouping-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;5</small>Grouping expression</a></h3>
+<h3 id="grouping-expression"><span class="ci-en2"><a href="#grouping-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;5</small>Grouping expression</a></span><span class="ci-zh2"><a href="#grouping-expression">A2 . 1 . 5分组表达式</a></span></h3>
 <p><span class="ci-en">Using parentheses to group expressions is introduced in &ldquo;<a href="representing-code.html">Representing
 Code</a>&rdquo;.
-</span><span class="ci-zh">使用括号进行分组的表达式在“表示代码”中介绍过。</span></p>
+</span><span class="ci-zh">使用括号进行分组的表达式在“表示代码”中介绍过。</span><span class="ci-zh2">用括号把表达式分组在《<a href="representing-code.html">表示代码</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Grouping</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -234,10 +234,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#literal-expression" id="literal-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;6</small>Literal expression</a></h3>
+<h3 id="literal-expression"><span class="ci-en2"><a href="#literal-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;6</small>Literal expression</a></span><span class="ci-zh2"><a href="#literal-expression">A2 . 1 . 6字面量表达式</a></span></h3>
 <p><span class="ci-en">Literal value expressions are introduced in &ldquo;<a href="representing-code.html">Representing
 Code</a>&rdquo;.
-</span><span class="ci-zh">字面量值表达式在“表示代码”中介绍过。</span></p>
+</span><span class="ci-zh">字面量值表达式在“表示代码”中介绍过。</span><span class="ci-zh2">字面量值表达式在《<a href="representing-code.html">表示代码</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Literal</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -255,10 +255,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#logical-expression" id="logical-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;7</small>Logical expression</a></h3>
+<h3 id="logical-expression"><span class="ci-en2"><a href="#logical-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;7</small>Logical expression</a></span><span class="ci-zh2"><a href="#logical-expression">A2 . 1 . 7逻辑表达式</a></span></h3>
 <p><span class="ci-en">The logical <code>and</code> and <code>or</code> operators are introduced in &ldquo;<a href="control-flow.html#logical-operators">Control
 Flow</a>&rdquo;.
-</span><span class="ci-zh">逻辑运算符<code>and</code>和<code>or</code>在“控制流”中介绍过。</span></p>
+</span><span class="ci-zh">逻辑运算符<code>and</code>和<code>or</code>在“控制流”中介绍过。</span><span class="ci-zh2">逻辑运算符 <code>and</code> 和 <code>or</code> 在《<a href="control-flow.html#logical-operators">控制流</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Logical</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -280,10 +280,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#set-expression" id="set-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;8</small>Set expression</a></h3>
+<h3 id="set-expression"><span class="ci-en2"><a href="#set-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;8</small>Set expression</a></span><span class="ci-zh2"><a href="#set-expression">A2 . 1 . 8Set 表达式</a></span></h3>
 <p><span class="ci-en">Property assignment, or &ldquo;set&rdquo; expressions are introduced in
 &ldquo;<a href="classes.html#properties-on-instances">Classes</a>&rdquo;.
-</span><span class="ci-zh">属性赋值，或者叫“set”表达式，在“类”中介绍过。</span></p>
+</span><span class="ci-zh">属性赋值，或者叫“set”表达式，在“类”中介绍过。</span><span class="ci-zh2">属性赋值，也就是“set”表达式，在《<a href="classes.html#properties-on-instances">类</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Set</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -305,10 +305,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#super-expression" id="super-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;9</small>Super expression</a></h3>
+<h3 id="super-expression"><span class="ci-en2"><a href="#super-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;9</small>Super expression</a></span><span class="ci-zh2"><a href="#super-expression">A2 . 1 . 9Super 表达式</a></span></h3>
 <p><span class="ci-en">The <code>super</code> expression is introduced in
 &ldquo;<a href="inheritance.html#calling-superclass-methods">Inheritance</a>&rdquo;.
-<code>super</code></span><span class="ci-zh">表达式在“继承”中介绍过。</span></p>
+<code>super</code></span><span class="ci-zh">表达式在“继承”中介绍过。</span><span class="ci-zh2"><code>super</code> 表达式在《<a href="inheritance.html#calling-superclass-methods">继承</a>》中引入。<code>super</code></span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Super</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -328,9 +328,9 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#this-expression" id="this-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;10</small>This expression</a></h3>
+<h3 id="this-expression"><span class="ci-en2"><a href="#this-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;10</small>This expression</a></span><span class="ci-zh2"><a href="#this-expression">A2 . 1 . 10This 表达式</a></span></h3>
 <p><span class="ci-en">The <code>this</code> expression is introduced in &ldquo;<a href="classes.html#this">Classes</a>&rdquo;.
-<code>this</code></span><span class="ci-zh">表达式在“类”中介绍过。</span></p>
+<code>this</code></span><span class="ci-zh">表达式在“类”中介绍过。</span><span class="ci-zh2"><code>this</code> 表达式在《<a href="classes.html#this">类</a>》中引入。<code>this</code></span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">This</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -348,9 +348,9 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#unary-expression" id="unary-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;11</small>Unary expression</a></h3>
+<h3 id="unary-expression"><span class="ci-en2"><a href="#unary-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;11</small>Unary expression</a></span><span class="ci-zh2"><a href="#unary-expression">A2 . 1 . 11一元表达式</a></span></h3>
 <p><span class="ci-en">Unary operators are introduced in &ldquo;<a href="representing-code.html">Representing Code</a>&rdquo;.
-</span><span class="ci-zh">一元运算符在“表示代码”中介绍过。</span></p>
+</span><span class="ci-zh">一元运算符在“表示代码”中介绍过。</span><span class="ci-zh2">一元运算符在《<a href="representing-code.html">表示代码</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Unary</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -370,10 +370,10 @@ nest inside class <em>Expr</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Expr.java</em>, nest inside class <em>Expr</em></div>
 
-<h3><a href="#variable-expression" id="variable-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;12</small>Variable expression</a></h3>
+<h3 id="variable-expression"><span class="ci-en2"><a href="#variable-expression"><small>A2&#8202;.&#8202;1&#8202;.&#8202;12</small>Variable expression</a></span><span class="ci-zh2"><a href="#variable-expression">A2 . 1 . 12变量表达式</a></span></h3>
 <p><span class="ci-en">Variable access expressions are introduced in &ldquo;<a href="statements-and-state.html#variable-syntax">Statements and
 State</a>&rdquo;.
-</span><span class="ci-zh">变量访问表达式在“语句和状态”中介绍过。</span></p>
+</span><span class="ci-zh">变量访问表达式在“语句和状态”中介绍过。</span><span class="ci-zh2">变量访问表达式在《<a href="statements-and-state.html#variable-syntax">语句和状态</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Expr.java</em><br>
 nest inside class <em>Expr</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Variable</span> <span class="k">extends</span> <span class="t">Expr</span> {
@@ -395,7 +395,7 @@ nest inside class <em>Expr</em></div>
 <p><span class="ci-en">Statements form a second hierarchy of syntax tree nodes independent of
 expressions. We add the first couple of them in &ldquo;<a href="statements-and-state.html">Statements and
 State</a>&rdquo;.
-</span><span class="ci-zh">语句形成了独立于表达式的第二个语法树节点层次。我们在“声明和状态”中添加了前几个。</span></p>
+</span><span class="ci-zh">语句形成了独立于表达式的第二个语法树节点层次。我们在“声明和状态”中添加了前几个。</span><span class="ci-zh2">语句构成了第二棵语法树节点层级，与表达式相互独立。我们在《<a href="statements-and-state.html">语句和状态</a>》中加入了其中的头几个。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 create new file</div>
 <pre><span class="k">package</span> <span class="i">com.craftinginterpreters.lox</span>;
@@ -422,10 +422,10 @@ create new file</div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, create new file</div>
 
-<h3><a href="#block-statement" id="block-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;1</small>Block statement</a></h3>
+<h3 id="block-statement"><span class="ci-en2"><a href="#block-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;1</small>Block statement</a></span><span class="ci-zh2"><a href="#block-statement">A2 . 2 . 1块语句</a></span></h3>
 <p><span class="ci-en">The curly-braced block statement that defines a local scope is introduced in
 &ldquo;<a href="statements-and-state.html#block-syntax-and-semantics">Statements and State</a>&rdquo;.
-</span><span class="ci-zh">在“语句和状态”中介绍过的花括号块语句，可以定义一个局部作用域。</span></p>
+</span><span class="ci-zh">在“语句和状态”中介绍过的花括号块语句，可以定义一个局部作用域。</span><span class="ci-zh2">定义局部作用域的花括号块语句在《<a href="statements-and-state.html#block-syntax-and-semantics">语句和状态</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Block</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -443,10 +443,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#class-statement" id="class-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;2</small>Class statement</a></h3>
+<h3 id="class-statement"><span class="ci-en2"><a href="#class-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;2</small>Class statement</a></span><span class="ci-zh2"><a href="#class-statement">A2 . 2 . 2类语句</a></span></h3>
 <p><span class="ci-en">Class declarations are introduced in, unsurprisingly,
 &ldquo;<a href="classes.html#class-declarations">Classes</a>&rdquo;.
-</span><span class="ci-zh">类声明是在“类”中介绍的，毫不意外。</span></p>
+</span><span class="ci-zh">类声明是在“类”中介绍的，毫不意外。</span><span class="ci-zh2">不出所料，类声明是在《<a href="classes.html#class-declarations">类</a>》中引入的。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Class</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -470,10 +470,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#expression-statement" id="expression-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;3</small>Expression statement</a></h3>
+<h3 id="expression-statement"><span class="ci-en2"><a href="#expression-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;3</small>Expression statement</a></span><span class="ci-zh2"><a href="#expression-statement">A2 . 2 . 3表达式语句</a></span></h3>
 <p><span class="ci-en">The expression statement is introduced in &ldquo;<a href="statements-and-state.html#statements">Statements and
 State</a>&rdquo;.
-</span><span class="ci-zh">表达式语句在“语句和状态”中介绍过。</span></p>
+</span><span class="ci-zh">表达式语句在“语句和状态”中介绍过。</span><span class="ci-zh2">表达式语句在《<a href="statements-and-state.html#statements">语句和状态</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Expression</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -491,10 +491,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#function-statement" id="function-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;4</small>Function statement</a></h3>
+<h3 id="function-statement"><span class="ci-en2"><a href="#function-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;4</small>Function statement</a></span><span class="ci-zh2"><a href="#function-statement">A2 . 2 . 4函数语句</a></span></h3>
 <p><span class="ci-en">Function declarations are introduced in, you guessed it,
 &ldquo;<a href="functions.html#function-declarations">Functions</a>&rdquo;.
-</span><span class="ci-zh">函数声明是在“函数”中介绍的。</span></p>
+</span><span class="ci-zh">函数声明是在“函数”中介绍的。</span><span class="ci-zh2">你猜对了，函数声明是在《<a href="functions.html#function-declarations">函数</a>》中引入的。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Function</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -516,10 +516,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#if-statement" id="if-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;5</small>If statement</a></h3>
+<h3 id="if-statement"><span class="ci-en2"><a href="#if-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;5</small>If statement</a></span><span class="ci-zh2"><a href="#if-statement">A2 . 2 . 5If 语句</a></span></h3>
 <p><span class="ci-en">The <code>if</code> statement is introduced in &ldquo;<a href="control-flow.html#conditional-execution">Control
 Flow</a>&rdquo;.
-<code>if</code></span><span class="ci-zh">语句在“控制流”中介绍过。</span></p>
+<code>if</code></span><span class="ci-zh">语句在“控制流”中介绍过。</span><span class="ci-zh2"><code>if</code> 语句在《<a href="control-flow.html#conditional-execution">控制流</a>》中引入。<code>if</code></span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">If</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -541,10 +541,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#print-statement" id="print-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;6</small>Print statement</a></h3>
+<h3 id="print-statement"><span class="ci-en2"><a href="#print-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;6</small>Print statement</a></span><span class="ci-zh2"><a href="#print-statement">A2 . 2 . 6Print 语句</a></span></h3>
 <p><span class="ci-en">The <code>print</code> statement is introduced in &ldquo;<a href="statements-and-state.html#statements">Statements and
 State</a>&rdquo;.
-<code>print</code></span><span class="ci-zh">语句在“语句和状态”中介绍过。</span></p>
+<code>print</code></span><span class="ci-zh">语句在“语句和状态”中介绍过。</span><span class="ci-zh2"><code>print</code> 语句在《<a href="statements-and-state.html#statements">语句和状态</a>》中引入。<code>print</code></span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Print</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -562,10 +562,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#return-statement" id="return-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;7</small>Return statement</a></h3>
+<h3 id="return-statement"><span class="ci-en2"><a href="#return-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;7</small>Return statement</a></span><span class="ci-zh2"><a href="#return-statement">A2 . 2 . 7Return 语句</a></span></h3>
 <p><span class="ci-en">You need a function to return from, so <code>return</code> statements are introduced in
 &ldquo;<a href="functions.html#return-statements">Functions</a>&rdquo;.
-</span><span class="ci-zh">你需要一个函数才能返回，所以<code>return</code>语句是在“函数”中介绍的。</span></p>
+</span><span class="ci-zh">你需要一个函数才能返回，所以<code>return</code>语句是在“函数”中介绍的。</span><span class="ci-zh2">要有函数才能返回，所以 <code>return</code> 语句是在《<a href="functions.html#return-statements">函数</a>》中引入的。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Return</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -585,10 +585,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#variable-statement" id="variable-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;8</small>Variable statement</a></h3>
+<h3 id="variable-statement"><span class="ci-en2"><a href="#variable-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;8</small>Variable statement</a></span><span class="ci-zh2"><a href="#variable-statement">A2 . 2 . 8变量语句</a></span></h3>
 <p><span class="ci-en">Variable declarations are introduced in &ldquo;<a href="statements-and-state.html#variable-syntax">Statements and
 State</a>&rdquo;.
-</span><span class="ci-zh">变量声明在“语句和状态”中介绍过。</span></p>
+</span><span class="ci-zh">变量声明在“语句和状态”中介绍过。</span><span class="ci-zh2">变量声明在《<a href="statements-and-state.html#variable-syntax">语句和状态</a>》中引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">Var</span> <span class="k">extends</span> <span class="t">Stmt</span> {
@@ -608,10 +608,10 @@ nest inside class <em>Stmt</em></div>
 </pre></div>
 <div class="source-file-narrow"><em>lox/Stmt.java</em>, nest inside class <em>Stmt</em></div>
 
-<h3><a href="#while-statement" id="while-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;9</small>While statement</a></h3>
+<h3 id="while-statement"><span class="ci-en2"><a href="#while-statement"><small>A2&#8202;.&#8202;2&#8202;.&#8202;9</small>While statement</a></span><span class="ci-zh2"><a href="#while-statement">A2 . 2 . 9While 语句</a></span></h3>
 <p><span class="ci-en">The <code>while</code> statement is introduced in &ldquo;<a href="control-flow.html#while-loops">Control
 Flow</a>&rdquo;.
-<code>while</code></span><span class="ci-zh">语句在“控制流”中介绍过。</span></p>
+<code>while</code></span><span class="ci-zh">语句在“控制流”中介绍过。</span><span class="ci-zh2"><code>while</code> 语句在《<a href="control-flow.html#while-loops">控制流</a>》中引入。<code>while</code></span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Stmt.java</em><br>
 nest inside class <em>Stmt</em></div>
 <pre>  <span class="k">static</span> <span class="k">class</span> <span class="t">While</span> <span class="k">extends</span> <span class="t">Stmt</span> {

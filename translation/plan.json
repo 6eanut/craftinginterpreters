@@ -1,0 +1,910 @@
+{
+ "tasks": [
+  {
+   "task": "404__1",
+   "page": "404.html",
+   "words": 32,
+   "units": 2,
+   "in": "translation/tasks/404__1.json",
+   "out": "translation/out/404__1.json"
+  },
+  {
+   "task": "a-bytecode-virtual-machine__1",
+   "page": "a-bytecode-virtual-machine.html",
+   "words": 159,
+   "units": 4,
+   "in": "translation/tasks/a-bytecode-virtual-machine__1.json",
+   "out": "translation/out/a-bytecode-virtual-machine__1.json"
+  },
+  {
+   "task": "a-map-of-the-territory__1",
+   "page": "a-map-of-the-territory.html",
+   "words": 4682,
+   "units": 103,
+   "in": "translation/tasks/a-map-of-the-territory__1.json",
+   "out": "translation/out/a-map-of-the-territory__1.json"
+  },
+  {
+   "task": "a-tree-walk-interpreter__1",
+   "page": "a-tree-walk-interpreter.html",
+   "words": 174,
+   "units": 4,
+   "in": "translation/tasks/a-tree-walk-interpreter__1.json",
+   "out": "translation/out/a-tree-walk-interpreter__1.json"
+  },
+  {
+   "task": "a-virtual-machine__1",
+   "page": "a-virtual-machine.html",
+   "words": 5473,
+   "units": 154,
+   "in": "translation/tasks/a-virtual-machine__1.json",
+   "out": "translation/out/a-virtual-machine__1.json"
+  },
+  {
+   "task": "acknowledgements__1",
+   "page": "acknowledgements.html",
+   "words": 299,
+   "units": 5,
+   "in": "translation/tasks/acknowledgements__1.json",
+   "out": "translation/out/acknowledgements__1.json"
+  },
+  {
+   "task": "appendix-i__1",
+   "page": "appendix-i.html",
+   "words": 237,
+   "units": 11,
+   "in": "translation/tasks/appendix-i__1.json",
+   "out": "translation/out/appendix-i__1.json"
+  },
+  {
+   "task": "appendix-ii__1",
+   "page": "appendix-ii.html",
+   "words": 401,
+   "units": 45,
+   "in": "translation/tasks/appendix-ii__1.json",
+   "out": "translation/out/appendix-ii__1.json"
+  },
+  {
+   "task": "backmatter__1",
+   "page": "backmatter.html",
+   "words": 45,
+   "units": 3,
+   "in": "translation/tasks/backmatter__1.json",
+   "out": "translation/out/backmatter__1.json"
+  },
+  {
+   "task": "calls-and-functions__1",
+   "page": "calls-and-functions.html",
+   "words": 6986,
+   "units": 180,
+   "in": "translation/tasks/calls-and-functions__1.json",
+   "out": "translation/out/calls-and-functions__1.json"
+  },
+  {
+   "task": "calls-and-functions__2",
+   "page": "calls-and-functions.html",
+   "words": 1702,
+   "units": 45,
+   "in": "translation/tasks/calls-and-functions__2.json",
+   "out": "translation/out/calls-and-functions__2.json"
+  },
+  {
+   "task": "chunks-of-bytecode__1",
+   "page": "chunks-of-bytecode.html",
+   "words": 6986,
+   "units": 207,
+   "in": "translation/tasks/chunks-of-bytecode__1.json",
+   "out": "translation/out/chunks-of-bytecode__1.json"
+  },
+  {
+   "task": "chunks-of-bytecode__2",
+   "page": "chunks-of-bytecode.html",
+   "words": 143,
+   "units": 3,
+   "in": "translation/tasks/chunks-of-bytecode__2.json",
+   "out": "translation/out/chunks-of-bytecode__2.json"
+  },
+  {
+   "task": "classes-and-instances__1",
+   "page": "classes-and-instances.html",
+   "words": 3472,
+   "units": 103,
+   "in": "translation/tasks/classes-and-instances__1.json",
+   "out": "translation/out/classes-and-instances__1.json"
+  },
+  {
+   "task": "classes__1",
+   "page": "classes.html",
+   "words": 6850,
+   "units": 205,
+   "in": "translation/tasks/classes__1.json",
+   "out": "translation/out/classes__1.json"
+  },
+  {
+   "task": "closures__1",
+   "page": "closures.html",
+   "words": 6992,
+   "units": 176,
+   "in": "translation/tasks/closures__1.json",
+   "out": "translation/out/closures__1.json"
+  },
+  {
+   "task": "closures__2",
+   "page": "closures.html",
+   "words": 2586,
+   "units": 64,
+   "in": "translation/tasks/closures__2.json",
+   "out": "translation/out/closures__2.json"
+  },
+  {
+   "task": "compiling-expressions__1",
+   "page": "compiling-expressions.html",
+   "words": 6165,
+   "units": 173,
+   "in": "translation/tasks/compiling-expressions__1.json",
+   "out": "translation/out/compiling-expressions__1.json"
+  },
+  {
+   "task": "control-flow__1",
+   "page": "control-flow.html",
+   "words": 4109,
+   "units": 114,
+   "in": "translation/tasks/control-flow__1.json",
+   "out": "translation/out/control-flow__1.json"
+  },
+  {
+   "task": "dedication__1",
+   "page": "dedication.html",
+   "words": 7,
+   "units": 1,
+   "in": "translation/tasks/dedication__1.json",
+   "out": "translation/out/dedication__1.json"
+  },
+  {
+   "task": "evaluating-expressions__1",
+   "page": "evaluating-expressions.html",
+   "words": 4217,
+   "units": 134,
+   "in": "translation/tasks/evaluating-expressions__1.json",
+   "out": "translation/out/evaluating-expressions__1.json"
+  },
+  {
+   "task": "functions__1",
+   "page": "functions.html",
+   "words": 5913,
+   "units": 156,
+   "in": "translation/tasks/functions__1.json",
+   "out": "translation/out/functions__1.json"
+  },
+  {
+   "task": "garbage-collection__1",
+   "page": "garbage-collection.html",
+   "words": 6982,
+   "units": 183,
+   "in": "translation/tasks/garbage-collection__1.json",
+   "out": "translation/out/garbage-collection__1.json"
+  },
+  {
+   "task": "garbage-collection__2",
+   "page": "garbage-collection.html",
+   "words": 1660,
+   "units": 33,
+   "in": "translation/tasks/garbage-collection__2.json",
+   "out": "translation/out/garbage-collection__2.json"
+  },
+  {
+   "task": "global-variables__1",
+   "page": "global-variables.html",
+   "words": 4300,
+   "units": 144,
+   "in": "translation/tasks/global-variables__1.json",
+   "out": "translation/out/global-variables__1.json"
+  },
+  {
+   "task": "hash-tables__1",
+   "page": "hash-tables.html",
+   "words": 6963,
+   "units": 152,
+   "in": "translation/tasks/hash-tables__1.json",
+   "out": "translation/out/hash-tables__1.json"
+  },
+  {
+   "task": "hash-tables__2",
+   "page": "hash-tables.html",
+   "words": 1073,
+   "units": 28,
+   "in": "translation/tasks/hash-tables__2.json",
+   "out": "translation/out/hash-tables__2.json"
+  },
+  {
+   "task": "index__1",
+   "page": "index.html",
+   "words": 38,
+   "units": 28,
+   "in": "translation/tasks/index__1.json",
+   "out": "translation/out/index__1.json"
+  },
+  {
+   "task": "inheritance__1",
+   "page": "inheritance.html",
+   "words": 3643,
+   "units": 110,
+   "in": "translation/tasks/inheritance__1.json",
+   "out": "translation/out/inheritance__1.json"
+  },
+  {
+   "task": "jumping-back-and-forth__1",
+   "page": "jumping-back-and-forth.html",
+   "words": 5758,
+   "units": 149,
+   "in": "translation/tasks/jumping-back-and-forth__1.json",
+   "out": "translation/out/jumping-back-and-forth__1.json"
+  },
+  {
+   "task": "local-variables__1",
+   "page": "local-variables.html",
+   "words": 4341,
+   "units": 108,
+   "in": "translation/tasks/local-variables__1.json",
+   "out": "translation/out/local-variables__1.json"
+  },
+  {
+   "task": "methods-and-initializers__1",
+   "page": "methods-and-initializers.html",
+   "words": 6940,
+   "units": 192,
+   "in": "translation/tasks/methods-and-initializers__1.json",
+   "out": "translation/out/methods-and-initializers__1.json"
+  },
+  {
+   "task": "methods-and-initializers__2",
+   "page": "methods-and-initializers.html",
+   "words": 847,
+   "units": 15,
+   "in": "translation/tasks/methods-and-initializers__2.json",
+   "out": "translation/out/methods-and-initializers__2.json"
+  },
+  {
+   "task": "optimization__1",
+   "page": "optimization.html",
+   "words": 6966,
+   "units": 160,
+   "in": "translation/tasks/optimization__1.json",
+   "out": "translation/out/optimization__1.json"
+  },
+  {
+   "task": "optimization__2",
+   "page": "optimization.html",
+   "words": 1590,
+   "units": 30,
+   "in": "translation/tasks/optimization__2.json",
+   "out": "translation/out/optimization__2.json"
+  },
+  {
+   "task": "parsing-expressions__1",
+   "page": "parsing-expressions.html",
+   "words": 5786,
+   "units": 193,
+   "in": "translation/tasks/parsing-expressions__1.json",
+   "out": "translation/out/parsing-expressions__1.json"
+  },
+  {
+   "task": "representing-code__1",
+   "page": "representing-code.html",
+   "words": 5807,
+   "units": 176,
+   "in": "translation/tasks/representing-code__1.json",
+   "out": "translation/out/representing-code__1.json"
+  },
+  {
+   "task": "resolving-and-binding__1",
+   "page": "resolving-and-binding.html",
+   "words": 5859,
+   "units": 169,
+   "in": "translation/tasks/resolving-and-binding__1.json",
+   "out": "translation/out/resolving-and-binding__1.json"
+  },
+  {
+   "task": "scanning-on-demand__1",
+   "page": "scanning-on-demand.html",
+   "words": 5007,
+   "units": 147,
+   "in": "translation/tasks/scanning-on-demand__1.json",
+   "out": "translation/out/scanning-on-demand__1.json"
+  },
+  {
+   "task": "scanning__1",
+   "page": "scanning.html",
+   "words": 5190,
+   "units": 144,
+   "in": "translation/tasks/scanning__1.json",
+   "out": "translation/out/scanning__1.json"
+  },
+  {
+   "task": "statements-and-state__1",
+   "page": "statements-and-state.html",
+   "words": 6981,
+   "units": 203,
+   "in": "translation/tasks/statements-and-state__1.json",
+   "out": "translation/out/statements-and-state__1.json"
+  },
+  {
+   "task": "statements-and-state__2",
+   "page": "statements-and-state.html",
+   "words": 796,
+   "units": 19,
+   "in": "translation/tasks/statements-and-state__2.json",
+   "out": "translation/out/statements-and-state__2.json"
+  },
+  {
+   "task": "strings__1",
+   "page": "strings.html",
+   "words": 4890,
+   "units": 135,
+   "in": "translation/tasks/strings__1.json",
+   "out": "translation/out/strings__1.json"
+  },
+  {
+   "task": "superclasses__1",
+   "page": "superclasses.html",
+   "words": 4186,
+   "units": 109,
+   "in": "translation/tasks/superclasses__1.json",
+   "out": "translation/out/superclasses__1.json"
+  },
+  {
+   "task": "the-lox-language__1",
+   "page": "the-lox-language.html",
+   "words": 5389,
+   "units": 159,
+   "in": "translation/tasks/the-lox-language__1.json",
+   "out": "translation/out/the-lox-language__1.json"
+  },
+  {
+   "task": "types-of-values__1",
+   "page": "types-of-values.html",
+   "words": 4322,
+   "units": 113,
+   "in": "translation/tasks/types-of-values__1.json",
+   "out": "translation/out/types-of-values__1.json"
+  }
+ ],
+ "bundles": [
+  {
+   "tasks": [
+    {
+     "task": "404__1",
+     "page": "404.html",
+     "words": 32,
+     "units": 2,
+     "in": "translation/tasks/404__1.json",
+     "out": "translation/out/404__1.json"
+    },
+    {
+     "task": "a-bytecode-virtual-machine__1",
+     "page": "a-bytecode-virtual-machine.html",
+     "words": 159,
+     "units": 4,
+     "in": "translation/tasks/a-bytecode-virtual-machine__1.json",
+     "out": "translation/out/a-bytecode-virtual-machine__1.json"
+    },
+    {
+     "task": "a-map-of-the-territory__1",
+     "page": "a-map-of-the-territory.html",
+     "words": 4682,
+     "units": 103,
+     "in": "translation/tasks/a-map-of-the-territory__1.json",
+     "out": "translation/out/a-map-of-the-territory__1.json"
+    },
+    {
+     "task": "a-tree-walk-interpreter__1",
+     "page": "a-tree-walk-interpreter.html",
+     "words": 174,
+     "units": 4,
+     "in": "translation/tasks/a-tree-walk-interpreter__1.json",
+     "out": "translation/out/a-tree-walk-interpreter__1.json"
+    }
+   ],
+   "words": 5047,
+   "id": "b01"
+  },
+  {
+   "tasks": [
+    {
+     "task": "a-virtual-machine__1",
+     "page": "a-virtual-machine.html",
+     "words": 5473,
+     "units": 154,
+     "in": "translation/tasks/a-virtual-machine__1.json",
+     "out": "translation/out/a-virtual-machine__1.json"
+    },
+    {
+     "task": "acknowledgements__1",
+     "page": "acknowledgements.html",
+     "words": 299,
+     "units": 5,
+     "in": "translation/tasks/acknowledgements__1.json",
+     "out": "translation/out/acknowledgements__1.json"
+    },
+    {
+     "task": "appendix-i__1",
+     "page": "appendix-i.html",
+     "words": 237,
+     "units": 11,
+     "in": "translation/tasks/appendix-i__1.json",
+     "out": "translation/out/appendix-i__1.json"
+    },
+    {
+     "task": "appendix-ii__1",
+     "page": "appendix-ii.html",
+     "words": 401,
+     "units": 45,
+     "in": "translation/tasks/appendix-ii__1.json",
+     "out": "translation/out/appendix-ii__1.json"
+    },
+    {
+     "task": "backmatter__1",
+     "page": "backmatter.html",
+     "words": 45,
+     "units": 3,
+     "in": "translation/tasks/backmatter__1.json",
+     "out": "translation/out/backmatter__1.json"
+    }
+   ],
+   "words": 6455,
+   "id": "b02"
+  },
+  {
+   "tasks": [
+    {
+     "task": "calls-and-functions__1",
+     "page": "calls-and-functions.html",
+     "words": 6986,
+     "units": 180,
+     "in": "translation/tasks/calls-and-functions__1.json",
+     "out": "translation/out/calls-and-functions__1.json"
+    },
+    {
+     "task": "calls-and-functions__2",
+     "page": "calls-and-functions.html",
+     "words": 1702,
+     "units": 45,
+     "in": "translation/tasks/calls-and-functions__2.json",
+     "out": "translation/out/calls-and-functions__2.json"
+    }
+   ],
+   "words": 8688,
+   "id": "b03"
+  },
+  {
+   "tasks": [
+    {
+     "task": "chunks-of-bytecode__1",
+     "page": "chunks-of-bytecode.html",
+     "words": 6986,
+     "units": 207,
+     "in": "translation/tasks/chunks-of-bytecode__1.json",
+     "out": "translation/out/chunks-of-bytecode__1.json"
+    },
+    {
+     "task": "chunks-of-bytecode__2",
+     "page": "chunks-of-bytecode.html",
+     "words": 143,
+     "units": 3,
+     "in": "translation/tasks/chunks-of-bytecode__2.json",
+     "out": "translation/out/chunks-of-bytecode__2.json"
+    }
+   ],
+   "words": 7129,
+   "id": "b04"
+  },
+  {
+   "tasks": [
+    {
+     "task": "classes-and-instances__1",
+     "page": "classes-and-instances.html",
+     "words": 3472,
+     "units": 103,
+     "in": "translation/tasks/classes-and-instances__1.json",
+     "out": "translation/out/classes-and-instances__1.json"
+    }
+   ],
+   "words": 3472,
+   "id": "b05"
+  },
+  {
+   "tasks": [
+    {
+     "task": "classes__1",
+     "page": "classes.html",
+     "words": 6850,
+     "units": 205,
+     "in": "translation/tasks/classes__1.json",
+     "out": "translation/out/classes__1.json"
+    }
+   ],
+   "words": 6850,
+   "id": "b06"
+  },
+  {
+   "tasks": [
+    {
+     "task": "closures__1",
+     "page": "closures.html",
+     "words": 6992,
+     "units": 176,
+     "in": "translation/tasks/closures__1.json",
+     "out": "translation/out/closures__1.json"
+    }
+   ],
+   "words": 6992,
+   "id": "b07"
+  },
+  {
+   "tasks": [
+    {
+     "task": "closures__2",
+     "page": "closures.html",
+     "words": 2586,
+     "units": 64,
+     "in": "translation/tasks/closures__2.json",
+     "out": "translation/out/closures__2.json"
+    },
+    {
+     "task": "compiling-expressions__1",
+     "page": "compiling-expressions.html",
+     "words": 6165,
+     "units": 173,
+     "in": "translation/tasks/compiling-expressions__1.json",
+     "out": "translation/out/compiling-expressions__1.json"
+    }
+   ],
+   "words": 8751,
+   "id": "b08"
+  },
+  {
+   "tasks": [
+    {
+     "task": "control-flow__1",
+     "page": "control-flow.html",
+     "words": 4109,
+     "units": 114,
+     "in": "translation/tasks/control-flow__1.json",
+     "out": "translation/out/control-flow__1.json"
+    },
+    {
+     "task": "dedication__1",
+     "page": "dedication.html",
+     "words": 7,
+     "units": 1,
+     "in": "translation/tasks/dedication__1.json",
+     "out": "translation/out/dedication__1.json"
+    },
+    {
+     "task": "evaluating-expressions__1",
+     "page": "evaluating-expressions.html",
+     "words": 4217,
+     "units": 134,
+     "in": "translation/tasks/evaluating-expressions__1.json",
+     "out": "translation/out/evaluating-expressions__1.json"
+    }
+   ],
+   "words": 8333,
+   "id": "b09"
+  },
+  {
+   "tasks": [
+    {
+     "task": "functions__1",
+     "page": "functions.html",
+     "words": 5913,
+     "units": 156,
+     "in": "translation/tasks/functions__1.json",
+     "out": "translation/out/functions__1.json"
+    }
+   ],
+   "words": 5913,
+   "id": "b10"
+  },
+  {
+   "tasks": [
+    {
+     "task": "garbage-collection__1",
+     "page": "garbage-collection.html",
+     "words": 6982,
+     "units": 183,
+     "in": "translation/tasks/garbage-collection__1.json",
+     "out": "translation/out/garbage-collection__1.json"
+    },
+    {
+     "task": "garbage-collection__2",
+     "page": "garbage-collection.html",
+     "words": 1660,
+     "units": 33,
+     "in": "translation/tasks/garbage-collection__2.json",
+     "out": "translation/out/garbage-collection__2.json"
+    }
+   ],
+   "words": 8642,
+   "id": "b11"
+  },
+  {
+   "tasks": [
+    {
+     "task": "global-variables__1",
+     "page": "global-variables.html",
+     "words": 4300,
+     "units": 144,
+     "in": "translation/tasks/global-variables__1.json",
+     "out": "translation/out/global-variables__1.json"
+    }
+   ],
+   "words": 4300,
+   "id": "b12"
+  },
+  {
+   "tasks": [
+    {
+     "task": "hash-tables__1",
+     "page": "hash-tables.html",
+     "words": 6963,
+     "units": 152,
+     "in": "translation/tasks/hash-tables__1.json",
+     "out": "translation/out/hash-tables__1.json"
+    },
+    {
+     "task": "hash-tables__2",
+     "page": "hash-tables.html",
+     "words": 1073,
+     "units": 28,
+     "in": "translation/tasks/hash-tables__2.json",
+     "out": "translation/out/hash-tables__2.json"
+    },
+    {
+     "task": "index__1",
+     "page": "index.html",
+     "words": 38,
+     "units": 28,
+     "in": "translation/tasks/index__1.json",
+     "out": "translation/out/index__1.json"
+    }
+   ],
+   "words": 8074,
+   "id": "b13"
+  },
+  {
+   "tasks": [
+    {
+     "task": "inheritance__1",
+     "page": "inheritance.html",
+     "words": 3643,
+     "units": 110,
+     "in": "translation/tasks/inheritance__1.json",
+     "out": "translation/out/inheritance__1.json"
+    }
+   ],
+   "words": 3643,
+   "id": "b14"
+  },
+  {
+   "tasks": [
+    {
+     "task": "jumping-back-and-forth__1",
+     "page": "jumping-back-and-forth.html",
+     "words": 5758,
+     "units": 149,
+     "in": "translation/tasks/jumping-back-and-forth__1.json",
+     "out": "translation/out/jumping-back-and-forth__1.json"
+    }
+   ],
+   "words": 5758,
+   "id": "b15"
+  },
+  {
+   "tasks": [
+    {
+     "task": "local-variables__1",
+     "page": "local-variables.html",
+     "words": 4341,
+     "units": 108,
+     "in": "translation/tasks/local-variables__1.json",
+     "out": "translation/out/local-variables__1.json"
+    }
+   ],
+   "words": 4341,
+   "id": "b16"
+  },
+  {
+   "tasks": [
+    {
+     "task": "methods-and-initializers__1",
+     "page": "methods-and-initializers.html",
+     "words": 6940,
+     "units": 192,
+     "in": "translation/tasks/methods-and-initializers__1.json",
+     "out": "translation/out/methods-and-initializers__1.json"
+    },
+    {
+     "task": "methods-and-initializers__2",
+     "page": "methods-and-initializers.html",
+     "words": 847,
+     "units": 15,
+     "in": "translation/tasks/methods-and-initializers__2.json",
+     "out": "translation/out/methods-and-initializers__2.json"
+    }
+   ],
+   "words": 7787,
+   "id": "b17"
+  },
+  {
+   "tasks": [
+    {
+     "task": "optimization__1",
+     "page": "optimization.html",
+     "words": 6966,
+     "units": 160,
+     "in": "translation/tasks/optimization__1.json",
+     "out": "translation/out/optimization__1.json"
+    },
+    {
+     "task": "optimization__2",
+     "page": "optimization.html",
+     "words": 1590,
+     "units": 30,
+     "in": "translation/tasks/optimization__2.json",
+     "out": "translation/out/optimization__2.json"
+    }
+   ],
+   "words": 8556,
+   "id": "b18"
+  },
+  {
+   "tasks": [
+    {
+     "task": "parsing-expressions__1",
+     "page": "parsing-expressions.html",
+     "words": 5786,
+     "units": 193,
+     "in": "translation/tasks/parsing-expressions__1.json",
+     "out": "translation/out/parsing-expressions__1.json"
+    }
+   ],
+   "words": 5786,
+   "id": "b19"
+  },
+  {
+   "tasks": [
+    {
+     "task": "representing-code__1",
+     "page": "representing-code.html",
+     "words": 5807,
+     "units": 176,
+     "in": "translation/tasks/representing-code__1.json",
+     "out": "translation/out/representing-code__1.json"
+    }
+   ],
+   "words": 5807,
+   "id": "b20"
+  },
+  {
+   "tasks": [
+    {
+     "task": "resolving-and-binding__1",
+     "page": "resolving-and-binding.html",
+     "words": 5859,
+     "units": 169,
+     "in": "translation/tasks/resolving-and-binding__1.json",
+     "out": "translation/out/resolving-and-binding__1.json"
+    }
+   ],
+   "words": 5859,
+   "id": "b21"
+  },
+  {
+   "tasks": [
+    {
+     "task": "scanning-on-demand__1",
+     "page": "scanning-on-demand.html",
+     "words": 5007,
+     "units": 147,
+     "in": "translation/tasks/scanning-on-demand__1.json",
+     "out": "translation/out/scanning-on-demand__1.json"
+    }
+   ],
+   "words": 5007,
+   "id": "b22"
+  },
+  {
+   "tasks": [
+    {
+     "task": "scanning__1",
+     "page": "scanning.html",
+     "words": 5190,
+     "units": 144,
+     "in": "translation/tasks/scanning__1.json",
+     "out": "translation/out/scanning__1.json"
+    }
+   ],
+   "words": 5190,
+   "id": "b23"
+  },
+  {
+   "tasks": [
+    {
+     "task": "statements-and-state__1",
+     "page": "statements-and-state.html",
+     "words": 6981,
+     "units": 203,
+     "in": "translation/tasks/statements-and-state__1.json",
+     "out": "translation/out/statements-and-state__1.json"
+    },
+    {
+     "task": "statements-and-state__2",
+     "page": "statements-and-state.html",
+     "words": 796,
+     "units": 19,
+     "in": "translation/tasks/statements-and-state__2.json",
+     "out": "translation/out/statements-and-state__2.json"
+    }
+   ],
+   "words": 7777,
+   "id": "b24"
+  },
+  {
+   "tasks": [
+    {
+     "task": "strings__1",
+     "page": "strings.html",
+     "words": 4890,
+     "units": 135,
+     "in": "translation/tasks/strings__1.json",
+     "out": "translation/out/strings__1.json"
+    }
+   ],
+   "words": 4890,
+   "id": "b25"
+  },
+  {
+   "tasks": [
+    {
+     "task": "superclasses__1",
+     "page": "superclasses.html",
+     "words": 4186,
+     "units": 109,
+     "in": "translation/tasks/superclasses__1.json",
+     "out": "translation/out/superclasses__1.json"
+    }
+   ],
+   "words": 4186,
+   "id": "b26"
+  },
+  {
+   "tasks": [
+    {
+     "task": "the-lox-language__1",
+     "page": "the-lox-language.html",
+     "words": 5389,
+     "units": 159,
+     "in": "translation/tasks/the-lox-language__1.json",
+     "out": "translation/out/the-lox-language__1.json"
+    }
+   ],
+   "words": 5389,
+   "id": "b27"
+  },
+  {
+   "tasks": [
+    {
+     "task": "types-of-values__1",
+     "page": "types-of-values.html",
+     "words": 4322,
+     "units": 113,
+     "in": "translation/tasks/types-of-values__1.json",
+     "out": "translation/out/types-of-values__1.json"
+    }
+   ],
+   "words": 4322,
+   "id": "b28"
+  }
+ ]
+}

@@ -1,0 +1,326 @@
+{
+ "page": "closures.html",
+ "part": 2,
+ "units": [
+  {
+   "id": 177,
+   "kind": "split",
+   "en": "When we allocate an upvalue, it is not attached to any list yet so the link is\n`NULL`."
+  },
+  {
+   "id": 178,
+   "kind": "split",
+   "en": "The VM owns the list, so the head pointer goes right inside the main VM struct."
+  },
+  {
+   "id": 179,
+   "kind": "split",
+   "en": "The list starts out empty."
+  },
+  {
+   "id": 180,
+   "kind": "split",
+   "en": "Starting with the first upvalue pointed to by the VM, each open upvalue points\nto the next open upvalue that references a local variable farther down the\nstack. This script, for example,"
+  },
+  {
+   "id": 181,
+   "kind": "split",
+   "en": "should produce a series of linked upvalues like so:"
+  },
+  {
+   "id": 182,
+   "kind": "split",
+   "en": "Whenever we close over a local variable, before creating a new upvalue, we look\nfor an existing one in the list."
+  },
+  {
+   "id": 183,
+   "kind": "split",
+   "en": "We start at the head of the list, which is the upvalue\nclosest to the top of the stack. We walk through the list, using a little\npointer comparison to iterate past every upvalue pointing to slots above the one\nwe’re looking for. While we do that, we keep track of the preceding upvalue on\nthe list. We’ll need to update that node’s `next` pointer if we end up inserting\na node after it."
+  },
+  {
+   "id": 184,
+   "kind": "split",
+   "en": "It’s a singly linked list. It’s not like we have any other choice than to start\nat the head and go forward from there."
+  },
+  {
+   "id": 185,
+   "kind": "split",
+   "en": "There are three reasons we can exit the loop:"
+  },
+  {
+   "id": 186,
+   "kind": "split",
+   "en": "**The local slot we stopped at *is* the slot we’re looking for.** We found\nan existing upvalue capturing the variable, so we reuse that upvalue.\n****"
+  },
+  {
+   "id": 187,
+   "kind": "split",
+   "en": "**We ran out of upvalues to search.** When `upvalue` is `NULL`, it means\nevery open upvalue in the list points to locals above the slot we’re looking\nfor, or (more likely) the upvalue list is empty. Either way, we didn’t find\nan upvalue for our slot.\n****"
+  },
+  {
+   "id": 188,
+   "kind": "split",
+   "en": "**We found an upvalue whose local slot is *below* the one we’re looking\nfor.** Since the list is sorted, that means we’ve gone past the slot we are\nclosing over, and thus there must not be an existing upvalue for it.\n****"
+  },
+  {
+   "id": 189,
+   "kind": "split",
+   "en": "In the first case, we’re done and we’ve returned. Otherwise, we create a new\nupvalue for our local slot and insert it into the list at the right location."
+  },
+  {
+   "id": 190,
+   "kind": "split",
+   "en": "The current incarnation of this function already creates the upvalue, so we only\nneed to add code to insert the upvalue into the list. We exited the list\ntraversal by either going past the end of the list, or by stopping on the first\nupvalue whose stack slot is below the one we’re looking for. In either case,\nthat means we need to insert the new upvalue *before* the object pointed at by\n`upvalue` (which may be `NULL` if we hit the end of the list)."
+  },
+  {
+   "id": 191,
+   "kind": "split",
+   "en": "As you may have learned in Data Structures 101, to insert a node into a linked\nlist, you set the `next` pointer of the previous node to point to your new one.\nWe have been conveniently keeping track of that preceding node as we walked the\nlist. We also need to handle the special case where\nwe are inserting a new upvalue at the head of the list, in which case the “next”\npointer is the VM’s head pointer."
+  },
+  {
+   "id": 192,
+   "kind": "split",
+   "en": "There is a shorter implementation that handles updating either the head pointer\nor the previous upvalue’s `next` pointer uniformly by using a pointer to a\npointer, but that kind of code confuses almost everyone who hasn’t reached some\nZen master level of pointer expertise. I went with the basic `if` statement\napproach."
+  },
+  {
+   "id": 193,
+   "kind": "split",
+   "en": "With this updated function, the VM now ensures that there is only ever a single\nObjUpvalue for any given local slot. If two closures capture the same variable,\nthey will get the same upvalue. We’re ready to move those upvalues off the\nstack now."
+  },
+  {
+   "id": 194,
+   "kind": "split",
+   "en": "The compiler helpfully emits an `OP_CLOSE_UPVALUE` instruction to tell the VM\nexactly when a local variable should be hoisted onto the heap. Executing that\ninstruction is the interpreter’s responsibility."
+  },
+  {
+   "id": 195,
+   "kind": "split",
+   "en": "When we reach the instruction, the variable we are hoisting is right on top of\nthe stack. We call a helper function, passing the address of that stack slot.\nThat function is responsible for closing the upvalue and moving the local from\nthe stack to the heap. After that, the VM is free to discard the stack slot,\nwhich it does by calling `pop()`."
+  },
+  {
+   "id": 196,
+   "kind": "split",
+   "en": "The fun stuff happens here:"
+  },
+  {
+   "id": 197,
+   "kind": "split",
+   "en": "This function takes a pointer to a stack slot. It closes every open upvalue it\ncan find that points to that slot or any slot above it on the stack. Right now,\nwe pass a pointer only to the top slot on the stack, so the “or above it” part\ndoesn’t come into play, but it will soon."
+  },
+  {
+   "id": 198,
+   "kind": "split",
+   "en": "To do this, we walk the VM’s list of open upvalues, again from top to bottom. If\nan upvalue’s location points into the range of slots we’re closing, we close the\nupvalue. Otherwise, once we reach an upvalue outside of the range, we know the\nrest will be too, so we stop iterating."
+  },
+  {
+   "id": 199,
+   "kind": "split",
+   "en": "The way an upvalue gets closed is pretty cool. First,\nwe copy the variable’s value into the `closed` field in the ObjUpvalue. That’s\nwhere closed-over variables live on the heap. The `OP_GET_UPVALUE` and\n`OP_SET_UPVALUE` instructions need to look for the variable there after it’s\nbeen moved. We could add some conditional logic in the interpreter code for\nthose instructions to check some flag for whether the upvalue is open or closed."
+  },
+  {
+   "id": 200,
+   "kind": "split",
+   "en": "But there is already a level of indirection in play—those instructions\ndereference the `location` pointer to get to the variable’s value. When the\nvariable moves from the stack to the `closed` field, we simply update that\n`location` to the address of the ObjUpvalue’s *own* `closed` field."
+  },
+  {
+   "id": 201,
+   "kind": "split",
+   "en": "I’m not praising myself here. This is all the Lua dev team’s innovation."
+  },
+  {
+   "id": 202,
+   "kind": "split",
+   "en": "We don’t need to change how `OP_GET_UPVALUE` and `OP_SET_UPVALUE` are\ninterpreted at all. That keeps them simple, which in turn keeps them fast. We do\nneed to add the new field to ObjUpvalue, though."
+  },
+  {
+   "id": 203,
+   "kind": "split",
+   "en": "And we should zero it out when we create an ObjUpvalue so there’s no\nuninitialized memory floating around."
+  },
+  {
+   "id": 204,
+   "kind": "split",
+   "en": "Whenever the compiler reaches the end of a block, it discards all local\nvariables in that block and emits an `OP_CLOSE_UPVALUE` for each local variable\nthat was closed over. The compiler does *not* emit any\ninstructions at the end of the outermost block scope that defines a function\nbody. That scope contains the function’s parameters and any locals declared\nimmediately inside the function. Those need to get closed too."
+  },
+  {
+   "id": 205,
+   "kind": "split",
+   "en": "There’s nothing *preventing* us from closing the outermost function scope in the\ncompiler and emitting `OP_POP` and `OP_CLOSE_UPVALUE` instructions. Doing so is\njust unnecessary because the runtime discards all of the stack slots used by the\nfunction implicitly when it pops the call frame."
+  },
+  {
+   "id": 206,
+   "kind": "split",
+   "en": "This is the reason `closeUpvalues()` accepts a pointer to a stack slot. When a\nfunction returns, we call that same helper and pass in the first stack slot\nowned by the function."
+  },
+  {
+   "id": 207,
+   "kind": "split",
+   "en": "By passing the first slot in the function’s stack window, we close every\nremaining open upvalue owned by the returning function. And with that, we now\nhave a fully functioning closure implementation. Closed-over variables live as\nlong as they are needed by the functions that capture them."
+  },
+  {
+   "id": 208,
+   "kind": "split",
+   "en": "This was a lot of work! In jlox, closures fell out naturally from our\nenvironment representation. In clox, we had to add a lot of code—new bytecode\ninstructions, more data structures in the compiler, and new runtime objects. The\nVM very much treats variables in closures as different from other variables."
+  },
+  {
+   "id": 209,
+   "kind": "split",
+   "en": "There is a rationale for that. In terms of implementation complexity, jlox gave\nus closures “for free”. But in terms of *performance*, jlox’s closures are\nanything but. By allocating *all* environments on the heap, jlox pays a\nsignificant performance price for *all* local variables, even the majority which\nare never captured by closures."
+  },
+  {
+   "id": 210,
+   "kind": "split",
+   "en": "With clox, we have a more complex system, but that allows us to tailor the\nimplementation to fit the two use patterns we observe for local variables. For\nmost variables which do have stack semantics, we allocate them entirely on the\nstack which is simple and fast. Then, for the few local variables where that\ndoesn’t work, we have a second slower path we can opt in to as needed."
+  },
+  {
+   "id": 211,
+   "kind": "split",
+   "en": "Fortunately, users don’t perceive the complexity. From their perspective, local\nvariables in Lox are simple and uniform. The *language itself* is as simple as\njlox’s implementation. But under the hood, clox is watching what the user does\nand optimizing for their specific uses. As your language implementations grow in\nsophistication, you’ll find yourself doing this more. A large fraction of\n“optimization” is about adding special case code that detects certain uses and\nprovides a custom-built, faster path for code that fits that pattern."
+  },
+  {
+   "id": 212,
+   "kind": "split",
+   "en": "We have lexical scoping fully working in clox now, which is a major milestone.\nAnd, now that we have functions and variables with complex lifetimes, we also\nhave a *lot* of objects floating around in clox’s heap, with a web of pointers\nstringing them together. The [next step](garbage-collection.html) is figuring out how to manage that\nmemory so that we can free some of those objects when they’re no longer needed."
+  },
+  {
+   "id": 213,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 214,
+   "kind": "split",
+   "en": "Wrapping every ObjFunction in an ObjClosure introduces a level of\nindirection that has a performance cost. That cost isn’t necessary for\nfunctions that do not close over any variables, but it does let the runtime\ntreat all calls uniformly."
+  },
+  {
+   "id": 215,
+   "kind": "split",
+   "en": "Change clox to only wrap functions in ObjClosures that need upvalues. How\ndoes the code complexity and performance compare to always wrapping\nfunctions? Take care to benchmark programs that do and do not use closures.\nHow should you weight the importance of each benchmark? If one gets slower\nand one faster, how do you decide what trade-off to make to choose an\nimplementation strategy?"
+  },
+  {
+   "id": 216,
+   "kind": "split",
+   "en": "Read the design note below. I’ll wait. Now, how do you think Lox *should*\nbehave? Change the implementation to create a new variable for each loop\niteration."
+  },
+  {
+   "id": 217,
+   "kind": "split",
+   "en": "A [famous koan](http://wiki.c2.com/?ClosuresAndObjectsAreEquivalent) teaches us that “objects are a poor man’s closure”\n(and vice versa). Our VM doesn’t support objects yet, but now that we have\nclosures we can approximate them. Using closures, write a Lox program that\nmodels two-dimensional vector “objects”. It should:"
+  },
+  {
+   "id": 218,
+   "kind": "split",
+   "en": "Define a “constructor” function to create a new vector with the given\n*x* and *y* coordinates."
+  },
+  {
+   "id": 219,
+   "kind": "split",
+   "en": "Provide “methods” to access the *x* and *y* coordinates of values\nreturned from that constructor."
+  },
+  {
+   "id": 220,
+   "kind": "split",
+   "en": "Define an addition “method” that adds two vectors and produces a third."
+  },
+  {
+   "id": 221,
+   "kind": "plain",
+   "en": "Closures capture variables. When two closures capture the same variable, they\nshare a reference to the same underlying storage location. This fact is visible\nwhen new values are assigned to the variable. Obviously, if two closures capture\n*different* variables, there is no sharing."
+  },
+  {
+   "id": 222,
+   "kind": "plain",
+   "en": "This prints “one” then “two”. In this example, it’s pretty clear that the two\n`a` variables are different. But it’s not always so obvious. Consider:"
+  },
+  {
+   "id": 223,
+   "kind": "plain",
+   "en": "The code is convoluted because Lox has no collection types. The important part\nis that the `main()` function does two iterations of a `for` loop. Each time\nthrough the loop, it creates a closure that captures the loop variable. It\nstores the first closure in `globalOne` and the second in `globalTwo`."
+  },
+  {
+   "id": 224,
+   "kind": "plain",
+   "en": "There are definitely two different closures. Do they close over two different\nvariables? Is there only one `a` for the entire duration of the loop, or does\neach iteration get its own distinct `a` variable?"
+  },
+  {
+   "id": 225,
+   "kind": "plain",
+   "en": "The script here is strange and contrived, but this does show up in real code\nin languages that aren’t as minimal as clox. Here’s a JavaScript example:"
+  },
+  {
+   "id": 226,
+   "kind": "plain",
+   "en": "Does this print “1” then “2”, or does it print “3”\ntwice? You may be surprised to hear that it prints “3” twice. In this JavaScript\nprogram, there is only a single `i` variable whose lifetime includes all\niterations of the loop, including the final exit."
+  },
+  {
+   "id": 227,
+   "kind": "split",
+   "en": "You’re wondering how *three* enters the picture? After the second iteration,\n`i++` is executed, which increments `i` to three. That’s what causes `i <= 2` to\nevaluate to false and end the loop. If `i` never reached three, the loop would\nrun forever."
+  },
+  {
+   "id": 228,
+   "kind": "plain",
+   "en": "If you’re familiar with JavaScript, you probably know that variables declared\nusing `var` are implicitly *hoisted* to the surrounding function or top-level\nscope. It’s as if you really wrote this:"
+  },
+  {
+   "id": 229,
+   "kind": "plain",
+   "en": "At that point, it’s clearer that there is only a single `i`. Now consider if\nyou change the program to use the newer `let` keyword:"
+  },
+  {
+   "id": 230,
+   "kind": "plain",
+   "en": "Does this new program behave the same? Nope. In this case, it prints “1” then\n“2”. Each closure gets its own `i`. That’s sort of strange when you think about\nit. The increment clause is `i++`. That looks very much like it is assigning to\nand mutating an existing variable, not creating a new one."
+  },
+  {
+   "id": 231,
+   "kind": "plain",
+   "en": "Let’s try some other languages. Here’s Python:"
+  },
+  {
+   "id": 232,
+   "kind": "plain",
+   "en": "Python doesn’t really have block scope. Variables are implicitly declared and\nare automatically scoped to the surrounding function. Kind of like hoisting in\nJS, now that I think about it. So both closures capture the same variable.\nUnlike C, though, we don’t exit the loop by incrementing `i` *past* the last\nvalue, so this prints “2” twice."
+  },
+  {
+   "id": 233,
+   "kind": "plain",
+   "en": "What about Ruby? Ruby has two typical ways to iterate numerically. Here’s the\nclassic imperative style:"
+  },
+  {
+   "id": 234,
+   "kind": "plain",
+   "en": "This, like Python, prints “2” twice. But the more idiomatic Ruby style is using\na higher-order `each()` method on range objects:"
+  },
+  {
+   "id": 235,
+   "kind": "plain",
+   "en": "If you’re not familiar with Ruby, the `do |i| ... end` part is basically a\nclosure that gets created and passed to the `each()` method. The `|i|` is the\nparameter signature for the closure. The `each()` method invokes that closure\ntwice, passing in 1 for `i` the first time and 2 the second time."
+  },
+  {
+   "id": 236,
+   "kind": "plain",
+   "en": "In this case, the “loop variable” is really a function parameter. And, since\neach iteration of the loop is a separate invocation of the function, those are\ndefinitely separate variables for each call. So this prints “1” then “2”."
+  },
+  {
+   "id": 237,
+   "kind": "plain",
+   "en": "If a language has a higher-level iterator-based looping structure like `foreach`\nin C#, Java’s “enhanced for”, `for-of` in JavaScript, `for-in` in Dart, etc.,\nthen I think it’s natural to the reader to have each iteration create a new\nvariable. The code *looks* like a new variable because the loop header looks\nlike a variable declaration. And there’s no increment expression that looks like\nit’s mutating that variable to advance to the next step."
+  },
+  {
+   "id": 238,
+   "kind": "plain",
+   "en": "If you dig around StackOverflow and other places, you find evidence that this is\nwhat users expect, because they are very surprised when they *don’t* get it. In\nparticular, C# originally did *not* create a new loop variable for each\niteration of a `foreach` loop. This was such a frequent source of user confusion\nthat they took the very rare step of shipping a breaking change to the language.\nIn C# 5, each iteration creates a fresh variable."
+  },
+  {
+   "id": 239,
+   "kind": "plain",
+   "en": "Old C-style `for` loops are harder. The increment clause really does look like\nmutation. That implies there is a single variable that’s getting updated each\nstep. But it’s almost never *useful* for each iteration to share a loop\nvariable. The only time you can even detect this is when closures capture it.\nAnd it’s rarely helpful to have a closure that references a variable whose value\nis whatever value caused you to exit the loop."
+  },
+  {
+   "id": 240,
+   "kind": "plain",
+   "en": "The pragmatically useful answer is probably to do what JavaScript does with\n`let` in `for` loops. Make it look like mutation but actually create a new\nvariable each time, because that’s what users want. It is kind of weird when you\nthink about it, though."
+  }
+ ]
+}

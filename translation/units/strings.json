@@ -1,0 +1,680 @@
+{
+ "page": "strings.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "“Ah? A small aversion to menial labor?” The doctor cocked an eyebrow.\n“Understandable, but misplaced. One should treasure those hum-drum\ntasks that keep the body occupied but leave the mind and heart unfettered.”"
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "Our little VM can represent three types of values right now: numbers, Booleans,\nand `nil`. Those types have two important things in common: they’re immutable\nand they’re small. Numbers are the largest, and they still fit into two 64-bit\nwords. That’s a small enough price that we can afford to pay it for all values,\neven Booleans and nils which don’t need that much space."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Strings, unfortunately, are not so petite. There’s no maximum length for a\nstring. Even if we were to artificially cap it at some contrived limit like\n255 characters, that’s still too much memory to spend\non every single value."
+  },
+  {
+   "id": 4,
+   "kind": "plain",
+   "en": "UCSD Pascal, one of the first implementations of Pascal, had this exact limit.\nInstead of using a terminating null byte to indicate the end of the string like\nC, Pascal strings started with a length value. Since UCSD used only a single\nbyte to store the length, strings couldn’t be any longer than 255 characters."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "We need a way to support values whose sizes vary, sometimes greatly. This is\nexactly what dynamic allocation on the heap is designed for. We can allocate as\nmany bytes as we need. We get back a pointer that we’ll use to keep track of the\nvalue as it flows through the VM."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Using the heap for larger, variable-sized values and the stack for smaller,\natomic ones leads to a two-level representation. Every Lox value that you can\nstore in a variable or return from an expression will be a Value. For small,\nfixed-size types like numbers, the payload is stored directly inside the Value\nstruct itself."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "If the object is larger, its data lives on the heap. Then the Value’s payload is\na *pointer* to that blob of memory. We’ll eventually have a handful of\nheap-allocated types in clox: strings, instances, functions, you get the idea.\nEach type has its own unique data, but there is also state they all share that\n[our future garbage collector](garbage-collection.html) will use to manage their memory."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "We’ll call this common representation “Obj”. Each Lox\nvalue whose state lives on the heap is an Obj. We can thus use a single new\nValueType case to refer to all heap-allocated types."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "“Obj” is short for “object”, natch."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "When a Value’s type is `VAL_OBJ`, the payload is a pointer to the heap memory,\nso we add another case to the union for that."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "As we did with the other value types, we crank out a couple of helpful macros\nfor working with Obj values."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "This evaluates to `true` if the given Value is an Obj. If so, we can use this:"
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "It extracts the Obj pointer from the value. We can also go the other way."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "This takes a bare Obj pointer and wraps it in a full Value."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "Every heap-allocated value is an Obj, but Objs are\nnot all the same. For strings, we need the array of characters. When we get to\ninstances, they will need their data fields. A function object will need its\nchunk of bytecode. How do we handle different payloads and sizes? We can’t use\nanother union like we did for Value since the sizes are all over the place."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "No, I don’t know how to pronounce “objs” either. Feels like there should be a\nvowel in there somewhere."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "Instead, we’ll use another technique. It’s been around for ages, to the point\nthat the C specification carves out specific support for it, but I don’t know\nthat it has a canonical name. It’s an example of [*type punning*](https://en.wikipedia.org/wiki/Type_punning), but that\nterm is too broad. In the absence of any better ideas, I’ll call it **struct\ninheritance**, because it relies on structs and roughly follows how\nsingle-inheritance of state works in object-oriented languages."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "Like a tagged union, each Obj starts with a tag field that identifies what kind\nof object it is—string, instance, etc. Following that are the payload fields.\nInstead of a union with cases for each type, each type is its own separate\nstruct. The tricky part is how to treat these structs uniformly since C has no\nconcept of inheritance or polymorphism. I’ll explain that soon, but first lets\nget the preliminary stuff out of the way."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "The name “Obj” itself refers to a struct that contains the state shared across\nall object types. It’s sort of like the “base class” for objects. Because of\nsome cyclic dependencies between values and objects, we forward-declare it in\nthe “value” module."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "And the actual definition is in a new module."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "Right now, it contains only the type tag. Shortly, we’ll add some other\nbookkeeping information for memory management. The type enum is this:"
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "Obviously, that will be more useful in later chapters after we add more\nheap-allocated types. Since we’ll be accessing these tag types frequently, it’s\nworth making a little macro that extracts the object type tag from a given\nValue."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "That’s our foundation."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Now, let’s build strings on top of it. The payload for strings is defined in a\nseparate struct. Again, we need to forward-declare it."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "The definition lives alongside Obj."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "A string object contains an array of characters. Those are stored in a separate,\nheap-allocated array so that we set aside only as much room as needed for each\nstring. We also store the number of bytes in the array. This isn’t strictly\nnecessary but lets us tell how much memory is allocated for the string without\nwalking the character array to find the null terminator."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Because ObjString is an Obj, it also needs the state all Objs share. It\naccomplishes that by having its first field be an Obj. C specifies that struct\nfields are arranged in memory in the order that they are declared. Also, when\nyou nest structs, the inner struct’s fields are expanded right in place. So the\nmemory for Obj and for ObjString looks like this:"
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Note how the first bytes of ObjString exactly line up with Obj. This is not a\ncoincidence—C mandates it. This is designed to\nenable a clever pattern: You can take a pointer to a struct and safely convert\nit to a pointer to its first field and back."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "The key part of the spec is:"
+  },
+  {
+   "id": 30,
+   "kind": "plain",
+   "en": "Within a structure object, the non-bit-field members and the units in which\nbit-fields reside have addresses that increase in the order in which they\nare declared. A pointer to a structure object, suitably converted, points to\nits initial member (or if that member is a bit-field, then to the unit in\nwhich it resides), and vice versa. There may be unnamed padding within a\nstructure object, but not at its beginning."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "Given an `ObjString*`, you can safely cast it to `Obj*` and then access the\n`type` field from it. Every ObjString “is” an Obj in the OOP sense of “is”. When\nwe later add other object types, each struct will have an Obj as its first\nfield. Any code that wants to work with all objects can treat them as base\n`Obj*` and ignore any other fields that may happen to follow."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "You can go in the other direction too. Given an `Obj*`, you can “downcast” it to\nan `ObjString*`. Of course, you need to ensure that the `Obj*` pointer you have\ndoes point to the `obj` field of an actual ObjString. Otherwise, you are\nunsafely reinterpreting random bits of memory. To detect that such a cast is\nsafe, we add another macro."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "It takes a Value, not a raw `Obj*` because most code in the VM works with\nValues. It relies on this inline function:"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "Pop quiz: Why not just put the body of this function right in the macro? What’s\ndifferent about this one compared to the others? Right, it’s because the body\nuses `value` twice. A macro is expanded by inserting the argument *expression*\nevery place the parameter name appears in the body. If a macro uses a parameter\nmore than once, that expression gets evaluated multiple times."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "That’s bad if the expression has side effects. If we put the body of\n`isObjType()` into the macro definition and then you did, say,"
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "then it would pop two values off the stack! Using a function fixes that."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "As long as we ensure that we set the type tag correctly whenever we create an\nObj of some type, this macro will tell us when it’s safe to cast a value to a\nspecific object type. We can do that using these:"
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "These two macros take a Value that is expected to contain a pointer to a valid\nObjString on the heap. The first one returns the `ObjString*` pointer. The\nsecond one steps through that to return the character array itself, since that’s\noften what we’ll end up needing."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "OK, our VM can now represent string values. It’s time to add strings to the\nlanguage itself. As usual, we begin in the front end. The lexer already\ntokenizes string literals, so it’s the parser’s turn."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "When the parser hits a string token, it calls this parse function:"
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "This takes the string’s characters directly from the\nlexeme. The `+ 1` and `- 2` parts trim the leading and trailing quotation marks.\nIt then creates a string object, wraps it in a Value, and stuffs it into the\nconstant table."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "If Lox supported string escape sequences like `\\n`, we’d translate those here.\nSince it doesn’t, we can take the characters as they are."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "To create the string, we use `copyString()`, which is declared in `object.h`."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "The compiler module needs to include that."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "Our “object” module gets an implementation file where we define the new\nfunction."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "First, we allocate a new array on the heap, just big enough for the string’s\ncharacters and the trailing terminator, using\nthis low-level macro that allocates an array with a given element type and\ncount:"
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "Once we have the array, we copy over the characters from the lexeme and\nterminate it."
+  },
+  {
+   "id": 48,
+   "kind": "plain",
+   "en": "We need to terminate the string ourselves because the lexeme points at a range\nof characters inside the monolithic source string and isn’t terminated."
+  },
+  {
+   "id": 49,
+   "kind": "plain",
+   "en": "Since ObjString stores the length explicitly, we *could* leave the character\narray unterminated, but slapping a terminator on the end costs us only a byte\nand lets us pass the character array to C standard library functions that expect\na terminated string."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "You might wonder why the ObjString can’t just point back to the original\ncharacters in the source string. Some ObjStrings will be created dynamically at\nruntime as a result of string operations like concatenation. Those strings\nobviously need to dynamically allocate memory for the characters, which means\nthe string needs to *free* that memory when it’s no longer needed."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "If we had an ObjString for a string literal, and tried to free its character\narray that pointed into the original source code string, bad things would\nhappen. So, for literals, we preemptively copy the characters over to the heap.\nThis way, every ObjString reliably owns its character array and can free it."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "The real work of creating a string object happens in this function:"
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "It creates a new ObjString on the heap and then initializes its fields. It’s\nsort of like a constructor in an OOP language. As such, it first calls the “base\nclass” constructor to initialize the Obj state, using a new macro."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "Like the previous macro, this exists mainly to\navoid the need to redundantly cast a `void*` back to the desired type. The\nactual functionality is here:"
+  },
+  {
+   "id": 55,
+   "kind": "plain",
+   "en": "I admit this chapter has a sea of helper functions and macros to wade through. I\ntry to keep the code nicely factored, but that leads to a scattering of tiny\nfunctions. They will pay off when we reuse them later."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "It allocates an object of the given size on the heap. Note that the size is\n*not* just the size of Obj itself. The caller passes in the number of bytes so\nthat there is room for the extra payload fields needed by the specific object\ntype being created."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "Then it initializes the Obj state—right now, that’s just the type tag. This\nfunction returns to `allocateString()`, which finishes initializing the ObjString\nfields. *Voilà*, we can compile and execute string\nliterals."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "Don’t get “voilà” confused with “viola”. One means “there it is” and the other\nis a string instrument, the middle child between a violin and a cello. Yes, I\ndid spend two hours drawing a viola just to mention that."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Our fancy strings are there, but they don’t do much of anything yet. A good\nfirst step is to make the existing print code not barf on the new value type."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "If the value is a heap-allocated object, it defers to a helper function over in\nthe “object” module."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "The implementation looks like this:"
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "We have only a single object type now, but this function will sprout additional\nswitch cases in later chapters. For string objects, it simply prints the character array as a C string."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "I told you terminating the string would come in handy."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "The equality operators also need to gracefully handle strings. Consider:"
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "These are two separate string literals. The compiler will make two separate\ncalls to `copyString()`, create two distinct ObjString objects and store them as\ntwo constants in the chunk. They are different objects in the heap. But our\nusers (and thus we) expect strings to have value equality. The above expression\nshould evaluate to `true`. That requires a little special support."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "If the two values are both strings, then they are equal if their character\narrays contain the same characters, regardless of whether they are two separate\nobjects or the exact same one. This does mean that string equality is slower\nthan equality on other types since it has to walk the whole string. We’ll revise\nthat [later](hash-tables.html), but this gives us the right semantics for now."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "Finally, in order to use `memcmp()` and the new stuff in the “object” module, we\nneed a couple of includes. Here:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "And here:"
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "Full-grown languages provide lots of operations for working with strings—access to individual characters, the string’s length, changing case, splitting,\njoining, searching, etc. When you implement your language, you’ll likely want\nall that. But for this book, we keep things *very* minimal."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "The only interesting operation we support on strings is `+`. If you use that\noperator on two string objects, it produces a new string that’s a concatenation\nof the two operands. Since Lox is dynamically typed, we can’t tell which\nbehavior is needed at compile time because we don’t know the types of the\noperands until runtime. Thus, the `OP_ADD` instruction dynamically inspects the\noperands and chooses the right operation."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "If both operands are strings, it concatenates. If they’re both numbers, it adds\nthem. Any other combination of operand types is a\nruntime error."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "This is more conservative than most languages. In other languages, if one\noperand is a string, the other can be any type and it will be implicitly\nconverted to a string before concatenating the two."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "I think that’s a fine feature, but would require writing tedious “convert to\nstring” code for each type, so I left it out of Lox."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "To concatenate strings, we define a new function."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "It’s pretty verbose, as C code that works with strings tends to be. First, we\ncalculate the length of the result string based on the lengths of the operands.\nWe allocate a character array for the result and then copy the two halves in. As\nalways, we carefully ensure the string is terminated."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "In order to call `memcpy()`, the VM needs an include."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "Finally, we produce an ObjString to contain those characters. This time we use a\nnew function, `takeString()`."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "The implementation looks like this:"
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "The previous `copyString()` function assumes it *cannot* take ownership of the\ncharacters you pass in. Instead, it conservatively creates a copy of the\ncharacters on the heap that the ObjString can own. That’s the right thing for\nstring literals where the passed-in characters are in the middle of the source\nstring."
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "But, for concatenation, we’ve already dynamically allocated a character array on\nthe heap. Making another copy of that would be redundant (and would mean\n`concatenate()` has to remember to free its copy). Instead, this function claims\nownership of the string you give it."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "As usual, stitching this functionality together requires a couple of includes."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "Behold this innocuous-seeming expression:"
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "When the compiler chews through this, it allocates an ObjString for each of\nthose three string literals and stores them in the chunk’s constant table and\ngenerates this bytecode:"
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Here’s what the stack looks like after each instruction:"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "The first two instructions push `\"st\"` and `\"ri\"` onto the stack. Then the\n`OP_ADD` pops those and concatenates them. That dynamically allocates a new\n`\"stri\"` string on the heap. The VM pushes that and then pushes the `\"ng\"`\nconstant. The last `OP_ADD` pops `\"stri\"` and `\"ng\"`, concatenates them, and\npushes the result: `\"string\"`. Great, that’s what we expect."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "But, wait. What happened to that `\"stri\"` string? We dynamically allocated it,\nthen the VM discarded it after concatenating it with `\"ng\"`. We popped it from\nthe stack and no longer have a reference to it, but we never freed its memory.\nWe’ve got ourselves a classic memory leak."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Of course, it’s perfectly fine for the *Lox program* to forget about\nintermediate strings and not worry about freeing them. Lox automatically manages\nmemory on the user’s behalf. The responsibility to manage memory doesn’t\n*disappear*. Instead, it falls on our shoulders as VM implementers."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "The full solution is a [garbage collector](garbage-collection.html) that\nreclaims unused memory while the program is running. We’ve got some other stuff\nto get in place before we’re ready to tackle that project. Until then, we are\nliving on borrowed time. The longer we wait to add the collector, the harder it\nis to do."
+  },
+  {
+   "id": 89,
+   "kind": "plain",
+   "en": "I’ve seen a number of people implement large swathes of their language before\ntrying to start on the GC. For the kind of toy programs you typically run while\na language is being developed, you actually don’t run out of memory before\nreaching the end of the program, so this gets you surprisingly far."
+  },
+  {
+   "id": 90,
+   "kind": "plain",
+   "en": "But that underestimates how *hard* it is to add a garbage collector later. The\ncollector *must* ensure it can find every bit of memory that *is* still being\nused so that it doesn’t collect live data. There are hundreds of places a\nlanguage implementation can squirrel away a reference to some object. If you\ndon’t find all of them, you get nightmarish bugs."
+  },
+  {
+   "id": 91,
+   "kind": "plain",
+   "en": "I’ve seen language implementations die because it was too hard to get the GC in\nlater. If your language needs GC, get it working as soon as you can. It’s a\ncrosscutting concern that touches the entire codebase."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "Today, we should at least do the bare minimum: avoid *leaking* memory by making\nsure the VM can still find every allocated object even if the Lox program itself\nno longer references them. There are many sophisticated techniques that advanced\nmemory managers use to allocate and track memory for objects. We’re going to\ntake the simplest practical approach."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "We’ll create a linked list that stores every Obj. The VM can traverse that\nlist to find every single object that has been allocated on the heap, whether or\nnot the user’s program or the VM’s stack still has a reference to it."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "We could define a separate linked list node struct but then we’d have to\nallocate those too. Instead, we’ll use an **intrusive list**—the Obj struct\nitself will be the linked list node. Each Obj gets a pointer to the next Obj in\nthe chain."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "The VM stores a pointer to the head of the list."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "When we first initialize the VM, there are no allocated objects."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Every time we allocate an Obj, we insert it in the list."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "Since this is a singly linked list, the easiest place to insert it is as the\nhead. That way, we don’t need to also store a pointer to the tail and keep it\nupdated."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "The “object” module is directly using the global `vm` variable from the “vm”\nmodule, so we need to expose that externally."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Eventually, the garbage collector will free memory while the VM is still\nrunning. But, even then, there will usually be unused objects still lingering in\nmemory when the user’s program completes. The VM should free those too."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "There’s no sophisticated logic for that. Once the program is done, we can free\n*every* object. We can and should implement that now."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "That empty function we defined [way back when](a-virtual-machine.html#an-instruction-execution-machine) finally does something! It\ncalls this:"
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Here’s how we free the objects:"
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "This is a CS 101 textbook implementation of walking a linked list and freeing\nits nodes. For each node, we call:"
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "We aren’t only freeing the Obj itself. Since some object types also allocate\nother memory that they own, we also need a little type-specific code to handle\neach object type’s special needs. Here, that means we free the character array\nand then free the ObjString. Those both use one last memory management macro."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "It’s a tiny wrapper around `reallocate()` that\n“resizes” an allocation down to zero bytes."
+  },
+  {
+   "id": 107,
+   "kind": "plain",
+   "en": "Using `reallocate()` to free memory might seem pointless. Why not just call\n`free()`? Later, this will help the VM track how much memory is still being\nused. If all allocation and freeing goes through `reallocate()`, it’s easy to\nkeep a running count of the number of bytes of allocated memory."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "As usual, we need an include to wire everything together."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "Then in the implementation file:"
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "With this, our VM no longer leaks memory. Like a good C program, it cleans up\nits mess before exiting. But it doesn’t free any objects while the VM is\nrunning. Later, when it’s possible to write longer-running Lox programs, the VM\nwill eat more and more memory as it goes, not relinquishing a single byte until\nthe entire program is done."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "We won’t address that until we’ve added [a real garbage collector](garbage-collection.html), but this\nis a big step. We now have the infrastructure to support a variety of different\nkinds of dynamically allocated objects. And we’ve used that to add strings to\nclox, one of the most used types in most programming languages. Strings in turn\nenable us to build another fundamental data type, especially in dynamic\nlanguages: the venerable [hash table](hash-tables.html). But that’s for the next chapter . . ."
+  },
+  {
+   "id": 112,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "Each string requires two separate dynamic allocations—one for the\nObjString and a second for the character array. Accessing the characters\nfrom a value requires two pointer indirections, which can be bad for\nperformance. A more efficient solution relies on a technique called\n**[flexible array members](https://en.wikipedia.org/wiki/Flexible_array_member)**. Use that to store the ObjString and its\ncharacter array in a single contiguous allocation."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "When we create the ObjString for each string literal, we copy the characters\nonto the heap. That way, when the string is later freed, we know it is safe\nto free the characters too."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "This is a simpler approach but wastes some memory, which might be a problem\non very constrained devices. Instead, we could keep track of which\nObjStrings own their character array and which are “constant strings” that\njust point back to the original source string or some other non-freeable\nlocation. Add support for this."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "If Lox was your language, what would you have it do when a user tries to use\n`+` with one string operand and the other some other type? Justify your\nchoice. What do other languages do?"
+  },
+  {
+   "id": 117,
+   "kind": "plain",
+   "en": "In this book, I try not to shy away from the gnarly problems you’ll run into in\na real language implementation. We might not always use the most *sophisticated*\nsolution—it’s an intro book after all—but I don’t think it’s honest to\npretend the problem doesn’t exist at all. However, I did skirt around one really\nnasty conundrum: deciding how to represent strings."
+  },
+  {
+   "id": 118,
+   "kind": "plain",
+   "en": "There are two facets to a string encoding:"
+  },
+  {
+   "id": 119,
+   "kind": "plain",
+   "en": "**What is a single “character” in a string?** How many different values are\nthere and what do they represent? The first widely adopted standard answer\nto this was [ASCII](https://en.wikipedia.org/wiki/ASCII). It gave you 127 different character values and\nspecified what they were. It was great . . . if you only ever cared about\nEnglish. While it has weird, mostly forgotten characters like “record\nseparator” and “synchronous idle”, it doesn’t have a single umlaut, acute,\nor grave. It can’t represent “jalapeño”, “naïve”, “Gruyère”, or “Mötley Crüe”."
+  },
+  {
+   "id": 120,
+   "kind": "plain",
+   "en": "It goes without saying that a language that does not let one discuss Gruyère\nor Mötley Crüe is a language not worth using."
+  },
+  {
+   "id": 121,
+   "kind": "plain",
+   "en": "Next came [Unicode](https://en.wikipedia.org/wiki/Unicode). Initially, it supported 16,384 different characters\n(**code points**), which fit nicely in 16 bits with a couple of bits to\nspare. Later that grew and grew, and now there are well over 100,000\ndifferent code points including such vital instruments of human\ncommunication as 💩 (Unicode Character ‘PILE OF POO’, `U+1F4A9`)."
+  },
+  {
+   "id": 122,
+   "kind": "plain",
+   "en": "Even that long list of code points is not enough to represent each possible\nvisible glyph a language might support. To handle that, Unicode also has\n**combining characters** that modify a preceding code point. For example,\n“a” followed by the combining character “¨” gives you “ä”. (To make things\nmore confusing Unicode *also* has a single code point that looks like “ä”.)"
+  },
+  {
+   "id": 123,
+   "kind": "plain",
+   "en": "If a user accesses the fourth “character” in “naïve”, do they expect to get\nback “v” or “¨”? The former means they are thinking of each code\npoint and its combining character as a single unit—what Unicode calls an\n**extended grapheme cluster**—the latter means they are thinking in\nindividual code points. Which do your users expect?"
+  },
+  {
+   "id": 124,
+   "kind": "plain",
+   "en": "**How is a single unit represented in memory?** Most systems using ASCII\ngave a single byte to each character and left the high bit unused. Unicode\nhas a handful of common encodings. UTF-16 packs most code points into 16\nbits. That was great when every code point fit in that size. When that\noverflowed, they added *surrogate pairs* that use multiple 16-bit code units\nto represent a single code point. UTF-32 is the next evolution of\nUTF-16—it gives a full 32 bits to each and every code point."
+  },
+  {
+   "id": 125,
+   "kind": "plain",
+   "en": "UTF-8 is more complex than either of those. It uses a variable number of\nbytes to encode a code point. Lower-valued code points fit in fewer bytes.\nSince each character may occupy a different number of bytes, you can’t\ndirectly index into the string to find a specific code point. If you want,\nsay, the 10th code point, you don’t know how many bytes into the string that\nis without walking and decoding all of the preceding ones."
+  },
+  {
+   "id": 126,
+   "kind": "plain",
+   "en": "Choosing a character representation and encoding involves fundamental\ntrade-offs. Like many things in engineering, there’s no perfect solution:"
+  },
+  {
+   "id": 127,
+   "kind": "plain",
+   "en": "An example of how difficult this problem is comes from Python. The achingly long\ntransition from Python 2 to 3 is painful mostly because of its changes around\nstring encoding."
+  },
+  {
+   "id": 128,
+   "kind": "plain",
+   "en": "ASCII is memory efficient and fast, but it kicks non-Latin languages to the\nside."
+  },
+  {
+   "id": 129,
+   "kind": "plain",
+   "en": "UTF-32 is fast and supports the whole Unicode range, but wastes a lot of\nmemory given that most code points do tend to be in the lower range of\nvalues, where a full 32 bits aren’t needed."
+  },
+  {
+   "id": 130,
+   "kind": "plain",
+   "en": "UTF-8 is memory efficient and supports the whole Unicode range, but its\nvariable-length encoding makes it slow to access arbitrary code points."
+  },
+  {
+   "id": 131,
+   "kind": "plain",
+   "en": "UTF-16 is worse than all of them—an ugly consequence of Unicode\noutgrowing its earlier 16-bit range. It’s less memory efficient than UTF-8\nbut is still a variable-length encoding thanks to surrogate pairs. Avoid it\nif you can. Alas, if your language needs to run on or interoperate with the\nbrowser, the JVM, or the CLR, you might be stuck with it, since those all\nuse UTF-16 for their strings and you don’t want to have to convert every\ntime you pass a string to the underlying system."
+  },
+  {
+   "id": 132,
+   "kind": "plain",
+   "en": "One option is to take the maximal approach and do the “rightest” thing. Support\nall the Unicode code points. Internally, select an encoding for each string\nbased on its contents—use ASCII if every code point fits in a byte, UTF-16 if\nthere are no surrogate pairs, etc. Provide APIs to let users iterate over both\ncode points and extended grapheme clusters."
+  },
+  {
+   "id": 133,
+   "kind": "plain",
+   "en": "This covers all your bases but is really complex. It’s a lot to implement,\ndebug, and optimize. When serializing strings or interoperating with other\nsystems, you have to deal with all of the encodings. Users need to understand\nthe two indexing APIs and know which to use when. This is the approach that\nnewer, big languages tend to take—like Raku and Swift."
+  },
+  {
+   "id": 134,
+   "kind": "plain",
+   "en": "A simpler compromise is to always encode using UTF-8 and only expose an API that\nworks with code points. For users that want to work with grapheme clusters, let\nthem use a third-party library for that. This is less Latin-centric than ASCII\nbut not much more complex. You lose fast direct indexing by code point, but you\ncan usually live without that or afford to make it *O(n)* instead of *O(1)*."
+  },
+  {
+   "id": 135,
+   "kind": "plain",
+   "en": "If I were designing a big workhorse language for people writing large\napplications, I’d probably go with the maximal approach. For my little embedded\nscripting language [Wren](http://wren.io), I went with UTF-8 and code points."
+  }
+ ]
+}

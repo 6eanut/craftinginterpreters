@@ -1,0 +1,555 @@
+{
+ "page": "inheritance.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Once we were blobs in the sea, and then fishes, and then lizards and rats and\nthen monkeys, and hundreds of things in between. This hand was once a fin,\nthis hand once had claws! In my human mouth I have the pointy teeth of a wolf\nand the chisel teeth of a rabbit and the grinding teeth of a cow! Our blood is\nas salty as the sea we used to live in! When we’re frightened, the hair on our\nskin stands up, just like it did when we had fur. We are history! Everything\nwe’ve ever been on the way to becoming us, we still are."
+  },
+  {
+   "id": 2,
+   "kind": "plain",
+   "en": "Can you believe it? We’ve reached the last chapter of [Part II](a-tree-walk-interpreter.html). We’re almost\ndone with our first Lox interpreter. The [previous chapter](classes.html) was a big ball of\nintertwined object-orientation features. I couldn’t separate those from each\nother, but I did manage to untangle one piece. In this chapter, we’ll finish\noff Lox’s class support by adding inheritance."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "Inheritance appears in object-oriented languages all the way back to the first one, [Simula](https://en.wikipedia.org/wiki/Simula). Early on, Kristen Nygaard and\nOle-Johan Dahl noticed commonalities across classes in the simulation programs\nthey wrote. Inheritance gave them a way to reuse the code for those similar\nparts."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "You could say all those other languages *inherited* it from Simula. Hey-ooo!\nI’ll, uh, see myself out."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Given that the concept is “inheritance”, you would hope they would pick a\nconsistent metaphor and call them “parent” and “child” classes, but that would\nbe too easy. Way back when, C. A. R. Hoare coined the term “subclass” to refer to a record type that refines another\ntype. Simula borrowed that term to refer to a *class* that inherits from\nanother. I don’t think it was until Smalltalk came along that someone flipped\nthe Latin prefix to get “superclass” to refer to the other side of the\nrelationship. From C++, you also hear “base” and “derived” classes. I’ll mostly\nstick with “superclass” and “subclass”."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "“Super-” and “sub-” mean “above” and “below” in Latin, respectively. Picture an\ninheritance tree like a family tree with the root at the top—subclasses are\nbelow their superclasses on the diagram. More generally, “sub-” refers to things\nthat refine or are contained by some more general concept. In zoology, a\nsubclass is a finer categorization of a larger class of living things."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "In set theory, a subset is contained by a larger superset which has all of the\nelements of the subset and possibly more. Set theory and programming languages\nmeet each other in type theory. There, you have “supertypes” and “subtypes”."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "In statically typed object-oriented languages, a subclass is also often a\nsubtype of its superclass. Say we have a Doughnut superclass and a BostonCream\nsubclass. Every BostonCream is also an instance of Doughnut, but there may be\ndoughnut objects that are not BostonCreams (like Crullers)."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "Think of a type as the set of all values of that type. The set of all Doughnut\ninstances contains the set of all BostonCream instances since every BostonCream\nis also a Doughnut. So BostonCream is a subclass, and a subtype, and its\ninstances are a subset. It all lines up."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "Our first step towards supporting inheritance in Lox is a way to specify a\nsuperclass when declaring a class. There’s a lot of variety in syntax for this.\nC++ and C# place a `:` after the subclass’s name, followed by the superclass\nname. Java uses `extends` instead of the colon. Python puts the superclass(es)\nin parentheses after the class name. Simula puts the superclass’s name *before*\nthe `class` keyword."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "This late in the game, I’d rather not add a new reserved word or token to the\nlexer. We don’t have `extends` or even `:`, so we’ll follow Ruby and use a\nless-than sign (`<`)."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "To work this into the grammar, we add a new optional clause in our existing\n`classDecl` rule."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "After the class name, you can have a `<` followed by the superclass’s name. The\nsuperclass clause is optional because you don’t *have* to have a superclass.\nUnlike some other object-oriented languages like Java, Lox has no root “Object”\nclass that everything inherits from, so when you omit the superclass clause, the\nclass has *no* superclass, not even an implicit one."
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "We want to capture this new syntax in the class declaration’s AST node."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "You might be surprised that we store the superclass name as an Expr.Variable,\nnot a Token. The grammar restricts the superclass clause to a single identifier,\nbut at runtime, that identifier is evaluated as a variable access. Wrapping the\nname in an Expr.Variable early on in the parser gives us an object that the\nresolver can hang the resolution information off of."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "The new parser code follows the grammar directly."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "Once we’ve (possibly) parsed a superclass declaration, we store it in the AST."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "If we didn’t parse a superclass clause, the superclass expression will be\n`null`. We’ll have to make sure the later passes check for that. The first of\nthose is the resolver."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "The class declaration AST node has a new subexpression, so we traverse into and\nresolve that. Since classes are usually declared at the top level, the\nsuperclass name will most likely be a global variable, so this doesn’t usually\ndo anything useful. However, Lox allows class declarations even inside blocks,\nso it’s possible the superclass name refers to a local variable. In that case,\nwe need to make sure it’s resolved."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "Because even well-intentioned programmers sometimes write weird code, there’s a\nsilly edge case we need to worry about while we’re in here. Take a look at this:"
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "There’s no way this will do anything useful, and if we let the runtime try to\nrun this, it will break the expectation the interpreter has about there not\nbeing cycles in the inheritance chain. The safest thing is to detect this case\nstatically and report it as an error."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "Assuming the code resolves without error, the AST travels to the interpreter."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "If the class has a superclass expression, we evaluate it. Since that could\npotentially evaluate to some other kind of object, we have to check at runtime\nthat the thing we want to be the superclass is actually a class. Bad things\nwould happen if we allowed code like:"
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Assuming that check passes, we continue on. Executing a class declaration turns\nthe syntactic representation of a class—its AST node—into its runtime\nrepresentation, a LoxClass object. We need to plumb the superclass through to\nthat too. We pass the superclass to the constructor."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "The constructor stores it in a field."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "Which we declare here:"
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "With that, we can define classes that are subclasses of other classes. Now, what\ndoes having a superclass actually *do?*"
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Inheriting from another class means that everything that’s true of the superclass should be true, more or less, of the\nsubclass. In statically typed languages, that carries a lot of implications. The\nsub*class* must also be a sub*type*, and the memory layout is controlled so that\nyou can pass an instance of a subclass to a function expecting a superclass and\nit can still access the inherited fields correctly."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "A fancier name for this hand-wavey guideline is the [*Liskov substitution\nprinciple*](https://en.wikipedia.org/wiki/Liskov_substitution_principle). Barbara Liskov introduced it in a keynote during the\nformative period of object-oriented programming."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "Lox is a dynamically typed language, so our requirements are much simpler.\nBasically, it means that if you can call some method on an instance of the\nsuperclass, you should be able to call that method when given an instance of the\nsubclass. In other words, methods are inherited from the superclass."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "This lines up with one of the goals of inheritance—to give users a way to\nreuse code across classes. Implementing this in our interpreter is\nastonishingly easy."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "That’s literally all there is to it. When we are looking up a method on an\ninstance, if we don’t find it on the instance’s class, we recurse up through the\nsuperclass chain and look there. Give it a try:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "There we go, half of our inheritance features are complete with only three lines\nof Java code."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "In `findMethod()` we look for a method on the current class *before* walking up\nthe superclass chain. If a method with the same name exists in both the subclass\nand the superclass, the subclass one takes precedence or **overrides** the\nsuperclass method. Sort of like how variables in inner scopes shadow outer ones."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "That’s great if the subclass wants to *replace* some superclass behavior\ncompletely. But, in practice, subclasses often want to *refine* the superclass’s\nbehavior. They want to do a little work specific to the subclass, but also\nexecute the original superclass behavior too."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "However, since the subclass has overridden the method, there’s no way to refer\nto the original one. If the subclass method tries to call it by name, it will\njust recursively hit its own override. We need a way to say “Call this method,\nbut look for it directly on my superclass and ignore my override”. Java uses\n`super` for this, and we’ll use that same syntax in Lox. Here is an example:"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "If you run this, it should print:"
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "We have a new expression form. The `super` keyword, followed by a dot and an\nidentifier, looks for a method with that name. Unlike calls on `this`, the search\nstarts at the superclass."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "With `this`, the keyword works sort of like a magic variable, and the expression\nis that one lone token. But with `super`, the subsequent `.` and property name\nare inseparable parts of the `super` expression. You can’t have a bare `super`\ntoken all by itself."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "So the new clause we add to the `primary` rule in our grammar includes the\nproperty access as well."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "Typically, a `super` expression is used for a method call, but, as with regular\nmethods, the argument list is *not* part of the expression. Instead, a super\n*call* is a super *access* followed by a function call. Like other method calls,\nyou can get a handle to a superclass method and invoke it separately."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "So the `super` expression itself contains only the token for the `super` keyword\nand the name of the method being looked up. The corresponding syntax tree node is thus:"
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "The generated code for the new node is in [Appendix II](appendix-ii.html#super-expression)."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Following the grammar, the new parsing code goes inside our existing `primary()`\nmethod."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "A leading `super` keyword tells us we’ve hit a `super` expression. After that we\nconsume the expected `.` and method name."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "Earlier, I said a `super` expression starts the method lookup from “the\nsuperclass”, but *which* superclass? The naïve answer is the superclass of\n`this`, the object the surrounding method was called on. That coincidentally\nproduces the right behavior in a lot of cases, but that’s not actually correct.\nGaze upon:"
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "Translate this program to Java, C#, or C++ and it will print “A method”, which\nis what we want Lox to do too. When this program runs, inside the body of\n`test()`, `this` is an instance of C. The superclass of C is B, but that is\n*not* where the lookup should start. If it did, we would hit B’s `method()`."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "Instead, lookup should start on the superclass of *the class containing the\n`super` expression*. In this case, since `test()` is defined inside B, the\n`super` expression inside it should start the lookup on *B*’s superclass—A."
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "The execution flow looks something like this:"
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "We call `test()` on an instance of C."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "That enters the `test()` method inherited from B. That calls\n`super.method()`."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "The superclass of B is A, so that chains to `method()` on A, and the program\nprints “A method”."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Thus, in order to evaluate a `super` expression, we need access to the\nsuperclass of the class definition surrounding the call. Alack and alas, at the\npoint in the interpreter where we are executing a `super` expression, we don’t\nhave that easily available."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "We *could* add a field to LoxFunction to store a reference to the LoxClass that\nowns that method. The interpreter would keep a reference to the\ncurrently executing LoxFunction so that we could look it up later when we hit a\n`super` expression. From there, we’d get the LoxClass of the method, then its\nsuperclass."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "That’s a lot of plumbing. In the [last chapter](classes.html), we had a similar problem when\nwe needed to add support for `this`. In that case, we used our existing\nenvironment and closure mechanism to store a reference to the current object.\nCould we do something similar for storing the superclass? Well, I probably wouldn’t be talking about it if the\nanswer was no, so . . . yes."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Does anyone even like rhetorical questions?"
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "One important difference is that we bound `this` when the method was *accessed*.\nThe same method can be called on different instances and each needs its own\n`this`. With `super` expressions, the superclass is a fixed property of the\n*class declaration itself*. Every time you evaluate some `super` expression, the\nsuperclass is always the same."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "That means we can create the environment for the superclass once, when the class\ndefinition is executed. Immediately before we define the methods, we make a new\nenvironment to bind the class’s superclass to the name `super`."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "When we create the LoxFunction runtime representation for each method, that is\nthe environment they will capture in their closure. Later, when a method is\ninvoked and `this` is bound, the superclass environment becomes the parent for\nthe method’s environment, like so:"
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "That’s a lot of machinery, but we’ll get through it a step at a time. Before we\ncan get to creating the environment at runtime, we need to handle the\ncorresponding scope chain in the resolver."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "If the class declaration has a superclass, then we create a new scope\nsurrounding all of its methods. In that scope, we define the name “super”. Once\nwe’re done resolving the class’s methods, we discard that scope."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "It’s a minor optimization, but we only create the superclass environment if the\nclass actually *has* a superclass. There’s no point creating it when there isn’t\na superclass since there’d be no superclass to store in it anyway."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "With “super” defined in a scope chain, we are able to resolve the `super`\nexpression itself."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "We resolve the `super` token exactly as if it were a variable. The resolution\nstores the number of hops along the environment chain that the interpreter needs\nto walk to find the environment where the superclass is stored."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "This code is mirrored in the interpreter. When we evaluate a subclass\ndefinition, we create a new environment."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "Inside that environment, we store a reference to the superclass—the actual\nLoxClass object for the superclass which we have now that we are in the runtime.\nThen we create the LoxFunctions for each method. Those will capture the current\nenvironment—the one where we just bound “super”—as their closure, holding\non to the superclass like we need. Once that’s done, we pop the environment."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "We’re ready to interpret `super` expressions themselves. There are a few moving\nparts, so we’ll build this method up in pieces."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "First, the work we’ve been leading up to. We look up the surrounding class’s\nsuperclass by looking up “super” in the proper environment."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "When we access a method, we also need to bind `this` to the object the method is\naccessed from. In an expression like `doughnut.cook`, the object is whatever we\nget from evaluating `doughnut`. In a `super` expression like `super.cook`, the\ncurrent object is implicitly the *same* current object that we’re using. In\nother words, `this`. Even though we are looking up the *method* on the\nsuperclass, the *instance* is still `this`."
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "Unfortunately, inside the `super` expression, we don’t have a convenient node\nfor the resolver to hang the number of hops to `this` on. Fortunately, we do\ncontrol the layout of the environment chains. The environment where “this” is\nbound is always right inside the environment where we store “super”."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "Offsetting the distance by one looks up “this” in that inner environment. I\nadmit this isn’t the most elegant code, but it\nworks."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "Writing a book that includes every single line of code for a program means I\ncan’t hide the hacks by leaving them as an “exercise for the reader”."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "Now we’re ready to look up and bind the method, starting at the superclass."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "This is almost exactly like the code for looking up a method of a get\nexpression, except that we call `findMethod()` on the superclass instead of on\nthe class of the current object."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "That’s basically it. Except, of course, that we might *fail* to find the method.\nSo we check for that too."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "There you have it! Take that BostonCream example earlier and give it a try.\nAssuming you and I did everything right, it should fry it first, then stuff it\nwith cream."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "As with previous language features, our implementation does the right thing when\nthe user writes correct code, but we haven’t bulletproofed the intepreter\nagainst bad code. In particular, consider:"
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "This class has a `super` expression, but no superclass. At runtime, the code for\nevaluating `super` expressions assumes that “super” was successfully resolved\nand will be found in the environment. That’s going to fail here because there is\nno surrounding environment for the superclass since there is no superclass. The\nJVM will throw an exception and bring our interpreter to its knees."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "Heck, there are even simpler broken uses of super:"
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "We could handle errors like these at runtime by checking to see if the lookup\nof “super” succeeded. But we can tell statically—just by looking at the\nsource code—that Eclair has no superclass and thus no `super` expression will\nwork inside it. Likewise, in the second example, we know that the `super`\nexpression is not even inside a method body."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "Even though Lox is dynamically typed, that doesn’t mean we want to defer\n*everything* to runtime. If the user made a mistake, we’d like to help them find\nit sooner rather than later. So we’ll report these errors statically, in the\nresolver."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "First, we add a new case to the enum we use to keep track of what kind of class\nis surrounding the current code being visited."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "We’ll use that to distinguish when we’re inside a class that has a superclass\nversus one that doesn’t. When we resolve a class declaration, we set that if the\nclass is a subclass."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "Then, when we resolve a `super` expression, we check to see that we are\ncurrently inside a scope where that’s allowed."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "If not—oopsie!—the user made a mistake."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "We made it! That final bit of error handling is the last chunk of code needed to\ncomplete our Java implementation of Lox. This is a real accomplishment and one you should be proud of. In the\npast dozen chapters and a thousand or so lines of code, we have learned and\nimplemented . . ."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "[tokens and lexing](scanning.html),"
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "[abstract syntax trees](representing-code.html),"
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "[recursive descent parsing](parsing-expressions.html),"
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "prefix and infix expressions,"
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "runtime representation of objects,"
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "[interpreting code using the Visitor pattern](evaluating-expressions.html),"
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "environment chains for storing variables,"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "[functions with parameters](functions.html),"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "[static variable resolution and error detection](resolving-and-binding.html),"
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "methods, and finally,"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "We did all of that from scratch, with no external dependencies or magic tools.\nJust you and I, our respective text editors, a couple of collection classes in\nthe Java standard library, and the JVM runtime."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "This marks the end of Part II, but not the end of the book. Take a break. Maybe\nwrite a few fun Lox programs and run them in your interpreter. (You may want to\nadd a few more native methods for things like reading user input.) When you’re\nrefreshed and ready, we’ll embark on our [next adventure](a-bytecode-virtual-machine.html)."
+  },
+  {
+   "id": 99,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Lox supports only *single inheritance*—a class may have a single\nsuperclass and that’s the only way to reuse methods across classes. Other\nlanguages have explored a variety of ways to more freely reuse and share\ncapabilities across classes: mixins, traits, multiple inheritance, virtual\ninheritance, extension methods, etc."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "If you were to add some feature along these lines to Lox, which would you\npick and why? If you’re feeling courageous (and you should be at this\npoint), go ahead and add it."
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "In Lox, as in most other object-oriented languages, when looking up a\nmethod, we start at the bottom of the class hierarchy and work our way up—a subclass’s method is preferred over a superclass’s. In order to get to the\nsuperclass method from within an overriding method, you use `super`."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "The language [BETA](https://beta.cs.au.dk/) takes the [opposite approach](http://journal.stuffwithstuff.com/2012/12/19/the-impoliteness-of-overriding-methods/). When you call a\nmethod, it starts at the *top* of the class hierarchy and works *down*. A\nsuperclass method wins over a subclass method. In order to get to the\nsubclass method, the superclass method can call `inner`, which is sort of\nlike the inverse of `super`. It chains to the next method down the\nhierarchy.\n[BEAT](https://beta.cs.au.dk/)"
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "The superclass method controls when and where the subclass is allowed to\nrefine its behavior. If the superclass method doesn’t call `inner` at all,\nthen the subclass has no way of overriding or modifying the superclass’s\nbehavior."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "Take out Lox’s current overriding and `super` behavior and replace it with\nBETA’s semantics. In short:"
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "When calling a method on a class, prefer the method *highest* on the\nclass’s inheritance chain."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "Inside the body of a method, a call to `inner` looks for a method with\nthe same name in the nearest subclass along the inheritance chain\nbetween the class containing the `inner` and the class of `this`. If\nthere is no matching method, the `inner` call does nothing."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "For example:"
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "This should print:"
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "In the chapter where I introduced Lox, [I challenged you](the-lox-language.html#challenges) to\ncome up with a couple of features you think the language is missing. Now\nthat you know how to build an interpreter, implement one of those features."
+  }
+ ]
+}

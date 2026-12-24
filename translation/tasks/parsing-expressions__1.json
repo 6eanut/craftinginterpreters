@@ -1,0 +1,971 @@
+{
+ "page": "parsing-expressions.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Grammar, which knows how to control even kings."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "This chapter marks the first major milestone of the\nbook. Many of us have cobbled together a mishmash of regular expressions and\nsubstring operations to extract some sense out of a pile of text. The code was\nprobably riddled with bugs and a beast to maintain. Writing a *real* parser—one with decent error handling, a coherent internal structure, and the ability\nto robustly chew through a sophisticated syntax—is considered a rare,\nimpressive skill. In this chapter, you will attain\nit."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "“Parse” comes to English from the Old French “pars” for “part of speech”. It\nmeans to take a text and map each word to the grammar of the language. We use it\nhere in the same sense, except that our language is a little more modern than\nOld French."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "Like many rites of passage, you’ll probably find it looks a little smaller, a\nlittle less daunting when it’s behind you than when it loomed ahead."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "It’s easier than you think, partially because we front-loaded a lot of the hard\nwork in the [last chapter](representing-code.html). You already know your way around a formal grammar.\nYou’re familiar with syntax trees, and we have some Java classes to represent\nthem. The only remaining piece is parsing—transmogrifying a sequence of\ntokens into one of those syntax trees."
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "Some CS textbooks make a big deal out of parsers. In the ’60s, computer\nscientists—understandably tired of programming in assembly language—started designing more sophisticated, human-friendly\nlanguages like Fortran and ALGOL. Alas, they weren’t very *machine*-friendly\nfor the primitive computers of the time."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "Imagine how harrowing assembly programming on those old machines must have been\nthat they considered *Fortran* to be an improvement."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "These pioneers designed languages that they honestly weren’t even sure how to\nwrite compilers for, and then did groundbreaking work inventing parsing and\ncompiling techniques that could handle these new, big languages on those old, tiny\nmachines."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "Classic compiler books read like fawning hagiographies of these heroes and their\ntools. The cover of *Compilers: Principles, Techniques, and Tools* literally has\na dragon labeled “complexity of compiler design” being slain by a knight bearing\na sword and shield branded “LALR parser generator” and “syntax directed\ntranslation”. They laid it on thick."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "A little self-congratulation is well-deserved, but the truth is you don’t need\nto know most of that stuff to bang out a high quality parser for a modern\nmachine. As always, I encourage you to broaden your education and take it in\nlater, but this book omits the trophy case."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "In the last chapter, I said you can “play” a context-free grammar like a game in\norder to *generate* strings. Parsers play that game in reverse. Given a string—a series of tokens—we map those tokens to terminals in the grammar to\nfigure out which rules could have generated that string."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "The “could have” part is interesting. It’s entirely possible to create a grammar\nthat is *ambiguous*, where different choices of productions can lead to the same\nstring. When you’re using the grammar to *generate* strings, that doesn’t matter\nmuch. Once you have the string, who cares how you got to it?"
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "When parsing, ambiguity means the parser may misunderstand the user’s code. As\nwe parse, we aren’t just determining if the string is valid Lox code, we’re\nalso tracking which rules match which parts of it so that we know what part of\nthe language each token belongs to. Here’s the Lox expression grammar we put\ntogether in the last chapter:"
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "This is a valid string in that grammar:"
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "But there are two ways we could have generated it. One way is:"
+  },
+  {
+   "id": 16,
+   "kind": "plain",
+   "en": "Starting at `expression`, pick `binary`."
+  },
+  {
+   "id": 17,
+   "kind": "plain",
+   "en": "For the left-hand `expression`, pick `NUMBER`, and use `6`."
+  },
+  {
+   "id": 18,
+   "kind": "plain",
+   "en": "For the operator, pick `\"/\"`."
+  },
+  {
+   "id": 19,
+   "kind": "plain",
+   "en": "For the right-hand `expression`, pick `binary` again."
+  },
+  {
+   "id": 20,
+   "kind": "plain",
+   "en": "In that nested `binary` expression, pick `3 - 1`."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "Another is:"
+  },
+  {
+   "id": 22,
+   "kind": "plain",
+   "en": "Starting at `expression`, pick `binary`."
+  },
+  {
+   "id": 23,
+   "kind": "plain",
+   "en": "For the left-hand `expression`, pick `binary` again."
+  },
+  {
+   "id": 24,
+   "kind": "plain",
+   "en": "In that nested `binary` expression, pick `6 / 3`."
+  },
+  {
+   "id": 25,
+   "kind": "plain",
+   "en": "Back at the outer `binary`, for the operator, pick `\"-\"`."
+  },
+  {
+   "id": 26,
+   "kind": "plain",
+   "en": "For the right-hand `expression`, pick `NUMBER`, and use `1`."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Those produce the same *strings*, but not the same *syntax trees*:"
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "In other words, the grammar allows seeing the expression as `(6 / 3) - 1` or `6 / (3 - 1)`. The `binary` rule lets operands nest any which way you want. That in\nturn affects the result of evaluating the parsed tree. The way mathematicians\nhave addressed this ambiguity since blackboards were first invented is by\ndefining rules for precedence and associativity."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "**Precedence** determines which operator\nis evaluated first in an expression containing a mixture of different\noperators. Precedence rules tell us that we evaluate the `/` before the `-`\nin the above example. Operators with higher precedence are evaluated\nbefore operators with lower precedence. Equivalently, higher precedence\noperators are said to “bind tighter”.\n****"
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "**Associativity** determines which operator is evaluated first in a series\nof the *same* operator. When an operator is **left-associative** (think\n“left-to-right”), operators on the left evaluate before those on the right.\nSince `-` is left-associative, this expression:\n****"
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "is equivalent to:"
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "Assignment, on the other hand, is **right-associative**. This:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "is equivalent to:"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "While not common these days, some languages specify that certain pairs of\noperators have *no* relative precedence. That makes it a syntax error to mix\nthose operators in an expression without using explicit grouping."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "Likewise, some operators are **non-associative**. That means it’s an error to\nuse that operator more than once in a sequence. For example, Perl’s range\noperator isn’t associative, so `a .. b` is OK, but `a .. b .. c` is an error."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "Without well-defined precedence and associativity, an expression that uses\nmultiple operators is ambiguous—it can be parsed into different syntax trees,\nwhich could in turn evaluate to different results. We’ll fix that in Lox by\napplying the same precedence rules as C, going from lowest to highest."
+  },
+  {
+   "id": 37,
+   "kind": "plain",
+   "en": "Name"
+  },
+  {
+   "id": 38,
+   "kind": "plain",
+   "en": "Operators"
+  },
+  {
+   "id": 39,
+   "kind": "plain",
+   "en": "Associates"
+  },
+  {
+   "id": 40,
+   "kind": "plain",
+   "en": "Equality"
+  },
+  {
+   "id": 41,
+   "kind": "plain",
+   "en": "Left"
+  },
+  {
+   "id": 42,
+   "kind": "plain",
+   "en": "Comparison"
+  },
+  {
+   "id": 43,
+   "kind": "plain",
+   "en": "Left"
+  },
+  {
+   "id": 44,
+   "kind": "plain",
+   "en": "Term"
+  },
+  {
+   "id": 45,
+   "kind": "plain",
+   "en": "Left"
+  },
+  {
+   "id": 46,
+   "kind": "plain",
+   "en": "Factor"
+  },
+  {
+   "id": 47,
+   "kind": "plain",
+   "en": "Left"
+  },
+  {
+   "id": 48,
+   "kind": "plain",
+   "en": "Unary"
+  },
+  {
+   "id": 49,
+   "kind": "plain",
+   "en": "Right"
+  },
+  {
+   "id": 50,
+   "kind": "plain",
+   "en": "Name"
+  },
+  {
+   "id": 51,
+   "kind": "plain",
+   "en": "Operators"
+  },
+  {
+   "id": 52,
+   "kind": "plain",
+   "en": "Associates"
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Right now, the grammar stuffs all expression types into a single `expression`\nrule. That same rule is used as the non-terminal for operands, which lets the\ngrammar accept any kind of expression as a subexpression, regardless of whether\nthe precedence rules allow it."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "We fix that by stratifying the grammar. We define a\nseparate rule for each precedence level."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "Instead of baking precedence right into the grammar rules, some parser\ngenerators let you keep the same ambiguous-but-simple grammar and then add in a\nlittle explicit operator precedence metadata on the side in order to\ndisambiguate."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Each rule here only matches expressions at its precedence level or higher. For\nexample, `unary` matches a unary expression like `!negated` or a primary\nexpression like `1234`. And `term` can match `1 + 2` but also `3 * 4 / 5`. The\nfinal `primary` rule covers the highest-precedence forms—literals and\nparenthesized expressions."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "We just need to fill in the productions for each of those rules. We’ll do the\neasy ones first. The top `expression` rule matches any expression at any\nprecedence level. Since `equality` has the lowest\nprecedence, if we match that, then it covers everything."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "We could eliminate `expression` and simply use `equality` in the other rules\nthat contain expressions, but using `expression` makes those other rules read a\nlittle better."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Also, in later chapters when we expand the grammar to include assignment and\nlogical operators, we’ll only need to change the production for `expression`\ninstead of touching every rule that contains an expression."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Over at the other end of the precedence table, a primary expression contains\nall the literals and grouping expressions."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "A unary expression starts with a unary operator followed by the operand. Since\nunary operators can nest—`!!true` is a valid if weird expression—the\noperand can itself be a unary operator. A recursive rule handles that nicely."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "But this rule has a problem. It never terminates."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "Remember, each rule needs to match expressions at that precedence level *or\nhigher*, so we also need to let this match a primary expression."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "That works."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "The remaining rules are all binary operators. We’ll start with the rule for\nmultiplication and division. Here’s a first try:"
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "The rule recurses to match the left operand. That enables the rule to match a\nseries of multiplication and division expressions like `1 * 2 / 3`. Putting the\nrecursive production on the left side and `unary` on the right makes the rule\nleft-associative and unambiguous."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "In principle, it doesn’t matter whether you treat multiplication as left- or\nright-associative—you get the same result either way. Alas, in the real world\nwith limited precision, roundoff and overflow mean that associativity can affect\nthe result of a sequence of multiplications. Consider:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "In languages like Lox that use [IEEE 754](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) double-precision floating-point\nnumbers, the first evaluates to `0.006`, while the second yields\n`0.006000000000000001`. Sometimes that tiny difference matters.\n[This](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) is a good place to learn more."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "All of this is correct, but the fact that the first symbol in the body of the\nrule is the same as the head of the rule means this production is\n**left-recursive**. Some parsing techniques, including the one we’re going to\nuse, have trouble with left recursion. (Recursion elsewhere, like we have in\n`unary` and the indirect recursion for grouping in `primary` are not a problem.)"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "There are many grammars you can define that match the same language. The choice\nfor how to model a particular language is partially a matter of taste and\npartially a pragmatic one. This rule is correct, but not optimal for how we\nintend to parse it. Instead of a left recursive rule, we’ll use a different one."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "We define a factor expression as a flat *sequence* of multiplications\nand divisions. This matches the same syntax as the previous rule, but better\nmirrors the code we’ll write to parse Lox. We use the same structure for all of\nthe other binary operator precedence levels, giving us this complete expression\ngrammar:"
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "This grammar is more complex than the one we had before, but in return we have\neliminated the previous one’s ambiguity. It’s just what we need to make a\nparser."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "There is a whole pack of parsing techniques whose names are mostly combinations\nof “L” and “R”—[LL(k)](https://en.wikipedia.org/wiki/LL_parser), [LR(1)](https://en.wikipedia.org/wiki/LR_parser), [LALR](https://en.wikipedia.org/wiki/LALR_parser)—along with more exotic\nbeasts like [parser combinators](https://en.wikipedia.org/wiki/Parser_combinator), [Earley parsers](https://en.wikipedia.org/wiki/Earley_parser), [the shunting yard\nalgorithm](https://en.wikipedia.org/wiki/Shunting-yard_algorithm), and [packrat parsing](https://en.wikipedia.org/wiki/Parsing_expression_grammar). For our first interpreter, one\ntechnique is more than sufficient: **recursive descent**."
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "Recursive descent is the simplest way to build a parser, and doesn’t require\nusing complex parser generator tools like Yacc, Bison or ANTLR. All you need is\nstraightforward handwritten code. Don’t be fooled by its simplicity, though.\nRecursive descent parsers are fast, robust, and can support sophisticated\nerror handling. In fact, GCC, V8 (the JavaScript VM in Chrome), Roslyn (the C#\ncompiler written in C#) and many other heavyweight production language\nimplementations use recursive descent. It rocks."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "Recursive descent is considered a **top-down parser** because it starts from the\ntop or outermost grammar rule (here `expression`) and works its way down into the nested subexpressions before finally\nreaching the leaves of the syntax tree. This is in contrast with bottom-up\nparsers like LR that start with primary expressions and compose them into larger\nand larger chunks of syntax."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "It’s called “recursive *descent*” because it walks *down* the grammar.\nConfusingly, we also use direction metaphorically when talking about “high” and\n“low” precedence, but the orientation is reversed. In a top-down parser, you\nreach the lowest-precedence expressions first because they may in turn contain\nsubexpressions of higher precedence."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "CS people really need to get together and straighten out their metaphors. Don’t\neven get me started on which direction a stack grows or why trees have their\nroots on top."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "A recursive descent parser is a literal translation of the grammar’s rules\nstraight into imperative code. Each rule becomes a function. The body of the\nrule translates to code roughly like:"
+  },
+  {
+   "id": 79,
+   "kind": "plain",
+   "en": "Grammar notation"
+  },
+  {
+   "id": 80,
+   "kind": "plain",
+   "en": "Code representation"
+  },
+  {
+   "id": 81,
+   "kind": "plain",
+   "en": "Terminal"
+  },
+  {
+   "id": 82,
+   "kind": "plain",
+   "en": "Code to match and consume a token"
+  },
+  {
+   "id": 83,
+   "kind": "plain",
+   "en": "Nonterminal"
+  },
+  {
+   "id": 84,
+   "kind": "plain",
+   "en": "Call to that rule’s function"
+  },
+  {
+   "id": 85,
+   "kind": "plain",
+   "en": "`if` or `switch` statement"
+  },
+  {
+   "id": 86,
+   "kind": "plain",
+   "en": "`*` or `+`"
+  },
+  {
+   "id": 87,
+   "kind": "plain",
+   "en": "`while` or `for` loop"
+  },
+  {
+   "id": 88,
+   "kind": "plain",
+   "en": "`if` statement"
+  },
+  {
+   "id": 89,
+   "kind": "plain",
+   "en": "Grammar notation"
+  },
+  {
+   "id": 90,
+   "kind": "plain",
+   "en": "Code representation"
+  },
+  {
+   "id": 91,
+   "kind": "plain",
+   "en": "Terminal"
+  },
+  {
+   "id": 92,
+   "kind": "plain",
+   "en": "Nonterminal"
+  },
+  {
+   "id": 93,
+   "kind": "plain",
+   "en": "`*` or `+`"
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "\\`if\\` statement"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "The descent is described as “recursive” because when a grammar rule refers to\nitself—directly or indirectly—that translates to a recursive function\ncall."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "Each grammar rule becomes a method inside this new class:"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "Like the scanner, the parser consumes a flat input sequence, only now we’re\nreading tokens instead of characters. We store the list of tokens and use\n`current` to point to the next token eagerly waiting to be parsed."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "We’re going to run straight through the expression grammar now and translate\neach rule to Java code. The first rule, `expression`, simply expands to the\n`equality` rule, so that’s straightforward."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "Each method for parsing a grammar rule produces a syntax tree for that rule and\nreturns it to the caller. When the body of the rule contains a nonterminal—a\nreference to another rule—we call that other rule’s\nmethod."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "This is why left recursion is problematic for recursive descent. The function\nfor a left-recursive rule immediately calls itself, which calls itself again,\nand so on, until the parser hits a stack overflow and dies."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "The rule for equality is a little more complex.\n`equality`"
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "In Java, that becomes:"
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Let’s step through it. The first `comparison` nonterminal in the body translates\nto the first call to `comparison()` in the method. We take that result and store\nit in a local variable."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "Then, the `( ... )*` loop in the rule maps to a `while` loop. We need to know\nwhen to exit that loop. We can see that inside the rule, we must first find\neither a `!=` or `==` token. So, if we *don’t* see one of those, we must be done\nwith the sequence of equality operators. We express that check using a handy\n`match()` method."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "This checks to see if the current token has any of the given types. If so, it\nconsumes the token and returns `true`. Otherwise, it returns `false` and leaves\nthe current token alone. The `match()` method is defined in terms of two more\nfundamental operations."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "The `check()` method returns `true` if the current token is of the given type.\nUnlike `match()`, it never consumes the token, it only looks at it."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "The `advance()` method consumes the current token and returns it, similar to how\nour scanner’s corresponding method crawled through characters.\n`advance()`"
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "These methods bottom out on the last handful of primitive operations."
+  },
+  {
+   "id": 109,
+   "kind": "split",
+   "en": "`isAtEnd()` checks if we’ve run out of tokens to parse. `peek()` returns the\ncurrent token we have yet to consume, and `previous()` returns the most recently\nconsumed token. The latter makes it easier to use `match()` and then access the\njust-matched token.\n`isAtEnd()`"
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "That’s most of the parsing infrastructure we need. Where were we? Right, so if\nwe are inside the `while` loop in `equality()`, then we know we have found a\n`!=` or `==` operator and must be parsing an equality expression."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "We grab the matched operator token so we can track which kind of equality\nexpression we have. Then we call `comparison()` again to parse the right-hand\noperand. We combine the operator and its two operands into a new `Expr.Binary`\nsyntax tree node, and then loop around. For each iteration, we store the\nresulting expression back in the same `expr` local variable. As we zip through a\nsequence of equality expressions, that creates a left-associative nested tree of\nbinary operator nodes."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "Parsing `a == b == c == d == e`. For each iteration, we create a new binary\nexpression using the previous one as the left operand."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "The parser falls out of the loop once it hits a token that’s not an equality\noperator. Finally, it returns the expression. Note that if the parser never\nencounters an equality operator, then it never enters the loop. In that case,\nthe `equality()` method effectively calls and returns `comparison()`. In that\nway, this method matches an equality operator *or anything of higher\nprecedence*."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "Moving on to the next rule . . ."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "Translated to Java:"
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "The grammar rule is virtually identical to `equality`\nand so is the corresponding code. The only differences are the token types for\nthe operators we match, and the method we call for the operands—now\n`term()` instead of `comparison()`. The remaining two binary operator rules\nfollow the same pattern."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "In order of precedence, first addition and subtraction:"
+  },
+  {
+   "id": 118,
+   "kind": "split",
+   "en": "If you wanted to do some clever Java 8, you could create a helper method for\nparsing a left-associative series of binary operators given a list of token\ntypes, and an operand method handle to simplify this redundant code."
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "And finally, multiplication and division:"
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "That’s all of the binary operators, parsed with the correct precedence and\nassociativity. We’re crawling up the precedence hierarchy and now we’ve reached\nthe unary operators."
+  },
+  {
+   "id": 121,
+   "kind": "split",
+   "en": "The code for this is a little different."
+  },
+  {
+   "id": 122,
+   "kind": "split",
+   "en": "Again, we look at the current token to see how to\nparse. If it’s a `!` or `-`, we must have a unary expression. In that case, we\ngrab the token and then recursively call `unary()` again to parse the operand.\nWrap that all up in a unary expression syntax tree and we’re done."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "The fact that the parser looks ahead at upcoming tokens to decide how to parse\nputs recursive descent into the category of **predictive parsers**."
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "Otherwise, we must have reached the highest level of precedence, primary\nexpressions."
+  },
+  {
+   "id": 125,
+   "kind": "split",
+   "en": "Most of the cases for the rule are single terminals, so parsing is\nstraightforward."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "The interesting branch is the one for handling parentheses. After we match an\nopening `(` and parse the expression inside it, we *must* find a `)` token. If\nwe don’t, that’s an error."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "A parser really has two jobs:"
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "Given a valid sequence of tokens, produce a corresponding syntax tree."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "Given an *invalid* sequence of tokens, detect any errors and tell the\nuser about their mistakes."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "Don’t underestimate how important the second job is! In modern IDEs and editors,\nthe parser is constantly reparsing code—often while the user is still editing\nit—in order to syntax highlight and support things like auto-complete. That\nmeans it will encounter code in incomplete, half-wrong states *all the time.*"
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "When the user doesn’t realize the syntax is wrong, it is up to the parser to\nhelp guide them back onto the right path. The way it reports errors is a large\npart of your language’s user interface. Good syntax error handling is hard. By\ndefinition, the code isn’t in a well-defined state, so there’s no infallible way\nto know what the user *meant* to write. The parser can’t read your mind."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "Not yet at least. With the way things are going in machine learning these days,\nwho knows what the future will bring?"
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "There are a couple of hard requirements for when the parser runs into a syntax\nerror. A parser must:"
+  },
+  {
+   "id": 134,
+   "kind": "split",
+   "en": "**Detect and report the error.** If it doesn’t detect the error and passes the resulting malformed syntax tree on\nto the interpreter, all manner of horrors may be summoned."
+  },
+  {
+   "id": 135,
+   "kind": "split",
+   "en": "Philosophically speaking, if an error isn’t detected and the interpreter\nruns the code, is it *really* an error?"
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "**Avoid crashing or hanging.** Syntax errors are a fact of life, and\nlanguage tools have to be robust in the face of them. Segfaulting or getting\nstuck in an infinite loop isn’t allowed. While the source may not be valid\n*code*, it’s still a valid *input to the parser* because users use the\nparser to learn what syntax is allowed."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "Those are the table stakes if you want to get in the parser game at all, but you\nreally want to raise the ante beyond that. A decent parser should:"
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": "**Be fast.** Computers are thousands of times faster than they were when\nparser technology was first invented. The days of needing to optimize your\nparser so that it could get through an entire source file during a coffee\nbreak are over. But programmer expectations have risen as quickly, if not\nfaster. They expect their editors to reparse files in milliseconds after\nevery keystroke.\n****"
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "**Report as many distinct errors as there are.** Aborting after the first\nerror is easy to implement, but it’s annoying for users if every time they\nfix what they think is the one error in a file, a new one appears. They\nwant to see them all.\n****"
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "**Minimize *cascaded* errors.** Once a single error is found, the parser no\nlonger really knows what’s going on. It tries to get itself back on track\nand keep going, but if it gets confused, it may report a slew of ghost\nerrors that don’t indicate other real problems in the code. When the first\nerror is fixed, those phantoms disappear, because they reflect only the\nparser’s own confusion. Cascaded errors are annoying because they can scare\nthe user into thinking their code is in a worse state than it is.\n****"
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "The last two points are in tension. We want to report as many separate errors as\nwe can, but we don’t want to report ones that are merely side effects of an\nearlier one."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "The way a parser responds to an error and keeps going to look for later errors\nis called **error recovery**. This was a hot research topic in the ’60s. Back\nthen, you’d hand a stack of punch cards to the secretary and come back the next\nday to see if the compiler succeeded. With an iteration loop that slow, you\n*really* wanted to find every single error in your code in one pass."
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "Today, when parsers complete before you’ve even finished typing, it’s less of an\nissue. Simple, fast error recovery is fine."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "You know you want to push it."
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "Of all the recovery techniques devised in yesteryear, the one that best stood\nthe test of time is called—somewhat alarmingly—**panic\nmode**. As soon as the parser detects an error, it enters panic mode. It\nknows at least one token doesn’t make sense given its current state in the\nmiddle of some stack of grammar productions."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "Before it can get back to parsing, it needs to get its state and the sequence of\nforthcoming tokens aligned such that the next token does match the rule being\nparsed. This process is called **synchronization**."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "To do that, we select some rule in the grammar that will mark the\nsynchronization point. The parser fixes its parsing state by jumping out of any\nnested productions until it gets back to that rule. Then it synchronizes the\ntoken stream by discarding tokens until it reaches one that can appear at that\npoint in the rule."
+  },
+  {
+   "id": 148,
+   "kind": "split",
+   "en": "Any additional real syntax errors hiding in those discarded tokens aren’t\nreported, but it also means that any mistaken cascaded errors that are side\neffects of the initial error aren’t *falsely* reported either, which is a decent\ntrade-off."
+  },
+  {
+   "id": 149,
+   "kind": "split",
+   "en": "The traditional place in the grammar to synchronize is between statements. We\ndon’t have those yet, so we won’t actually synchronize in this chapter, but\nwe’ll get the machinery in place for later."
+  },
+  {
+   "id": 150,
+   "kind": "split",
+   "en": "Back before we went on this side trip around error recovery, we were writing the\ncode to parse a parenthesized expression. After parsing the expression, the\nparser looks for the closing `)` by calling `consume()`. Here, finally, is that\nmethod:"
+  },
+  {
+   "id": 151,
+   "kind": "split",
+   "en": "It’s similar to `match()` in that it checks to see if the next token is of the\nexpected type. If so, it consumes the token and everything is groovy. If some\nother token is there, then we’ve hit an error. We report it by calling this:"
+  },
+  {
+   "id": 152,
+   "kind": "split",
+   "en": "First, that shows the error to the user by calling:"
+  },
+  {
+   "id": 153,
+   "kind": "split",
+   "en": "This reports an error at a given token. It shows the token’s location and the\ntoken itself. This will come in handy later since we use tokens throughout the\ninterpreter to track locations in code."
+  },
+  {
+   "id": 154,
+   "kind": "split",
+   "en": "After we report the error, the user knows about their mistake, but what does the\n*parser* do next? Back in `error()`, we create and return a ParseError, an\ninstance of this new class:"
+  },
+  {
+   "id": 155,
+   "kind": "split",
+   "en": "This is a simple sentinel class we use to unwind the parser. The `error()`\nmethod *returns* the error instead of *throwing* it because we want to let the\ncalling method inside the parser decide whether to unwind or not. Some parse\nerrors occur in places where the parser isn’t likely to get into a weird state\nand we don’t need to synchronize. In those\nplaces, we simply report the error and keep on truckin’."
+  },
+  {
+   "id": 156,
+   "kind": "split",
+   "en": "For example, Lox limits the number of arguments you can pass to a function. If\nyou pass too many, the parser needs to report that error, but it can and should\nsimply keep on parsing the extra arguments instead of freaking out and going\ninto panic mode."
+  },
+  {
+   "id": 157,
+   "kind": "split",
+   "en": "Another way to handle common syntax errors is with **error productions**. You\naugment the grammar with a rule that *successfully* matches the *erroneous*\nsyntax. The parser safely parses it but then reports it as an error instead of\nproducing a syntax tree."
+  },
+  {
+   "id": 158,
+   "kind": "split",
+   "en": "For example, some languages have a unary `+` operator, like `+123`, but Lox does\nnot. Instead of getting confused when the parser stumbles onto a `+` at the\nbeginning of an expression, we could extend the unary rule to allow it."
+  },
+  {
+   "id": 159,
+   "kind": "split",
+   "en": "This lets the parser consume `+` without going into panic mode or leaving the\nparser in a weird state."
+  },
+  {
+   "id": 160,
+   "kind": "split",
+   "en": "Error productions work well because you, the parser author, know *how* the code\nis wrong and what the user was likely trying to do. That means you can give a\nmore helpful message to get the user back on track, like, “Unary ‘+’ expressions\nare not supported.” Mature parsers tend to accumulate error productions like\nbarnacles since they help users fix common mistakes."
+  },
+  {
+   "id": 161,
+   "kind": "split",
+   "en": "In our case, though, the syntax error is nasty enough that we want to panic and\nsynchronize. Discarding tokens is pretty easy, but how do we synchronize the\nparser’s own state?"
+  },
+  {
+   "id": 162,
+   "kind": "split",
+   "en": "With recursive descent, the parser’s state—which rules it is in the middle of\nrecognizing—is not stored explicitly in fields. Instead, we use Java’s\nown call stack to track what the parser is doing. Each rule in the middle of\nbeing parsed is a call frame on the stack. In order to reset that state, we need\nto clear out those call frames."
+  },
+  {
+   "id": 163,
+   "kind": "split",
+   "en": "The natural way to do that in Java is exceptions. When we want to synchronize,\nwe *throw* that ParseError object. Higher up in the method for the grammar rule\nwe are synchronizing to, we’ll catch it. Since we synchronize on statement\nboundaries, we’ll catch the exception there. After the exception is caught, the\nparser is in the right state. All that’s left is to synchronize the tokens."
+  },
+  {
+   "id": 164,
+   "kind": "split",
+   "en": "We want to discard tokens until we’re right at the beginning of the next\nstatement. That boundary is pretty easy to spot—it’s one of the main reasons\nwe picked it. *After* a semicolon, we’re probably\nfinished with a statement. Most statements start with a keyword—`for`, `if`,\n`return`, `var`, etc. When the *next* token is any of those, we’re probably\nabout to start a statement."
+  },
+  {
+   "id": 165,
+   "kind": "split",
+   "en": "I say “probably” because we could hit a semicolon separating clauses in a `for`\nloop. Our synchronization isn’t perfect, but that’s OK. We’ve already reported\nthe first error precisely, so everything after that is kind of “best effort”."
+  },
+  {
+   "id": 166,
+   "kind": "split",
+   "en": "This method encapsulates that logic:"
+  },
+  {
+   "id": 167,
+   "kind": "split",
+   "en": "It discards tokens until it thinks it has found a statement boundary. After\ncatching a ParseError, we’ll call this and then we are hopefully back in sync.\nWhen it works well, we have discarded tokens that would have likely caused\ncascaded errors anyway, and now we can parse the rest of the file starting at\nthe next statement."
+  },
+  {
+   "id": 168,
+   "kind": "split",
+   "en": "Alas, we don’t get to see this method in action, since we don’t have statements\nyet. We’ll get to that [in a couple of chapters](statements-and-state.html). For now, if an\nerror occurs, we’ll panic and unwind all the way to the top and stop parsing.\nSince we can parse only a single expression anyway, that’s no big loss."
+  },
+  {
+   "id": 169,
+   "kind": "split",
+   "en": "We are mostly done parsing expressions now. There is one other place where we\nneed to add a little error handling. As the parser descends through the parsing\nmethods for each grammar rule, it eventually hits `primary()`. If none of the\ncases in there match, it means we are sitting on a token that can’t start an\nexpression. We need to handle that error too."
+  },
+  {
+   "id": 170,
+   "kind": "split",
+   "en": "With that, all that remains in the parser is to define an initial method to kick\nit off. That method is called, naturally enough, `parse()`."
+  },
+  {
+   "id": 171,
+   "kind": "split",
+   "en": "We’ll revisit this method later when we add statements to the language. For now,\nit parses a single expression and returns it. We also have some temporary code\nto exit out of panic mode. Syntax error recovery is the parser’s job, so we\ndon’t want the ParseError exception to escape into the rest of the interpreter."
+  },
+  {
+   "id": 172,
+   "kind": "split",
+   "en": "When a syntax error does occur, this method returns `null`. That’s OK. The\nparser promises not to crash or hang on invalid syntax, but it doesn’t promise\nto return a *usable syntax tree* if an error is found. As soon as the parser\nreports an error, `hadError` gets set, and subsequent phases are skipped."
+  },
+  {
+   "id": 173,
+   "kind": "split",
+   "en": "Finally, we can hook up our brand new parser to the main Lox class and try it\nout. We still don’t have an interpreter, so for now, we’ll parse to a syntax\ntree and then use the AstPrinter class from the [last chapter](representing-code.html#a-not-very-pretty-printer) to\ndisplay it."
+  },
+  {
+   "id": 174,
+   "kind": "split",
+   "en": "Delete the old code to print the scanned tokens and replace it with this:"
+  },
+  {
+   "id": 175,
+   "kind": "split",
+   "en": "Congratulations, you have crossed the threshold! That\nreally is all there is to handwriting a parser. We’ll extend the grammar in\nlater chapters with assignment, statements, and other stuff, but none of that is\nany more complex than the binary operators we tackled here."
+  },
+  {
+   "id": 176,
+   "kind": "split",
+   "en": "It is possible to define a more complex grammar than Lox’s that’s difficult to\nparse using recursive descent. Predictive parsing gets tricky when you may need\nto look ahead a large number of tokens to figure out what you’re sitting on."
+  },
+  {
+   "id": 177,
+   "kind": "split",
+   "en": "In practice, most languages are designed to avoid that. Even in cases where they\naren’t, you can usually hack around it without too much pain. If you can parse\nC++ using recursive descent—which many C++ compilers do—you can parse\nanything."
+  },
+  {
+   "id": 178,
+   "kind": "split",
+   "en": "Fire up the interpreter and type in some expressions. See how it handles\nprecedence and associativity correctly? Not bad for less than 200 lines of code."
+  },
+  {
+   "id": 179,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 180,
+   "kind": "split",
+   "en": "In C, a block is a statement form that allows you to pack a series of\nstatements where a single one is expected. The [comma operator](https://en.wikipedia.org/wiki/Comma_operator) is an\nanalogous syntax for expressions. A comma-separated series of expressions\ncan be given where a single expression is expected (except inside a function\ncall’s argument list). At runtime, the comma operator evaluates the left\noperand and discards the result. Then it evaluates and returns the right\noperand."
+  },
+  {
+   "id": 181,
+   "kind": "split",
+   "en": "Add support for comma expressions. Give them the same precedence and\nassociativity as in C. Write the grammar, and then implement the necessary\nparsing code."
+  },
+  {
+   "id": 182,
+   "kind": "split",
+   "en": "Likewise, add support for the C-style conditional or “ternary” operator\n`?:`. What precedence level is allowed between the `?` and `:`? Is the whole\noperator left-associative or right-associative?"
+  },
+  {
+   "id": 183,
+   "kind": "split",
+   "en": "Add error productions to handle each binary operator appearing without a\nleft-hand operand. In other words, detect a binary operator appearing at the\nbeginning of an expression. Report that as an error, but also parse and\ndiscard a right-hand operand with the appropriate precedence."
+  },
+  {
+   "id": 184,
+   "kind": "plain",
+   "en": "Let’s say we decide to add bitwise `&` and `|` operators to Lox. Where should we\nput them in the precedence hierarchy? C—and most languages that follow in C’s\nfootsteps—place them below `==`. This is widely considered a mistake because\nit means common operations like testing a flag require parentheses."
+  },
+  {
+   "id": 185,
+   "kind": "plain",
+   "en": "Should we fix this for Lox and put bitwise operators higher up the precedence\ntable than C does? There are two strategies we can take."
+  },
+  {
+   "id": 186,
+   "kind": "plain",
+   "en": "You almost never want to use the result of an `==` expression as the operand to\na bitwise operator. By making bitwise bind tighter, users don’t need to\nparenthesize as often. So if we do that, and users assume the precedence is\nchosen logically to minimize parentheses, they’re likely to infer it correctly."
+  },
+  {
+   "id": 187,
+   "kind": "plain",
+   "en": "This kind of internal consistency makes the language easier to learn because\nthere are fewer edge cases and exceptions users have to stumble into and then\ncorrect. That’s good, because before users can use our language, they have to\nload all of that syntax and semantics into their heads. A simpler, more rational\nlanguage *makes sense*."
+  },
+  {
+   "id": 188,
+   "kind": "plain",
+   "en": "But, for many users there is an even faster shortcut to getting our language’s\nideas into their wetware—*use concepts they already know*. Many newcomers to\nour language will be coming from some other language or languages. If our\nlanguage uses some of the same syntax or semantics as those, there is much less\nfor the user to learn (and *unlearn*)."
+  },
+  {
+   "id": 189,
+   "kind": "plain",
+   "en": "This is particularly helpful with syntax. You may not remember it well today,\nbut way back when you learned your very first programming language, code\nprobably looked alien and unapproachable. Only through painstaking effort did\nyou learn to read and accept it. If you design a novel syntax for your new\nlanguage, you force users to start that process all over again."
+  },
+  {
+   "id": 190,
+   "kind": "plain",
+   "en": "Taking advantage of what users already know is one of the most powerful tools\nyou can use to ease adoption of your language. It’s almost impossible to\noverestimate how valuable this is. But it faces you with a nasty problem: What\nhappens when the thing the users all know *kind of sucks*? C’s bitwise operator\nprecedence is a mistake that doesn’t make sense. But it’s a *familiar* mistake\nthat millions have already gotten used to and learned to live with."
+  },
+  {
+   "id": 191,
+   "kind": "plain",
+   "en": "Do you stay true to your language’s own internal logic and ignore history? Do\nyou start from a blank slate and first principles? Or do you weave your language\ninto the rich tapestry of programming history and give your users a leg up by\nstarting from something they already know?"
+  },
+  {
+   "id": 192,
+   "kind": "plain",
+   "en": "There is no perfect answer here, only trade-offs. You and I are obviously biased\ntowards liking novel languages, so our natural inclination is to burn the\nhistory books and start our own story."
+  },
+  {
+   "id": 193,
+   "kind": "plain",
+   "en": "In practice, it’s often better to make the most of what users already know.\nGetting them to come to your language requires a big leap. The smaller you can\nmake that chasm, the more people will be willing to cross it. But you can’t\n*always* stick to history, or your language won’t have anything new and\ncompelling to give people a *reason* to jump over."
+  }
+ ]
+}

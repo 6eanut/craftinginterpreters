@@ -97,26 +97,26 @@
 <p><span class="ci-en">We don&rsquo;t want to wander all over the place, so before we set off, let&rsquo;s scan
 the territory charted by previous language implementers. It will help us
 understand where we are going and the alternate routes others have taken.
-</span><span class="ci-zh">我们不想到处乱跑，所以在出发之前，让我们先浏览一下以前的语言实现者所描绘的领域。这将有助于我们了解自己的前进方向，以及别人走过的其他路线。</span></p>
+</span><span class="ci-zh">我们不想到处乱跑，所以在出发之前，让我们先浏览一下以前的语言实现者所描绘的领域。这将有助于我们了解自己的前进方向，以及别人走过的其他路线。</span><span class="ci-zh2">我们不想四处乱逛，所以在出发之前，先来扫一眼前人的语言实现者已经勘测过的这片疆域。这能帮我们弄清要去哪里，以及别人走过哪些岔路。</span></p>
 <p><span class="ci-en">First, let me establish a shorthand. Much of this book is about a language&rsquo;s
 <em>implementation</em>, which is distinct from the <em>language itself</em> in some sort of
 Platonic ideal form. Things like &ldquo;stack&rdquo;, &ldquo;bytecode&rdquo;, and &ldquo;recursive descent&rdquo;,
 are nuts and bolts one particular implementation might use. From the user&rsquo;s
 perspective, as long as the resulting contraption faithfully follows the
 language&rsquo;s specification, it&rsquo;s all implementation detail.
-</span><span class="ci-zh">首先，我先做个简单说明。本书的大部分内容都是关于语言的 <em>实现</em> ，它与 <em>语言本身</em>这种柏拉图式的理想形式有所不同。诸如“堆栈”，“字节码”和“递归下降”之类的东西是某个特定实现中可能使用的基本要素。从用户的角度来说，只要最终产生的装置能够忠实地遵循语言规范，它内部的都是实现细节。</span></p>
+</span><span class="ci-zh">首先，我先做个简单说明。本书的大部分内容都是关于语言的 <em>实现</em> ，它与 <em>语言本身</em>这种柏拉图式的理想形式有所不同。诸如“堆栈”，“字节码”和“递归下降”之类的东西是某个特定实现中可能使用的基本要素。从用户的角度来说，只要最终产生的装置能够忠实地遵循语言规范，它内部的都是实现细节。</span><span class="ci-zh2">先约定一个简写说法。本书大部分内容讲的是一门语言的<em>实现</em>，它和某种柏拉图式的理想形态下的<em>语言本身</em>并不是一回事。“栈”“字节码”“递归下降”这类东西，都是某个具体实现可能用到的零件。从用户的角度看，只要最终造出来的这玩意儿忠实地遵循了语言的规范，这些全是实现细节。</span></p>
 <p><span class="ci-en">We&rsquo;re going to spend a lot of time on those details, so if I have to write
 &ldquo;language <em>implementation</em>&rdquo; every single time I mention them, I&rsquo;ll wear my
 fingers off. Instead, I&rsquo;ll use &ldquo;language&rdquo; to refer to either a language or an
 implementation of it, or both, unless the distinction matters.
-</span><span class="ci-zh">我们将会花很多时间在这些细节上，所以如果我每次提及的时候都写“语言 <em>实现</em> ”，我的手指都会被磨掉。相反，除非有重要的区别，否则我将使用“语言”来指代一种语言或该语言的一种实现，或两者皆有。</span></p>
-<h2><span class="ci-en"><a href="#the-parts-of-a-language--语言的各部分"><small>2&#8202;.&#8202;1</small>The Parts of a Language  </a></span><span class="ci-zh"><a href="#the-parts-of-a-language--语言的各部分" id="the-parts-of-a-language--语言的各部分">语言的各部分</a></span></h2>
+</span><span class="ci-zh">我们将会花很多时间在这些细节上，所以如果我每次提及的时候都写“语言 <em>实现</em> ”，我的手指都会被磨掉。相反，除非有重要的区别，否则我将使用“语言”来指代一种语言或该语言的一种实现，或两者皆有。</span><span class="ci-zh2">我们要在这些细节上花大量时间，所以如果每次提到它们都得写“语言<em>实现</em>”，我的手指非磨秃了不可。于是，除非这个区别确实重要，否则我就用“语言”来指语言本身、它的实现，或者两者兼指。</span></p>
+<h2><span class="ci-en"><a href="#the-parts-of-a-language--语言的各部分"><small>2&#8202;.&#8202;1</small>The Parts of a Language  </a></span><span class="ci-zh"><a href="#the-parts-of-a-language--语言的各部分" id="the-parts-of-a-language--语言的各部分">语言的各部分</a></span><span class="ci-zh2"><a href="#the-parts-of-a-language--语言的各部分">2 . 1语言的各部分</a></span></h2>
 <p><span class="ci-en">Engineers have been building programming languages since the Dark Ages of
 computing. As soon as we could talk to computers, we discovered doing so was too
 hard, and we enlisted their help. I find it fascinating that even though today&rsquo;s
 machines are literally a million times faster and have orders of magnitude more
 storage, the way we build programming languages is virtually unchanged.
-</span><span class="ci-zh">自计算机的黑暗时代以来，工程师们就一直在构建编程语言。当我们可以和计算机对话的时候，我们发现这样做太难了，于是我们寻求电脑的帮助。我觉得很有趣的是，即使今天的机器确实快了一百万倍，存储空间也大了几个数量级，但我们构建编程语言的方式几乎没有改变。</span></p>
+</span><span class="ci-zh">自计算机的黑暗时代以来，工程师们就一直在构建编程语言。当我们可以和计算机对话的时候，我们发现这样做太难了，于是我们寻求电脑的帮助。我觉得很有趣的是，即使今天的机器确实快了一百万倍，存储空间也大了几个数量级，但我们构建编程语言的方式几乎没有改变。</span><span class="ci-zh2">从计算的黑暗时代起，工程师们就在造编程语言了。我们刚能跟计算机对话，就发现这件事太难，于是拉上它们来帮忙。让我觉得着迷的是：今天的机器真的快了一百万倍，存储也大了好几个数量级，但我们构建编程语言的方式却几乎没变。</span></p>
 <p><span class="ci-en">Though the area explored by language designers is vast, the trails they&rsquo;ve
 carved through it are <span name="dead">few</span>. Not every language takes the
 exact same path<span class="em">&mdash;</span>some take a shortcut or two<span class="em">&mdash;</span>but otherwise they are
@@ -124,122 +124,122 @@ reassuringly similar, from Rear Admiral Grace Hopper&rsquo;s first COBOL compile
 the way to some hot, new, transpile-to-JavaScript language whose &ldquo;documentation&rdquo;
 consists entirely of a single, poorly edited README in a Git repository
 somewhere.
-</span><span class="ci-zh">尽管语言设计师所探索的领域辽阔，但他们往往都走到<span name="dead">相似的几条路上</span>。 并非每种语言都采用完全相同的路径（有些会采用一种或两种捷径），但除此之外，从海军少将Grace Hopper的第一个COBOL编译器，一直到一些热门的新移植到JavaScript的语言（JS的 &ldquo;文档&rdquo; 甚至完全是由Git仓库中一个编辑得很差的README组成的），都呈现出相似的特征，这令人十分欣慰。</span></p>
+</span><span class="ci-zh">尽管语言设计师所探索的领域辽阔，但他们往往都走到<span name="dead">相似的几条路上</span>。 并非每种语言都采用完全相同的路径（有些会采用一种或两种捷径），但除此之外，从海军少将Grace Hopper的第一个COBOL编译器，一直到一些热门的新移植到JavaScript的语言（JS的 &ldquo;文档&rdquo; 甚至完全是由Git仓库中一个编辑得很差的README组成的），都呈现出相似的特征，这令人十分欣慰。</span><span class="ci-zh2">语言设计者探索过的地域虽然辽阔，他们在其中踩出来的路却不多。并不是每门语言都走完全相同的路线——有的会抄一两条近道——但除此之外，它们都相似得令人安心，从 Grace Hopper 海军少将的第一个 COBOL 编译器，一直到某门火热的、新出现的、转译成 JavaScript 的语言，它的“文档”仅仅是一个 Git 仓库里编辑得很烂的 README。</span></p>
 <aside name="dead">
 <p><span class="ci-en">There are certainly dead ends, sad little cul-de-sacs of CS papers with zero
 citations and now-forgotten optimizations that only made sense when memory was
 measured in individual bytes.
-</span><span class="ci-zh">当然也有一些死胡同，比如引用次数为零的 CS 论文；以及在内存以单个字节计算内存时才有意义的、现已被遗忘的优化方法。</span></p>
+</span><span class="ci-zh">当然也有一些死胡同，比如引用次数为零的 CS 论文；以及在内存以单个字节计算内存时才有意义的、现已被遗忘的优化方法。</span><span class="ci-zh2">当然也有死胡同：一些零引用的 CS 论文构成的可怜小巷，还有那些只在按字节计内存的年代才有意义的、如今已被遗忘的优化。</span></p>
 </aside>
 <p><span class="ci-en">I visualize the network of paths an implementation may choose as climbing a
 mountain. You start off at the bottom with the program as raw source text,
 literally just a string of characters. Each phase analyzes the program and
 transforms it to some higher-level representation where the semantics<span class="em">&mdash;</span>what
 the author wants the computer to do<span class="em">&mdash;</span>become more apparent.
-</span><span class="ci-zh">我把一个语言实现可能选择的路径网络类比为爬山。你从最底层开始，程序是原始的源文本，实际上只是一串字符。每个阶段都会对程序进行分析，并将其转换为更高层次的表现形式，从而使语义（作者希望计算机做什么）变得更加明显。</span></p>
+</span><span class="ci-zh">我把一个语言实现可能选择的路径网络类比为爬山。你从最底层开始，程序是原始的源文本，实际上只是一串字符。每个阶段都会对程序进行分析，并将其转换为更高层次的表现形式，从而使语义（作者希望计算机做什么）变得更加明显。</span><span class="ci-zh2">我把一个实现可能选择的路径网络想象成登山。你从山脚出发，手里的程序还只是原始的源文本，真的就是一串字符。每个阶段都会分析这个程序，把它转换成某种更高层的表示，在那里语义——作者想让计算机做的事——变得更加明显。</span></p>
 <p><span class="ci-en">Eventually we reach the peak. We have a bird&rsquo;s-eye view of the user&rsquo;s program
 and can see what their code <em>means</em>. We begin our descent down the other side of
 the mountain. We transform this highest-level representation down to
 successively lower-level forms to get closer and closer to something we know how
 to make the CPU actually execute.
-</span><span class="ci-zh">最终我们达到了峰顶。我们可以鸟瞰用户的程序，可以看到他们的代码含义是什么。我们开始从山的另一边下山。我们将这个最高级的表示形式转化为连续的较低级别的形式，从而越来越接近我们所知道的如何让CPU真正执行的形式。</span></p><img src="image/a-map-of-the-territory/mountain.png" alt="The branching paths a language may take over the mountain." class="wide" />
+</span><span class="ci-zh">最终我们达到了峰顶。我们可以鸟瞰用户的程序，可以看到他们的代码含义是什么。我们开始从山的另一边下山。我们将这个最高级的表示形式转化为连续的较低级别的形式，从而越来越接近我们所知道的如何让CPU真正执行的形式。</span><span class="ci-zh2">最终我们登上山顶。我们俯瞰用户的程序，看清他们的代码<em>意味着</em>什么。然后我们开始从山的另一面下山，把这个最高层的表示依次转换成越来越低层的形式，一步步靠近某种我们知道怎么让 CPU 真正执行的东西。</span></p><img src="image/a-map-of-the-territory/mountain.png" alt="The branching paths a language may take over the mountain." class="wide" />
 <p><span class="ci-en">Let&rsquo;s trace through each of those trails and points of interest. Our journey
 begins on the left with the bare text of the user&rsquo;s source code:
-</span><span class="ci-zh">让我们开始遍历所有有趣的路线和地点。我们的旅程从左边的用户源代码的纯文本开始</span></p><img src="image/a-map-of-the-territory/string.png" alt="var average = (min + max) / 2;" />
+</span><span class="ci-zh">让我们开始遍历所有有趣的路线和地点。我们的旅程从左边的用户源代码的纯文本开始</span><span class="ci-zh2">我们把其中每一条小径和每一个景点都走一遍。我们的旅程从左边开始，那里是用户源代码的纯文本：</span></p><img src="image/a-map-of-the-territory/string.png" alt="var average = (min + max) / 2;" />
 <h3><a href="#扫描" id="扫描"><small>2&#8202;.&#8202;1&#8202;.&#8202;1</small>扫描</a></h3>
 <p><span class="ci-en">The first step is <strong>scanning</strong>, also known as <strong>lexing</strong>, or (if you&rsquo;re trying
 to impress someone) <strong>lexical analysis</strong>. They all mean pretty much the same
 thing. I like &ldquo;lexing&rdquo; because it sounds like something an evil supervillain
 would do, but I&rsquo;ll use &ldquo;scanning&rdquo; because it seems to be marginally more
 commonplace.
-</span><span class="ci-zh">第一步是<strong>扫描</strong>，也就是所谓的<strong>词法分析</strong> (lexing 或者强调写法 lexical analysis)。扫描和词法分析的意思相近。我喜欢词法分析，因为这听起来像是一个邪恶的超级大坏蛋会做的事情，但我还是用扫描，因为它似乎更常见一些。</span></p>
+</span><span class="ci-zh">第一步是<strong>扫描</strong>，也就是所谓的<strong>词法分析</strong> (lexing 或者强调写法 lexical analysis)。扫描和词法分析的意思相近。我喜欢词法分析，因为这听起来像是一个邪恶的超级大坏蛋会做的事情，但我还是用扫描，因为它似乎更常见一些。</span><span class="ci-zh2">第一步是<strong>扫描</strong>，也叫<strong>词法分析</strong>（lexing），或者（如果你想唬人）<strong>词法分析</strong>（lexical analysis）。这几个说法意思都差不多。我喜欢“lexing”，因为它听起来像某个邪恶的超级反派会干的事，不过我还是会用“扫描”，因为它似乎稍微更常见一些。</span></p>
 <p><span class="ci-en">A <strong>scanner</strong> (or <strong>lexer</strong>) takes in the linear stream of characters and chunks
 them together into a series of something more akin to <span
 name="word">&ldquo;words&rdquo;</span>. In programming languages, each of these words is
 called a <strong>token</strong>. Some tokens are single characters, like <code>(</code> and <code>,</code>. Others
 may be several characters long, like numbers (<code>123</code>), string literals (<code>"hi!"</code>),
 and identifiers (<code>min</code>).
-</span><span class="ci-zh">扫描器(或词法解析器)接收线性字符流，并将它们组合成一系列更类似于 &ldquo;单词&rdquo; 的东西。在编程语言中，这些词的每一个都被称为<strong>词法单元</strong>。有些词法单元是单个字符，比如<code>(</code>和 <code>,</code>。其他的可能是几个字符长的，比如数字（<code>123</code>）、字符串字元（<code>"hi!"</code>）和标识符（<code>min</code>）。</span></p>
+</span><span class="ci-zh">扫描器(或词法解析器)接收线性字符流，并将它们组合成一系列更类似于 &ldquo;单词&rdquo; 的东西。在编程语言中，这些词的每一个都被称为<strong>词法单元</strong>。有些词法单元是单个字符，比如<code>(</code>和 <code>,</code>。其他的可能是几个字符长的，比如数字（<code>123</code>）、字符串字元（<code>"hi!"</code>）和标识符（<code>min</code>）。</span><span class="ci-zh2"><strong>扫描器</strong>（或<strong>词法分析器</strong>）接收线性的字符流，把它们切分成一串更像“单词”的东西。在编程语言里，这些单词中的每一个都叫作一个<strong>标记</strong>。有些标记是单个字符，比如 <code>(</code> 和 <code>,</code>；另一些可能有好几个字符长，比如数字（<code>123</code>）、字符串字面量（<code>"hi!"</code>）和标识符（<code>min</code>）。</span></p>
 <aside name="word">
 <p><span class="ci-en">&ldquo;Lexical&rdquo; comes from the Greek root &ldquo;lex&rdquo;, meaning &ldquo;word&rdquo;.
-</span><span class="ci-zh">&ldquo;词法&rdquo; 源于希腊词根 &ldquo;lex&rdquo;，意为 &ldquo;词&ldquo;。</span></p>
+</span><span class="ci-zh">&ldquo;词法&rdquo; 源于希腊词根 &ldquo;lex&rdquo;，意为 &ldquo;词&ldquo;。</span><span class="ci-zh2">“Lexical”来自希腊语词根“lex”，意思是“词”。</span></p>
 </aside>
 <p><span class="ci-en">Some characters in a source file don&rsquo;t actually mean anything. Whitespace is
 often insignificant, and comments, by definition, are ignored by the language.
 The scanner usually discards these, leaving a clean sequence of meaningful
 tokens.
-</span><span class="ci-zh">源文件中的一些字符实际上没有任何意义。空格通常是无关紧要的，而注释，从定义就能看出来，会被语言忽略。扫描仪通常会丢弃这些字符，留下一个干净的有意义的词法单元序列。</span></p><img src="image/a-map-of-the-territory/tokens.png" alt="[var] [average] [=] [(] [min] [+] [max] [)] [/] [2] [;]" />
+</span><span class="ci-zh">源文件中的一些字符实际上没有任何意义。空格通常是无关紧要的，而注释，从定义就能看出来，会被语言忽略。扫描仪通常会丢弃这些字符，留下一个干净的有意义的词法单元序列。</span><span class="ci-zh2">源文件里有些字符其实没有任何含义。空白通常无关紧要，而注释按定义就是被语言忽略的。扫描器通常会把它们丢掉，留下一个干净的有意义标记序列。</span></p><img src="image/a-map-of-the-territory/tokens.png" alt="[var] [average] [=] [(] [min] [+] [max] [)] [/] [2] [;]" />
 <h3><a href="#语法分析" id="语法分析"><small>2&#8202;.&#8202;1&#8202;.&#8202;2</small>语法分析</a></h3>
 <p><span class="ci-en">The next step is <strong>parsing</strong>. This is where our syntax gets a <strong>grammar</strong><span class="em">&mdash;</span>the
 ability to compose larger expressions and statements out of smaller parts. Did
 you ever diagram sentences in English class? If so, you&rsquo;ve done what a parser
 does, except that English has thousands and thousands of &ldquo;keywords&rdquo; and an
 overflowing cornucopia of ambiguity. Programming languages are much simpler.
-</span><span class="ci-zh">下一步是<strong>解析</strong>。 这就是我们从句法中得到<strong>语法</strong>的地方<span class="em">&mdash;</span>语法能够将较小的部分组成较大的表达式和语句。你在英语课上做过语法图解吗？如果有，你就做了解析器所做的事情，区别在于，英语中有成千上万的“关键字”和大量的歧义，而编程语言要简单得多。</span></p>
+</span><span class="ci-zh">下一步是<strong>解析</strong>。 这就是我们从句法中得到<strong>语法</strong>的地方<span class="em">&mdash;</span>语法能够将较小的部分组成较大的表达式和语句。你在英语课上做过语法图解吗？如果有，你就做了解析器所做的事情，区别在于，英语中有成千上万的“关键字”和大量的歧义，而编程语言要简单得多。</span><span class="ci-zh2">下一步是<strong>解析</strong>。在这里，我们的语法获得了<strong>文法</strong>——也就是用小的部件组合出更大的表达式和语句的能力。你在英语课上画过句子的结构图吗？如果画过，那你做的就是解析器做的事，只不过英语有成千上万个“关键字”，还有多到溢出来的歧义。编程语言要简单得多。</span></p>
 <p><span class="ci-en">A <strong>parser</strong> takes the flat sequence of tokens and builds a tree structure that
 mirrors the nested nature of the grammar. These trees have a couple of different
 names<span class="em">&mdash;</span><strong>parse tree</strong> or <strong>abstract syntax tree</strong><span class="em">&mdash;</span>depending on how
 close to the bare syntactic structure of the source language they are. In
 practice, language hackers usually call them <strong>syntax trees</strong>, <strong>ASTs</strong>, or
 often just <strong>trees</strong>.
-<strong></strong></span><span class="ci-zh"><strong>解析器</strong>将扁平的词法单元序列转化为树形结构，树形结构能更好地反映语法的嵌套本质。这些树有两个不同的名称:<strong>解析树</strong>或<strong>抽象语法树</strong>，这取决于它们与源语言的语法结构有多接近。在实践中，语言黑客通常称它们为“<strong>语法树</strong>”、“<strong>AST</strong>”，或者干脆直接说“<strong>树</strong>”。</span></p><img src="image/a-map-of-the-territory/ast.png" alt="An abstract syntax tree." />
+<strong></strong></span><span class="ci-zh"><strong>解析器</strong>将扁平的词法单元序列转化为树形结构，树形结构能更好地反映语法的嵌套本质。这些树有两个不同的名称:<strong>解析树</strong>或<strong>抽象语法树</strong>，这取决于它们与源语言的语法结构有多接近。在实践中，语言黑客通常称它们为“<strong>语法树</strong>”、“<strong>AST</strong>”，或者干脆直接说“<strong>树</strong>”。</span><span class="ci-zh2"><strong>解析器</strong>接收扁平的标记序列，构建出一棵反映文法嵌套本质的树结构。这些树有几个不同的名字——<strong>解析树</strong>或<strong>抽象语法树</strong>——具体用哪个，取决于它们离源语言裸露的语法结构有多近。实际当中，语言黑客们通常管它们叫<strong>语法树</strong>、<strong>AST</strong>，或者干脆就叫<strong>树</strong>。****</span></p><img src="image/a-map-of-the-territory/ast.png" alt="An abstract syntax tree." />
 <p><span class="ci-en">Parsing has a long, rich history in computer science that is closely tied to the
 artificial intelligence community. Many of the techniques used today to parse
 programming languages were originally conceived to parse <em>human</em> languages by AI
 researchers who were trying to get computers to talk to us.
-</span><span class="ci-zh">解析在计算机科学中有着悠久而丰富的历史，它与人工智能界有着密切的联系。今天用于解析编程语言的许多技术最初被人工智能研究人员用于解析人类语言，人工智能研究人员试图通过这些技术让计算机能与我们对话。</span></p>
+</span><span class="ci-zh">解析在计算机科学中有着悠久而丰富的历史，它与人工智能界有着密切的联系。今天用于解析编程语言的许多技术最初被人工智能研究人员用于解析人类语言，人工智能研究人员试图通过这些技术让计算机能与我们对话。</span><span class="ci-zh2">解析在计算机科学里有一段悠久而丰富的历史，它与人工智能领域紧密相连。今天用来解析编程语言的许多技术，最初是 AI 研究者为了解析<em>人类</em>语言、让计算机能跟我们对话而构想出来的。</span></p>
 <p><span class="ci-en">It turns out human languages were too messy for the rigid grammars those parsers
 could handle, but they were a perfect fit for the simpler artificial grammars of
 programming languages. Alas, we flawed humans still manage to use those simple
 grammars incorrectly, so the parser&rsquo;s job also includes letting us know when we
 do by reporting <strong>syntax errors</strong>.
-</span><span class="ci-zh">事实证明，人类语言对于只能处理严密语法的解析器来说太混乱了，但面对编程语言这种简单的人造语法时，解析器表现得十分合适。唉，可惜我们这些有缺陷的人类在使用这些简单的语法时，仍然会不停地出错，因此解析器的工作还包括通过报告<strong>语法错误</strong>让我们知道出错了。</span></p>
+</span><span class="ci-zh">事实证明，人类语言对于只能处理严密语法的解析器来说太混乱了，但面对编程语言这种简单的人造语法时，解析器表现得十分合适。唉，可惜我们这些有缺陷的人类在使用这些简单的语法时，仍然会不停地出错，因此解析器的工作还包括通过报告<strong>语法错误</strong>让我们知道出错了。</span><span class="ci-zh2">结果发现，人类语言对那些解析器能处理的刻板文法来说太乱了，但它们对编程语言那种更简单的人工文法却再合适不过。可惜，我们这些有缺陷的人类仍然会把这些简单的文法用错，所以解析器的活儿还包括在这种事发生时通过报告<strong>语法错误</strong>来告诉我们。</span></p>
 <h3><a href="#静态分析" id="静态分析"><small>2&#8202;.&#8202;1&#8202;.&#8202;3</small>静态分析</a></h3>
 <p><span class="ci-en">The first two stages are pretty similar across all implementations. Now, the
 individual characteristics of each language start coming into play. At this
 point, we know the syntactic structure of the code<span class="em">&mdash;</span>things like which
 expressions are nested in which<span class="em">&mdash;</span>but we don&rsquo;t know much more than that.
-</span><span class="ci-zh">在所有实现中，前两个阶段都非常相似。 现在，每种语言的个性化特征开始发挥作用。 至此，我们知道了代码的语法结构（诸如哪些表达式嵌套在其他表达式中）之类的东西，但是我们知道的也就仅限于此了。</span></p>
+</span><span class="ci-zh">在所有实现中，前两个阶段都非常相似。 现在，每种语言的个性化特征开始发挥作用。 至此，我们知道了代码的语法结构（诸如哪些表达式嵌套在其他表达式中）之类的东西，但是我们知道的也就仅限于此了。</span><span class="ci-zh2">前两个阶段在所有实现里都大同小异。接下来，每门语言各自的特性开始登场。到这一步，我们已经知道了代码的语法结构——比如哪个表达式嵌套在哪个里面——但除此之外知道得并不多。</span></p>
 <p><span class="ci-en">In an expression like <code>a + b</code>, we know we are adding <code>a</code> and <code>b</code>, but we don&rsquo;t
 know what those names refer to. Are they local variables? Global? Where are they
 defined?
-</span><span class="ci-zh">在<code>a+b</code>这样的表达式中，我们知道我们要把<code>a</code>和<code>b</code>相加，但我们不知道这些名字指的是什么。它们是局部变量吗？全局变量？它们在哪里被定义？</span></p>
+</span><span class="ci-zh">在<code>a+b</code>这样的表达式中，我们知道我们要把<code>a</code>和<code>b</code>相加，但我们不知道这些名字指的是什么。它们是局部变量吗？全局变量？它们在哪里被定义？</span><span class="ci-zh2">在 <code>a + b</code> 这样的表达式里，我们知道我们要把 <code>a</code> 和 <code>b</code> 相加，但不知道这些名字指的是什么。它们是局部变量吗？全局变量？又是在哪儿定义的？</span></p>
 <p><span class="ci-en">The first bit of analysis that most languages do is called <strong>binding</strong> or
 <strong>resolution</strong>. For each <strong>identifier</strong>, we find out where that name is defined
 and wire the two together. This is where <strong>scope</strong> comes into play<span class="em">&mdash;</span>the region
 of source code where a certain name can be used to refer to a certain
 declaration.
-</span><span class="ci-zh">大多数语言所做的第一点分析叫做<strong>绑定</strong>或<strong>解析</strong>。对于每一个<strong>标识符</strong>，我们都要找出定义该名称的地方，并将两者连接起来。这就是<strong>作用域</strong>的作用<span class="em">&mdash;</span>在这个源代码区域中，某个名字可以用来引用某个声明。</span></p>
+</span><span class="ci-zh">大多数语言所做的第一点分析叫做<strong>绑定</strong>或<strong>解析</strong>。对于每一个<strong>标识符</strong>，我们都要找出定义该名称的地方，并将两者连接起来。这就是<strong>作用域</strong>的作用<span class="em">&mdash;</span>在这个源代码区域中，某个名字可以用来引用某个声明。</span><span class="ci-zh2">大多数语言做的第一项分析叫作<strong>绑定</strong>或<strong>名称解析</strong>。对每一个<strong>标识符</strong>，我们都要找出这个名字在哪里定义，并把两者连起来。<strong>作用域</strong>也正是在这里登场的——源代码中某个名字可以用来指代某个声明的那片区域。</span></p>
 <p><span class="ci-en">If the language is <span name="type">statically typed</span>, this is when we
 type check. Once we know where <code>a</code> and <code>b</code> are declared, we can also figure out
 their types. Then if those types don&rsquo;t support being added to each other, we
 report a <strong>type error</strong>.
-</span><span class="ci-zh">如果语言是静态类型的，这时我们就进行类型检查。一旦我们知道了<code>a</code>和<code>b</code>的声明位置，我们也可以弄清楚它们的类型。然后如果这些类型不支持互相累加，我们就会报告一个<strong>类型错误</strong>。</span></p>
+</span><span class="ci-zh">如果语言是静态类型的，这时我们就进行类型检查。一旦我们知道了<code>a</code>和<code>b</code>的声明位置，我们也可以弄清楚它们的类型。然后如果这些类型不支持互相累加，我们就会报告一个<strong>类型错误</strong>。</span><span class="ci-zh2">如果这门语言是静态类型的，这时我们就会做类型检查。一旦知道了 <code>a</code> 和 <code>b</code> 在哪里声明，我们也就弄清了它们的类型。然后，如果这些类型不支持相加，我们就报告一个<strong>类型错误</strong>。</span></p>
 <aside name="type">
 <p><span class="ci-en">The language we&rsquo;ll build in this book is dynamically typed, so it will do its
 type checking later, at runtime.
-</span><span class="ci-zh">我们将在本书中构建的语言是动态类型的，因此它将在运行时进行类型检查。</span></p>
+</span><span class="ci-zh">我们将在本书中构建的语言是动态类型的，因此它将在运行时进行类型检查。</span><span class="ci-zh2">我们在本书里要造的语言是动态类型的，所以它的类型检查会晚一些，在运行时进行。</span></p>
 </aside>
-<p>Take a deep breath. We have attained the summit of the mountain and a sweeping
+<p><span class="ci-en2">Take a deep breath. We have attained the summit of the mountain and a sweeping
 view of the user&rsquo;s program. All this semantic insight that is visible to us from
 analysis needs to be stored somewhere. There are a few places we can squirrel it
-away:</p>
+away:</span><span class="ci-zh2">深呼吸。我们已经登上了山顶，用户的程序尽收眼底。分析过程中呈现在我们眼前的这一切语义信息，总得找个地方存起来。我们可以把它藏在这几个地方：</span></p>
 <ul>
 <li>
-<p>Often, it gets stored right back as <strong>attributes</strong> on the syntax tree
+<p><span class="ci-en2">Often, it gets stored right back as <strong>attributes</strong> on the syntax tree
 itself<span class="em">&mdash;</span>extra fields in the nodes that aren&rsquo;t initialized during parsing
-but get filled in later.</p>
+but get filled in later.</span><span class="ci-zh2">通常，它会被直接存回语法树本身，作为<strong>属性</strong>——节点里那些额外的字段，它们在解析时不初始化，而是后来才填上。</span></p>
 </li>
 <li>
-<p>Other times, we may store data in a lookup table off to the side. Typically,
+<p><span class="ci-en2">Other times, we may store data in a lookup table off to the side. Typically,
 the keys to this table are identifiers<span class="em">&mdash;</span>names of variables and declarations.
 In that case, we call it a <strong>symbol table</strong> and the values it associates with
-each key tell us what that identifier refers to.</p>
+each key tell us what that identifier refers to.</span><span class="ci-zh2">还有些时候，我们可能把数据存在旁边的一张查找表里。这张表的键通常是标识符——变量和声明的名字。这种情况下，我们管它叫<strong>符号表</strong>，它为每个键关联的值告诉我们那个标识符指的是什么。</span></p>
 </li>
 <li>
-<p>The most powerful bookkeeping tool is to transform the tree into an entirely
+<p><span class="ci-en2">The most powerful bookkeeping tool is to transform the tree into an entirely
 new data structure that more directly expresses the semantics of the code.
-That&rsquo;s the next section.</p>
+That&rsquo;s the next section.</span><span class="ci-zh2">最强大的记账工具，是把这棵树转换成一种全新的数据结构，它能更直接地表达代码的语义。那就是下一节的内容。</span></p>
 </li>
 </ul>
 <p>深吸一口气。 我们已经到达了山顶，并对用户的程序有了全面的了解。从分析中可见的所有语义信息都需要存储在某个地方。我们可以把它存储在几个地方：</p>
@@ -255,77 +255,77 @@ compilers were much simpler. Later researchers invented new phases to stuff
 between the two halves. Rather than discard the old terms, William Wulf and
 company lumped those new phases into the charming but spatially paradoxical name
 <strong>middle end</strong>.
-</span><span class="ci-zh">到目前为止，所有内容都被视为实现的<strong>前端</strong>。 你可能会猜至此以后是<strong>后端</strong>，其实并不是。 在过去的年代，当“前端”和“后端”被创造出来时，编译器要简单得多。 后来，研究人员在两个半部之间引入了新阶段。 威廉 · 沃尔夫（William Wulf）和他的同伴没有放弃旧术语，而是新添加了一个迷人但有点自相矛盾的名称“<strong>中端</strong>”。</span></p>
+</span><span class="ci-zh">到目前为止，所有内容都被视为实现的<strong>前端</strong>。 你可能会猜至此以后是<strong>后端</strong>，其实并不是。 在过去的年代，当“前端”和“后端”被创造出来时，编译器要简单得多。 后来，研究人员在两个半部之间引入了新阶段。 威廉 · 沃尔夫（William Wulf）和他的同伴没有放弃旧术语，而是新添加了一个迷人但有点自相矛盾的名称“<strong>中端</strong>”。</span><span class="ci-zh2">到这一步为止的所有东西，都算作实现的<strong>前端</strong>。你可能会猜之后的所有东西就是<strong>后端</strong>，但不是。在“前端”“后端”这两个词被造出来的远古时代，编译器要简单得多。后来的研究者发明了新的阶段，塞进这两半之间。William Wulf 及其同事没有抛弃旧术语，而是把这些新阶段归入了一个迷人但在空间上自相矛盾的名字——<strong>中端</strong>。</span></p>
 <h3><a href="#中间代码-intermediate-representation" id="中间代码-intermediate-representation"><small>2&#8202;.&#8202;1&#8202;.&#8202;4</small>中间代码 Intermediate representation</a></h3>
 <p><span class="ci-en">You can think of the compiler as a pipeline where each stage&rsquo;s job is to
 organize the data representing the user&rsquo;s code in a way that makes the next
 stage simpler to implement. The front end of the pipeline is specific to the
 source language the program is written in. The back end is concerned with the
 final architecture where the program will run.
-</span><span class="ci-zh">你可以把编译器看成是一条流水线，每个阶段的工作是把代表用户代码的数据组织起来，使下一阶段的实现更加简单。管道的前端是针对程序所使用的源语言编写的。后端关注的是程序运行的最终架构。</span></p>
+</span><span class="ci-zh">你可以把编译器看成是一条流水线，每个阶段的工作是把代表用户代码的数据组织起来，使下一阶段的实现更加简单。管道的前端是针对程序所使用的源语言编写的。后端关注的是程序运行的最终架构。</span><span class="ci-zh2">你可以把编译器看成一个流水线，每个阶段的任务就是把表示用户代码的数据整理成一种让下一阶段更容易实现的形式。流水线的前端是源语言特有的，程序就是用这门语言写的。后端关心的则是程序最终要运行的那套架构。</span></p>
 <p><span class="ci-en">In the middle, the code may be stored in some <span name="ir"><strong>intermediate
 representation</strong></span> (<strong>IR</strong>) that isn&rsquo;t tightly tied to either the source or
 destination forms (hence &ldquo;intermediate&rdquo;). Instead, the IR acts as an interface
 between these two languages.
-</span><span class="ci-zh">在中间阶段，代码可能被存储在一些<strong>中间代码</strong>（<strong>intermediate representation</strong>， 也叫<strong>IR</strong>）中，这些中间代码与源文件或目的文件形式都没有紧密的联系（因此叫作 &ldquo;中间&ldquo;）。相反，IR充当了这两种语言之间的接口。</span></p>
+</span><span class="ci-zh">在中间阶段，代码可能被存储在一些<strong>中间代码</strong>（<strong>intermediate representation</strong>， 也叫<strong>IR</strong>）中，这些中间代码与源文件或目的文件形式都没有紧密的联系（因此叫作 &ldquo;中间&ldquo;）。相反，IR充当了这两种语言之间的接口。</span><span class="ci-zh2">在中间，代码可能被存成某种<strong>中间表示</strong>（<strong>IR</strong>），它既不紧贴源形式，也不紧贴目标形式（所以才叫“中间”）。相反，IR 充当了这两种语言之间的接口。</span></p>
 <aside name="ir">
 <p><span class="ci-en">There are a few well-established styles of IRs out there. Hit your search engine
 of choice and look for &ldquo;control flow graph&rdquo;, &ldquo;static single-assignment&rdquo;,
 &ldquo;continuation-passing style&rdquo;, and &ldquo;three-address code&rdquo;.
-</span><span class="ci-zh">有几种成熟的IR风格。点击你熟悉的搜索引擎，搜索 &ldquo;控制流图&ldquo;、&ldquo;静态单赋值形式&ldquo;、&ldquo;延续传递形式&rdquo; 和 &ldquo;三位址码&ldquo;。</span></p>
+</span><span class="ci-zh">有几种成熟的IR风格。点击你熟悉的搜索引擎，搜索 &ldquo;控制流图&ldquo;、&ldquo;静态单赋值形式&ldquo;、&ldquo;延续传递形式&rdquo; 和 &ldquo;三位址码&ldquo;。</span><span class="ci-zh2">现成的 IR 风格有好几种。用你顺手的搜索引擎去搜“控制流图”“静态单赋值”“延续传递风格”和“三地址码”吧。</span></p>
 </aside>
 <p><span class="ci-en">This lets you support multiple source languages and target platforms with less
 effort. Say you want to implement Pascal, C, and Fortran compilers, and you want
 to target x86, ARM, and, I dunno, SPARC. Normally, that means you&rsquo;re signing up
 to write <em>nine</em> full compilers: Pascal&rarr;x86, C&rarr;ARM, and every other
 combination.
-</span><span class="ci-zh">这可以让你更轻松地支持多种源语言和目标平台。假设你想在x86、ARM、SPARC 平台上实现Pascal、C和Fortran编译器。通常情况下，这意味着你需要写九个完整的编译器：Pascal→x86，C→ARM，以及其他各种组合。</span></p>
+</span><span class="ci-zh">这可以让你更轻松地支持多种源语言和目标平台。假设你想在x86、ARM、SPARC 平台上实现Pascal、C和Fortran编译器。通常情况下，这意味着你需要写九个完整的编译器：Pascal→x86，C→ARM，以及其他各种组合。</span><span class="ci-zh2">这让你能更省力地支持多种源语言和多个目标平台。假设你想实现 Pascal、C 和 Fortran 的编译器，还想支持 x86、ARM，以及，呃，SPARC。通常这意味着你得写<em>九个</em>完整的编译器：Pascal→x86、C→ARM，以及其它每一种组合。</span></p>
 <p><span class="ci-en">A <span name="gcc">shared</span> intermediate representation reduces that
 dramatically. You write <em>one</em> front end for each source language that produces
 the IR. Then <em>one</em> back end for each target architecture. Now you can mix and
 match those to get every combination.
-</span><span class="ci-zh">一个共享的中间代码可以大大减少这种情况。你为每个产生IR的源语言写 <em>一个</em> 前端。然后为每个目标平台写 <em>一个</em> 后端。现在，你可以将这些混搭起来，得到每一种组合。</span></p>
+</span><span class="ci-zh">一个共享的中间代码可以大大减少这种情况。你为每个产生IR的源语言写 <em>一个</em> 前端。然后为每个目标平台写 <em>一个</em> 后端。现在，你可以将这些混搭起来，得到每一种组合。</span><span class="ci-zh2">一个共享的中间表示能大幅减少工作量。你为每种源语言写<em>一个</em>产生 IR 的前端，再为每种目标架构写<em>一个</em>后端。然后把它们自由组合，就能得到所有组合。</span></p>
 <aside name="gcc">
 <p><span class="ci-en">If you&rsquo;ve ever wondered how <a href="https://en.wikipedia.org/wiki/GNU_Compiler_Collection">GCC</a> supports so many crazy languages and
 architectures, like Modula-3 on Motorola 68k, now you know. Language front ends
 target one of a handful of IRs, mainly <a href="https://gcc.gnu.org/onlinedocs/gccint/GIMPLE.html">GIMPLE</a> and <a href="https://gcc.gnu.org/onlinedocs/gccint/RTL.html">RTL</a>. Target back ends
 like the one for 68k then take those IRs and produce native code.
-</span><span class="ci-zh">如果你曾经好奇<a href="https://en.wikipedia.org/wiki/GNU_Compiler_Collection">GCC</a>如何支持这么多疯狂的语言和体系结构，例如Motorola 68k上的Modula-3，现在你就明白了。 语言前端针对的是少数IR，主要是<a href="https://gcc.gnu.org/onlinedocs/gccint/GIMPLE.html">GIMPLE</a>和<a href="https://gcc.gnu.org/onlinedocs/gccint/RTL.html">RTL</a>。 目标后端如68k，会接受这些IR并生成本机代码。</span></p>
+</span><span class="ci-zh">如果你曾经好奇<a href="https://en.wikipedia.org/wiki/GNU_Compiler_Collection">GCC</a>如何支持这么多疯狂的语言和体系结构，例如Motorola 68k上的Modula-3，现在你就明白了。 语言前端针对的是少数IR，主要是<a href="https://gcc.gnu.org/onlinedocs/gccint/GIMPLE.html">GIMPLE</a>和<a href="https://gcc.gnu.org/onlinedocs/gccint/RTL.html">RTL</a>。 目标后端如68k，会接受这些IR并生成本机代码。</span><span class="ci-zh2">如果你一直好奇 <a href="https://en.wikipedia.org/wiki/GNU_Compiler_Collection">GCC</a> 是怎么支持那么多疯狂的语言和架构的，比如 Motorola 68k 上的 Modula-3，现在你知道了。语言前端瞄准的是少数几种 IR 中的一个，主要是 <a href="https://gcc.gnu.org/onlinedocs/gccint/GIMPLE.html">GIMPLE</a> 和 <a href="https://gcc.gnu.org/onlinedocs/gccint/RTL.html">RTL</a>。像 68k 那个后端，则负责把这些 IR 变成原生代码。</span></p>
 </aside>
 <p><span class="ci-en">There&rsquo;s another big reason we might want to transform the code into a form that
 makes the semantics more apparent<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>
-</span><span class="ci-zh">还有一个重要的原因是，我们可能希望将代码转化为某种形式，使语义更加明确<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>。</span></p>
+</span><span class="ci-zh">还有一个重要的原因是，我们可能希望将代码转化为某种形式，使语义更加明确<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>。</span><span class="ci-zh2">我们想把代码转换成一种让语义更明显的形式，还有另一个重要原因……</span></p>
 <h3><a href="#优化" id="优化"><small>2&#8202;.&#8202;1&#8202;.&#8202;5</small>优化</a></h3>
 <p><span class="ci-en">Once we understand what the user&rsquo;s program means, we are free to swap it out
 with a different program that has the <em>same semantics</em> but implements them more
 efficiently<span class="em">&mdash;</span>we can <strong>optimize</strong> it.
-</span><span class="ci-zh">一旦我们理解了用户程序的含义，我们就可以自由地用另一个具有相同语义但实现效率更高的程序来交换它<span class="em">&mdash;</span>我们可以对它进行<strong>优化</strong>。</span></p>
+</span><span class="ci-zh">一旦我们理解了用户程序的含义，我们就可以自由地用另一个具有相同语义但实现效率更高的程序来交换它<span class="em">&mdash;</span>我们可以对它进行<strong>优化</strong>。</span><span class="ci-zh2">一旦我们理解了用户程序的含义，就可以自由地把它换成一个<em>语义相同</em>但实现得更高效的不同程序——我们可以<strong>优化</strong>它。</span></p>
 <p><span class="ci-en">A simple example is <strong>constant folding</strong>: if some expression always evaluates to
 the exact same value, we can do the evaluation at compile time and replace the
 code for the expression with its result. If the user typed in this:
-</span><span class="ci-zh">一个简单的例子是<strong>常量折叠</strong>：如果某个表达式求值得到的始终是完全相同的值，我们可以在编译时进行求值，并用其结果替换该表达式的代码。 如果用户输入：</span></p>
+</span><span class="ci-zh">一个简单的例子是<strong>常量折叠</strong>：如果某个表达式求值得到的始终是完全相同的值，我们可以在编译时进行求值，并用其结果替换该表达式的代码。 如果用户输入：</span><span class="ci-zh2">一个简单的例子是<strong>常量折叠</strong>：如果某个表达式的求值结果总是完全相同的值，我们就可以在编译期完成求值，把这个表达式的代码换成它的结果。如果用户输入了这个：</span></p>
 <div class="codehilite"><pre><span class="i">pennyArea</span> = <span class="n">3.14159</span> * (<span class="n">0.75</span> / <span class="n">2</span>) * (<span class="n">0.75</span> / <span class="n">2</span>);
 </pre></div>
 <p><span class="ci-en">we could do all of that arithmetic in the compiler and change the code to:
-</span><span class="ci-zh">我们可以在编译器中完成所有的算术运算，并将代码更改为：</span></p>
+</span><span class="ci-zh">我们可以在编译器中完成所有的算术运算，并将代码更改为：</span><span class="ci-zh2">我们可以在编译器里把所有这些算术都算完，把代码改成：</span></p>
 <div class="codehilite"><pre><span class="i">pennyArea</span> = <span class="n">0.4417860938</span>;
 </pre></div>
 <p><span class="ci-en">Optimization is a huge part of the programming language business. Many language
 hackers spend their entire careers here, squeezing every drop of performance
 they can out of their compilers to get their benchmarks a fraction of a percent
 faster. It can become a sort of obsession.
-</span><span class="ci-zh">优化是编程语言业务的重要组成部分。许多语言黑客把他们的整个职业生涯都花在了这里，竭尽所能地从他们的编译器中挤出每一点性能，以使他们的基准测试速度提高一个百分点。有的时候这也会变成一种痴迷, 无法自拔。</span></p>
+</span><span class="ci-zh">优化是编程语言业务的重要组成部分。许多语言黑客把他们的整个职业生涯都花在了这里，竭尽所能地从他们的编译器中挤出每一点性能，以使他们的基准测试速度提高一个百分点。有的时候这也会变成一种痴迷, 无法自拔。</span><span class="ci-zh2">优化是编程语言这门行当里的一大块。许多语言黑客把整个职业生涯都花在这里，从编译器里榨出每一滴性能，好让他们的基准测试再快上零点几个百分点。这可能会变成一种执念。</span></p>
 <p><span class="ci-en">We&rsquo;re mostly going to <span name="rathole">hop over that rathole</span> in this
 book. Many successful languages have surprisingly few compile-time
 optimizations. For example, Lua and CPython generate relatively unoptimized
 code, and focus most of their performance effort on the runtime.
-</span><span class="ci-zh">我们在本书中通常会跳过这些棘手问题。令人惊讶的是许多成功的语言很少进行编译时优化。 例如，Lua和CPython生成相对未优化的代码，并将其大部分性能工作集中在运行时上。</span></p>
+</span><span class="ci-zh">我们在本书中通常会跳过这些棘手问题。令人惊讶的是许多成功的语言很少进行编译时优化。 例如，Lua和CPython生成相对未优化的代码，并将其大部分性能工作集中在运行时上。</span><span class="ci-zh2">在本书里，我们基本上会跳过那个兔子洞。许多成功的语言在编译期做的优化少得出奇。比如 Lua 和 CPython 生成的代码就相对没什么优化，它们把大部分性能上的努力都放在了运行时。</span></p>
 <aside name="rathole">
 <p><span class="ci-en">If you can&rsquo;t resist poking your foot into that hole, some keywords to get you
 started are &ldquo;constant propagation&rdquo;, &ldquo;common subexpression elimination&rdquo;, &ldquo;loop
 invariant code motion&rdquo;, &ldquo;global value numbering&rdquo;, &ldquo;strength reduction&rdquo;, &ldquo;scalar
 replacement of aggregates&rdquo;, &ldquo;dead code elimination&rdquo;, and &ldquo;loop unrolling&rdquo;.
-</span><span class="ci-zh">如果你无法抗拒要进入这个领域，可以从以下关键字开始，例如“常量折叠”，“公共表达式消除”，“循环不变代码外提”，“全局值编号”，“强度降低”，“ 聚合量标量替换”，“死码删除”和“循环展开”。</span></p>
+</span><span class="ci-zh">如果你无法抗拒要进入这个领域，可以从以下关键字开始，例如“常量折叠”，“公共表达式消除”，“循环不变代码外提”，“全局值编号”，“强度降低”，“ 聚合量标量替换”，“死码删除”和“循环展开”。</span><span class="ci-zh2">如果你忍不住非要把脚伸进那个洞里，可以先从这几个关键词入手：“常量传播”“公共子表达式消除”“循环不变代码外提”“全局值编号”“强度削减”“聚合标量替换”“死代码消除”和“循环展开”。</span></p>
 </aside>
 <h3><a href="#代码生成" id="代码生成"><small>2&#8202;.&#8202;1&#8202;.&#8202;6</small>代码生成</a></h3>
 <p><span class="ci-en">We have applied all of the optimizations we can think of to the user&rsquo;s program.
@@ -333,31 +333,31 @@ The last step is converting it to a form the machine can actually run. In other
 words, <strong>generating code</strong> (or <strong>code gen</strong>), where &ldquo;code&rdquo; here usually refers to
 the kind of primitive assembly-like instructions a CPU runs and not the kind of
 &ldquo;source code&rdquo; a human might want to read.
-</span><span class="ci-zh">我们已经将所有可以想到的优化应用到了用户程序中。 最后一步是将其转换为机器可以实际运行的形式。 换句话说，<strong>生成代码</strong>（或<strong>代码生成</strong>），这里的“代码”通常是指CPU运行的类似于汇编的原始指令，而不是人类可能想要阅读的“源代码”。</span></p>
+</span><span class="ci-zh">我们已经将所有可以想到的优化应用到了用户程序中。 最后一步是将其转换为机器可以实际运行的形式。 换句话说，<strong>生成代码</strong>（或<strong>代码生成</strong>），这里的“代码”通常是指CPU运行的类似于汇编的原始指令，而不是人类可能想要阅读的“源代码”。</span><span class="ci-zh2">我们已经把能想到的所有优化都施加到用户的程序上了。最后一步是把它转换成机器真正能运行的形式。换句话说，就是<strong>生成代码</strong>（或 <strong>code gen</strong>），这里的“代码”通常指的是 CPU 运行的那种原始的、类似汇编的指令，而不是人类想读的那种“源代码”。</span></p>
 <p><span class="ci-en">Finally, we are in the <strong>back end</strong>, descending the other side of the mountain.
 From here on out, our representation of the code becomes more and more
 primitive, like evolution run in reverse, as we get closer to something our
 simple-minded machine can understand.
-</span><span class="ci-zh">最后，我们到了<strong>后端</strong>，从山的另一侧开始向下。 从现在开始，随着我们越来越接近于思维简单的机器可以理解的东西，我们对代码的表示变得越来越原始，就像逆向进化。</span></p>
+</span><span class="ci-zh">最后，我们到了<strong>后端</strong>，从山的另一侧开始向下。 从现在开始，随着我们越来越接近于思维简单的机器可以理解的东西，我们对代码的表示变得越来越原始，就像逆向进化。</span><span class="ci-zh2">终于，我们来到了<strong>后端</strong>，从山的另一面下山。从这里开始，我们对代码的表示变得越来越原始，就像把进化倒着放，一步步靠近我们那台头脑简单的机器能理解的东西。</span></p>
 <p><span class="ci-en">We have a decision to make. Do we generate instructions for a real CPU or a
 virtual one? If we generate real machine code, we get an executable that the OS
 can load directly onto the chip. Native code is lightning fast, but generating
 it is a lot of work. Today&rsquo;s architectures have piles of instructions, complex
 pipelines, and enough <span name="aad">historical baggage</span> to fill a 747&rsquo;s
 luggage bay.
-</span><span class="ci-zh">我们需要做一个决定。 我们是为真实CPU还是虚拟CPU生成指令？ 如果我们生成真实的机器代码，则会得到一个可执行文件，操作系统可以将其直接加载到芯片上。 原生代码快如闪电，但生成它需要大量工作。 当今的体系结构包含大量指令，复杂的管线和足够塞满一架747行李舱的历史包袱。</span></p>
+</span><span class="ci-zh">我们需要做一个决定。 我们是为真实CPU还是虚拟CPU生成指令？ 如果我们生成真实的机器代码，则会得到一个可执行文件，操作系统可以将其直接加载到芯片上。 原生代码快如闪电，但生成它需要大量工作。 当今的体系结构包含大量指令，复杂的管线和足够塞满一架747行李舱的历史包袱。</span><span class="ci-zh2">我们得做一个决定。是为真实的 CPU 生成指令，还是为一台虚拟的 CPU 生成指令？如果生成真正的机器码，我们得到的是一个操作系统可以直接加载到芯片上的可执行文件。原生代码快如闪电，但生成它是个大工程。今天的架构有一大堆指令、复杂的流水线，还有足够塞满一架 747 行李舱的历史包袱。</span></p>
 <p><span class="ci-en">Speaking the chip&rsquo;s language also means your compiler is tied to a specific
 architecture. If your compiler targets <a href="https://en.wikipedia.org/wiki/X86">x86</a> machine code, it&rsquo;s not going to
 run on an <a href="https://en.wikipedia.org/wiki/ARM_architecture">ARM</a> device. All the way back in the &rsquo;60s, during the
 Cambrian explosion of computer architectures, that lack of portability was a
 real obstacle.
-</span><span class="ci-zh">使用芯片的语言也意味着你的编译器是与特定的架构相绑定的。如果你的编译器以x86机器代码为目标，那么它就无法在<a href="https://en.wikipedia.org/wiki/ARM_architecture">ARM</a>设备上运行。追朔到上世纪60年代计算机体系结构 “寒武纪大爆发” 期间，这种缺乏可移植性的情况是一个真正的障碍。</span></p>
+</span><span class="ci-zh">使用芯片的语言也意味着你的编译器是与特定的架构相绑定的。如果你的编译器以x86机器代码为目标，那么它就无法在<a href="https://en.wikipedia.org/wiki/ARM_architecture">ARM</a>设备上运行。追朔到上世纪60年代计算机体系结构 “寒武纪大爆发” 期间，这种缺乏可移植性的情况是一个真正的障碍。</span><span class="ci-zh2">说芯片的语言也意味着你的编译器被绑死在某一种架构上。如果你的编译器目标是 <a href="https://en.wikipedia.org/wiki/X86">x86</a> 机器码，它就没法在 <a href="https://en.wikipedia.org/wiki/ARM_architecture">ARM</a> 设备上运行。倒退到 60 年代，在计算机架构的寒武纪大爆发时期，这种缺乏可移植性是个实实在在的障碍。</span></p>
 <aside name="aad">
 <p><span class="ci-en">For example, the <a href="http://www.felixcloutier.com/x86/AAD.html">AAD</a> (&ldquo;ASCII Adjust AX Before Division&rdquo;) instruction lets
 you perform division, which sounds useful. Except that instruction takes, as
 operands, two binary-coded decimal digits packed into a single 16-bit register.
 When was the last time <em>you</em> needed BCD on a 16-bit machine?
-</span><span class="ci-zh">例如，<a href="http://www.felixcloutier.com/x86/AAD.html">AAD</a>（&ldquo;ASCII Adjust AX Before Division&rdquo;,除法前ASCII调整AX）指令可以让你执行除法，这听起来很有用。除了该指令将两个二进制编码的十进制数字作为操作数打包到一个16位寄存器中。 <em>你</em> 最后一次在16位机器上使用BCD是什么时候？</span></p>
+</span><span class="ci-zh">例如，<a href="http://www.felixcloutier.com/x86/AAD.html">AAD</a>（&ldquo;ASCII Adjust AX Before Division&rdquo;,除法前ASCII调整AX）指令可以让你执行除法，这听起来很有用。除了该指令将两个二进制编码的十进制数字作为操作数打包到一个16位寄存器中。 <em>你</em> 最后一次在16位机器上使用BCD是什么时候？</span><span class="ci-zh2">举个例子，<a href="http://www.felixcloutier.com/x86/AAD.html">AAD</a>（“ASCII Adjust AX Before Division”，除法前对 AX 做 ASCII 调整）指令能让你做除法，听起来挺有用。可这条指令的操作数是两个打包进同一个 16 位寄存器的二进制编码十进制数字。你上一次在 16 位机器上需要 BCD 是什么时候？</span></p>
 </aside>
 <p><span class="ci-en">To get around that, hackers like Martin Richards and Niklaus Wirth, of BCPL and
 Pascal fame, respectively, made their compilers produce <em>virtual</em> machine code.
@@ -365,12 +365,12 @@ Instead of instructions for some real chip, they produced code for a
 hypothetical, idealized machine. Wirth called this <strong>p-code</strong> for <em>portable</em>,
 but today, we generally call it <strong>bytecode</strong> because each instruction is often a
 single byte long.
-</span><span class="ci-zh">为了解决这个问题，专家开始让他们的编译器生成虚拟机代码，包括BCPL的设计者Martin Richards以及Pascal设计者Niklaus Wirth。他们不是为真正的芯片编写指令，而是为一个假设的、理想化的机器编写代码。Wirth称这种<strong>p-code</strong>为“可移植代码”，但今天，我们通常称它为<strong>字节码</strong>，因为每条指令通常都是一个字节长。</span></p>
+</span><span class="ci-zh">为了解决这个问题，专家开始让他们的编译器生成虚拟机代码，包括BCPL的设计者Martin Richards以及Pascal设计者Niklaus Wirth。他们不是为真正的芯片编写指令，而是为一个假设的、理想化的机器编写代码。Wirth称这种<strong>p-code</strong>为“可移植代码”，但今天，我们通常称它为<strong>字节码</strong>，因为每条指令通常都是一个字节长。</span><span class="ci-zh2">为了绕开这个问题，以 BCPL 和 Pascal 闻名的 Martin Richards 和 Niklaus Wirth 各自让自己的编译器产生<em>虚拟</em>机器码。他们产出的不是给某块真实芯片的指令，而是给一台假想的、理想化的机器的代码。Wirth 把它叫作 <strong>p-code</strong>，p 代表 <em>portable</em>（可移植），不过今天我们一般叫它<strong>字节码</strong>，因为每条指令通常只有一个字节长。</span></p>
 <p><span class="ci-en">These synthetic instructions are designed to map a little more closely to the
 language&rsquo;s semantics, and not be so tied to the peculiarities of any one
 computer architecture and its accumulated historical cruft. You can think of it
 like a dense, binary encoding of the language&rsquo;s low-level operations.
-</span><span class="ci-zh">这些合成指令的设计是为了更紧密地映射到语言的语义上，而不必与任何一个计算机体系结构的特性和它积累的历史错误绑定在一起。你可以把它想象成语言底层操作的密集二进制编码。</span></p>
+</span><span class="ci-zh">这些合成指令的设计是为了更紧密地映射到语言的语义上，而不必与任何一个计算机体系结构的特性和它积累的历史错误绑定在一起。你可以把它想象成语言底层操作的密集二进制编码。</span><span class="ci-zh2">这些人造指令的设计，是为了让它们更贴近语言的语义，而不是跟某一种计算机架构的怪癖及其积累的历史包袱绑得那么紧。你可以把它看成是语言底层操作的一种紧凑的二进制编码。</span></p>
 <h3><a href="#虚拟机" id="虚拟机"><small>2&#8202;.&#8202;1&#8202;.&#8202;7</small>虚拟机</a></h3>
 <p><span class="ci-en">If your compiler produces bytecode, your work isn&rsquo;t over once that&rsquo;s done. Since
 there is no chip that speaks that bytecode, it&rsquo;s your job to translate. Again,
@@ -380,17 +380,17 @@ still have to do work for <span name="shared">each</span> chip you support, but
 this last stage is pretty simple and you get to reuse the rest of the compiler
 pipeline across all of the machines you support. You&rsquo;re basically using your
 bytecode as an intermediate representation.
-</span><span class="ci-zh">如果你的编译器产生了字节码，你的工作还没有结束。因为没有芯片可以解析这些字节码，因此你还需要进行翻译。同样，你有两个选择。你可以为每个目标体系结构编写一个小型编译器，将字节码转换为该机器的本机代码。你仍然需要针对你支持的每个芯片做一些工作，但最后这个阶段非常简单，你可以在你支持的所有机器上重复使用编译器流水线的其余部分。你基本上是把你的字节码作为一种中间代码。</span></p>
+</span><span class="ci-zh">如果你的编译器产生了字节码，你的工作还没有结束。因为没有芯片可以解析这些字节码，因此你还需要进行翻译。同样，你有两个选择。你可以为每个目标体系结构编写一个小型编译器，将字节码转换为该机器的本机代码。你仍然需要针对你支持的每个芯片做一些工作，但最后这个阶段非常简单，你可以在你支持的所有机器上重复使用编译器流水线的其余部分。你基本上是把你的字节码作为一种中间代码。</span><span class="ci-zh2">如果你的编译器产出的是字节码，那干完这一步你的活儿还没完。既然没有哪块芯片会讲这种字节码，把它翻译过来就是你的事了。这一次你同样有两个选择。你可以为每种目标架构写一个小型编译器，把字节码转换成那台机器的原生代码。你仍然得为每块支持的芯片干活，但最后这个阶段相当简单，而且编译器流水线的其余部分可以在你支持的所有机器之间复用。你基本上是把字节码当成了中间表示来用。</span></p>
 <aside name="shared" class="bottom">
 <p><span class="ci-en">The basic principle here is that the farther down the pipeline you push the
 architecture-specific work, the more of the earlier phases you can share across
 architectures.
-</span><span class="ci-zh">这里的基本原则是，你把特定于体系架构的工作推得越靠后，你就可以在不同架构之间共享更多的早期阶段。</span></p>
+</span><span class="ci-zh">这里的基本原则是，你把特定于体系架构的工作推得越靠后，你就可以在不同架构之间共享更多的早期阶段。</span><span class="ci-zh2">这里的基本原则是：与特定架构相关的工作，你在流水线里推得越靠后，前面各个阶段能跨架构共享的就越多。</span></p>
 <p><span class="ci-en">There is a tension, though. Many optimizations, like register allocation and
 instruction selection, work best when they know the strengths and capabilities
 of a specific chip. Figuring out which parts of your compiler can be shared and
 which should be target-specific is an art.
-</span><span class="ci-zh">不过，这里存在一些矛盾。 许多优化（例如寄存器分配和指令选择）在了解特定芯片的优势和功能时才能发挥最佳效果。 弄清楚编译器的哪些部分可以共享，哪些应该针对特定目标是一门艺术。</span></p>
+</span><span class="ci-zh">不过，这里存在一些矛盾。 许多优化（例如寄存器分配和指令选择）在了解特定芯片的优势和功能时才能发挥最佳效果。 弄清楚编译器的哪些部分可以共享，哪些应该针对特定目标是一门艺术。</span><span class="ci-zh2">不过这里有个矛盾。许多优化，比如寄存器分配和指令选择，在了解某块具体芯片的长处和能力时效果最好。弄清楚编译器里哪些部分可以共享、哪些应该针对具体目标，是一门艺术。</span></p>
 </aside>
 <p><span class="ci-en">Or you can write a <span name="vm"><strong>virtual machine</strong></span> (<strong>VM</strong>), a
 program that emulates a hypothetical chip supporting your virtual architecture
@@ -399,7 +399,7 @@ code ahead of time because every instruction must be simulated at runtime each
 time it executes. In return, you get simplicity and portability. Implement your
 VM in, say, C, and you can run your language on any platform that has a C
 compiler. This is how the second interpreter we build in this book works.
-</span><span class="ci-zh">或者，你可以编写<strong>虚拟机（VM）</strong>，该程序可在运行时模拟支持虚拟架构的虚拟芯片。在虚拟机中运行字节码比提前将其翻译成本地代码要慢，因为每条指令每次执行时都必须在运行时模拟。作为回报，你得到的是简单性和可移植性。用比如说C语言实现你的虚拟机，你就可以在任何有C编译器的平台上运行你的语言。这就是我们在本书中构建的第二个解释器的工作原理。</span></p>
+</span><span class="ci-zh">或者，你可以编写<strong>虚拟机（VM）</strong>，该程序可在运行时模拟支持虚拟架构的虚拟芯片。在虚拟机中运行字节码比提前将其翻译成本地代码要慢，因为每条指令每次执行时都必须在运行时模拟。作为回报，你得到的是简单性和可移植性。用比如说C语言实现你的虚拟机，你就可以在任何有C编译器的平台上运行你的语言。这就是我们在本书中构建的第二个解释器的工作原理。</span><span class="ci-zh2">或者你也可以写一个<strong>虚拟机</strong>（<strong>VM</strong>），也就是一个在运行时模拟支持你虚拟架构的假想芯片的程序。在 VM 里跑字节码比提前把它翻译成原生代码要慢，因为每条指令每次执行时都必须在运行时被模拟。作为回报，你得到的是简单性和可移植性。比如说你用 C 实现 VM，那只要平台上有 C 编译器，你就能在上面跑你的语言。本书里我们造的第二个解释器就是这么工作的。</span></p>
 <aside name="vm">
 <p><span class="ci-en">The term &ldquo;virtual machine&rdquo; also refers to a different kind of abstraction. A
 <strong>system virtual machine</strong> emulates an entire hardware platform and operating
@@ -407,24 +407,24 @@ system in software. This is how you can play Windows games on your Linux
 machine, and how cloud providers give customers the user experience of
 controlling their own &ldquo;server&rdquo; without needing to physically allocate separate
 computers for each user.
-</span><span class="ci-zh">术语“虚拟机”也指另一种抽象。 <strong>系统虚拟机</strong> 在软件中模拟整个硬件平台和操作系统。 这就是你可以在Linux机器上玩Windows游戏的原因，也是云提供商为什么可以给客户提供控制自己的“服务器”的用户体验，而无需为每个用户实际分配单独的计算机。</span></p>
+</span><span class="ci-zh">术语“虚拟机”也指另一种抽象。 <strong>系统虚拟机</strong> 在软件中模拟整个硬件平台和操作系统。 这就是你可以在Linux机器上玩Windows游戏的原因，也是云提供商为什么可以给客户提供控制自己的“服务器”的用户体验，而无需为每个用户实际分配单独的计算机。</span><span class="ci-zh2">“虚拟机”这个词还指另一种抽象。<strong>系统虚拟机</strong>用软件模拟整个硬件平台和操作系统。正因如此，你才能在 Linux 机器上玩 Windows 游戏，云服务商也才能让客户体验到自己掌控一台“服务器”的感觉，而不需要为每个用户真的分配一台独立的计算机。</span></p>
 <p><span class="ci-en">The kind of VMs we&rsquo;ll talk about in this book are <strong>language virtual machines</strong>
 or <strong>process virtual machines</strong> if you want to be unambiguous.
-</span><span class="ci-zh">在本书中，我们将要讨论的虚拟机类型是 <strong>语言虚拟机</strong> 或 <strong>进程虚拟机</strong>（如果你需要明确的话）。</span></p>
+</span><span class="ci-zh">在本书中，我们将要讨论的虚拟机类型是 <strong>语言虚拟机</strong> 或 <strong>进程虚拟机</strong>（如果你需要明确的话）。</span><span class="ci-zh2">本书里我们讨论的这类 VM 叫<strong>语言虚拟机</strong>，如果你想说得毫无歧义，也可以叫<strong>进程虚拟机</strong>。</span></p>
 </aside>
 <h3><a href="#运行时" id="运行时"><small>2&#8202;.&#8202;1&#8202;.&#8202;8</small>运行时</a></h3>
 <p><span class="ci-en">We have finally hammered the user&rsquo;s program into a form that we can execute. The
 last step is running it. If we compiled it to machine code, we simply tell the
 operating system to load the executable and off it goes. If we compiled it to
 bytecode, we need to start up the VM and load the program into that.
-</span><span class="ci-zh">我们终于将用户程序锤炼成可以执行的形式。最后一步是运行它。如果我们将其编译为机器码，我们只需告诉操作系统加载可执行文件，然后就可以运行了。如果我们将它编译成字节码，我们需要启动VM并将程序加载到其中。</span></p>
+</span><span class="ci-zh">我们终于将用户程序锤炼成可以执行的形式。最后一步是运行它。如果我们将其编译为机器码，我们只需告诉操作系统加载可执行文件，然后就可以运行了。如果我们将它编译成字节码，我们需要启动VM并将程序加载到其中。</span><span class="ci-zh2">我们终于把用户的程序锤成了可以执行的形式。最后一步就是运行它。如果我们把它编译成了机器码，只要告诉操作系统加载这个可执行文件，它就自己跑起来了。如果我们把它编译成了字节码，那就需要启动 VM，把程序加载进去。</span></p>
 <p><span class="ci-en">In both cases, for all but the basest of low-level languages, we usually need
 some services that our language provides while the program is running. For
 example, if the language automatically manages memory, we need a garbage
 collector going in order to reclaim unused bits. If our language supports
 &ldquo;instance of&rdquo; tests so you can see what kind of object you have, then we need
 some representation to keep track of the type of each object during execution.
-</span><span class="ci-zh">在这两种情况下，除了最基本的底层语言外，我们通常需要我们的语言在程序运行时提供一些服务。例如，如果语言自动管理内存，我们需要一个垃圾收集器去回收未使用的比特位。如果我们的语言支持用 &ldquo;instance of&rdquo; 测试我们拥有什么类型的对象，那么我们就需要一些表示方法来跟踪执行过程中每个对象的类型。</span></p>
+</span><span class="ci-zh">在这两种情况下，除了最基本的底层语言外，我们通常需要我们的语言在程序运行时提供一些服务。例如，如果语言自动管理内存，我们需要一个垃圾收集器去回收未使用的比特位。如果我们的语言支持用 &ldquo;instance of&rdquo; 测试我们拥有什么类型的对象，那么我们就需要一些表示方法来跟踪执行过程中每个对象的类型。</span><span class="ci-zh2">两种情况下，除了最低级的那类语言之外，我们通常都需要语言在程序运行时提供一些服务。比如，如果语言自动管理内存，我们就需要一个垃圾回收器在运转，以便回收不再使用的内存。如果我们的语言支持“instance of”测试，让你能看出手里是哪种对象，那我们就需要某种表示，在执行期间记录每个对象的类型。</span></p>
 <p><span class="ci-en">All of this stuff is going at runtime, so it&rsquo;s called, appropriately, the
 <strong>runtime</strong>. In a fully compiled language, the code implementing the runtime
 gets inserted directly into the resulting executable. In, say, <a href="https://golang.org/">Go</a>, each
@@ -432,12 +432,12 @@ compiled application has its own copy of Go&rsquo;s runtime directly embedded in
 If the language is run inside an interpreter or VM, then the runtime lives
 there. This is how most implementations of languages like Java, Python, and
 JavaScript work.
-</span><span class="ci-zh">所有这些东西都是在运行时进行的，所以它被恰当地称为，<strong>运行时</strong>。在一个完全编译的语言中，实现运行时的代码会直接插入到生成的可执行文件中。比如说，在<a href="https://golang.org/">Go</a>中，每个编译后的应用程序都有自己的一份Go的运行时副本直接嵌入其中。如果语言是在解释器或虚拟机内运行，那么运行时将驻留于虚拟机中。这也就是Java、Python和JavaScript等大多数语言实现的工作方式。</span></p>
+</span><span class="ci-zh">所有这些东西都是在运行时进行的，所以它被恰当地称为，<strong>运行时</strong>。在一个完全编译的语言中，实现运行时的代码会直接插入到生成的可执行文件中。比如说，在<a href="https://golang.org/">Go</a>中，每个编译后的应用程序都有自己的一份Go的运行时副本直接嵌入其中。如果语言是在解释器或虚拟机内运行，那么运行时将驻留于虚拟机中。这也就是Java、Python和JavaScript等大多数语言实现的工作方式。</span><span class="ci-zh2">这些东西都发生在运行时，所以它们理所当然地叫作<strong>运行时</strong>。在完全编译型的语言里，实现运行时的代码会被直接插进最终的可执行文件里。比如在 <a href="https://golang.org/">Go</a> 里，每个编译出来的应用都内嵌了属于自己的一份 Go 运行时。如果语言是在解释器或 VM 里运行的，那运行时就住在那里。Java、Python、JavaScript 这类语言的大多数实现都是这么工作的。</span></p>
 <h2><a href="#捷径和备选路线" id="捷径和备选路线"><small>2&#8202;.&#8202;2</small>捷径和备选路线</a></h2>
 <p><span class="ci-en">That&rsquo;s the long path covering every possible phase you might implement. Many
 languages do walk the entire route, but there are a few shortcuts and alternate
 paths.
-</span><span class="ci-zh">这是一条漫长的道路，涵盖了你要实现的每个可能的阶段。许多语言的确走完了整条路线，但也有一些捷径和备选路径。</span></p>
+</span><span class="ci-zh">这是一条漫长的道路，涵盖了你要实现的每个可能的阶段。许多语言的确走完了整条路线，但也有一些捷径和备选路径。</span><span class="ci-zh2">这就是覆盖了你可能实现的每一个阶段的漫长路线。许多语言确实走完了全程，但也有几条近道和岔路。</span></p>
 <h3><a href="#单遍编译器" id="单遍编译器"><small>2&#8202;.&#8202;2&#8202;.&#8202;1</small>单遍编译器</a></h3>
 <p><span class="ci-en">Some simple compilers interleave parsing, analysis, and code generation so that
 they produce output code directly in the parser, without ever allocating any
@@ -446,14 +446,14 @@ compilers</strong></span> restrict the design of the language. You have no inter
 data structures to store global information about the program, and you don&rsquo;t
 revisit any previously parsed part of the code. That means as soon as you see
 some expression, you need to know enough to correctly compile it.
-</span><span class="ci-zh">一些简单的编译器将解析、分析和代码生成交织在一起，这样它们就可以直接在解析器中生成输出代码，而无需分配任何语法树或其他IR。这些<strong>单遍编译器</strong>限制了语言的设计。你没有中间数据结构来存储程序的全局信息，也不会重新访问任何之前解析过的代码部分。 这意味着，一旦你看到某个表达式，就需要足够的知识来正确地对其进行编译。</span></p>
+</span><span class="ci-zh">一些简单的编译器将解析、分析和代码生成交织在一起，这样它们就可以直接在解析器中生成输出代码，而无需分配任何语法树或其他IR。这些<strong>单遍编译器</strong>限制了语言的设计。你没有中间数据结构来存储程序的全局信息，也不会重新访问任何之前解析过的代码部分。 这意味着，一旦你看到某个表达式，就需要足够的知识来正确地对其进行编译。</span><span class="ci-zh2">有些简单的编译器把解析、分析和代码生成交织在一起，直接在解析器里产出目标代码，从头到尾不分配任何语法树或其它 IR。这些<strong>单遍编译器</strong>限制了语言的设计。你没有中间数据结构来保存关于程序的全局信息，也不会回头重看任何已经解析过的代码部分。这意味着你一看到某个表达式，就必须已经知道足够多的信息来正确地编译它。</span></p>
 <aside name="sdt">
 <p><span class="ci-en"><a href="https://en.wikipedia.org/wiki/Syntax-directed_translation"><strong>Syntax-directed translation</strong></a> is a structured technique for building
 these all-at-once compilers. You associate an <em>action</em> with each piece of the
 grammar, usually one that generates output code. Then, whenever the parser
 matches that chunk of syntax, it executes the action, building up the target
 code one rule at a time.
-<a href="https://en.wikipedia.org/wiki/Syntax-directed_translation"></a></span><span class="ci-zh"><a href="https://en.wikipedia.org/wiki/Syntax-directed_translation">语法导向翻译</a>是一种结构化的技术，用于构建这些一次性编译器。你可以将一个 <em>操作</em> 与语法的每个片段(通常是生成输出代码的语法片段)相关联。然后，每当解析器匹配该语法块时，它就执行操作，一次构建一个规则的目标代码。</span></p>
+<a href="https://en.wikipedia.org/wiki/Syntax-directed_translation"></a></span><span class="ci-zh"><a href="https://en.wikipedia.org/wiki/Syntax-directed_translation">语法导向翻译</a>是一种结构化的技术，用于构建这些一次性编译器。你可以将一个 <em>操作</em> 与语法的每个片段(通常是生成输出代码的语法片段)相关联。然后，每当解析器匹配该语法块时，它就执行操作，一次构建一个规则的目标代码。</span><span class="ci-zh2"><a href="https://en.wikipedia.org/wiki/Syntax-directed_translation">**语法制导翻译**</a>是一种结构化的技术，用来构建这种一口气干完的编译器。你为文法的每一个部分关联一个<em>动作</em>，通常是一个生成输出代码的动作。然后，每当解析器匹配到那一小块语法，它就执行这个动作，一条规则一条规则地把目标代码搭起来。<a href="https://en.wikipedia.org/wiki/Syntax-directed_translation"></a></span></p>
 </aside>
 <p><span class="ci-en">Pascal and C were designed around this limitation. At the time, memory was so
 precious that a compiler might not even be able to hold an entire <em>source file</em>
@@ -462,26 +462,26 @@ type declarations to appear first in a block. It&rsquo;s why in C you can&rsquo;
 function above the code that defines it unless you have an explicit forward
 declaration that tells the compiler what it needs to know to generate code for a
 call to the later function.
-</span><span class="ci-zh">Pascal和C语言就是围绕这个限制而设计的。在当时，内存非常珍贵，一个编译器可能连整个源文件都无法存放在内存中，更不用说整个程序了。这也是为什么Pascal的语法要求类型声明要先出现在一个块中。这也是为什么在C语言中，你不能在定义函数的代码上面调用函数，除非你有一个明确的前向声明，告诉编译器它需要知道什么，以便生成调用后面函数的代码。</span></p>
+</span><span class="ci-zh">Pascal和C语言就是围绕这个限制而设计的。在当时，内存非常珍贵，一个编译器可能连整个源文件都无法存放在内存中，更不用说整个程序了。这也是为什么Pascal的语法要求类型声明要先出现在一个块中。这也是为什么在C语言中，你不能在定义函数的代码上面调用函数，除非你有一个明确的前向声明，告诉编译器它需要知道什么，以便生成调用后面函数的代码。</span><span class="ci-zh2">Pascal 和 C 就是围绕这个限制设计出来的。在当时，内存宝贵到编译器可能连整个<em>源文件</em>都装不进内存，更别说整个程序了。这就是为什么 Pascal 的文法要求类型声明必须出现在块的最前面；也是为什么在 C 里，除非你有一个显式的前向声明，告诉编译器生成对后面那个函数的调用代码需要知道些什么，否则你不能在定义它的代码之上调用这个函数。</span></p>
 <h3><a href="#树遍历解释器" id="树遍历解释器"><small>2&#8202;.&#8202;2&#8202;.&#8202;2</small>树遍历解释器</a></h3>
 <p><span class="ci-en">Some programming languages begin executing code right after parsing it to an AST
 (with maybe a bit of static analysis applied). To run the program, the
 interpreter traverses the syntax tree one branch and leaf at a time, evaluating
 each node as it goes.
-</span><span class="ci-zh">有些编程语言在将代码解析为AST后就开始执行代码（可能应用了一点静态分析）。为了运行程序，解释器每次都会遍历语法树的一个分支和叶子，并在运行过程中计算每个节点。</span></p>
+</span><span class="ci-zh">有些编程语言在将代码解析为AST后就开始执行代码（可能应用了一点静态分析）。为了运行程序，解释器每次都会遍历语法树的一个分支和叶子，并在运行过程中计算每个节点。</span><span class="ci-zh2">有些编程语言在把代码解析成 AST（可能再加一点静态分析）之后就直接开始执行。要运行程序，解释器就沿着语法树一个分支一个叶子地遍历，边走边对每个节点求值。</span></p>
 <p><span class="ci-en">This implementation style is common for student projects and little languages,
 but is not widely used for <span name="ruby">general-purpose</span> languages
 since it tends to be slow. Some people use &ldquo;interpreter&rdquo; to mean only these
 kinds of implementations, but others define that word more generally, so I&rsquo;ll
 use the inarguably explicit <strong>tree-walk interpreter</strong> to refer to these. Our
 first interpreter rolls this way.
-</span><span class="ci-zh">这种实现风格在学生项目和小型语言中很常见，但在通用语言中并不广泛使用，因为它往往很慢。有些人使用“解释器”仅指这类实现，但其他人对“解释器”一词的定义更宽泛，因此我将使用没有歧义的“<strong>树遍历解释器</strong>”来指代这些实现。我们的第一个解释器就是这样工作的。</span></p>
+</span><span class="ci-zh">这种实现风格在学生项目和小型语言中很常见，但在通用语言中并不广泛使用，因为它往往很慢。有些人使用“解释器”仅指这类实现，但其他人对“解释器”一词的定义更宽泛，因此我将使用没有歧义的“<strong>树遍历解释器</strong>”来指代这些实现。我们的第一个解释器就是这样工作的。</span><span class="ci-zh2">这种实现风格在学生项目和小语言里很常见，但在通用语言里用得并不广，因为它往往很慢。有些人用“解释器”只指这一类实现，但也有人把这个词定义得更宽泛，所以我用无可争议的明确说法<strong>树遍历解释器</strong>来指代它们。我们的第一个解释器走的就是这条路。</span></p>
 <aside name="ruby">
 <p><span class="ci-en">A notable exception is early versions of Ruby, which were tree walkers. At 1.9,
 the canonical implementation of Ruby switched from the original MRI (Matz&rsquo;s Ruby
 Interpreter) to Koichi Sasada&rsquo;s YARV (Yet Another Ruby VM). YARV is a
 bytecode virtual machine.
-</span><span class="ci-zh">一个明显的例外是早期版本的Ruby，它们是树遍历型解释器。在1.9时，Ruby的规范实现从最初的MRI（&ldquo;Matz&rsquo; Ruby Interpreter&rdquo;）切换到了Koichi Sasada的YARV（&ldquo;Yet Another Ruby VM&rdquo;）。YARV是一个字节码虚拟机。</span></p>
+</span><span class="ci-zh">一个明显的例外是早期版本的Ruby，它们是树遍历型解释器。在1.9时，Ruby的规范实现从最初的MRI（&ldquo;Matz&rsquo; Ruby Interpreter&rdquo;）切换到了Koichi Sasada的YARV（&ldquo;Yet Another Ruby VM&rdquo;）。YARV是一个字节码虚拟机。</span><span class="ci-zh2">一个值得注意的例外是早期版本的 Ruby，它们是树遍历式的。到了 1.9，Ruby 的标准实现从最初的 MRI（Matz's Ruby Interpreter）换成了 Koichi Sasada 的 YARV（Yet Another Ruby VM）。YARV 是一台字节码虚拟机。</span></p>
 </aside>
 <h3><a href="#转译器" id="转译器"><small>2&#8202;.&#8202;2&#8202;.&#8202;3</small>转译器</a></h3>
 <p><span class="ci-en"><span name="gary">Writing</span> a complete back end for a language can be a lot
@@ -489,36 +489,36 @@ of work. If you have some existing generic IR to target, you could bolt your
 front end onto that. Otherwise, it seems like you&rsquo;re stuck. But what if you
 treated some other <em>source language</em> as if it were an intermediate
 representation?
-</span><span class="ci-zh">为一种语言编写一个完整的后端可能需要大量的工作。 如果你有一些现有的通用IR作为目标，则可以将前端转换到该IR上。 否则，你可能会陷入困境。 但是，如果你将某些其他 <em>源语言</em> 视为中间代码，该怎么办？</span></p>
+</span><span class="ci-zh">为一种语言编写一个完整的后端可能需要大量的工作。 如果你有一些现有的通用IR作为目标，则可以将前端转换到该IR上。 否则，你可能会陷入困境。 但是，如果你将某些其他 <em>源语言</em> 视为中间代码，该怎么办？</span><span class="ci-zh2">为一门语言写一个完整的后端可能是件大工程。如果你手头有某种现成的通用 IR 可以作为目标，你把自己的前端接到它上面就行了。否则的话，你好像就被困住了。可要是把别的某种<em>源语言</em>当成中间表示来对待呢？</span></p>
 <p><span class="ci-en">You write a front end for your language. Then, in the back end, instead of doing
 all the work to <em>lower</em> the semantics to some primitive target language, you
 produce a string of valid source code for some other language that&rsquo;s about as
 high level as yours. Then, you use the existing compilation tools for <em>that</em>
 language as your escape route off the mountain and down to something you can
 execute.
-</span><span class="ci-zh">你需要为你的语言编写一个前端。然后，在后端，你可以生成一份与你的语言级别差不多的其他语言的有效源代码字符串，而不是将所有代码 <em>降低</em> 到某个原始目标语言的语义。然后，你可以使用该语言现有的编译工具作为逃离大山的路径，得到某些可执行的内容。</span></p>
+</span><span class="ci-zh">你需要为你的语言编写一个前端。然后，在后端，你可以生成一份与你的语言级别差不多的其他语言的有效源代码字符串，而不是将所有代码 <em>降低</em> 到某个原始目标语言的语义。然后，你可以使用该语言现有的编译工具作为逃离大山的路径，得到某些可执行的内容。</span><span class="ci-zh2">你为自己的语言写一个前端。然后在后端，你不用费尽心思把语义<em>降低</em>到某种原始的目标语言，而是直接生成一串另一种语言的合法源代码，那门语言和你的差不多高层。接着，你把<em>那门</em>语言现成的编译工具当作你下山逃生的路线，一路降到你能执行的东西。</span></p>
 <p><span class="ci-en">They used to call this a <strong>source-to-source compiler</strong> or a <strong>transcompiler</strong>.
 After the rise of languages that compile to JavaScript in order to run in the
 browser, they&rsquo;ve affected the hipster sobriquet <strong>transpiler</strong>.
-</span><span class="ci-zh">人们过去称之为<strong>源到源编译器</strong>或<strong>转换编译器</strong>。随着那些为了在浏览器中运行而编译成JavaScript的各类语言的兴起，它们有了一个时髦的名字<span class="em">&mdash;</span><strong>转译器</strong>。</span></p>
+</span><span class="ci-zh">人们过去称之为<strong>源到源编译器</strong>或<strong>转换编译器</strong>。随着那些为了在浏览器中运行而编译成JavaScript的各类语言的兴起，它们有了一个时髦的名字<span class="em">&mdash;</span><strong>转译器</strong>。</span><span class="ci-zh2">以前人们管这叫<strong>源到源编译器</strong>或<strong>转编译器</strong>。后来为了在浏览器里运行而编译成 JavaScript 的语言兴起之后，它们又得了一个时髦的绰号——<strong>transpiler</strong>。</span></p>
 <aside name="gary">
 <p><span class="ci-en">The first transcompiler, XLT86, translated 8080 assembly into 8086 assembly.
 That might seem straightforward, but keep in mind the 8080 was an 8-bit chip and
 the 8086 a 16-bit chip that could use each register as a pair of 8-bit ones.
 XLT86 did data flow analysis to track register usage in the source program and
 then efficiently map it to the register set of the 8086.
-</span><span class="ci-zh">第一个转编译器XLT86将8080程序集转换为8086程序集。 这看似简单，但请记住8080是8位芯片，而8086是16位芯片，可以将每个寄存器用作一对8位寄存器。 XLT86进行了数据流分析，以跟踪源程序中的寄存器使用情况，然后将其有效地映射到8086的寄存器集。</span></p>
+</span><span class="ci-zh">第一个转编译器XLT86将8080程序集转换为8086程序集。 这看似简单，但请记住8080是8位芯片，而8086是16位芯片，可以将每个寄存器用作一对8位寄存器。 XLT86进行了数据流分析，以跟踪源程序中的寄存器使用情况，然后将其有效地映射到8086的寄存器集。</span><span class="ci-zh2">第一个转编译器 XLT86 把 8080 汇编翻译成 8086 汇编。这事听起来直截了当，但别忘了 8080 是 8 位芯片，而 8086 是 16 位芯片，并且可以把每个寄存器当成一对 8 位寄存器来用。XLT86 做了数据流分析来跟踪源程序里的寄存器使用情况，然后把它高效地映射到 8086 的寄存器组上。</span></p>
 <p><span class="ci-en">It was written by Gary Kildall, a tragic hero of computer science if there
 ever was one. One of the first people to recognize the promise of
 microcomputers, he created PL/M and CP/M, the first high-level language and OS
 for them.
-</span><span class="ci-zh">它是由悲惨的计算机科学英雄加里 · 基尔达尔（Gary Kildall）撰写的。 他是最早认识到微型计算机前景的人之一，他创建了PL / M和CP / M，这是它们的第一种高级语言和操作系统。</span></p>
+</span><span class="ci-zh">它是由悲惨的计算机科学英雄加里 · 基尔达尔（Gary Kildall）撰写的。 他是最早认识到微型计算机前景的人之一，他创建了PL / M和CP / M，这是它们的第一种高级语言和操作系统。</span><span class="ci-zh2">它出自 Gary Kildall 之手——如果计算机科学界真有这么一位悲剧英雄，那就是他。他是最早认识到微型计算机前景的人之一，创造了 PL/M 和 CP/M，分别是微型机上的第一个高级语言和第一个操作系统。</span></p>
 <p><span class="ci-en">He was a sea captain, business owner, licensed pilot, and motorcyclist. A TV
 host with the Kris Kristofferson-esque look sported by dashing bearded dudes in
 the &rsquo;80s. He took on Bill Gates and, like many, lost, before meeting his end in
 a biker bar under mysterious circumstances. He died too young, but sure as hell
 lived before he did.
-</span><span class="ci-zh">他是船长、企业主、持证飞行员和摩托车手。他是一位电视节目主持人，有着克里斯-克里斯托弗森（Kris Kristofferson）式的长相、80 年代的潇洒大胡子，帅哥们都喜欢这样的长相。他曾与比尔-盖茨对决，和许多人一样，他输了，最后在一家摩托车酒吧里神秘地死去。他死得太早了，但却活得很精彩。</span></p>
+</span><span class="ci-zh">他是船长、企业主、持证飞行员和摩托车手。他是一位电视节目主持人，有着克里斯-克里斯托弗森（Kris Kristofferson）式的长相、80 年代的潇洒大胡子，帅哥们都喜欢这样的长相。他曾与比尔-盖茨对决，和许多人一样，他输了，最后在一家摩托车酒吧里神秘地死去。他死得太早了，但却活得很精彩。</span><span class="ci-zh2">他是船长、企业主、持照飞行员和摩托车手。他当过电视主持人，蓄着胡子，风度翩翩，颇有 80 年代那帮帅气的络腮胡哥们儿那种 Kris Kristofferson 式的派头。他跟 Bill Gates 交过手，和许多人一样败下阵来，后来在一家摩托吧里离奇地走到了生命尽头。他死得太早，但在死之前，绝对活了个够本。</span></p>
 </aside>
 <p><span class="ci-en">While the first transcompiler translated one assembly language to another,
 today, most transpilers work on higher-level languages. After the viral spread
@@ -526,38 +526,38 @@ of UNIX to machines various and sundry, there began a long tradition of
 compilers that produced C as their output language. C compilers were available
 everywhere UNIX was and produced efficient code, so targeting C was a good way
 to get your language running on a lot of architectures.
-</span><span class="ci-zh">虽然第一个编译器是将一种汇编语言翻译成另一种汇编语言，但现今，大多数编译器都适用于高级语言。在UNIX广泛运行在各种各样的机器上之后，编译器开始长期以C作为输出语言。C编译器在UNIX存在的地方都可以使用，并能生成有效的代码，因此，以C为目标是让语言在许多体系结构上运行的好方法。</span></p>
+</span><span class="ci-zh">虽然第一个编译器是将一种汇编语言翻译成另一种汇编语言，但现今，大多数编译器都适用于高级语言。在UNIX广泛运行在各种各样的机器上之后，编译器开始长期以C作为输出语言。C编译器在UNIX存在的地方都可以使用，并能生成有效的代码，因此，以C为目标是让语言在许多体系结构上运行的好方法。</span><span class="ci-zh2">第一个转编译器是把一种汇编语言翻译成另一种，而今天的转译器大多处理更高层的语言。在 UNIX 病毒般扩散到各种各样机器上之后，出现了一个漫长的传统：编译器把 C 作为自己的输出语言。凡是 UNIX 到的地方就有 C 编译器，而且生成的代码效率不错，所以把 C 当目标是让你的语言跑在众多架构上的好办法。</span></p>
 <p><span class="ci-en">Web browsers are the &ldquo;machines&rdquo; of today, and their &ldquo;machine code&rdquo; is
 JavaScript, so these days it seems <a href="https://github.com/jashkenas/coffeescript/wiki/list-of-languages-that-compile-to-js">almost every language out there</a> has a
 compiler that targets JS since that&rsquo;s the <span name="js">main</span> way to get
 your code running in a browser.
-</span><span class="ci-zh">Web浏览器是今天的 &ldquo;机器&ldquo;，它们的 &ldquo;机器代码&rdquo; 是JavaScript，所以现在似乎<a href="https://github.com/jashkenas/coffeescript/wiki/list-of-languages-that-compile-to-js">几乎所有的语言都有一个以JS为目标的编译器</a>，因为这是让你的代码在浏览器中运行的主要方式。</span></p>
+</span><span class="ci-zh">Web浏览器是今天的 &ldquo;机器&ldquo;，它们的 &ldquo;机器代码&rdquo; 是JavaScript，所以现在似乎<a href="https://github.com/jashkenas/coffeescript/wiki/list-of-languages-that-compile-to-js">几乎所有的语言都有一个以JS为目标的编译器</a>，因为这是让你的代码在浏览器中运行的主要方式。</span><span class="ci-zh2">Web 浏览器就是今天的“机器”，而它们的“机器码”是 JavaScript，所以如今好像<a href="https://github.com/jashkenas/coffeescript/wiki/list-of-languages-that-compile-to-js">外面的每一门语言</a>都有一个目标是 JS 的编译器，因为那是让你的代码在浏览器里跑起来的主要办法。</span></p>
 <aside name="js">
 <p><span class="ci-en">JS used to be the <em>only</em> way to execute code in a browser. Thanks to
 <a href="https://github.com/webassembly/">WebAssembly</a>, compilers now have a second, lower-level language they can
 target that runs on the web.
-</span><span class="ci-zh">JS曾经是在浏览器中执行代码的唯一方式。多亏了<a href="https://github.com/webassembly/">Web Assembly</a>，编译器现在有了第二种可以在Web上运行的低级语言。</span></p>
+</span><span class="ci-zh">JS曾经是在浏览器中执行代码的唯一方式。多亏了<a href="https://github.com/webassembly/">Web Assembly</a>，编译器现在有了第二种可以在Web上运行的低级语言。</span><span class="ci-zh2">JS 曾经是<em>唯一</em>能在浏览器里执行代码的方式。多亏了 <a href="https://github.com/webassembly/">WebAssembly</a>，编译器现在有了第二种、更低层的目标语言可以在 web 上运行。</span></p>
 </aside>
 <p><span class="ci-en">The front end<span class="em">&mdash;</span>scanner and parser<span class="em">&mdash;</span>of a transpiler looks like other
 compilers. Then, if the source language is only a simple syntactic skin over the
 target language, it may skip analysis entirely and go straight to outputting the
 analogous syntax in the destination language.
-</span><span class="ci-zh">转译器的前端（扫描器和解析器）看起来跟其他编译器相似。 然后，如果源语言只是在目标语言在语法方面的换皮版本，则它可能会完全跳过分析，并直接输出目标语言中的类似语法。</span></p>
+</span><span class="ci-zh">转译器的前端（扫描器和解析器）看起来跟其他编译器相似。 然后，如果源语言只是在目标语言在语法方面的换皮版本，则它可能会完全跳过分析，并直接输出目标语言中的类似语法。</span><span class="ci-zh2">转译器的前端——扫描器和解析器——和其它编译器看起来一样。然后，如果源语言只是目标语言的一层简单的语法外皮，它可能完全跳过分析，直接输出目标语言里对应的语法。</span></p>
 <p><span class="ci-en">If the two languages are more semantically different, you&rsquo;ll see more of the
 typical phases of a full compiler including analysis and possibly even
 optimization. Then, when it comes to code generation, instead of outputting some
 binary language like machine code, you produce a string of grammatically correct
 source (well, destination) code in the target language.
-</span><span class="ci-zh">如果两种语言的语义差异较大，那么你就会看到完整编译器的更多典型阶段，包括分析甚至优化。然后，在代码生成阶段，无需输出一些像机器代码一样的二进制语言，而是生成一串语法正确的目标语言的源码（好吧，目标代码）。</span></p>
+</span><span class="ci-zh">如果两种语言的语义差异较大，那么你就会看到完整编译器的更多典型阶段，包括分析甚至优化。然后，在代码生成阶段，无需输出一些像机器代码一样的二进制语言，而是生成一串语法正确的目标语言的源码（好吧，目标代码）。</span><span class="ci-zh2">如果两门语言在语义上差别更大，你就会看到完整编译器里那些典型阶段更多地出现，包括分析，甚至可能还有优化。接着到了代码生成这一步，你输出的不是机器码那种二进制语言，而是目标语言里一串语法正确的源（好吧，目标）代码。</span></p>
 <p><span class="ci-en">Either way, you then run that resulting code through the output language&rsquo;s
 existing compilation pipeline, and you&rsquo;re good to go.
-</span><span class="ci-zh">不管是哪种方式，你再通过目标语言已有的编译流水线运行生成的代码就可以了。</span></p>
+</span><span class="ci-zh">不管是哪种方式，你再通过目标语言已有的编译流水线运行生成的代码就可以了。</span><span class="ci-zh2">无论哪种情况，接下来你把生成的那份代码送进输出语言现成的编译流水线，就大功告成了。</span></p>
 <h3><a href="#即时编译" id="即时编译"><small>2&#8202;.&#8202;2&#8202;.&#8202;4</small>即时编译</a></h3>
 <p><span class="ci-en">This last one is less a shortcut and more a dangerous alpine scramble best
 reserved for experts. The fastest way to execute code is by compiling it to
 machine code, but you might not know what architecture your end user&rsquo;s machine
 supports. What to do?
-</span><span class="ci-zh">最后一个与其说是捷径，不如说是危险的高山争霸赛，最好留给专家。执行代码最快的方法是将代码编译成机器代码，但你可能不知道你的最终用户的机器支持什么架构。该怎么做呢？</span></p>
+</span><span class="ci-zh">最后一个与其说是捷径，不如说是危险的高山争霸赛，最好留给专家。执行代码最快的方法是将代码编译成机器代码，但你可能不知道你的最终用户的机器支持什么架构。该怎么做呢？</span><span class="ci-zh2">最后这一条与其说是近道，不如说是一段危险的阿尔卑斯式攀爬，最好留给专家。执行代码最快的办法是把它编译成机器码，但你可能不知道最终用户的机器支持什么架构。怎么办？</span></p>
 <p><span class="ci-en">You can do the same thing that the HotSpot Java Virtual Machine (JVM),
 Microsoft&rsquo;s Common Language Runtime (CLR), and most JavaScript interpreters do.
 On the end user&rsquo;s machine, when the program is loaded<span class="em">&mdash;</span>either from source in
@@ -565,56 +565,56 @@ the case of JS, or platform-independent bytecode for the JVM and CLR<span class=
 compile it to native code for the architecture their computer supports.
 Naturally enough, this is called <strong>just-in-time compilation</strong>. Most hackers just
 say &ldquo;JIT&rdquo;, pronounced like it rhymes with &ldquo;fit&rdquo;.
-</span><span class="ci-zh">你可以做和HotSpot JVM、Microsoft的CLR和大多数JavaScript解释器相同的事情。 在终端用户的机器上，当程序加载时（无论是JS源代码还者是平台无关的JVM和CLR字节码），都可以将其编译为对应的本地代码，以适应本机支持的体系结构。 自然地，这被称为<strong>即时编译</strong>。 大多数黑客只是说“ JIT”，其发音与“ fit”押韵。</span></p>
+</span><span class="ci-zh">你可以做和HotSpot JVM、Microsoft的CLR和大多数JavaScript解释器相同的事情。 在终端用户的机器上，当程序加载时（无论是JS源代码还者是平台无关的JVM和CLR字节码），都可以将其编译为对应的本地代码，以适应本机支持的体系结构。 自然地，这被称为<strong>即时编译</strong>。 大多数黑客只是说“ JIT”，其发音与“ fit”押韵。</span><span class="ci-zh2">你可以照着 HotSpot Java 虚拟机（JVM）、Microsoft 的公共语言运行时（CLR），以及大多数 JavaScript 解释器的做法来。在最终用户的机器上，程序被加载时——JS 是从源码加载，JVM 和 CLR 则是平台无关的字节码——你把它编译成他那台计算机所支持架构的原生代码。这顺理成章地叫作<strong>即时编译</strong>。大多数黑客只说“JIT”，读起来和“fit”押韵。</span></p>
 <p><span class="ci-en">The most sophisticated JITs insert profiling hooks into the generated code to
 see which regions are most performance critical and what kind of data is flowing
 through them. Then, over time, they will automatically recompile those <span
 name="hot">hot spots</span> with more advanced optimizations.
-</span><span class="ci-zh">最复杂的JIT将性能分析钩子插入到生成的代码中，以查看哪些区域对性能最为关键，以及哪些类型的数据正在流经其中。 然后，随着时间的推移，它们将通过更高级的优化功能自动重新编译那些热点部分。</span></p>
+</span><span class="ci-zh">最复杂的JIT将性能分析钩子插入到生成的代码中，以查看哪些区域对性能最为关键，以及哪些类型的数据正在流经其中。 然后，随着时间的推移，它们将通过更高级的优化功能自动重新编译那些热点部分。</span><span class="ci-zh2">最精密的 JIT 会往生成的代码里插入性能剖析钩子，看看哪些区域对性能最关键、里面流过的是什么样的数据。然后，随着时间推移，它们会自动用更高级的优化重新编译这些热点。</span></p>
 <aside name="hot">
 <p><span class="ci-en">This is, of course, exactly where the HotSpot JVM gets its name.
-</span><span class="ci-zh">当然，这正是HotSpot JVM名称的来源。</span></p>
+</span><span class="ci-zh">当然，这正是HotSpot JVM名称的来源。</span><span class="ci-zh2">当然，HotSpot JVM 这个名字正是由此而来。</span></p>
 </aside>
 <h2><a href="#编译器与解释器" id="编译器与解释器"><small>2&#8202;.&#8202;3</small>编译器与解释器</a></h2>
 <p><span class="ci-en">Now that I&rsquo;ve stuffed your head with a dictionary&rsquo;s worth of programming
 language jargon, we can finally address a question that&rsquo;s plagued coders since
 time immemorial: What&rsquo;s the difference between a compiler and an interpreter?
-</span><span class="ci-zh">现在我已经向你的脑袋里塞满了一大堆编程语言术语，我们终于可以解决一个自远古以来一直困扰着程序员的问题:编译器和解释器之间有什么区别?</span></p>
+</span><span class="ci-zh">现在我已经向你的脑袋里塞满了一大堆编程语言术语，我们终于可以解决一个自远古以来一直困扰着程序员的问题:编译器和解释器之间有什么区别?</span><span class="ci-zh2">现在我已经往你脑袋里塞了一本词典那么多的编程语言行话，我们终于可以回答那个自古以来一直困扰程序员的问题了：编译器和解释器的区别是什么？</span></p>
 <p><span class="ci-en">It turns out this is like asking the difference between a fruit and a vegetable.
 That seems like a binary either-or choice, but actually &ldquo;fruit&rdquo; is a <em>botanical</em>
 term and &ldquo;vegetable&rdquo; is <em>culinary</em>. One does not strictly imply the negation of
 the other. There are fruits that aren&rsquo;t vegetables (apples) and vegetables that
 aren&rsquo;t fruits (carrots), but also edible plants that are both fruits <em>and</em>
 vegetables, like tomatoes.
-</span><span class="ci-zh">事实证明，这就像问水果和蔬菜的区别一样。这看上去似乎是一个非此即彼的选择，但实际上 &ldquo;水果&rdquo; 是一个植物学术语，&ldquo;蔬菜&rdquo; 是烹饪学术语。严格来说，一个并不意味着对另一个的否定。有不是蔬菜的水果（苹果），也有不是水果的蔬菜（胡萝卜），也有既是水果又是蔬菜的可食用植物，比如西红柿。</span></p>
+</span><span class="ci-zh">事实证明，这就像问水果和蔬菜的区别一样。这看上去似乎是一个非此即彼的选择，但实际上 &ldquo;水果&rdquo; 是一个植物学术语，&ldquo;蔬菜&rdquo; 是烹饪学术语。严格来说，一个并不意味着对另一个的否定。有不是蔬菜的水果（苹果），也有不是水果的蔬菜（胡萝卜），也有既是水果又是蔬菜的可食用植物，比如西红柿。</span><span class="ci-zh2">结果这就像在问水果和蔬菜的区别。它看上去是个非此即彼的二选一，可实际上“水果”是个<em>植物学</em>术语，而“蔬菜”是个<em>烹饪</em>术语。两者并不严格互斥。有不是蔬菜的水果（苹果），也有不是水果的蔬菜（胡萝卜），但还有既是水果<em>又是</em>蔬菜的可食用植物，比如番茄。</span></p>
 <p><span name="veg"></span></p><img src="image/a-map-of-the-territory/plants.png" alt="A Venn diagram of edible plants" />
 <aside name="veg">
 <p><span class="ci-en">Peanuts (which are not even nuts) and cereals like wheat are actually fruit, but
 I got this drawing wrong. What can I say, I&rsquo;m a software engineer, not a
 botanist. I should probably erase the little peanut guy, but he&rsquo;s so cute that I
 can&rsquo;t bear to.
-</span><span class="ci-zh">花生（连真正的坚果都算不上）和小麦等谷类其实都是水果，但我把这个图画错了。我能说什么呢，我是个软件工程师，不是植物学家。我也许应该抹掉这个花生小家伙，但他太可爱了，我不忍心。</span></p>
+</span><span class="ci-zh">花生（连真正的坚果都算不上）和小麦等谷类其实都是水果，但我把这个图画错了。我能说什么呢，我是个软件工程师，不是植物学家。我也许应该抹掉这个花生小家伙，但他太可爱了，我不忍心。</span><span class="ci-zh2">花生（它甚至都不是坚果）和小麦这类谷物其实都是水果，但我这张图画错了。我能说什么呢，我是软件工程师，不是植物学家。我大概该把那个小花生的家伙擦掉，可他太可爱了，我下不去手。</span></p>
 <p><span class="ci-en">Now <em>pine nuts</em>, on the other hand, are plant-based foods that are neither
 fruits nor vegetables. At least as far as I can tell.
-</span><span class="ci-zh">而 <em>松子</em> 则是既不是水果也不是蔬菜的植物性食品。至少在我看来是这样。</span></p>
+</span><span class="ci-zh">而 <em>松子</em> 则是既不是水果也不是蔬菜的植物性食品。至少在我看来是这样。</span><span class="ci-zh2">另一方面，<em>松子</em>则是一种既不是水果也不是蔬菜的植物性食物。至少据我所知是这样。</span></p>
 </aside>
-<p>So, back to languages:</p>
+<p><span class="ci-en2">So, back to languages:</span><span class="ci-zh2">好了，回到语言上：</span></p>
 <ul>
 <li>
-<p><strong>Compiling</strong> is an <em>implementation technique</em> that involves translating a
+<p><span class="ci-en2"><strong>Compiling</strong> is an <em>implementation technique</em> that involves translating a
 source language to some other<span class="em">&mdash;</span>usually lower-level<span class="em">&mdash;</span>form. When you
 generate bytecode or machine code, you are compiling. When you transpile to
-another high-level language, you are compiling too.</p>
+another high-level language, you are compiling too.</span><span class="ci-zh2"><strong>编译</strong>是一种<em>实现技术</em>，它把一门源语言翻译成别的某种——通常更低层的——形式。生成字节码或机器码时，你就是在编译。转译到另一门高级语言时，你同样是在编译。</span></p>
 </li>
 <li>
-<p>When we say a language implementation &ldquo;is a <strong>compiler</strong>&rdquo;, we mean it
+<p><span class="ci-en2">When we say a language implementation &ldquo;is a <strong>compiler</strong>&rdquo;, we mean it
 translates source code to some other form but doesn&rsquo;t execute it. The user has
-to take the resulting output and run it themselves.</p>
+to take the resulting output and run it themselves.</span><span class="ci-zh2">当我们说某个语言实现“是一个<strong>编译器</strong>”时，我们的意思是它把源代码翻译成别的某种形式，但并不执行它。用户得自己拿着产出物去运行。</span></p>
 </li>
 <li>
-<p>Conversely, when we say an implementation &ldquo;is an <strong>interpreter</strong>&rdquo;, we mean it
+<p><span class="ci-en2">Conversely, when we say an implementation &ldquo;is an <strong>interpreter</strong>&rdquo;, we mean it
 takes in source code and executes it immediately. It runs programs &ldquo;from
-source&rdquo;.</p>
+source&rdquo;.</span><span class="ci-zh2">反过来，当我们说某个实现“是一个<strong>解释器</strong>”时，我们的意思是它接收源代码并立刻执行。它“直接从源码”运行程序。</span></p>
 </li>
 </ul>
 <p>好，回到语言上：</p>
@@ -627,72 +627,72 @@ source&rdquo;.</p>
 interpreters. GCC and Clang take your C code and compile it to machine code. An
 end user runs that executable directly and may never even know which tool was
 used to compile it. So those are <em>compilers</em> for C.
-</span><span class="ci-zh">像苹果和橘子一样，某些实现显然是编译器，而不是解释器。 GCC和Clang接受你的C代码并将其编译为机器代码。 最终用户直接运行该可执行文件，甚至可能永远都不知道使用了哪个工具来编译它。 所以这些是C的 <em>编译器</em> 。</span></p>
+</span><span class="ci-zh">像苹果和橘子一样，某些实现显然是编译器，而不是解释器。 GCC和Clang接受你的C代码并将其编译为机器代码。 最终用户直接运行该可执行文件，甚至可能永远都不知道使用了哪个工具来编译它。 所以这些是C的 <em>编译器</em> 。</span><span class="ci-zh2">就像苹果和橘子一样，有些实现明摆着是编译器而<em>不是</em>解释器。GCC 和 Clang 接收你的 C 代码，把它编译成机器码。最终用户直接运行那个可执行文件，甚至可能永远不知道它是用哪个工具编译出来的。所以它们是 C 的<em>编译器</em>。</span></p>
 <p><span class="ci-en">In older versions of Matz&rsquo;s canonical implementation of Ruby, the user ran Ruby
 from source. The implementation parsed it and executed it directly by traversing
 the syntax tree. No other translation occurred, either internally or in any
 user-visible form. So this was definitely an <em>interpreter</em> for Ruby.
-</span><span class="ci-zh">由 Matz 实现的老版本 Ruby 中，用户从源代码中运行Ruby。该实现通过遍历语法树对其进行解析并直接执行。期间都没有发生其他的转换，无论是在实现内部还是以任何用户可见的形式。所以这绝对是一个Ruby的 <em>解释器</em>。</span></p>
+</span><span class="ci-zh">由 Matz 实现的老版本 Ruby 中，用户从源代码中运行Ruby。该实现通过遍历语法树对其进行解析并直接执行。期间都没有发生其他的转换，无论是在实现内部还是以任何用户可见的形式。所以这绝对是一个Ruby的 <em>解释器</em>。</span><span class="ci-zh2">在 Matz 那套 Ruby 标准实现的早期版本里，用户是直接从源码运行 Ruby 的。这个实现解析源码，然后通过遍历语法树直接执行。无论内部还是对用户可见的形式，都没有发生别的翻译。所以它千真万确是 Ruby 的<em>解释器</em>。</span></p>
 <p><span class="ci-en">But what of CPython? When you run your Python program using it, the code is
 parsed and converted to an internal bytecode format, which is then executed
 inside the VM. From the user&rsquo;s perspective, this is clearly an interpreter<span class="em">&mdash;</span>they run their program from source. But if you look under CPython&rsquo;s scaly skin,
 you&rsquo;ll see that there is definitely some compiling going on.
-</span><span class="ci-zh">但是 CPython 呢？当你使用它运行你的Python程序时，代码会被解析并转换为内部字节码格式，然后在虚拟机内部执行。从用户的角度来看，这显然是一个解释器<span class="em">&mdash;</span>他们是从源代码开始运行自己的程序。但如果你看一下CPython的内部，你会发现肯定有一些编译工作在进行。</span></p>
+</span><span class="ci-zh">但是 CPython 呢？当你使用它运行你的Python程序时，代码会被解析并转换为内部字节码格式，然后在虚拟机内部执行。从用户的角度来看，这显然是一个解释器<span class="em">&mdash;</span>他们是从源代码开始运行自己的程序。但如果你看一下CPython的内部，你会发现肯定有一些编译工作在进行。</span><span class="ci-zh2">可 CPython 呢？你用它运行 Python 程序时，代码会被解析并转换成一种内部的字节码格式，然后在 VM 里执行。从用户的角度看，这显然是个解释器——他们是从源码运行程序的。但如果你掀开 CPython 那身鳞片往里看，就会发现里面确实在编译。</span></p>
 <p><span class="ci-en">The answer is that it is <span name="go">both</span>. CPython <em>is</em> an
 interpreter, and it <em>has</em> a compiler. In practice, most scripting languages work
 this way, as you can see:
-</span><span class="ci-zh">答案是两者兼而有之。 CPython是一个解释器，但他也 <em>有</em> 一个编译器。 实际上，大多数脚本语言都以这种方式工作，如你所见：</span></p>
+</span><span class="ci-zh">答案是两者兼而有之。 CPython是一个解释器，但他也 <em>有</em> 一个编译器。 实际上，大多数脚本语言都以这种方式工作，如你所见：</span><span class="ci-zh2">答案是两者都是。CPython <em>是</em>一个解释器，同时它<em>有</em>一个编译器。实际上，大多数脚本语言都是这么工作的，你可以看到：</span></p>
 <aside name="go">
 <p><span class="ci-en">The <a href="https://golang.org/">Go tool</a> is even more of a horticultural curiosity. If you run <code>go build</code>, it compiles your Go source code to machine code and stops. If you type
 <code>go run</code>, it does that, then immediately executes the generated executable.
-<a href="https://golang.org/"></a></span><span class="ci-zh"><a href="https://golang.org/">Go工具</a>更是一个奇葩。如果你运行<code>go build</code>，它就会把你的go源代码编译成机器代码然后停止。如果你输入<code>go run</code>，它也会这样做，然后立即执行生成的可执行文件。</span></p>
+<a href="https://golang.org/"></a></span><span class="ci-zh"><a href="https://golang.org/">Go工具</a>更是一个奇葩。如果你运行<code>go build</code>，它就会把你的go源代码编译成机器代码然后停止。如果你输入<code>go run</code>，它也会这样做，然后立即执行生成的可执行文件。</span><span class="ci-zh2"><a href="https://golang.org/">Go 工具</a>更是一桩园艺上的奇观。如果你运行 <code>go build</code>，它把你的 Go 源代码编译成机器码，然后就停下了。如果你输入 <code>go run</code>，它先做同样的事，然后立刻执行生成出来的可执行文件。<a href="https://golang.org/"></a></span></p>
 <p><span class="ci-en">So <code>go</code> <em>is</em> a compiler (you can use it as a tool to compile code without
 running it), <em>is</em> an interpreter (you can invoke it to immediately run a program
 from source), and also <em>has</em> a compiler (when you use it as an interpreter, it
 is still compiling internally).
-</span><span class="ci-zh">所以，可以说<code>go</code> <em>是</em> 一个编译器（你可以把它当做一个工具来编译代码而不运行）； <em>也可以说是</em> 一个解释器（你可以调用它立即从源码中运行一个程序），并且 <em>有</em> 一个编译器（当你把它当做解释器使用时，它仍然在内部编译）。</span></p>
+</span><span class="ci-zh">所以，可以说<code>go</code> <em>是</em> 一个编译器（你可以把它当做一个工具来编译代码而不运行）； <em>也可以说是</em> 一个解释器（你可以调用它立即从源码中运行一个程序），并且 <em>有</em> 一个编译器（当你把它当做解释器使用时，它仍然在内部编译）。</span><span class="ci-zh2">所以 <code>go</code> <em>是</em>一个编译器（你可以把它当作只编译不运行的工具来用），<em>是</em>一个解释器（你可以调用它立刻从源码运行一个程序），同时还<em>有</em>一个编译器（当你把它当解释器用时，它内部仍然在编译）。</span></p>
 </aside><img src="image/a-map-of-the-territory/venn.png" alt="A Venn diagram of compilers and interpreters" />
 <p><span class="ci-en">That overlapping region in the center is where our second interpreter lives too,
 since it internally compiles to bytecode. So while this book is nominally about
 interpreters, we&rsquo;ll cover some compilation too.
-</span><span class="ci-zh">中间那个重叠的区域也是我们第二个解释器所在的位置，因为它会在内部编译成字节码。所以，虽然本书名义上是关于解释器的，但我们也会涉及一些编译的内容。</span></p>
+</span><span class="ci-zh">中间那个重叠的区域也是我们第二个解释器所在的位置，因为它会在内部编译成字节码。所以，虽然本书名义上是关于解释器的，但我们也会涉及一些编译的内容。</span><span class="ci-zh2">中间那块重叠的区域，也是我们第二个解释器住的地方，因为它内部会编译成字节码。所以，虽然本书名义上讲的是解释器，我们也会讲一些编译。</span></p>
 <h2><a href="#我们的旅程" id="我们的旅程"><small>2&#8202;.&#8202;4</small>我们的旅程</a></h2>
 <p><span class="ci-en">That&rsquo;s a lot to take in all at once. Don&rsquo;t worry. This isn&rsquo;t the chapter where
 you&rsquo;re expected to <em>understand</em> all of these pieces and parts. I just want you
 to know that they are out there and roughly how they fit together.
-</span><span class="ci-zh">一下子有太多东西要消化掉。别担心。这一章并不是要求你理解所有这些零碎的内容。我只是想让你们知道它们是存在的，以及大致了解它们是如何组合在一起的。</span></p>
+</span><span class="ci-zh">一下子有太多东西要消化掉。别担心。这一章并不是要求你理解所有这些零碎的内容。我只是想让你们知道它们是存在的，以及大致了解它们是如何组合在一起的。</span><span class="ci-zh2">这么多东西一下子全塞进来，有点难消化。别担心。这一章并不要求你<em>理解</em>所有这些零件和部件。我只是想让你知道它们都在那儿，以及它们大致是怎么拼在一起的。</span></p>
 <p><span class="ci-en">This map should serve you well as you explore the territory beyond the guided
 path we take in this book. I want to leave you yearning to strike out on your
 own and wander all over that mountain.
-</span><span class="ci-zh">当你探索本书本书所指导的路径之外的领域时，这张地图应该对你很有用。我希望你自己出击，在那座山里到处游走。</span></p>
+</span><span class="ci-zh">当你探索本书本书所指导的路径之外的领域时，这张地图应该对你很有用。我希望你自己出击，在那座山里到处游走。</span><span class="ci-zh2">在你走出本书带你走的这条引导路线、去探索更广阔的疆域时，这张地图应该会对你很有用。我希望能让你心里痒痒的，想自己动身，在那座山上到处走走。</span></p>
 <p><span class="ci-en">But, for now, it&rsquo;s time for our own journey to begin. Tighten your bootlaces,
 cinch up your pack, and come along. From <span name="here">here</span> on out,
 all you need to focus on is the path in front of you.
-</span><span class="ci-zh">但是，现在，是我们自己的旅程开始的时候了。系好你的鞋带，背好你的包，走吧。从这里开始，你需要关注的是你面前的路。</span></p>
+</span><span class="ci-zh">但是，现在，是我们自己的旅程开始的时候了。系好你的鞋带，背好你的包，走吧。从这里开始，你需要关注的是你面前的路。</span><span class="ci-zh2">不过眼下，我们自己的旅程该开始了。系紧靴带，勒紧背包，跟我来。从这里开始，你只需要盯着脚下的路。</span></p>
 <aside name="here">
 <p><span class="ci-en">Henceforth, I promise to tone down the whole mountain metaphor thing.
-</span><span class="ci-zh">从今往后，我保证不再用山做比喻了。</span></p>
+</span><span class="ci-zh">从今往后，我保证不再用山做比喻了。</span><span class="ci-zh2">从今往后，我保证会收敛一下那整套登山比喻。</span></p>
 </aside>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">Pick an open source implementation of a language you like. Download the
 source code and poke around in it. Try to find the code that implements the
 scanner and parser. Are they handwritten, or generated using tools like
 Lex and Yacc? (<code>.l</code> or <code>.y</code> files usually imply the latter.)
-</span><span class="ci-zh">1、选择一个你喜欢的语言的开源实现。下载源代码，并在其中探索。试着找到实现扫描器和解析器的代码，它们是手写的，还是用Lex和Yacc等工具生成的？（存在<code>.l</code>或<code>.y</code>文件通常意味着后者）</span></p>
+</span><span class="ci-zh">1、选择一个你喜欢的语言的开源实现。下载源代码，并在其中探索。试着找到实现扫描器和解析器的代码，它们是手写的，还是用Lex和Yacc等工具生成的？（存在<code>.l</code>或<code>.y</code>文件通常意味着后者）</span><span class="ci-zh2">挑一个你喜欢的语言的开源实现。下载源代码，进去转转。试着找到实现扫描器和解析器的代码。它们是手写的，还是用 Lex 和 Yacc 这样的工具生成的？（有 <code>.l</code> 或 <code>.y</code> 文件通常意味着是后者。）</span></p>
 </li>
 <li>
 <p><span class="ci-en">Just-in-time compilation tends to be the fastest way to implement dynamically
 typed languages, but not all of them use it. What reasons are there to <em>not</em>
 JIT?
-</span><span class="ci-zh">2、实时编译往往是实现动态类型语言最快的方法，但并不是所有的语言都使用它。有什么理由不采用JIT呢？</span></p>
+</span><span class="ci-zh">2、实时编译往往是实现动态类型语言最快的方法，但并不是所有的语言都使用它。有什么理由不采用JIT呢？</span><span class="ci-zh2">即时编译往往是实现动态类型语言最快的办法，但并不是所有这类语言都用它。<em>不</em>用 JIT 的理由有哪些？</span></p>
 </li>
 <li>
 <p><span class="ci-en">Most Lisp implementations that compile to C also contain an interpreter that
 lets them execute Lisp code on the fly as well. Why?
-</span><span class="ci-zh">3、大多数可编译为C的Lisp实现也包含一个解释器，该解释器还使它们能够即时执行Lisp代码。 为什么？</span></p>
+</span><span class="ci-zh">3、大多数可编译为C的Lisp实现也包含一个解释器，该解释器还使它们能够即时执行Lisp代码。 为什么？</span><span class="ci-zh2">大多数编译成 C 的 Lisp 实现里也都内置了一个解释器，让它们也能随时执行 Lisp 代码。为什么？</span></p>
 </li>
 </ol>
 </div>

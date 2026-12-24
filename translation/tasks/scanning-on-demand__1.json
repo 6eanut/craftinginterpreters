@@ -1,0 +1,741 @@
+{
+ "page": "scanning-on-demand.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "Literature is idiosyncratic arrangements in horizontal lines in only\ntwenty-six phonetic symbols, ten Arabic numbers, and about eight punctuation\nmarks."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "Our second interpreter, clox, has three phases—scanner, compiler, and virtual\nmachine. A data structure joins each pair of phases. Tokens flow from scanner to\ncompiler, and chunks of bytecode from compiler to VM. We began our\nimplementation near the end with [chunks](chunks-of-bytecode.html) and the [VM](a-virtual-machine.html). Now, we’re going to\nhop back to the beginning and build a scanner that makes tokens. In the\n[next chapter](compiling-expressions.html), we’ll tie the two ends together with our bytecode compiler."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "I’ll admit, this is not the most exciting chapter in the book. With two\nimplementations of the same language, there’s bound to be some redundancy. I did\nsneak in a few interesting differences compared to jlox’s scanner. Read on to\nsee what they are."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "Now that we’re building the front end, we can get clox running like a real\ninterpreter. No more hand-authored chunks of bytecode. It’s time for a REPL and\nscript loading. Tear out most of the code in `main()` and replace it with:"
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "If you pass no arguments to the executable, you are\ndropped into the REPL. A single command line argument is understood to be the\npath to a script to run."
+  },
+  {
+   "id": 6,
+   "kind": "plain",
+   "en": "The code tests for one and two arguments, not zero and one, because the first\nargument in `argv` is always the name of the executable being run."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "We’ll need a few system headers, so let’s get them all out of the way."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "Next, we get the REPL up and REPL-ing."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "A quality REPL handles input that spans multiple lines gracefully and doesn’t\nhave a hardcoded line length limit. This REPL here is a little more, ahem,\naustere, but it’s fine for our purposes."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "The real work happens in `interpret()`. We’ll get to that soon, but first let’s\ntake care of loading scripts."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "We read the file and execute the resulting string of Lox source code. Then,\nbased on the result of that, we set the exit code appropriately because we’re\nscrupulous tool builders and care about little details like that."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "We also need to free the source code string because `readFile()` dynamically\nallocates it and passes ownership to its caller. That function looks like this:"
+  },
+  {
+   "id": 13,
+   "kind": "plain",
+   "en": "C asks us not just to manage memory explicitly, but *mentally*. We programmers\nhave to remember the ownership rules and hand-implement them throughout the\nprogram. Java just does it for us. C++ gives us tools to encode the policy\ndirectly so that the compiler validates it for us."
+  },
+  {
+   "id": 14,
+   "kind": "plain",
+   "en": "I like C’s simplicity, but we pay a real price for it—the language requires\nus to be more conscientious."
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "Like a lot of C code, it takes more effort than it seems like it should,\nespecially for a language expressly designed for operating systems. The\ndifficult part is that we want to allocate a big enough string to read the whole\nfile, but we don’t know how big the file is until we’ve read it."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "The code here is the classic trick to solve that. We open the file, but before\nreading it, we seek to the very end using `fseek()`. Then we call `ftell()`\nwhich tells us how many bytes we are from the start of the file. Since we seeked\n(sought?) to the end, that’s the size. We rewind back to the beginning, allocate\na string of that size, and read the whole file in a\nsingle batch."
+  },
+  {
+   "id": 17,
+   "kind": "plain",
+   "en": "Well, that size *plus one*. Always gotta remember to make room for the null\nbyte."
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "So we’re done, right? Not quite. These function calls, like most calls in the C\nstandard library, can fail. If this were Java, the failures would be thrown as\nexceptions and automatically unwind the stack so we wouldn’t *really* need to\nhandle them. In C, if we don’t check for them, they silently get ignored."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "This isn’t really a book on good C programming practice, but I hate to encourage\nbad style, so let’s go ahead and handle the errors. It’s good for us, like\neating our vegetables or flossing."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "Fortunately, we don’t need to do anything particularly clever if a failure\noccurs. If we can’t correctly read the user’s script, all we can really do is\ntell the user and exit the interpreter gracefully. First of all, we might fail\nto open the file."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "This can happen if the file doesn’t exist or the user doesn’t have access to it.\nIt’s pretty common—people mistype paths all the time."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "This failure is much rarer:"
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "If we can’t even allocate enough memory to read the Lox script, the user’s\nprobably got bigger problems to worry about, but we should do our best to at\nleast let them know."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "Finally, the read itself may fail."
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "This is also unlikely. Actually, the calls to\n`fseek()`, `ftell()`, and `rewind()` could theoretically fail too, but let’s not\ngo too far off in the weeds, shall we?"
+  },
+  {
+   "id": 26,
+   "kind": "plain",
+   "en": "Even good old `printf()` can fail. Yup. How many times have you handled *that*\nerror?"
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "We’ve got ourselves a string of Lox source code, so now we’re ready to set up a\npipeline to scan, compile, and execute it. It’s driven by `interpret()`. Right\nnow, that function runs our old hardcoded test chunk. Let’s change it to\nsomething closer to its final incarnation."
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "Where before we passed in a Chunk, now we pass in the string of source code.\nHere’s the new implementation:"
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "We won’t build the actual *compiler* yet in this chapter, but we can start\nlaying out its structure. It lives in a new module."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "For now, the one function in it is declared like so:"
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "That signature will change, but it gets us going."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "The first phase of compilation is scanning—the thing we’re doing in this\nchapter—so right now all the compiler does is set that up."
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "This will also grow in later chapters, naturally."
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "There are still a few more feet of scaffolding to stand up before we can start\nwriting useful code. First, a new header:"
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "And its corresponding implementation:"
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "As our scanner chews through the user’s source code, it tracks how far it’s\ngone. Like we did with the VM, we wrap that state in a struct and then create a\nsingle top-level module variable of that type so we don’t have to pass it around\nall of the various functions."
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "There are surprisingly few fields. The `start` pointer marks the beginning of\nthe current lexeme being scanned, and `current` points to the current character\nbeing looked at."
+  },
+  {
+   "id": 38,
+   "kind": "plain",
+   "en": "Here, we are in the middle of scanning the identifier `bacon`. The current\ncharacter is `o` and the character we most recently consumed is `c`."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "We have a `line` field to track what line the current lexeme is on for error\nreporting. That’s it! We don’t even keep a pointer to the beginning of the\nsource code string. The scanner works its way through the code once and is done\nafter that."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "Since we have some state, we should initialize it."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "We start at the very first character on the very first line, like a runner\ncrouched at the starting line."
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "In jlox, when the starting gun went off, the scanner raced ahead and eagerly\nscanned the whole program, returning a list of tokens. This would be a challenge\nin clox. We’d need some sort of growable array or list to store the tokens in.\nWe’d need to manage allocating and freeing the tokens, and the collection\nitself. That’s a lot of code, and a lot of memory churn."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "At any point in time, the compiler needs only one or two tokens—remember our\ngrammar requires only a single token of lookahead—so we don’t need to keep\nthem *all* around at the same time. Instead, the simplest solution is to not\nscan a token until the compiler needs one. When the scanner provides one, it\nreturns the token by value. It doesn’t need to dynamically allocate anything—it can just pass tokens around on the C stack."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "Unfortunately, we don’t have a compiler yet that can ask the scanner for tokens,\nso the scanner will just sit there doing nothing. To kick it into action, we’ll\nwrite some temporary code to drive it."
+  },
+  {
+   "id": 45,
+   "kind": "plain",
+   "en": "That `%.*s` in the format string is a neat feature. Usually, you set the output\nprecision—the number of characters to show—by placing a number inside the\nformat string. Using `*` instead lets you pass the precision as an argument. So\nthat `printf()` call prints the first `token.length` characters of the string at\n`token.start`. We need to limit the length like that because the lexeme points\ninto the original source string and doesn’t have a terminator at the end."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "This loops indefinitely. Each turn through the loop, it scans one token and\nprints it. When it reaches a special “end of file” token or an error, it stops.\nFor example, if we run the interpreter on this program:"
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "It prints out:"
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "The first column is the line number, the second is the numeric value of the\ntoken type, and then finally the lexeme. That last\nempty lexeme on line 2 is the EOF token."
+  },
+  {
+   "id": 49,
+   "kind": "plain",
+   "en": "Yeah, the raw index of the token type isn’t exactly human readable, but it’s all\nC gives us."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "The goal for the rest of the chapter is to make that blob of code work by\nimplementing this key function:"
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "Each call scans and returns the next token in the source code. A token looks\nlike this:"
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "It’s pretty similar to jlox’s Token class. We have an enum identifying what type\nof token it is—number, identifier, `+` operator, etc. The enum is virtually\nidentical to the one in jlox, so let’s just hammer out the whole thing."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "Aside from prefixing all the names with `TOKEN_` (since C tosses enum names in\nthe top-level namespace) the only difference is that extra `TOKEN_ERROR` type.\nWhat’s that about?"
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "There are only a couple of errors that get detected during scanning:\nunterminated strings and unrecognized characters. In jlox, the scanner reports\nthose itself. In clox, the scanner produces a synthetic “error” token for that\nerror and passes it over to the compiler. This way, the compiler knows an error\noccurred and can kick off error recovery before reporting it."
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "The novel part in clox’s Token type is how it represents the lexeme. In jlox,\neach Token stored the lexeme as its own separate little Java string. If we did\nthat for clox, we’d have to figure out how to manage the memory for those\nstrings. That’s especially hard since we pass tokens by value—multiple tokens could point to the same lexeme string. Ownership gets weird."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "Instead, we use the original source string as our character store. We represent\na lexeme by a pointer to its first character and the number of characters it\ncontains. This means we don’t need to worry about managing memory for lexemes at\nall and we can freely copy tokens around. As long as the main source code string\noutlives all of the tokens, everything works fine."
+  },
+  {
+   "id": 57,
+   "kind": "plain",
+   "en": "I don’t mean to sound flippant. We really do need to think about and ensure that\nthe source string, which is created far away over in the “main” module, has a\nlong enough lifetime. That’s why `runFile()` doesn’t free the string until\n`interpret()` finishes executing the code and returns."
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "We’re ready to scan some tokens. We’ll work our way up to the complete\nimplementation, starting with this:"
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "Since each call to this function scans a complete token, we know we are at the\nbeginning of a new token when we enter the function. Thus, we set\n`scanner.start` to point to the current character so we remember where the\nlexeme we’re about to scan starts."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "Then we check to see if we’ve reached the end of the source code. If so, we\nreturn an EOF token and stop. This is a sentinel value that signals to the\ncompiler to stop asking for more tokens."
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "If we aren’t at the end, we do some . . . stuff . . . to scan the next token. But we\nhaven’t written that code yet. We’ll get to that soon. If that code doesn’t\nsuccessfully scan and return a token, then we reach the end of the function.\nThat must mean we’re at a character that the scanner can’t recognize, so we\nreturn an error token for that."
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "This function relies on a couple of helpers, most of which are familiar from\njlox. First up:"
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "We require the source string to be a good null-terminated C string. If the\ncurrent character is the null byte, then we’ve reached the end."
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "To create a token, we have this constructor-like function:"
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "It uses the scanner’s `start` and `current` pointers to capture the token’s\nlexeme. It sets a couple of other obvious fields then returns the token. It has\na sister function for returning error tokens."
+  },
+  {
+   "id": 66,
+   "kind": "plain",
+   "en": "This part of the chapter is pretty dry, so here’s a picture of an axolotl."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "The only difference is that the “lexeme” points to the error message string\ninstead of pointing into the user’s source code. Again, we need to ensure that\nthe error message sticks around long enough for the compiler to read it. In\npractice, we only ever call this function with C string literals. Those are\nconstant and eternal, so we’re fine."
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "What we have now is basically a working scanner for a language with an empty\nlexical grammar. Since the grammar has no productions, every character is an\nerror. That’s not exactly a fun language to program in, so let’s fill in the\nrules."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "The simplest tokens are only a single character. We recognize those like so:"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "We read the next character from the source code, and then do a straightforward\nswitch to see if it matches any of Lox’s one-character lexemes. To read the next\ncharacter, we use a new helper which consumes the current character and returns\nit."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "Next up are the two-character punctuation tokens like `!=` and `>=`. Each of\nthese also has a corresponding single-character token. That means that when we\nsee a character like `!`, we don’t know if we’re in a `!` token or a `!=` until\nwe look at the next character too. We handle those like so:"
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "After consuming the first character, we look for an `=`. If found, we consume it\nand return the corresponding two-character token. Otherwise, we leave the\ncurrent character alone (so it can be part of the *next* token) and return the\nappropriate one-character token."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "That logic for conditionally consuming the second character lives here:"
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "If the current character is the desired one, we advance and return `true`.\nOtherwise, we return `false` to indicate it wasn’t matched."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "Now our scanner supports all of the punctuation-like tokens. Before we get to\nthe longer ones, let’s take a little side trip to handle characters that aren’t\npart of a token at all."
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "Our scanner needs to handle spaces, tabs, and newlines, but those characters\ndon’t become part of any token’s lexeme. We could check for those inside the\nmain character switch in `scanToken()` but it gets a little tricky to ensure\nthat the function still correctly finds the next token *after* the whitespace\nwhen you call it. We’d have to wrap the whole body of the function in a loop or\nsomething."
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "Instead, before starting the token, we shunt off to a separate function."
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "This advances the scanner past any leading whitespace. After this call returns,\nwe know the very next character is a meaningful one (or we’re at the end of the\nsource code)."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "It’s sort of a separate mini-scanner. It loops, consuming every whitespace\ncharacter it encounters. We need to be careful that it does *not* consume any\n*non*-whitespace characters. To support that, we use this:"
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "This simply returns the current character, but doesn’t consume it. The previous\ncode handles all the whitespace characters except for newlines."
+  },
+  {
+   "id": 81,
+   "kind": "split",
+   "en": "When we consume one of those, we also bump the current line number."
+  },
+  {
+   "id": 82,
+   "kind": "split",
+   "en": "Comments aren’t technically “whitespace”, if you want to get all precise with\nyour terminology, but as far as Lox is concerned, they may as well be, so we\nskip those too."
+  },
+  {
+   "id": 83,
+   "kind": "split",
+   "en": "Comments start with `//` in Lox, so as with `!=` and friends, we need a second\ncharacter of lookahead. However, with `!=`, we still wanted to consume the `!`\neven if the `=` wasn’t found. Comments are different. If we don’t find a second\n`/`, then `skipWhitespace()` needs to not consume the *first* slash either."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "To handle that, we add:"
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "This is like `peek()` but for one character past the current one. If the current\ncharacter and the next one are both `/`, we consume them and then any other\ncharacters until the next newline or the end of the source code."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "We use `peek()` to check for the newline but not consume it. That way, the\nnewline will be the current character on the next turn of the outer loop in\n`skipWhitespace()` and we’ll recognize it and increment `scanner.line`."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "Number and string tokens are special because they have a runtime value\nassociated with them. We’ll start with strings because they are easy to\nrecognize—they always begin with a double quote."
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "That calls a new function."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "Similar to jlox, we consume characters until we reach the closing quote. We also\ntrack newlines inside the string literal. (Lox supports multi-line strings.)\nAnd, as ever, we gracefully handle running out of source code before we find the\nend quote."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "The main change here in clox is something that’s *not* present. Again, it\nrelates to memory management. In jlox, the Token class had a field of type\nObject to store the runtime value converted from the literal token’s lexeme."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "Implementing that in C would require a lot of work. We’d need some sort of union\nand type tag to tell whether the token contains a string or double value. If\nit’s a string, we’d need to manage the memory for the string’s character array\nsomehow."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "Instead of adding that complexity to the scanner, we defer converting the literal lexeme to a runtime value until\nlater. In clox, tokens only store the lexeme—the character sequence exactly\nas it appears in the user’s source code. Later in the compiler, we’ll convert\nthat lexeme to a runtime value right when we are ready to store it in the\nchunk’s constant table."
+  },
+  {
+   "id": 93,
+   "kind": "plain",
+   "en": "Doing the lexeme-to-value conversion in the compiler does introduce some\nredundancy. The work to scan a number literal is awfully similar to the work\nrequired to convert a sequence of digit characters to a number value. But there\nisn’t *that* much redundancy, it isn’t in anything performance critical, and it\nkeeps our scanner simpler."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "Next up, numbers. Instead of adding a switch case for each of the ten digits\nthat can start a number, we handle them here:"
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "That uses this obvious utility function:"
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "We finish scanning the number using this:"
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "It’s virtually identical to jlox’s version except, again, we don’t convert the\nlexeme to a double yet."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "The last batch of tokens are identifiers, both user-defined and reserved. This\nsection should be fun—the way we recognize keywords in clox is quite\ndifferent from how we did it in jlox, and touches on some important data\nstructures."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "First, though, we have to scan the lexeme. Names start with a letter or\nunderscore."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "We recognize those using this:"
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "Once we’ve found an identifier, we scan the rest of it here:"
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "After the first letter, we allow digits too, and we keep consuming alphanumerics\nuntil we run out of them. Then we produce a token with the proper type.\nDetermining that “proper” type is the unique part of this chapter."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Okay, I guess that’s not very exciting yet. That’s what it looks like if we\nhave no reserved words at all. How should we go about recognizing keywords? In\njlox, we stuffed them all in a Java Map and looked them up by name. We don’t\nhave any sort of hash table structure in clox, at least not yet."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "A hash table would be overkill anyway. To look up a string in a hash table, we need to walk the string to calculate its hash code,\nfind the corresponding bucket in the hash table, and then do a\ncharacter-by-character equality comparison on any string it happens to find\nthere."
+  },
+  {
+   "id": 105,
+   "kind": "plain",
+   "en": "Don’t worry if this is unfamiliar to you. When we get to [building our own hash\ntable from scratch](hash-tables.html), we’ll learn all about it in exquisite detail."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "Let’s say we’ve scanned the identifier “gorgonzola”. How much work *should* we\nneed to do to tell if that’s a reserved word? Well, no Lox keyword starts with\n“g”, so looking at the first character is enough to definitively answer no.\nThat’s a lot simpler than a hash table lookup."
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "What about “cardigan”? We do have a keyword in Lox that starts with “c”:\n“class”. But the second character in “cardigan”, “a”, rules that out. What about\n“forest”? Since “for” is a keyword, we have to go farther in the string before\nwe can establish that we don’t have a reserved word. But, in most cases, only a\ncharacter or two is enough to tell we’ve got a user-defined name on our hands.\nWe should be able to recognize that and fail fast."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "Here’s a visual representation of that branching character-inspection logic:"
+  },
+  {
+   "id": 109,
+   "kind": "plain",
+   "en": "Read down each chain of nodes and you’ll see Lox’s keywords emerge."
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "We start at the root node. If there is a child node whose letter matches the\nfirst character in the lexeme, we move to that node. Then repeat for the next\nletter in the lexeme and so on. If at any point the next letter in the lexeme\ndoesn’t match a child node, then the identifier must not be a keyword and we\nstop. If we reach a double-lined box, and we’re at the last character of the\nlexeme, then we found a keyword."
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "This tree diagram is an example of a thing called a [**trie**](https://en.wikipedia.org/wiki/Trie). A trie stores a set of strings. Most other\ndata structures for storing strings contain the raw character arrays and then\nwrap them inside some larger construct that helps you search faster. A trie is\ndifferent. Nowhere in the trie will you find a whole string."
+  },
+  {
+   "id": 112,
+   "kind": "plain",
+   "en": "“Trie” is one of the most confusing names in CS. Edward Fredkin yanked it out of\nthe middle of the word “retrieval”, which means it should be pronounced like\n“tree”. But, uh, there is already a pretty important data structure pronounced\n“tree” *which tries are a special case of*, so unless you never speak of these\nthings out loud, no one can tell which one you’re talking about. Thus, people\nthese days often pronounce it like “try” to avoid the headache."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "Instead, each string the trie “contains” is represented as a *path* through the\ntree of character nodes, as in our traversal above. Nodes that match the last\ncharacter in a string have a special marker—the double lined boxes in the\nillustration. That way, if your trie contains, say, “banquet” and “ban”, you are\nable to tell that it does *not* contain “banque”—the “e” node won’t have that\nmarker, while the “n” and “t” nodes will."
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "Tries are a special case of an even more fundamental data structure: a\n[**deterministic finite automaton**](https://en.wikipedia.org/wiki/Deterministic_finite_automaton) (**DFA**). You might also know these\nby other names: **finite state machine**, or just **state machine**. State\nmachines are rad. They end up useful in everything from [game\nprogramming](http://gameprogrammingpatterns.com/state.html) to implementing networking protocols."
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "In a DFA, you have a set of *states* with *transitions* between them, forming a\ngraph. At any point in time, the machine is “in” exactly one state. It gets to\nother states by following transitions. When you use a DFA for lexical analysis,\neach transition is a character that gets matched from the string. Each state\nrepresents a set of allowed characters."
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "Our keyword tree is exactly a DFA that recognizes Lox keywords. But DFAs are\nmore powerful than simple trees because they can be arbitrary *graphs*.\nTransitions can form cycles between states. That lets you recognize arbitrarily\nlong strings. For example, here’s a DFA that recognizes number literals:"
+  },
+  {
+   "id": 117,
+   "kind": "plain",
+   "en": "This style of diagram is called a [**syntax diagram**](https://en.wikipedia.org/wiki/Syntax_diagram) or the\nmore charming **railroad diagram**. The latter name is because it looks\nsomething like a switching yard for trains."
+  },
+  {
+   "id": 118,
+   "kind": "plain",
+   "en": "Back before Backus-Naur Form was a thing, this was one of the predominant ways\nof documenting a language’s grammar. These days, we mostly use text, but there’s\nsomething delightful about the official specification for a *textual language*\nrelying on an *image*."
+  },
+  {
+   "id": 119,
+   "kind": "split",
+   "en": "I’ve collapsed the nodes for the ten digits together to keep it more readable,\nbut the basic process works the same—you work through the path, entering\nnodes whenever you consume a corresponding character in the lexeme. If we were\nso inclined, we could construct one big giant DFA that does *all* of the lexical\nanalysis for Lox, a single state machine that recognizes and spits out all of\nthe tokens we need."
+  },
+  {
+   "id": 120,
+   "kind": "split",
+   "en": "However, crafting that mega-DFA by hand would be\nchallenging. That’s why [Lex](https://en.wikipedia.org/wiki/Lex_(software)) was created. You give it a simple textual\ndescription of your lexical grammar—a bunch of regular expressions—and it\nautomatically generates a DFA for you and produces a pile of C code that\nimplements it."
+  },
+  {
+   "id": 121,
+   "kind": "plain",
+   "en": "This is also how most regular expression engines in programming languages and\ntext editors work under the hood. They take your regex string and convert it to\na DFA, which they then use to match strings."
+  },
+  {
+   "id": 122,
+   "kind": "plain",
+   "en": "If you want to learn the algorithm to convert a regular expression into a DFA,\n[the dragon book](https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools) has you covered."
+  },
+  {
+   "id": 123,
+   "kind": "split",
+   "en": "We won’t go down that road. We already have a perfectly serviceable hand-rolled\nscanner. We just need a tiny trie for recognizing keywords. How should we map\nthat to code?"
+  },
+  {
+   "id": 124,
+   "kind": "split",
+   "en": "The absolute simplest solution is to use a switch\nstatement for each node with cases for each branch. We’ll start with the root\nnode and handle the easy keywords."
+  },
+  {
+   "id": 125,
+   "kind": "plain",
+   "en": "Simple doesn’t mean dumb. The same approach is [essentially what V8 does](https://github.com/v8/v8/blob/e77eebfe3b747fb315bd3baad09bec0953e53e68/src/parsing/scanner.cc#L1643),\nand that’s currently one of the world’s most sophisticated, fastest language\nimplementations."
+  },
+  {
+   "id": 126,
+   "kind": "split",
+   "en": "These are the initial letters that correspond to a single keyword. If we see an\n“s”, the only keyword the identifier could possibly be is `super`. It might not\nbe, though, so we still need to check the rest of the letters too. In the tree\ndiagram, this is basically that straight path hanging off the “s”."
+  },
+  {
+   "id": 127,
+   "kind": "split",
+   "en": "We won’t roll a switch for each of those nodes. Instead, we have a utility\nfunction that tests the rest of a potential keyword’s lexeme."
+  },
+  {
+   "id": 128,
+   "kind": "split",
+   "en": "We use this for all of the unbranching paths in the tree. Once we’ve found a\nprefix that could only be one possible reserved word, we need to verify two\nthings. The lexeme must be exactly as long as the keyword. If the first letter\nis “s”, the lexeme could still be “sup” or “superb”. And the remaining\ncharacters must match exactly—“supar” isn’t good enough."
+  },
+  {
+   "id": 129,
+   "kind": "split",
+   "en": "If we do have the right number of characters, and they’re the ones we want, then\nit’s a keyword, and we return the associated token type. Otherwise, it must be a\nnormal identifier."
+  },
+  {
+   "id": 130,
+   "kind": "split",
+   "en": "We have a couple of keywords where the tree branches again after the first\nletter. If the lexeme starts with “f”, it could be `false`, `for`, or `fun`. So\nwe add another switch for the branches coming off the “f” node."
+  },
+  {
+   "id": 131,
+   "kind": "split",
+   "en": "Before we switch, we need to check that there even *is* a second letter. “f” by\nitself is a valid identifier too, after all. The other letter that branches is\n“t”."
+  },
+  {
+   "id": 132,
+   "kind": "split",
+   "en": "That’s it. A couple of nested `switch` statements. Not only is this code short, but it’s very, very fast. It does the minimum amount\nof work required to detect a keyword, and bails out as soon as it can tell the\nidentifier will not be a reserved one."
+  },
+  {
+   "id": 133,
+   "kind": "split",
+   "en": "And with that, our scanner is complete."
+  },
+  {
+   "id": 134,
+   "kind": "plain",
+   "en": "We sometimes fall into the trap of thinking that performance comes from\ncomplicated data structures, layers of caching, and other fancy optimizations.\nBut, many times, all that’s required is to do less work, and I often find that\nwriting the simplest code I can is sufficient to accomplish that."
+  },
+  {
+   "id": 135,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 136,
+   "kind": "split",
+   "en": "Many newer languages support [**string interpolation**](https://en.wikipedia.org/wiki/String_interpolation). Inside a\nstring literal, you have some sort of special delimiters—most commonly\n`${` at the beginning and `}` at the end. Between those delimiters, any\nexpression can appear. When the string literal is executed, the inner\nexpression is evaluated, converted to a string, and then merged with the\nsurrounding string literal."
+  },
+  {
+   "id": 137,
+   "kind": "split",
+   "en": "For example, if Lox supported string interpolation, then this . . ."
+  },
+  {
+   "id": 138,
+   "kind": "split",
+   "en": ". . . would print:"
+  },
+  {
+   "id": 139,
+   "kind": "split",
+   "en": "What token types would you define to implement a scanner for string\ninterpolation? What sequence of tokens would you emit for the above string\nliteral?"
+  },
+  {
+   "id": 140,
+   "kind": "split",
+   "en": "What tokens would you emit for:"
+  },
+  {
+   "id": 141,
+   "kind": "split",
+   "en": "Consider looking at other language implementations that support\ninterpolation to see how they handle it."
+  },
+  {
+   "id": 142,
+   "kind": "split",
+   "en": "Several languages use angle brackets for generics and also have a `>>` right\nshift operator. This led to a classic problem in early versions of C++:"
+  },
+  {
+   "id": 143,
+   "kind": "split",
+   "en": "This would produce a compile error because the `>>` was lexed to a single\nright shift token, not two `>` tokens. Users were forced to avoid this by\nputting a space between the closing angle brackets."
+  },
+  {
+   "id": 144,
+   "kind": "split",
+   "en": "Later versions of C++ are smarter and can handle the above code. Java and C#\nnever had the problem. How do those languages specify and implement this?"
+  },
+  {
+   "id": 145,
+   "kind": "split",
+   "en": "Many languages, especially later in their evolution, define “contextual\nkeywords”. These are identifiers that act like reserved words in some\ncontexts but can be normal user-defined identifiers in others."
+  },
+  {
+   "id": 146,
+   "kind": "split",
+   "en": "For example, `await` is a keyword inside an `async` method in C#, but\nin other methods, you can use `await` as your own identifier."
+  },
+  {
+   "id": 147,
+   "kind": "split",
+   "en": "Name a few contextual keywords from other languages, and the context where\nthey are meaningful. What are the pros and cons of having contextual\nkeywords? How would you implement them in your language’s front end if you\nneeded to?"
+  }
+ ]
+}

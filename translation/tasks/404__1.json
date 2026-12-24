@@ -1,0 +1,16 @@
+{
+ "page": "404.html",
+ "part": 1,
+ "units": [
+  {
+   "id": 1,
+   "kind": "plain",
+   "en": "404 – Page Not Found"
+  },
+  {
+   "id": 2,
+   "kind": "plain",
+   "en": "You seem to have reached a dead end. Did you get lost? Did I mislead you?\nEither way, you probably want to [go back to the start.](/)"
+  }
+ ]
+}

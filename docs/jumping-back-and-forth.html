@@ -96,7 +96,7 @@
 <p class="ci-en">The order that our mind imagines is like a net, or like a ladder, built to
 attain something. But afterward you must throw the ladder away, because you
 discover that, even if it was useful, it was meaningless.</p>
-<p>我们头脑中想象的秩序就像一张网，或者像一架梯子，用来达到某种目的。但事后你必须把梯子扔掉，因为你会发现，即使它有用，也毫无意义。</p>
+<p class="ci-zh">我们头脑中想象的秩序就像一张网，或者像一架梯子，用来达到某种目的。但事后你必须把梯子扔掉，因为你会发现，即使它有用，也毫无意义。</p><p class="ci-zh2">我们头脑中想象出的秩序，就像一张网，或者一架梯子，是为了抵达某样东西而搭起来的。但事后你必须把这架梯子扔掉，因为你会发现，它即便曾经有用，也是毫无意义的。</p>
 <p><cite>Umberto Eco, <em>The Name of the Rose</em></cite>
 <cite>翁贝托 · 艾柯, <em>玫瑰之名</em></cite></p>
 </blockquote>
@@ -107,64 +107,64 @@ statement, we used a Java <code>if</code> statement to run the chosen branch. Th
 but isn&rsquo;t entirely satisfying. By what magic does the <em>JVM itself</em> or a native
 CPU implement <code>if</code> statements? Now that we have our own bytecode VM to hack on,
 we can answer that.
-</span><span class="ci-zh">虽然花了一些时间，但我们终于准备好向虚拟机中添加控制流了。在我们为jlox构建的树遍历解释器中，我们以Java的方式实现了控制流。为了执行Lox的<code>if</code>语句，我们使用Java的<code>if</code>语句来执行所选的分支。这是可行的，但并不是完全令人满意。JVM本身或原生CPU如何实现<code>if</code>语句呢？现在我们有了自己的字节码虚拟机，我们可以回答这个问题。</span></p>
+</span><span class="ci-zh">虽然花了一些时间，但我们终于准备好向虚拟机中添加控制流了。在我们为jlox构建的树遍历解释器中，我们以Java的方式实现了控制流。为了执行Lox的<code>if</code>语句，我们使用Java的<code>if</code>语句来执行所选的分支。这是可行的，但并不是完全令人满意。JVM本身或原生CPU如何实现<code>if</code>语句呢？现在我们有了自己的字节码虚拟机，我们可以回答这个问题。</span><span class="ci-zh2">走了这么久，我们终于准备好给虚拟机加上控制流了。在我们为 jlox 搭建的树遍历解释器里，我们是用 Java 的控制流来实现 Lox 的控制流的。要执行一条 Lox 的 <code>if</code> 语句，我们就用一条 Java 的 <code>if</code> 语句来运行选中的分支。这能行，但并不那么令人满意。<em>JVM 本身</em>或者原生 CPU 又是靠什么魔法实现 <code>if</code> 语句的呢？现在我们有了自己的字节码虚拟机可以折腾，就能回答这个问题了。</span></p>
 <p><span class="ci-en">When we talk about &ldquo;control flow&rdquo;, what are we referring to? By &ldquo;flow&rdquo; we mean
 the way execution moves through the text of the program. Almost like there is a
 little robot inside the computer wandering through our code, executing bits and
 pieces here and there. Flow is the path that robot takes, and by <em>controlling</em>
 the robot, we drive which pieces of code it executes.
-</span><span class="ci-zh">当我们谈论“控制流”时，我们指的是什么？我们所说的“流”是指执行过程在程序文本中的移动方式。就好像电脑里有一个小机器人在我们的代码里游荡，在这里或那里执行一些零零碎碎的片段。流就是机器人所走的路径，通过<em>控制</em>机器人，我们驱动它执行某些代码片段。</span></p>
+</span><span class="ci-zh">当我们谈论“控制流”时，我们指的是什么？我们所说的“流”是指执行过程在程序文本中的移动方式。就好像电脑里有一个小机器人在我们的代码里游荡，在这里或那里执行一些零零碎碎的片段。流就是机器人所走的路径，通过<em>控制</em>机器人，我们驱动它执行某些代码片段。</span><span class="ci-zh2">我们说的“控制流”指的是什么？“流”指的是执行在程序文本中移动的方式。就好像计算机里有一个小机器人，在我们的代码里四处游荡，这里执行一点，那里执行一点。流就是这个机器人走的路线，而通过<em>控制</em>这个机器人，我们就能决定它执行哪些代码。</span></p>
 <p><span class="ci-en">In jlox, the robot&rsquo;s locus of attention<span class="em">&mdash;</span>the <em>current</em> bit of code<span class="em">&mdash;</span>was
 implicit based on which AST nodes were stored in various Java variables and what
 Java code we were in the middle of running. In clox, it is much more explicit.
 The VM&rsquo;s <code>ip</code> field stores the address of the current bytecode instruction. The
 value of that field is exactly &ldquo;where we are&rdquo; in the program.
-</span><span class="ci-zh">在jlox中，机器人的关注点（<em>当前</em>代码位）是隐式的，它取决于哪些AST节点被存储在各种Java变量中，以及我们正在运行的Java代码是什么。在clox中，它要明确得多。VM的<code>ip</code>字段存储了当前字节码指令的地址。该字段的值正是我们在程序中的“位置”。</span></p>
+</span><span class="ci-zh">在jlox中，机器人的关注点（<em>当前</em>代码位）是隐式的，它取决于哪些AST节点被存储在各种Java变量中，以及我们正在运行的Java代码是什么。在clox中，它要明确得多。VM的<code>ip</code>字段存储了当前字节码指令的地址。该字段的值正是我们在程序中的“位置”。</span><span class="ci-zh2">在 jlox 里，这个机器人的注意力所在——也就是<em>当前</em>这段代码——是隐式的，取决于哪些抽象语法树（AST）节点被存在了各个 Java 变量里，以及我们当时正在执行哪段 Java 代码。在 clox 里，这就要明确得多了。虚拟机的 <code>ip</code> 字段保存着当前字节码指令的地址。这个字段的值就是我们在程序中“所在的位置”。</span></p>
 <p><span class="ci-en">Execution proceeds normally by incrementing the <code>ip</code>. But we can mutate that
 variable however we want to. In order to implement control flow, all that&rsquo;s
 necessary is to change the <code>ip</code> in more interesting ways. The simplest control
 flow construct is an <code>if</code> statement with no <code>else</code> clause:
-</span><span class="ci-zh">执行操作通常是通过增加<code>ip</code>进行的。但是我们可以随意地改变这个变量。为了实现控制流，所需要做的就是以更有趣的方式改变<code>ip</code>。最简单的控制流结构是没有<code>else</code>子句的<code>if</code>语句：</span></p>
+</span><span class="ci-zh">执行操作通常是通过增加<code>ip</code>进行的。但是我们可以随意地改变这个变量。为了实现控制流，所需要做的就是以更有趣的方式改变<code>ip</code>。最简单的控制流结构是没有<code>else</code>子句的<code>if</code>语句：</span><span class="ci-zh2">正常情况下，执行靠递增 <code>ip</code> 向前推进。但我们可以随意修改这个变量。要实现控制流，只需要用更有意思的方式来改变 <code>ip</code>。最简单的控制流结构是不带 <code>else</code> 子句的 <code>if</code> 语句：</span></p>
 <div class="codehilite"><pre><span class="k">if</span> (<span class="i">condition</span>) <span class="k">print</span>(<span class="s">&quot;condition was truthy&quot;</span>);
 </pre></div>
 <p><span class="ci-en">The VM evaluates the bytecode for the condition expression. If the result is
 truthy, then it continues along and executes the <code>print</code> statement in the body.
 The interesting case is when the condition is falsey. When that happens,
 execution skips over the then branch and proceeds to the next statement.
-</span><span class="ci-zh">虚拟机会计算条件表达式对应的字节码。如果结构是真，则继续执行主体中的<code>print</code>语句。有趣的是当条件为假的时候，这种情况下，执行会跳过then分支并执行下一条语句。</span></p>
+</span><span class="ci-zh">虚拟机会计算条件表达式对应的字节码。如果结构是真，则继续执行主体中的<code>print</code>语句。有趣的是当条件为假的时候，这种情况下，执行会跳过then分支并执行下一条语句。</span><span class="ci-zh2">虚拟机先对条件表达式的字节码求值。如果结果为真值，它就继续往下，执行分支体里的 <code>print</code> 语句。有意思的是条件为假值的情况。这时，执行会跳过 then 分支，继续执行下一条语句。</span></p>
 <p><span class="ci-en">To skip over a chunk of code, we simply set the <code>ip</code> field to the address of the
 bytecode instruction following that code. To <em>conditionally</em> skip over some
 code, we need an instruction that looks at the value on top of the stack. If
 it&rsquo;s falsey, it adds a given offset to the <code>ip</code> to jump over a range of
 instructions. Otherwise, it does nothing and lets execution proceed to the next
 instruction as usual.
-</span><span class="ci-zh">要想跳过一大块代码，我们只需将<code>ip</code>字段设置为其后代码的字节码指令的地址。为了<em>有条件地</em>跳过一些代码，我们需要一条指令来查看栈顶的值。如果它是假，就在<code>ip</code>上增加一个给定的偏移量，跳过一系列指令。否则，它什么也不做，并照常执行下一条指令。</span></p>
+</span><span class="ci-zh">要想跳过一大块代码，我们只需将<code>ip</code>字段设置为其后代码的字节码指令的地址。为了<em>有条件地</em>跳过一些代码，我们需要一条指令来查看栈顶的值。如果它是假，就在<code>ip</code>上增加一个给定的偏移量，跳过一系列指令。否则，它什么也不做，并照常执行下一条指令。</span><span class="ci-zh2">要跳过一整块代码，我们只需把 <code>ip</code> 字段设成那段代码之后那条字节码指令的地址。要<em>有条件地</em>跳过一段代码，我们需要一条指令，它查看栈顶的值。如果这个值是假值，就给 <code>ip</code> 加上一个给定的偏移量，跳过一段指令。否则它什么也不做，让执行照常进入下一条指令。</span></p>
 <p><span class="ci-en">When we compile to bytecode, the explicit nested block structure of the code
 evaporates, leaving only a flat series of instructions behind. Lox is a
 <a href="https://en.wikipedia.org/wiki/Structured_programming">structured programming</a> language, but clox bytecode isn&rsquo;t. The right<span class="em">&mdash;</span>or
 wrong, depending on how you look at it<span class="em">&mdash;</span>set of bytecode instructions could
 jump into the middle of a block, or from one scope into another.
-</span><span class="ci-zh">当我们编译成字节码时，代码中显式的嵌套块结构就消失了，只留下一系列扁平的指令。Lox是一种<a href="https://en.wikipedia.org/wiki/Structured_programming">结构化的编程语言</a>，但clox字节码却不是。正确的（或者说错误的，取决于你怎么看待它）字节码指令集可以跳转到代码块的中间位置，或从一个作用域跳到另一个作用域。</span></p>
+</span><span class="ci-zh">当我们编译成字节码时，代码中显式的嵌套块结构就消失了，只留下一系列扁平的指令。Lox是一种<a href="https://en.wikipedia.org/wiki/Structured_programming">结构化的编程语言</a>，但clox字节码却不是。正确的（或者说错误的，取决于你怎么看待它）字节码指令集可以跳转到代码块的中间位置，或从一个作用域跳到另一个作用域。</span><span class="ci-zh2">当我们编译成字节码时，代码里显式的嵌套块结构就消失了，只留下一串扁平的指令。Lox 是一门<a href="https://en.wikipedia.org/wiki/Structured_programming">结构化编程</a>语言，但 clox 的字节码不是。合适——或者不合适，取决于你怎么看——的一组字节码指令，可以跳进一个块的中间，或者从一个作用域跳进另一个作用域。</span></p>
 <p><span class="ci-en">The VM will happily execute that, even if the result leaves the stack in an
 unknown, inconsistent state. So even though the bytecode is unstructured, we&rsquo;ll
 take care to ensure that our compiler only generates clean code that maintains
 the same structure and nesting that Lox itself does.
-</span><span class="ci-zh">虚拟机会很高兴地执行这些指令，即使其结果会导致堆栈处于未知的、不一致的状态。因此，尽管字节码是非结构化的，我们也要确保编译成只生成与Lox本身保持相同结构和嵌套的干净代码。</span></p>
+</span><span class="ci-zh">虚拟机会很高兴地执行这些指令，即使其结果会导致堆栈处于未知的、不一致的状态。因此，尽管字节码是非结构化的，我们也要确保编译成只生成与Lox本身保持相同结构和嵌套的干净代码。</span><span class="ci-zh2">虚拟机照样会高高兴兴地执行它，哪怕结果让栈处于一种未知的、不一致的状态。所以尽管字节码是非结构化的，我们还是要小心，确保编译器只生成整洁的代码，维持与 Lox 本身相同的结构和嵌套关系。</span></p>
 <p><span class="ci-en">This is exactly how real CPUs behave. Even though we might program them using
 higher-level languages that mandate structured control flow, the compiler lowers
 that down to raw jumps. At the bottom, it turns out goto is the only real
 control flow.
-</span><span class="ci-zh">这就是真正的CPU的行为方式。即使我们可能会使用高级语言对它们进行编程，这些语言能够规定格式化控制流，但编译器也会将其降级为原生跳转。在底层，事实证明goto是唯一真正的控制流。</span></p>
+</span><span class="ci-zh">这就是真正的CPU的行为方式。即使我们可能会使用高级语言对它们进行编程，这些语言能够规定格式化控制流，但编译器也会将其降级为原生跳转。在底层，事实证明goto是唯一真正的控制流。</span><span class="ci-zh2">真正的 CPU 就是这么干的。即使我们用要求结构化控制流的高级语言来给它们编程，编译器也会把它降级成原始的跳转。归根结底，goto 才是唯一真正的控制流。</span></p>
 <p><span class="ci-en">Anyway, I didn&rsquo;t mean to get all philosophical. The important bit is that if we
 have that one conditional jump instruction, that&rsquo;s enough to implement Lox&rsquo;s
 <code>if</code> statement, as long as it doesn&rsquo;t have an <code>else</code> clause. So let&rsquo;s go ahead
 and get started with that.
-</span><span class="ci-zh">不管这么说，我并不是故意要搞得这么哲学化。重要的是，如果我们有一个条件跳转指令，就足以实现Lox的<code>if</code>语句了，只要它没有<code>else</code>子句。让我们开始吧。</span></p>
+</span><span class="ci-zh">不管这么说，我并不是故意要搞得这么哲学化。重要的是，如果我们有一个条件跳转指令，就足以实现Lox的<code>if</code>语句了，只要它没有<code>else</code>子句。让我们开始吧。</span><span class="ci-zh2">总之，我不是想聊哲学。重要的是，只要我们有了那一条条件跳转指令，就足以实现 Lox 的 <code>if</code> 语句——前提是它没有 <code>else</code> 子句。那我们就开始动手吧。</span></p>
 <h2><a href="#if语句" id="if语句"><small>23&#8202;.&#8202;1</small>If语句</a></h2>
 <p><span class="ci-en">This many chapters in, you know the drill. Any new feature starts in the front
 end and works its way through the pipeline. An <code>if</code> statement is, well, a
 statement, so that&rsquo;s where we hook it into the parser.
-</span><span class="ci-zh">这么多章了，你知道该怎么做。任何新特性都是从前端开始的，如果沿着管道进行工作。<code>if</code>语句是一个，嗯，语句，所以我们通过语句将它连接到解析器。</span></p>
+</span><span class="ci-zh">这么多章了，你知道该怎么做。任何新特性都是从前端开始的，如果沿着管道进行工作。<code>if</code>语句是一个，嗯，语句，所以我们通过语句将它连接到解析器。</span><span class="ci-zh2">写了这么多章，流程你已经很熟了。任何新特性都从前端开始，一路穿过整条流水线。<code>if</code> 语句嘛，是一条语句，所以我们就把它挂到解析器上。</span></p>
 <div class="codehilite"><pre class="insert-before">  if (match(TOKEN_PRINT)) {
     printStatement();
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -176,7 +176,7 @@ in <em>statement</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>statement</em>()</div>
 
 <p><span class="ci-en">When we see an <code>if</code> keyword, we hand off compilation to this function:
-</span><span class="ci-zh">如果我们看到<code>if</code>关键字，就把编译工作交给这个函数：</span></p>
+</span><span class="ci-zh">如果我们看到<code>if</code>关键字，就把编译工作交给这个函数：</span><span class="ci-zh2">看到 <code>if</code> 关键字时，我们把编译交给这个函数：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>expressionStatement</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">ifStatement</span>() {
@@ -196,45 +196,45 @@ add after <em>expressionStatement</em>()</div>
 <p><span class="ci-en">Have you ever noticed that the <code>(</code> after the <code>if</code> keyword doesn&rsquo;t actually do
 anything useful? The language would be just as unambiguous and easy to parse
 without it, like:
-</span><span class="ci-zh">你有没有注意到，<code>if</code>关键字后面的<code>(</code>实际上没有什么用处？如果没有它，语言也会很明确，而且容易解析，比如：</span></p>
+</span><span class="ci-zh">你有没有注意到，<code>if</code>关键字后面的<code>(</code>实际上没有什么用处？如果没有它，语言也会很明确，而且容易解析，比如：</span><span class="ci-zh2">你有没有注意到，<code>if</code> 关键字后面的 <code>(</code> 其实并不起什么作用？没有它，这门语言同样没有歧义、同样容易解析，比如：</span></p>
 <div class="codehilite"><pre><span class="k">if</span> <span class="i">condition</span>) <span class="k">print</span>(<span class="s">&quot;looks weird&quot;</span>);
 </pre></div>
 <p><span class="ci-en">The closing <code>)</code> is useful because it separates the condition expression from the
 body. Some languages use a <code>then</code> keyword instead. But the opening <code>(</code> doesn&rsquo;t
 do anything. It&rsquo;s just there because unmatched parentheses look bad to us
 humans.
-</span><span class="ci-zh">结尾的<code>)</code>是有用的，因为它将条件表达式和主体分隔开。有些语言使用<code>then</code>关键字来代替。但是开头的<code>(</code>没有任何作用。它之所以存在，是因为不匹配的括号在我们人类看来很糟糕。</span></p>
+</span><span class="ci-zh">结尾的<code>)</code>是有用的，因为它将条件表达式和主体分隔开。有些语言使用<code>then</code>关键字来代替。但是开头的<code>(</code>没有任何作用。它之所以存在，是因为不匹配的括号在我们人类看来很糟糕。</span><span class="ci-zh2">结尾的 <code>)</code> 是有用的，因为它把条件表达式和分支体隔开了。有些语言改用 <code>then</code> 关键字。但开头的 <code>(</code> 什么也不做。它之所以在那里，只是因为括号不配对在我们人类看来很难受。</span></p>
 </aside>
 <p><span class="ci-en">First we compile the condition expression, bracketed by parentheses. At runtime,
 that will leave the condition value on top of the stack. We&rsquo;ll use that to
 determine whether to execute the then branch or skip it.
-</span><span class="ci-zh">首先我们编译条件表达式（用小括号括起来）。在运行时，这会将条件值留在栈顶。我们将通过它来决定是执行then分支还是跳过它。</span></p>
+</span><span class="ci-zh">首先我们编译条件表达式（用小括号括起来）。在运行时，这会将条件值留在栈顶。我们将通过它来决定是执行then分支还是跳过它。</span><span class="ci-zh2">首先我们编译用括号括起来的条件表达式。在运行时，这会把条件值留在栈顶。我们就用它来决定是执行 then 分支还是跳过它。</span></p>
 <p><span class="ci-en">Then we emit a new <code>OP_JUMP_IF_FALSE</code> instruction. It has an operand for how
 much to offset the <code>ip</code><span class="em">&mdash;</span>how many bytes of code to skip. If the condition is
 falsey, it adjusts the <code>ip</code> by that amount. Something like this:
-</span><span class="ci-zh">然后我们生成一个新的<code>OP_JUMP_IF_ELSE</code>指令。这条指令有一个操作数，用来表示<code>ip</code>的偏移量<span class="em">&mdash;</span>要跳过多少字节的代码。如果条件是假，它就按这个值调整<code>ip</code>，就像这样：</span></p>
+</span><span class="ci-zh">然后我们生成一个新的<code>OP_JUMP_IF_ELSE</code>指令。这条指令有一个操作数，用来表示<code>ip</code>的偏移量<span class="em">&mdash;</span>要跳过多少字节的代码。如果条件是假，它就按这个值调整<code>ip</code>，就像这样：</span><span class="ci-zh2">然后我们生成一条新的 <code>OP_JUMP_IF_FALSE</code> 指令。它带一个操作数，表示 <code>ip</code> 要偏移多少——也就是要跳过多少字节的代码。如果条件是假值，它就按这个量调整 <code>ip</code>。大致是这样：</span></p>
 <aside name="legend">
 <p><span class="ci-en">The boxes with the torn edges here represent the blob of bytecode generated by
 compiling some sub-clause of a control flow construct. So the &ldquo;condition
 expression&rdquo; box is all of the instructions emitted when we compiled that
 expression.
 </span><span class="ci-zh">这里带撕裂边缘的方框代表编译控制流构造的某些子条款时生成的字节码。因此，&ldquo;condition
-expression&rdquo; 框就是我们编译该表达式时发出的所有指令。</span></p>
+expression&rdquo; 框就是我们编译该表达式时发出的所有指令。</span><span class="ci-zh2">这里那些边缘参差不齐的方框，代表编译控制流结构中某个子句所生成的那团字节码。所以“条件表达式”那个方框，就是我们编译该表达式时生成的全部指令。</span></p>
 </aside>
 <p><span name="legend"></span></p><img src="image/jumping-back-and-forth/if-without-else.png" alt="Flowchart of the compiled bytecode of an if statement." />
 <p><span class="ci-en">But we have a problem. When we&rsquo;re writing the <code>OP_JUMP_IF_FALSE</code> instruction&rsquo;s
 operand, how do we know how far to jump? We haven&rsquo;t compiled the then branch
 yet, so we don&rsquo;t know how much bytecode it contains.
-</span><span class="ci-zh">但我们有个问题。当我们写<code>OP_JUMP_IF_FALSE</code>指令的操作数时，我们怎么知道要跳多远？我们还没有编译then分支，所以我们不知道它包含多少字节码。</span></p>
+</span><span class="ci-zh">但我们有个问题。当我们写<code>OP_JUMP_IF_FALSE</code>指令的操作数时，我们怎么知道要跳多远？我们还没有编译then分支，所以我们不知道它包含多少字节码。</span><span class="ci-zh2">但我们有个问题。在写 <code>OP_JUMP_IF_FALSE</code> 指令的操作数时，我们怎么知道要跳多远？then 分支我们还没编译，所以不知道它包含多少字节码。</span></p>
 <p><span class="ci-en">To fix that, we use a classic trick called <strong>backpatching</strong>. We emit the jump
 instruction first with a placeholder offset operand. We keep track of where that
 half-finished instruction is. Next, we compile the then body. Once that&rsquo;s done,
 we know how far to jump. So we go back and replace that placeholder offset with
 the real one now that we can calculate it. Sort of like sewing a patch onto the
 existing fabric of the compiled code.
-</span><span class="ci-zh">为了解决这个问题，我们使用了一个经典的技巧，叫作<strong>回填（backpatching）</strong>。我们首先生成跳转指令，并附上一个占位的偏移量操作数，我们跟踪这个半成品指令的位置。接下来，我们编译then主体。一旦完成，我们就知道要跳多远。所以我们回去将占位符替换为真正的偏移量，现在我们可以计算它了。这有点像在已编译代码的现有结构上打补丁。</span></p><img src="image/jumping-back-and-forth/patch.png" alt="A patch containing a number being sewn onto a sheet of bytecode." />
+</span><span class="ci-zh">为了解决这个问题，我们使用了一个经典的技巧，叫作<strong>回填（backpatching）</strong>。我们首先生成跳转指令，并附上一个占位的偏移量操作数，我们跟踪这个半成品指令的位置。接下来，我们编译then主体。一旦完成，我们就知道要跳多远。所以我们回去将占位符替换为真正的偏移量，现在我们可以计算它了。这有点像在已编译代码的现有结构上打补丁。</span><span class="ci-zh2">为了解决这个问题，我们用一个经典技巧，叫作<strong>回填</strong>。我们先生成这条跳转指令，操作数里填一个占位的偏移量，并记下这条半成品指令的位置。接着，我们编译 then 分支体。做完之后，就知道要跳多远了。于是我们回过头去，把那个占位偏移量换成现在能算出来的真实值。有点像在已编译代码的布料上缝一块补丁。</span></p><img src="image/jumping-back-and-forth/patch.png" alt="A patch containing a number being sewn onto a sheet of bytecode." />
 <p><span class="ci-en">We encode this trick into two helper functions.
-</span><span class="ci-zh">我们将这个技巧编码为两个辅助函数。</span></p>
+</span><span class="ci-zh">我们将这个技巧编码为两个辅助函数。</span><span class="ci-zh2">我们把这个技巧编码进两个辅助函数。</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>emitBytes</em>()</div>
 <pre><span class="k">static</span> <span class="t">int</span> <span class="i">emitJump</span>(<span class="t">uint8_t</span> <span class="i">instruction</span>) {
@@ -251,15 +251,15 @@ jump offset. We pass in the opcode as an argument because later we&rsquo;ll have
 different instructions that use this helper. We use two bytes for the jump
 offset operand. A 16-bit <span name="offset">offset</span> lets us jump over up
 to 65,535 bytes of code, which should be plenty for our needs.
-</span><span class="ci-zh">第一个程序会生成一个字节码指令，并为跳转偏移量写入一个占位符操作数。我们把操作码作为参数传入，因为稍后我们会有两个不同的指令都使用这个辅助函数。我们使用两个字节作为跳转偏移量的操作数。一个16位的偏移量可以让我们跳转65535个字节的代码，这对于我们的需求来说应该足够了。</span></p>
+</span><span class="ci-zh">第一个程序会生成一个字节码指令，并为跳转偏移量写入一个占位符操作数。我们把操作码作为参数传入，因为稍后我们会有两个不同的指令都使用这个辅助函数。我们使用两个字节作为跳转偏移量的操作数。一个16位的偏移量可以让我们跳转65535个字节的代码，这对于我们的需求来说应该足够了。</span><span class="ci-zh2">第一个函数生成一条字节码指令，并为跳转偏移量写一个占位操作数。我们把操作码作为参数传进去，因为后面会有两条不同的指令用到这个辅助函数。跳转偏移量操作数我们用两个字节。16 位的偏移量最多能让我们跳过 65,535 字节的代码，对我们的需求来说应该绰绰有余。</span></p>
 <aside name="offset">
 <p><span class="ci-en">Some instruction sets have separate &ldquo;long&rdquo; jump instructions that take larger
 operands for when you need to jump a greater distance.
-</span><span class="ci-zh">一些指令集中有单独的“长”跳转指令，这些指令会接受更大的操作数，当你需要跳转更远的距离时可以使用。</span></p>
+</span><span class="ci-zh">一些指令集中有单独的“长”跳转指令，这些指令会接受更大的操作数，当你需要跳转更远的距离时可以使用。</span><span class="ci-zh2">有些指令集会另外提供“长”跳转指令，带更大的操作数，供你需要跳更远距离时使用。</span></p>
 </aside>
 <p><span class="ci-en">The function returns the offset of the emitted instruction in the chunk. After
 compiling the then branch, we take that offset and pass it to this:
-</span><span class="ci-zh">该函数会返回生成的指令在字节码块中的偏移量。编译完then分支后，我们将这个偏移量传递给这个函数：</span></p>
+</span><span class="ci-zh">该函数会返回生成的指令在字节码块中的偏移量。编译完then分支后，我们将这个偏移量传递给这个函数：</span><span class="ci-zh2">这个函数返回该指令在字节码块中的偏移量。编译完 then 分支之后，我们把那个偏移量传给它：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>emitConstant</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">patchJump</span>(<span class="t">int</span> <span class="i">offset</span>) {
@@ -282,9 +282,9 @@ next instruction that we want the jump to land on, so it uses the current
 bytecode count to determine how far to jump. In the case of an <code>if</code> statement,
 that means right after we compile the then branch and before we compile the next
 statement.
-</span><span class="ci-zh">这个函数会返回到字节码中，并将给定位置的操作数替换为计算出的跳转偏移量。我们在生成下一条希望跳转的指令之前调用<code>patchJump()</code>，因此会使用当前字节码计数来确定要跳转的距离。在<code>if</code>语句的情况下，就是在编译完then分支之后，并在编译下一个语句之前。</span></p>
+</span><span class="ci-zh">这个函数会返回到字节码中，并将给定位置的操作数替换为计算出的跳转偏移量。我们在生成下一条希望跳转的指令之前调用<code>patchJump()</code>，因此会使用当前字节码计数来确定要跳转的距离。在<code>if</code>语句的情况下，就是在编译完then分支之后，并在编译下一个语句之前。</span><span class="ci-zh2">它回到字节码里，把给定位置上的操作数替换成算出来的跳转偏移量。我们在生成下一条希望跳转落到的指令之前调用 <code>patchJump()</code>，所以它用当前的字节码数量来决定要跳多远。对 <code>if</code> 语句来说，这意味着在编译完 then 分支之后、编译下一条语句之前。</span></p>
 <p><span class="ci-en">That&rsquo;s all we need at compile time. Let&rsquo;s define the new instruction.
-</span><span class="ci-zh">这就是在编译时需要做的。让我们来定义新指令。</span></p>
+</span><span class="ci-zh">这就是在编译时需要做的。让我们来定义新指令。</span><span class="ci-zh2">编译期需要的就这些。下面来定义这条新指令。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_PRINT,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -294,7 +294,7 @@ in enum <em>OpCode</em></div>
 <div class="source-file-narrow"><em>chunk.h</em>, in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">Over in the VM, we get it working like so:
-</span><span class="ci-zh">在虚拟机中，我们让它这样工作：</span></p>
+</span><span class="ci-zh">在虚拟机中，我们让它这样工作：</span><span class="ci-zh2">在虚拟机那边，我们这样让它工作：</span></p>
 <div class="codehilite"><pre class="insert-before">        break;
       }
 </pre><div class="source-file"><em>vm.c</em><br>
@@ -310,7 +310,7 @@ in <em>run</em>()</div>
 
 <p><span class="ci-en">This is the first instruction we&rsquo;ve added that takes a 16-bit operand. To read
 that from the chunk, we use a new macro.
-</span><span class="ci-zh">这是我们添加的第一个需要16位操作数的指令。为了从字节码块中读出这个指令，需要使用一个新的宏。</span></p>
+</span><span class="ci-zh">这是我们添加的第一个需要16位操作数的指令。为了从字节码块中读出这个指令，需要使用一个新的宏。</span><span class="ci-zh2">这是我们添加的第一条带 16 位操作数的指令。要从字节码块里读出它，我们用一个新的宏。</span></p>
 <div class="codehilite"><pre class="insert-before">#define READ_CONSTANT() (vm.chunk-&gt;constants.values[READ_BYTE()])
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -322,7 +322,7 @@ in <em>run</em>()</div>
 
 <p><span class="ci-en">It yanks the next two bytes from the chunk and builds a 16-bit unsigned integer
 out of them. As usual, we clean up our macro when we&rsquo;re done with it.
-</span><span class="ci-zh">它从字节码块中抽取接下来的两个字节，并从中构建出一个16位无符号整数。和往常一样，当我们结束之后要清理宏。</span></p>
+</span><span class="ci-zh">它从字节码块中抽取接下来的两个字节，并从中构建出一个16位无符号整数。和往常一样，当我们结束之后要清理宏。</span><span class="ci-zh2">它从字节码块里拽出接下来的两个字节，把它们拼成一个 16 位无符号整数。照例，用完之后我们把这个宏清理掉。</span></p>
 <div class="codehilite"><pre class="insert-before">#undef READ_BYTE
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -335,12 +335,12 @@ in <em>run</em>()</div>
 <span name="if">If</span> it&rsquo;s falsey, we apply this jump offset to the <code>ip</code>.
 Otherwise, we leave the <code>ip</code> alone and execution will automatically proceed to
 the next instruction following the jump instruction.
-</span><span class="ci-zh">读取偏移量之后，我们检查栈顶的条件值。如果是假，我们就将这个跳转偏移量应用到<code>ip</code>上。否则，我们就保持<code>ip</code>不变，执行会自动进入跳转指令的下一条指令。</span></p>
+</span><span class="ci-zh">读取偏移量之后，我们检查栈顶的条件值。如果是假，我们就将这个跳转偏移量应用到<code>ip</code>上。否则，我们就保持<code>ip</code>不变，执行会自动进入跳转指令的下一条指令。</span><span class="ci-zh2">读完偏移量之后，我们检查栈顶的条件值。如果它是假值，就把这个跳转偏移量应用到 <code>ip</code> 上。否则我们不去动 <code>ip</code>，执行会自动进入跳转指令之后的下一条指令。</span></p>
 <p><span class="ci-en">In the case where the condition is falsey, we don&rsquo;t need to do any other work.
 We&rsquo;ve offset the <code>ip</code>, so when the outer instruction dispatch loop turns again,
 it will pick up execution at that new instruction, past all of the code in the
 then branch.
-</span><span class="ci-zh">在条件为假的情况下，我们不需要做任何其它工作。我们已经移动了<code>ip</code>，所以当外部指令调度循环再次启动时，将会在新指令处执行，跳过了then分支的所有代码。</span></p>
+</span><span class="ci-zh">在条件为假的情况下，我们不需要做任何其它工作。我们已经移动了<code>ip</code>，所以当外部指令调度循环再次启动时，将会在新指令处执行，跳过了then分支的所有代码。</span><span class="ci-zh2">条件为假值的情况下，我们不需要再做别的工作。我们已经偏移了 <code>ip</code>，所以外层的指令分发循环再转一圈时，就会从那条新指令开始执行，越过 then 分支里的全部代码。</span></p>
 <aside name="if">
 <p><span class="ci-en">I said we wouldn&rsquo;t use C&rsquo;s <code>if</code> statement to implement Lox&rsquo;s control flow, but
 we do use one here to determine whether or not to offset the instruction
@@ -348,7 +348,7 @@ pointer. But we aren&rsquo;t really using C for <em>control flow</em>. If we wan
 could do the same thing purely arithmetically. Let&rsquo;s assume we have a function
 <code>falsey()</code> that takes a Lox Value and returns 1 if it&rsquo;s falsey or 0 otherwise.
 Then we could implement the jump instruction like:
-</span><span class="ci-zh">我说过我们不会使用C的<code>if</code>语句来实现Lox的控制流，但我们在这里确实使用了<code>if</code>语句来决定是否偏移指令指针。但我们并没有真正使用C语言来实现控制流。如果我们想的话，可以用纯粹的算术做到同样的事情。假设我们有一个函数<code>falsey()</code>，它接受一个Lox Value，如果是假则返回1，否则返回0。那我们可以这样实现跳转指令：</span></p>
+</span><span class="ci-zh">我说过我们不会使用C的<code>if</code>语句来实现Lox的控制流，但我们在这里确实使用了<code>if</code>语句来决定是否偏移指令指针。但我们并没有真正使用C语言来实现控制流。如果我们想的话，可以用纯粹的算术做到同样的事情。假设我们有一个函数<code>falsey()</code>，它接受一个Lox Value，如果是假则返回1，否则返回0。那我们可以这样实现跳转指令：</span><span class="ci-zh2">我说过我们不会用 C 的 <code>if</code> 语句来实现 Lox 的控制流，但这里我们确实用了一个来判断要不要偏移指令指针。不过我们并不是真的在用 C 做<em>控制流</em>。如果我们想的话，完全可以用纯算术做到同样的事。假设我们有一个函数 <code>falsey()</code>，它接受一个 Lox 值，是假值就返回 1，否则返回 0。那我们就可以这样实现这条跳转指令：</span></p>
 <div class="codehilite"><pre><span class="k">case</span> <span class="a">OP_JUMP_IF_FALSE</span>: {
   <span class="t">uint16_t</span> <span class="i">offset</span> = <span class="a">READ_SHORT</span>();
   <span class="i">vm</span>.<span class="i">ip</span> += <span class="i">falsey</span>() * <span class="i">offset</span>;
@@ -358,19 +358,19 @@ Then we could implement the jump instruction like:
 <p><span class="ci-en">The <code>falsey()</code> function would probably use some control flow to handle the
 different value types, but that&rsquo;s an implementation detail of that function and
 doesn&rsquo;t affect how our VM does its own control flow.
-<code>falsey()</code></span><span class="ci-zh">函数可能会使用一些控制流来处理不同的值类型，但这是该函数的实现细节，并不影响我们的虚拟机如何处理自己的控制流。</span></p>
+<code>falsey()</code></span><span class="ci-zh">函数可能会使用一些控制流来处理不同的值类型，但这是该函数的实现细节，并不影响我们的虚拟机如何处理自己的控制流。</span><span class="ci-zh2"><code>falsey()</code> 这个函数大概会用一些控制流来处理不同的值类型，但那是那个函数自己的实现细节，不影响我们的虚拟机怎么做自己的控制流。<code>falsey()</code></span></p>
 </aside>
 <p><span class="ci-en">Note that the jump instruction doesn&rsquo;t pop the condition value off the stack. So
 we aren&rsquo;t totally done here, since this leaves an extra value floating around on
 the stack. We&rsquo;ll clean that up soon. Ignoring that for the moment, we do have a
 working <code>if</code> statement in Lox now, with only one little instruction required to
 support it at runtime in the VM.
-</span><span class="ci-zh">请注意，跳转指令并没有将条件值弹出栈。因此，我们在这里还没有全部完成，因为还在堆栈上留下了一个额外的值。我们很快就会把它清理掉。暂时先忽略这个问题，我们现在在Lox中已经有了可用的<code>if</code>语句，只需要一条小指令在虚拟机运行时支持它。</span></p>
+</span><span class="ci-zh">请注意，跳转指令并没有将条件值弹出栈。因此，我们在这里还没有全部完成，因为还在堆栈上留下了一个额外的值。我们很快就会把它清理掉。暂时先忽略这个问题，我们现在在Lox中已经有了可用的<code>if</code>语句，只需要一条小指令在虚拟机运行时支持它。</span><span class="ci-zh2">注意，这条跳转指令并不会把条件值从栈上弹出来。所以我们还没完全做完，因为这会在栈上留下一个多余的、飘着的值。我们很快就会把它清理掉。暂时不管这一点，Lox 现在已经有了一条能用的 <code>if</code> 语句，而运行时虚拟机只需要一条小小的指令来支持它。</span></p>
 <h3><a href="#else-子句" id="else-子句"><small>23&#8202;.&#8202;1&#8202;.&#8202;1</small>Else 子句</a></h3>
 <p><span class="ci-en">An <code>if</code> statement without support for <code>else</code> clauses is like Morticia Addams
 without Gomez. So, after we compile the then branch, we look for an <code>else</code>
 keyword. If we find one, we compile the else branch.
-</span><span class="ci-zh">一个不支持<code>else</code>子句的<code>if</code>语句就像没有Gomez的Morticia Addams（《亚当斯一家》）。因此，在我们编译完then分支之后，我们要寻找<code>else</code>关键字。如果找到了，则编译else分支。</span></p>
+</span><span class="ci-zh">一个不支持<code>else</code>子句的<code>if</code>语句就像没有Gomez的Morticia Addams（《亚当斯一家》）。因此，在我们编译完then分支之后，我们要寻找<code>else</code>关键字。如果找到了，则编译else分支。</span><span class="ci-zh2">不支持 <code>else</code> 子句的 <code>if</code> 语句，就像没有 Gomez 的 Morticia Addams。所以编译完 then 分支之后，我们要找一找有没有 <code>else</code> 关键字。如果找到了，就编译 else 分支。</span></p>
 <div class="codehilite"><pre class="insert-before">  patchJump(thenJump);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>ifStatement</em>()</div>
@@ -384,14 +384,14 @@ in <em>ifStatement</em>()</div>
 <p><span class="ci-en">When the condition is falsey, we&rsquo;ll jump over the then branch. If there&rsquo;s an
 else branch, the <code>ip</code> will land right at the beginning of its code. But that&rsquo;s
 not enough, though. Here&rsquo;s the flow that leads to:
-</span><span class="ci-zh">当条件为假时，我们会跳过then分支。如果存在else分支，<code>ip</code>就会出现在其字节码的开头处。但这还不够。下面是对应的流：</span></p><img src="image/jumping-back-and-forth/bad-else.png" alt="Flowchart of the compiled bytecode with the then branch incorrectly falling through to the else branch." />
+</span><span class="ci-zh">当条件为假时，我们会跳过then分支。如果存在else分支，<code>ip</code>就会出现在其字节码的开头处。但这还不够。下面是对应的流：</span><span class="ci-zh2">条件为假值时，我们会跳过 then 分支。如果有 else 分支，<code>ip</code> 正好会落在它代码的开头。但这样还不够。流程会变成这样：</span></p><img src="image/jumping-back-and-forth/bad-else.png" alt="Flowchart of the compiled bytecode with the then branch incorrectly falling through to the else branch." />
 <p><span class="ci-en">If the condition is truthy, we execute the then branch like we want. But after
 that, execution rolls right on through into the else branch. Oops! When the
 condition is true, after we run the then branch, we need to jump over the else
 branch. That way, in either case, we only execute a single branch, like this:
-</span><span class="ci-zh">如果条件是真，则按照要求执行then分支。但在那之后，执行会直接转入到else分支。糟糕！当条件为真时，执行完then分支后，我们需要跳过else分支。这样，无论哪种情况，我们都只执行一个分支，像这样：</span></p><img src="image/jumping-back-and-forth/if-else.png" alt="Flowchart of the compiled bytecode for an if with an else clause." />
+</span><span class="ci-zh">如果条件是真，则按照要求执行then分支。但在那之后，执行会直接转入到else分支。糟糕！当条件为真时，执行完then分支后，我们需要跳过else分支。这样，无论哪种情况，我们都只执行一个分支，像这样：</span><span class="ci-zh2">如果条件为真值，我们如愿执行 then 分支。但执行完之后，执行会一路直接冲进 else 分支。糟糕！条件为真时，跑完 then 分支之后需要跳过 else 分支。这样无论哪种情况，我们都只执行一个分支，像这样：</span></p><img src="image/jumping-back-and-forth/if-else.png" alt="Flowchart of the compiled bytecode for an if with an else clause." />
 <p><span class="ci-en">To implement that, we need another jump from the end of the then branch.
-</span><span class="ci-zh">为了实现这一点，我们需要从then分支的末端再进行一次跳转。</span></p>
+</span><span class="ci-zh">为了实现这一点，我们需要从then分支的末端再进行一次跳转。</span><span class="ci-zh2">要实现这一点，我们需要在 then 分支末尾再加一次跳转。</span></p>
 <div class="codehilite"><pre class="insert-before">  statement();
 
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -403,7 +403,7 @@ in <em>ifStatement</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>ifStatement</em>()</div>
 
 <p><span class="ci-en">We patch that offset after the end of the else body.
-</span><span class="ci-zh">我们在else主体结束后修补这个偏移量。</span></p>
+</span><span class="ci-zh">我们在else主体结束后修补这个偏移量。</span><span class="ci-zh2">我们在 else 分支体结束之后回填那个偏移量。</span></p>
 <div class="codehilite"><pre class="insert-before">  if (match(TOKEN_ELSE)) statement();
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>ifStatement</em>()</div>
@@ -415,7 +415,7 @@ in <em>ifStatement</em>()</div>
 <p><span class="ci-en">After executing the then branch, this jumps to the next statement after the else
 branch. Unlike the other jump, this jump is unconditional. We always take it, so
 we need another instruction that expresses that.
-</span><span class="ci-zh">在执行完then分支后，会跳转到else分支之后的下一条语句。与其它跳转不同，这个跳转是无条件的。我们一定会接受该跳转，所以我们需要另一条指令来表达它。</span></p>
+</span><span class="ci-zh">在执行完then分支后，会跳转到else分支之后的下一条语句。与其它跳转不同，这个跳转是无条件的。我们一定会接受该跳转，所以我们需要另一条指令来表达它。</span><span class="ci-zh2">执行完 then 分支之后，这次跳转会跳到 else 分支之后的下一条语句。和另一个跳转不同，这个跳转是无条件的。我们总是要跳，所以需要另一条指令来表达这一点。</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_PRINT,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -425,7 +425,7 @@ in enum <em>OpCode</em></div>
 <div class="source-file-narrow"><em>chunk.h</em>, in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">We interpret it like so:
-</span><span class="ci-zh">我们这样来解释它：</span></p>
+</span><span class="ci-zh">我们这样来解释它：</span><span class="ci-zh2">我们这样解释它：</span></p>
 <div class="codehilite"><pre class="insert-before">        break;
       }
 </pre><div class="source-file"><em>vm.c</em><br>
@@ -441,21 +441,21 @@ in <em>run</em>()</div>
 
 <p><span class="ci-en">Nothing too surprising here<span class="em">&mdash;</span>the only difference is that it doesn&rsquo;t check a
 condition and always applies the offset.
-</span><span class="ci-zh">这里没有什么特别出人意料的<span class="em">&mdash;</span>唯一的区别就是它不检查条件，并且一定会应用偏移量。</span></p>
+</span><span class="ci-zh">这里没有什么特别出人意料的<span class="em">&mdash;</span>唯一的区别就是它不检查条件，并且一定会应用偏移量。</span><span class="ci-zh2">这里没什么太出人意料的——唯一的区别是它不检查条件，总是应用偏移量。</span></p>
 <p><span class="ci-en">We have then and else branches working now, so we&rsquo;re close. The last bit is to
 clean up that condition value we left on the stack. Remember, each statement is
 required to have zero stack effect<span class="em">&mdash;</span>after the statement is finished executing,
 the stack should be as tall as it was before.
-</span><span class="ci-zh">我们现在有了then和else分支，所以已经接近完成了。最后一点是清理我们遗留在栈上的条件值。请记住，每个语句都要求是0堆栈效应<span class="em">&mdash;</span>在语句执行完毕后，堆栈应该与之前一样高。</span></p>
+</span><span class="ci-zh">我们现在有了then和else分支，所以已经接近完成了。最后一点是清理我们遗留在栈上的条件值。请记住，每个语句都要求是0堆栈效应<span class="em">&mdash;</span>在语句执行完毕后，堆栈应该与之前一样高。</span><span class="ci-zh2">现在 then 和 else 两个分支都能工作了，我们离完成很近了。最后一步是把留在栈上的那个条件值清理掉。记住，每条语句的栈效应都必须为零——语句执行完之后，栈应该和执行之前一样高。</span></p>
 <p><span class="ci-en">We could have the <code>OP_JUMP_IF_FALSE</code> instruction pop the condition itself, but
 soon we&rsquo;ll use that same instruction for the logical operators where we don&rsquo;t
 want the condition popped. Instead, we&rsquo;ll have the compiler emit a couple of
 explicit <code>OP_POP</code> instructions when compiling an <code>if</code> statement. We need to take
 care that every execution path through the generated code pops the condition.
-</span><span class="ci-zh">我们可以让<code>OP_JUMP_IF_FALSE</code>指令自身弹出条件值，但很快我们会对不希望弹出条件值的逻辑运算符使用相同的指令。相对地，我们在编译<code>if</code>语句时，会让编译器生成几条显式的<code>OP_POP</code>指令，我们需要注意生成的代码中的每一条执行路径都要弹出条件值。</span></p>
+</span><span class="ci-zh">我们可以让<code>OP_JUMP_IF_FALSE</code>指令自身弹出条件值，但很快我们会对不希望弹出条件值的逻辑运算符使用相同的指令。相对地，我们在编译<code>if</code>语句时，会让编译器生成几条显式的<code>OP_POP</code>指令，我们需要注意生成的代码中的每一条执行路径都要弹出条件值。</span><span class="ci-zh2">我们本可以让 <code>OP_JUMP_IF_FALSE</code> 指令自己弹出条件值，但很快我们会把同一条指令用在逻辑运算符上，而那里我们并不想弹出条件。所以我们让编译器在编译 <code>if</code> 语句时显式生成两条 <code>OP_POP</code> 指令。我们必须保证，穿过生成代码的每条执行路径都会弹出这个条件值。</span></p>
 <p><span class="ci-en">When the condition is truthy, we pop it right before the code inside the then
 branch.
-</span><span class="ci-zh">当条件为真时，我们会在进入then分支的代码前弹出该值。</span></p>
+</span><span class="ci-zh">当条件为真时，我们会在进入then分支的代码前弹出该值。</span><span class="ci-zh2">条件为真值时，我们在 then 分支里的代码之前把它弹出来。</span></p>
 <div class="codehilite"><pre class="insert-before">  int thenJump = emitJump(OP_JUMP_IF_FALSE);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>ifStatement</em>()</div>
@@ -465,7 +465,7 @@ in <em>ifStatement</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>ifStatement</em>()</div>
 
 <p><span class="ci-en">Otherwise, we pop it at the beginning of the else branch.
-</span><span class="ci-zh">否则，我们就在else分支的开头弹出它。</span></p>
+</span><span class="ci-zh">否则，我们就在else分支的开头弹出它。</span><span class="ci-zh2">否则，我们在 else 分支的开头把它弹出来。</span></p>
 <div class="codehilite"><pre class="insert-before">  patchJump(thenJump);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>ifStatement</em>()</div>
@@ -479,13 +479,13 @@ in <em>ifStatement</em>()</div>
 <p><span class="ci-en">This little instruction here also means that every <code>if</code> statement has an
 implicit else branch even if the user didn&rsquo;t write an <code>else</code> clause. In the case
 where they left it off, all the branch does is discard the condition value.
-</span><span class="ci-zh">这里的这个小指令也意味着每个<code>if</code>语句都有一个隐含的else分支，即使用户没有写<code>else</code>子句。在用户没有写else子句的情况下，这个分支所做的就是丢弃条件值。</span></p>
+</span><span class="ci-zh">这里的这个小指令也意味着每个<code>if</code>语句都有一个隐含的else分支，即使用户没有写<code>else</code>子句。在用户没有写else子句的情况下，这个分支所做的就是丢弃条件值。</span><span class="ci-zh2">这里这条小小的指令还意味着，即使使用者没写 <code>else</code> 子句，每条 <code>if</code> 语句也都有一个隐式的 else 分支。在省略 <code>else</code> 的情况下，这个分支所做的只是丢弃条件值。</span></p>
 <p><span class="ci-en">The full correct flow looks like this:
-</span><span class="ci-zh">完整正确的流看起来是这样的：</span></p><img src="image/jumping-back-and-forth/full-if-else.png" alt="Flowchart of the compiled bytecode including necessary pop instructions." />
+</span><span class="ci-zh">完整正确的流看起来是这样的：</span><span class="ci-zh2">完整而正确的流程是这样的：</span></p><img src="image/jumping-back-and-forth/full-if-else.png" alt="Flowchart of the compiled bytecode including necessary pop instructions." />
 <p><span class="ci-en">If you trace through, you can see that it always executes a single branch and
 ensures the condition is popped first. All that remains is a little disassembler
 support.
-</span><span class="ci-zh">如果你跟踪整个过程，可以看到它总是只执行一个分支，并确保条件值首先被弹出。剩下的就是一点反汇编程序的支持了。</span></p>
+</span><span class="ci-zh">如果你跟踪整个过程，可以看到它总是只执行一个分支，并确保条件值首先被弹出。剩下的就是一点反汇编程序的支持了。</span><span class="ci-zh2">如果你跟着走一遍，就会发现它总是只执行一个分支，并且保证先弹出条件值。剩下的只是反汇编器的一点支持。</span></p>
 <div class="codehilite"><pre class="insert-before">      return simpleInstruction(&quot;OP_PRINT&quot;, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
 in <em>disassembleInstruction</em>()</div>
@@ -499,7 +499,7 @@ in <em>disassembleInstruction</em>()</div>
 
 <p><span class="ci-en">These two instructions have a new format with a 16-bit operand, so we add a new
 utility function to disassemble them.
-</span><span class="ci-zh">这两条指令具有新格式，有着16位的操作数，因此我们添加了一个新的工具函数来反汇编它们。</span></p>
+</span><span class="ci-zh">这两条指令具有新格式，有着16位的操作数，因此我们添加了一个新的工具函数来反汇编它们。</span><span class="ci-zh2">这两条指令采用了一种带 16 位操作数的新格式，所以我们加一个新的工具函数来反汇编它们。</span></p>
 <div class="codehilite"><div class="source-file"><em>debug.c</em><br>
 add after <em>byteInstruction</em>()</div>
 <pre><span class="k">static</span> <span class="t">int</span> <span class="i">jumpInstruction</span>(<span class="k">const</span> <span class="t">char</span>* <span class="i">name</span>, <span class="t">int</span> <span class="i">sign</span>,
@@ -517,22 +517,22 @@ add after <em>byteInstruction</em>()</div>
 movie, the montage music would kick in and the rest of the control flow syntax
 would take care of itself. Alas, the <span name="80s">&rsquo;80s</span> are long over,
 so we&rsquo;ll have to grind it out ourselves.
-</span><span class="ci-zh">就这样，这就是一个完整的控制流结构。如果这是一部80年代的电影，蒙太奇音乐就该响起了，剩下的控制流语法就会自行完成。唉，80年代已经过去很久了，所以我们得自己打磨了。</span></p>
+</span><span class="ci-zh">就这样，这就是一个完整的控制流结构。如果这是一部80年代的电影，蒙太奇音乐就该响起了，剩下的控制流语法就会自行完成。唉，80年代已经过去很久了，所以我们得自己打磨了。</span><span class="ci-zh2">好了，一个完整的控制流结构就完成了。如果这是 80 年代的电影，此刻蒙太奇配乐就该响起，剩下的控制流语法自己就会搞定。可惜，80 年代早就过去了，我们只能自己老老实实啃下来。</span></p>
 <aside name="80s">
 <p><span class="ci-en">My enduring love of Depeche Mode notwithstanding.
-</span><span class="ci-zh">尽管我对 Depeche Mode 情有独钟。</span></p>
+</span><span class="ci-zh">尽管我对 Depeche Mode 情有独钟。</span><span class="ci-zh2">尽管我对 Depeche Mode 的热爱历久弥新。</span></p>
 </aside>
 <h2><a href="#逻辑运算符" id="逻辑运算符"><small>23&#8202;.&#8202;2</small>逻辑运算符</a></h2>
 <p><span class="ci-en">You probably remember this from jlox, but the logical operators <code>and</code> and <code>or</code>
 aren&rsquo;t just another pair of binary operators like <code>+</code> and <code>-</code>. Because they
 short-circuit and may not evaluate their right operand depending on the value of
 the left one, they work more like control flow expressions.
-</span><span class="ci-zh">你可能还记得jlox中的实现，但是逻辑运算符<code>and</code>和<code>or</code>并不仅仅是另一对像<code>+</code>和<code>-</code>一样的二元运算符。因为它们是短路的，根据左操作数的值，有可能不会对右操作数求值，它们的工作方式 更像是控制流表达式。</span></p>
+</span><span class="ci-zh">你可能还记得jlox中的实现，但是逻辑运算符<code>and</code>和<code>or</code>并不仅仅是另一对像<code>+</code>和<code>-</code>一样的二元运算符。因为它们是短路的，根据左操作数的值，有可能不会对右操作数求值，它们的工作方式 更像是控制流表达式。</span><span class="ci-zh2">你大概还记得 jlox 里的情况，逻辑运算符 <code>and</code> 和 <code>or</code> 并不只是又一对像 <code>+</code> 和 <code>-</code> 那样的二元运算符。因为它们会短路，右操作数可能根本不会求值，这取决于左操作数的值，所以它们更像控制流表达式。</span></p>
 <p><span class="ci-en">They&rsquo;re basically a little variation on an <code>if</code> statement with an <code>else</code> clause.
 The easiest way to explain them is to just show you the compiler code and the
 control flow it produces in the resulting bytecode. Starting with <code>and</code>, we hook
 it into the expression parsing table here:
-</span><span class="ci-zh">它们基本上是带有<code>else</code>子句的<code>if</code>语句的小变体。解释它们的最简单的方法是向你展示编译器代码以及它在字节码中生成的控制流。从<code>and</code>开始，我们把它挂接到表达式解析表中：</span></p>
+</span><span class="ci-zh">它们基本上是带有<code>else</code>子句的<code>if</code>语句的小变体。解释它们的最简单的方法是向你展示编译器代码以及它在字节码中生成的控制流。从<code>and</code>开始，我们把它挂接到表达式解析表中：</span><span class="ci-zh2">它们基本上就是带 <code>else</code> 子句的 <code>if</code> 语句的一个小变体。解释它们最省事的办法，就是直接给你看编译器代码，以及它在最终字节码里产生的控制流。先从 <code>and</code> 开始，我们把它挂进这里的表达式解析表：</span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_NUMBER]        = {number,   NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -542,7 +542,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>compiler.c</em>, replace 1 line</div>
 
 <p><span class="ci-en">That hands off to a new parser function.
-</span><span class="ci-zh">这就交给了一个新的解析器函数。</span></p>
+</span><span class="ci-zh">这就交给了一个新的解析器函数。</span><span class="ci-zh2">这会转交给一个新的解析函数。</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>defineVariable</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">and_</span>(<span class="t">bool</span> <span class="i">canAssign</span>) {
@@ -562,25 +562,25 @@ value is falsey, then we know the entire <code>and</code> must be false, so we s
 right operand and leave the left-hand side value as the result of the entire
 expression. Otherwise, we discard the left-hand value and evaluate the right
 operand which becomes the result of the whole <code>and</code> expression.
-</span><span class="ci-zh">在这个方法被调用时，左侧的表达式已经被编译了。这意味着，在运行时，它的值将会在栈顶。如果这个值为假，我们就知道整个<code>and</code>表达式的结果一定是假，所以我们跳过右边的操作数，将左边的值作为整个表达式的结果。否则，我们就丢弃左值，计算右操作数，并将它作为整个<code>and</code>表达式的结果。</span></p>
+</span><span class="ci-zh">在这个方法被调用时，左侧的表达式已经被编译了。这意味着，在运行时，它的值将会在栈顶。如果这个值为假，我们就知道整个<code>and</code>表达式的结果一定是假，所以我们跳过右边的操作数，将左边的值作为整个表达式的结果。否则，我们就丢弃左值，计算右操作数，并将它作为整个<code>and</code>表达式的结果。</span><span class="ci-zh2">调用到这里时，左侧表达式已经编译好了。这意味着在运行时，它的值会在栈顶。如果这个值是假值，那整个 <code>and</code> 就必然为假，于是我们跳过右操作数，把左侧的值留作整个表达式的结果。否则，我们丢弃左侧的值，对右操作数求值，它就成为整个 <code>and</code> 表达式的结果。</span></p>
 <p><span class="ci-en">Those four lines of code right there produce exactly that. The flow looks like
 this:
-</span><span class="ci-zh">这四行代码正是产生这样的结果。流程看起来像这样：</span></p><img src="image/jumping-back-and-forth/and.png" alt="Flowchart of the compiled bytecode of an 'and' expression." />
+</span><span class="ci-zh">这四行代码正是产生这样的结果。流程看起来像这样：</span><span class="ci-zh2">刚才那四行代码产生的正是这个效果。流程是这样的：</span></p><img src="image/jumping-back-and-forth/and.png" alt="Flowchart of the compiled bytecode of an 'and' expression." />
 <p><span class="ci-en">Now you can see why <code>OP_JUMP_IF_FALSE</code> <span name="instr">leaves</span> the
 value on top of the stack. When the left-hand side of the <code>and</code> is falsey, that
 value sticks around to become the result of the entire expression.
-</span><span class="ci-zh">现在你可以看到为什么<code>OP_JUMP_IF_FALSE</code>要将值留在栈顶。当<code>and</code>左侧的值为假时，这个值会保留下来，成为整个表达式的结果。</span></p>
+</span><span class="ci-zh">现在你可以看到为什么<code>OP_JUMP_IF_FALSE</code>要将值留在栈顶。当<code>and</code>左侧的值为假时，这个值会保留下来，成为整个表达式的结果。</span><span class="ci-zh2">现在你能看出 <code>OP_JUMP_IF_FALSE</code> 为什么要把值留在栈顶了。当 <code>and</code> 的左侧是假值时，这个值会留下来，成为整个表达式的结果。</span></p>
 <aside name="instr">
 <p><span class="ci-en">We&rsquo;ve got plenty of space left in our opcode range, so we could have separate
 instructions for conditional jumps that implicitly pop and those that don&rsquo;t, I
 suppose. But I&rsquo;m trying to keep things minimal for the book. In your bytecode
 VM, it&rsquo;s worth exploring adding more specialized instructions and seeing how
 they affect performance.
-</span><span class="ci-zh">我们的操作码范围中还有足够的空间，所以我们可以为隐式弹出值的条件跳转和不弹出值的条件跳转制定单独的指令。但我想尽量在书中保持简约。在你的字节码虚拟机中，值得探索添加更多的专用指令，看看它们是如何影响性能的。</span></p>
+</span><span class="ci-zh">我们的操作码范围中还有足够的空间，所以我们可以为隐式弹出值的条件跳转和不弹出值的条件跳转制定单独的指令。但我想尽量在书中保持简约。在你的字节码虚拟机中，值得探索添加更多的专用指令，看看它们是如何影响性能的。</span><span class="ci-zh2">我们的操作码范围里还剩很多空位，所以我想，我们本可以为隐式弹出的条件跳转和不弹出的条件跳转各设一条指令。但我想让这本书保持精简。在你自己的字节码虚拟机里，值得试试加上更多专用指令，看看它们对性能有什么影响。</span></p>
 </aside>
 <h3><a href="#逻辑or运算符" id="逻辑or运算符"><small>23&#8202;.&#8202;2&#8202;.&#8202;1</small>逻辑or运算符</a></h3>
 <p><span class="ci-en">The <code>or</code> operator is a little more complex. First we add it to the parse table.
-<code>or</code></span><span class="ci-zh">运算符有点复杂。首先，我们将它添加到解析表中。</span></p>
+<code>or</code></span><span class="ci-zh">运算符有点复杂。首先，我们将它添加到解析表中。</span><span class="ci-zh2"><code>or</code> 运算符稍微复杂一点。首先把它加进解析表。<code>or</code></span></p>
 <div class="codehilite"><pre class="insert-before">  [TOKEN_NIL]           = {literal,  NULL,   PREC_NONE},
 </pre><div class="source-file"><em>compiler.c</em><br>
 replace 1 line</div>
@@ -590,7 +590,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>compiler.c</em>, replace 1 line</div>
 
 <p><span class="ci-en">When that parser consumes an infix <code>or</code> token, it calls this:
-</span><span class="ci-zh">当解析器处理中缀<code>or</code>标识时，会调用这个：</span></p>
+</span><span class="ci-zh">当解析器处理中缀<code>or</code>标识时，会调用这个：</span><span class="ci-zh2">当解析器吃掉一个中缀的 <code>or</code> 标记时，它会调用这个：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>number</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">or_</span>(<span class="t">bool</span> <span class="i">canAssign</span>) {
@@ -611,28 +611,28 @@ right operand. Thus we need to jump when a value is truthy. We could add a
 separate instruction, but just to show how our compiler is free to map the
 language&rsquo;s semantics to whatever instruction sequence it wants, I implemented it
 in terms of the jump instructions we already have.
-</span><span class="ci-zh">在<code>or</code>表达式中，如果左侧值为<em>真</em>，那么我们就跳过右侧的操作数。因此，当值为真时，我们需要跳过。我们可以添加一条单独的指令，但为了说明编译器如何自由地将语言的语义映射为它想要的任何指令序列，我会使用已有的跳转指令来实现它。</span></p>
+</span><span class="ci-zh">在<code>or</code>表达式中，如果左侧值为<em>真</em>，那么我们就跳过右侧的操作数。因此，当值为真时，我们需要跳过。我们可以添加一条单独的指令，但为了说明编译器如何自由地将语言的语义映射为它想要的任何指令序列，我会使用已有的跳转指令来实现它。</span><span class="ci-zh2">在 <code>or</code> 表达式里，如果左侧是<em>真值</em>，我们就跳过右操作数。所以我们需要在值为真值时跳转。我们可以加一条单独的指令，但为了展示编译器可以自由地把语言的语义映射成它想要的任何指令序列，我用我们已有的跳转指令来实现它。</span></p>
 <p><span class="ci-en">When the left-hand side is falsey, it does a tiny jump over the next statement.
 That statement is an unconditional jump over the code for the right operand.
 This little dance effectively does a jump when the value is truthy. The flow
 looks like this:
-</span><span class="ci-zh">当左侧值为假时，它会做一个小跳跃，跳过下一条语句。该语句会无条件跳过右侧操作数的代码。当值为真时，就会进行该跳转。流程看起来是这样的：</span></p><img src="image/jumping-back-and-forth/or.png" alt="Flowchart of the compiled bytecode of a logical or expression." />
+</span><span class="ci-zh">当左侧值为假时，它会做一个小跳跃，跳过下一条语句。该语句会无条件跳过右侧操作数的代码。当值为真时，就会进行该跳转。流程看起来是这样的：</span><span class="ci-zh2">左侧为假值时，它做一个很小的跳转，跳过下一条语句。那条语句是一条无条件跳转，跳过右操作数的代码。这一小段舞步实际上实现了在值为真值时跳转。流程是这样的：</span></p><img src="image/jumping-back-and-forth/or.png" alt="Flowchart of the compiled bytecode of a logical or expression." />
 <p><span class="ci-en">If I&rsquo;m honest with you, this isn&rsquo;t the best way to do this. There are more
 instructions to dispatch and more overhead. There&rsquo;s no good reason why <code>or</code>
 should be slower than <code>and</code>. But it is kind of fun to see that it&rsquo;s possible to
 implement both operators without adding any new instructions. Forgive me my
 indulgences.
-</span><span class="ci-zh">说实话，这并不是最好的方法。（这种方式中）需要调度的指令更多，开销也更大。没有充足的理由说明为什么<code>or</code>要比<code>and</code>慢。但是，可以在不增加任何新指令的前提下实现两个运算符，这是有趣的。请原谅我的放纵。</span></p>
+</span><span class="ci-zh">说实话，这并不是最好的方法。（这种方式中）需要调度的指令更多，开销也更大。没有充足的理由说明为什么<code>or</code>要比<code>and</code>慢。但是，可以在不增加任何新指令的前提下实现两个运算符，这是有趣的。请原谅我的放纵。</span><span class="ci-zh2">跟你说实话，这不是最好的做法。要分发的指令更多，开销也更大。<code>or</code> 没有任何理由比 <code>and</code> 慢。不过，能看到不添加任何新指令就实现这两个运算符，还是挺有意思的。请原谅我的这点任性。</span></p>
 <p><span class="ci-en">OK, those are the three <em>branching</em> constructs in Lox. By that, I mean, these
 are the control flow features that only jump <em>forward</em> over code. Other
 languages often have some kind of multi-way branching statement like <code>switch</code>
 and maybe a conditional expression like <code>?:</code>, but Lox keeps it simple.
-</span><span class="ci-zh">好了，这就是Lox中的三个分支结构。我的意思是，这些控制流特性只能在代码上<em>向前</em>跳转。其它语言中通常有某种多路分支语句，如<code>switch</code>，也许还有条件表达式<code>?:</code>，但Lox保持简单。</span></p>
+</span><span class="ci-zh">好了，这就是Lox中的三个分支结构。我的意思是，这些控制流特性只能在代码上<em>向前</em>跳转。其它语言中通常有某种多路分支语句，如<code>switch</code>，也许还有条件表达式<code>?:</code>，但Lox保持简单。</span><span class="ci-zh2">好，以上就是 Lox 里的三种<em>分支</em>结构。我的意思是，这些是只会<em>向前</em>跳过代码的控制流特性。其他语言通常有某种多路分支语句，比如 <code>switch</code>，也许还有一个条件表达式，比如 <code>?:</code>，但 Lox 保持简单。</span></p>
 <h2><a href="#while语句" id="while语句"><small>23&#8202;.&#8202;3</small>While语句</a></h2>
 <p><span class="ci-en">That takes us to the <em>looping</em> statements, which jump <em>backward</em> so that code
 can be executed more than once. Lox only has two loop constructs, <code>while</code> and
 <code>for</code>. A <code>while</code> loop is (much) simpler, so we start the party there.
-</span><span class="ci-zh">这就将我们带到了<em>循环</em>语句，循环语句会向后跳转，使代码可以多次执行。Lox只有两种循环结构<code>while</code>和<code>for</code>。<code>while</code>循环要简单（得多），所以我们从这里开始。</span></p>
+</span><span class="ci-zh">这就将我们带到了<em>循环</em>语句，循环语句会向后跳转，使代码可以多次执行。Lox只有两种循环结构<code>while</code>和<code>for</code>。<code>while</code>循环要简单（得多），所以我们从这里开始。</span><span class="ci-zh2">接下来是<em>循环</em>语句，它们会<em>向后</em>跳转，好让代码被执行不止一次。Lox 只有两种循环结构，<code>while</code> 和 <code>for</code>。<code>while</code> 循环（要）简单得多，所以我们先从它下手。</span></p>
 <div class="codehilite"><pre class="insert-before">    ifStatement();
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>statement</em>()</div>
@@ -643,7 +643,7 @@ in <em>statement</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>statement</em>()</div>
 
 <p><span class="ci-en">When we reach a <code>while</code> token, we call:
-</span><span class="ci-zh">当我们遇到<code>while</code>标识时，调用：</span></p>
+</span><span class="ci-zh">当我们遇到<code>while</code>标识时，调用：</span><span class="ci-zh2">遇到 <code>while</code> 标记时，我们调用：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>printStatement</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">whileStatement</span>() {
@@ -664,15 +664,15 @@ add after <em>printStatement</em>()</div>
 <p><span class="ci-en">Most of this mirrors <code>if</code> statements<span class="em">&mdash;</span>we compile the condition expression,
 surrounded by mandatory parentheses. That&rsquo;s followed by a jump instruction that
 skips over the subsequent body statement if the condition is falsey.
-</span><span class="ci-zh">大部分跟<code>if</code>语句相似<span class="em">&mdash;</span>我们编译条件表达式（强制用括号括起来）。之后是一个跳转指令，如果条件为假，会跳过后续的主体语句。</span></p>
+</span><span class="ci-zh">大部分跟<code>if</code>语句相似<span class="em">&mdash;</span>我们编译条件表达式（强制用括号括起来）。之后是一个跳转指令，如果条件为假，会跳过后续的主体语句。</span><span class="ci-zh2">这里大部分和 <code>if</code> 语句一致——我们编译条件表达式，两边是强制要求的括号。后面跟一条跳转指令，条件为假值时就跳过后面的循环体语句。</span></p>
 <p><span class="ci-en">We patch the jump after compiling the body and take care to <span
 name="pop">pop</span> the condition value from the stack on either path. The
 only difference from an <code>if</code> statement is the loop. That looks like this:
-</span><span class="ci-zh">我们在编译完主体之后对跳转指令进行修补，并注意在每个执行路径上都要弹出栈顶的条件值。与<code>if</code>语句的唯一区别就是循环。看起来像这样：</span></p>
+</span><span class="ci-zh">我们在编译完主体之后对跳转指令进行修补，并注意在每个执行路径上都要弹出栈顶的条件值。与<code>if</code>语句的唯一区别就是循环。看起来像这样：</span><span class="ci-zh2">编译完循环体之后我们回填这个跳转，并保证在两条路径上都会把条件值从栈上弹出。和 <code>if</code> 语句唯一的区别就是那个循环。它是这样的：</span></p>
 <aside name="pop">
 <p><span class="ci-en">Really starting to second-guess my decision to use the same jump instructions
 for the logical operators.
-</span><span class="ci-zh">真的开始怀疑我对逻辑运算符使用相同的跳转指令的决定了。</span></p>
+</span><span class="ci-zh">真的开始怀疑我对逻辑运算符使用相同的跳转指令的决定了。</span><span class="ci-zh2">我真的开始怀疑自己当初让逻辑运算符复用同一批跳转指令的决定了。</span></p>
 </aside>
 <div class="codehilite"><pre class="insert-before">  statement();
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -689,9 +689,9 @@ instruction needs to know how far back to jump. When jumping forward, we had to
 emit the instruction in two stages since we didn&rsquo;t know how far we were going to
 jump until after we emitted the jump instruction. We don&rsquo;t have that problem
 now. We&rsquo;ve already compiled the point in code that we want to jump back to<span class="em">&mdash;</span>it&rsquo;s right before the condition expression.
-</span><span class="ci-zh">在主体之后，我们调用这个函数来生成一个“循环”指令。该指令需要知道往回跳多远。当向前跳时，我们必须分两个阶段发出指令，因为在发出跳跃指令前，我们不知道要跳多远。现在我们没有这个问题了。我们已经编译了要跳回去的代码位置<span class="em">&mdash;</span>就在条件表达式之前。</span></p>
+</span><span class="ci-zh">在主体之后，我们调用这个函数来生成一个“循环”指令。该指令需要知道往回跳多远。当向前跳时，我们必须分两个阶段发出指令，因为在发出跳跃指令前，我们不知道要跳多远。现在我们没有这个问题了。我们已经编译了要跳回去的代码位置<span class="em">&mdash;</span>就在条件表达式之前。</span><span class="ci-zh2">在循环体之后，我们调用这个函数来生成一条“循环”指令。那条指令需要知道要往回跳多远。向前跳转时，我们必须分两个阶段生成指令，因为在生成跳转指令之前，我们不知道要跳多远。现在没有这个问题了。我们想跳回去的那个代码位置已经编译过了——它就在条件表达式之前。</span></p>
 <p><span class="ci-en">All we need to do is capture that location as we compile it.
-</span><span class="ci-zh">我们所需要做的就是在编译时捕获这个位置。</span></p>
+</span><span class="ci-zh">我们所需要做的就是在编译时捕获这个位置。</span><span class="ci-zh2">我们要做的只是在编译时把那个位置记下来。</span></p>
 <div class="codehilite"><pre class="insert-before">static void whileStatement() {
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>whileStatement</em>()</div>
@@ -705,7 +705,7 @@ the condition. That way, we re-evaluate the condition expression on each
 iteration. We store the chunk&rsquo;s current instruction count in <code>loopStart</code> to
 record the offset in the bytecode right before the condition expression we&rsquo;re
 about to compile. Then we pass that into this helper function:
-</span><span class="ci-zh">在执行完<code>while</code>循环后，我们会一直跳到条件表达式之前。这样，我们就可以在每次迭代时都重新对条件表达式求值。我们在<code>loopStar</code>中存储字节码块中当前的指令数，作为我们即将编译的条件表达式在字节码中的偏移量。然后我们将该值传给这个辅助函数：</span></p>
+</span><span class="ci-zh">在执行完<code>while</code>循环后，我们会一直跳到条件表达式之前。这样，我们就可以在每次迭代时都重新对条件表达式求值。我们在<code>loopStar</code>中存储字节码块中当前的指令数，作为我们即将编译的条件表达式在字节码中的偏移量。然后我们将该值传给这个辅助函数：</span><span class="ci-zh2">执行完 <code>while</code> 循环的循环体之后，我们一路跳回条件之前。这样每一轮迭代都会重新对条件表达式求值。我们把字节码块当前的指令数量存进 <code>loopStart</code>，记下即将编译的条件表达式之前那个位置的字节码偏移量。然后把它传进这个辅助函数：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>emitBytes</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">emitLoop</span>(<span class="t">int</span> <span class="i">loopStart</span>) {
@@ -726,16 +726,16 @@ jump instructions, after that we have a 16-bit operand. We calculate the offset
 from the instruction we&rsquo;re currently at to the <code>loopStart</code> point that we want to
 jump back to. The <code>+ 2</code> is to take into account the size of the <code>OP_LOOP</code>
 instruction&rsquo;s own operands which we also need to jump over.
-</span><span class="ci-zh">这有点像<code>emitJump()</code>和<code>patchJump()</code> 的结合。它生成一条新的循环指令，该指令会无条件地<em>向回</em>跳转给定的偏移量。和跳转指令一样，其后还有一个16位的操作数。我们计算当前指令到我们想要跳回的<code>loopStart</code>之间的偏移量。<code>+2</code>是考虑到了<code>OP_LOOP</code>指令自身操作数的大小，这个操作数我们也需要跳过。</span></p>
+</span><span class="ci-zh">这有点像<code>emitJump()</code>和<code>patchJump()</code> 的结合。它生成一条新的循环指令，该指令会无条件地<em>向回</em>跳转给定的偏移量。和跳转指令一样，其后还有一个16位的操作数。我们计算当前指令到我们想要跳回的<code>loopStart</code>之间的偏移量。<code>+2</code>是考虑到了<code>OP_LOOP</code>指令自身操作数的大小，这个操作数我们也需要跳过。</span><span class="ci-zh2">它有点像 <code>emitJump()</code> 和 <code>patchJump()</code> 的合体。它生成一条新的循环指令，按给定的偏移量无条件<em>向后</em>跳转。和跳转指令一样，它后面也有一个 16 位操作数。我们从当前所在的指令算出到要跳回的 <code>loopStart</code> 位置的偏移量。那个 <code>+ 2</code> 是把 <code>OP_LOOP</code> 指令自身的操作数也算进去，它们同样需要被跳过。</span></p>
 <p><span class="ci-en">From the VM&rsquo;s perspective, there really is no semantic difference between
 <code>OP_LOOP</code> and <code>OP_JUMP</code>. Both just add an offset to the <code>ip</code>. We could have used
 a single instruction for both and given it a signed offset operand. But I
 figured it was a little easier to sidestep the annoying bit twiddling required
 to manually pack a signed 16-bit integer into two bytes, and we&rsquo;ve got the
 opcode space available, so why not use it?
-</span><span class="ci-zh">从虚拟机的角度看，<code>OP_LOOP</code> 和<code>OP_JUMP</code>之间实际上没有语义上的区别。两者都只是在<code>ip</code>上加了一个偏移量。我们本可以用一条指令来处理这两者，并给该指令传入一个有符号的偏移量操作数。但我认为，这样做更容易避免手动将一个有符号的16位整数打包到两个字节所需要的烦人的位操作，况且我们有可用的操作码空间，为什么不使用呢？</span></p>
+</span><span class="ci-zh">从虚拟机的角度看，<code>OP_LOOP</code> 和<code>OP_JUMP</code>之间实际上没有语义上的区别。两者都只是在<code>ip</code>上加了一个偏移量。我们本可以用一条指令来处理这两者，并给该指令传入一个有符号的偏移量操作数。但我认为，这样做更容易避免手动将一个有符号的16位整数打包到两个字节所需要的烦人的位操作，况且我们有可用的操作码空间，为什么不使用呢？</span><span class="ci-zh2">从虚拟机的角度看，<code>OP_LOOP</code> 和 <code>OP_JUMP</code> 之间其实没有任何语义上的区别。两者都只是给 <code>ip</code> 加一个偏移量。我们本可以用一条指令兼顾两者，并给它一个带符号的偏移量操作数。但我想，绕开手动把带符号的 16 位整数打包成两个字节这件烦人的位运算要省事一点，而且操作码空间我们还有富余，那何乐而不为呢？</span></p>
 <p><span class="ci-en">The new instruction is here:
-</span><span class="ci-zh">新指令如下：</span></p>
+</span><span class="ci-zh">新指令如下：</span><span class="ci-zh2">新指令在这里：</span></p>
 <div class="codehilite"><pre class="insert-before">  OP_JUMP_IF_FALSE,
 </pre><div class="source-file"><em>chunk.h</em><br>
 in enum <em>OpCode</em></div>
@@ -745,7 +745,7 @@ in enum <em>OpCode</em></div>
 <div class="source-file-narrow"><em>chunk.h</em>, in enum <em>OpCode</em></div>
 
 <p><span class="ci-en">And in the VM, we implement it thusly:
-</span><span class="ci-zh">在虚拟机中，我们这样实现它：</span></p>
+</span><span class="ci-zh">在虚拟机中，我们这样实现它：</span><span class="ci-zh2">在虚拟机里，我们这样实现它：</span></p>
 <div class="codehilite"><pre class="insert-before">      }
 </pre><div class="source-file"><em>vm.c</em><br>
 in <em>run</em>()</div>
@@ -760,7 +760,7 @@ in <em>run</em>()</div>
 
 <p><span class="ci-en">The only difference from <code>OP_JUMP</code> is a subtraction instead of an addition.
 Disassembly is similar too.
-</span><span class="ci-zh">与<code>OP_JUMP</code>唯一的区别就是这里使用了减法而不是加法。反汇编也是相似的。</span></p>
+</span><span class="ci-zh">与<code>OP_JUMP</code>唯一的区别就是这里使用了减法而不是加法。反汇编也是相似的。</span><span class="ci-zh2">和 <code>OP_JUMP</code> 唯一的区别是把加法换成了减法。反汇编也差不多。</span></p>
 <div class="codehilite"><pre class="insert-before">      return jumpInstruction(&quot;OP_JUMP_IF_FALSE&quot;, 1, chunk, offset);
 </pre><div class="source-file"><em>debug.c</em><br>
 in <em>disassembleInstruction</em>()</div>
@@ -773,19 +773,19 @@ in <em>disassembleInstruction</em>()</div>
 <p><span class="ci-en">That&rsquo;s our <code>while</code> statement. It contains two jumps<span class="em">&mdash;</span>a conditional forward one
 to escape the loop when the condition is not met, and an unconditional loop
 backward after we have executed the body. The flow looks like this:
-</span><span class="ci-zh">这就是我们的<code>while</code>语句。它包含两个跳转<span class="em">&mdash;</span>一个是有条件的前向跳转，用于在不满足条件的时候退出循环；另一个是在执行完主体代码后的无条件跳转。流程看起来如下：</span></p><img src="image/jumping-back-and-forth/while.png" alt="Flowchart of the compiled bytecode of a while statement." />
+</span><span class="ci-zh">这就是我们的<code>while</code>语句。它包含两个跳转<span class="em">&mdash;</span>一个是有条件的前向跳转，用于在不满足条件的时候退出循环；另一个是在执行完主体代码后的无条件跳转。流程看起来如下：</span><span class="ci-zh2">这就是我们的 <code>while</code> 语句。它包含两个跳转——一个向前的条件跳转，在条件不成立时跳出循环；以及一个在执行完循环体之后向后的无条件循环。流程是这样的：</span></p><img src="image/jumping-back-and-forth/while.png" alt="Flowchart of the compiled bytecode of a while statement." />
 <h2><a href="#for语句" id="for语句"><small>23&#8202;.&#8202;4</small>For语句</a></h2>
 <p><span class="ci-en">The other looping statement in Lox is the venerable <code>for</code> loop, inherited from
 C. It&rsquo;s got a lot more going on with it compared to a <code>while</code> loop. It has three
 clauses, all of which are optional:
-</span><span class="ci-zh">Lox中的另一个循环语句是古老的<code>for</code>循环，继承自C语言。与<code>while</code>循环相比，它有着更多的功能。它有三个子句，都是可选的：</span></p>
+</span><span class="ci-zh">Lox中的另一个循环语句是古老的<code>for</code>循环，继承自C语言。与<code>while</code>循环相比，它有着更多的功能。它有三个子句，都是可选的：</span><span class="ci-zh2">Lox 里另一种循环语句是从 C 继承来的、历史悠久的 <code>for</code> 循环。和 <code>while</code> 循环相比，它包含的东西要多得多。它有三个子句，全部都是可选的：</span></p>
 <p><span name="detail"></span></p>
 <ul>
-<li>The initializer can be a variable declaration or an expression. It runs once
-at the beginning of the statement.</li>
-<li>The condition clause is an expression. Like in a <code>while</code> loop, we exit the
-loop when it evaluates to something falsey.</li>
-<li>The increment expression runs once at the end of each loop iteration.</li>
+<li><span class="ci-en2">The initializer can be a variable declaration or an expression. It runs once
+at the beginning of the statement.</span><span class="ci-zh2">初始化子句可以是一个变量声明或者一个表达式。它在语句开始时执行一次。</span></li>
+<li><span class="ci-en2">The condition clause is an expression. Like in a <code>while</code> loop, we exit the
+loop when it evaluates to something falsey.</span><span class="ci-zh2">条件子句是一个表达式。和 <code>while</code> 循环里一样，它求值为假值时我们就退出循环。</span></li>
+<li><span class="ci-en2">The increment expression runs once at the end of each loop iteration.</span><span class="ci-zh2">递增表达式在每轮循环迭代结束时执行一次。</span></li>
 </ul>
 <ul>
 <li>初始化器可以是一个变量声明或一个表达式。它会在整个语句的开头运行一次。</li>
@@ -795,16 +795,16 @@ loop when it evaluates to something falsey.</li>
 <aside name="detail">
 <p><span class="ci-en">If you want a refresher, the corresponding chapter in part II goes through the
 semantics <a href="control-flow.html#for-loops">in more detail</a>.
-</span><span class="ci-zh">如果你想复习一下，第二部分的相应章节会<a href="control-flow.html#for-loops">更详细</a>地介绍语义。</span></p>
+</span><span class="ci-zh">如果你想复习一下，第二部分的相应章节会<a href="control-flow.html#for-loops">更详细</a>地介绍语义。</span><span class="ci-zh2">如果你想复习一下，第二部分里对应的那一章<a href="control-flow.html#for-loops">更详细地</a>讲过这些语义。</span></p>
 </aside>
 <p><span class="ci-en">In jlox, the parser desugared a <code>for</code> loop to a synthesized AST for a <code>while</code>
 loop with some extra stuff before it and at the end of the body. We&rsquo;ll do
 something similar, though we won&rsquo;t go through anything like an AST. Instead,
 our bytecode compiler will use the jump and loop instructions we already have.
-</span><span class="ci-zh">在jlox中，解析器将<code>for</code>循环解构为一个<code>while</code>循环与其主体前后的一些额外内容的合成AST。我们会做一些类似的事情，不过我们不会使用AST之类的东西。相反，我们的字节码编译器将使用我们已有的跳转和循环指令。</span></p>
+</span><span class="ci-zh">在jlox中，解析器将<code>for</code>循环解构为一个<code>while</code>循环与其主体前后的一些额外内容的合成AST。我们会做一些类似的事情，不过我们不会使用AST之类的东西。相反，我们的字节码编译器将使用我们已有的跳转和循环指令。</span><span class="ci-zh2">在 jlox 里，解析器会把 <code>for</code> 循环脱糖成一棵合成的抽象语法树（AST）：一个 <code>while</code> 循环，前面和循环体末尾各加了一些额外的东西。我们会做类似的事，不过不会经过 AST 这样的中间产物。我们的字节码编译器会直接用上已有的跳转和循环指令。</span></p>
 <p><span class="ci-en">We&rsquo;ll work our way through the implementation a piece at a time, starting with
 the <code>for</code> keyword.
-</span><span class="ci-zh">我们将从<code>for</code>关键字开始，逐步完成整个实现。</span></p>
+</span><span class="ci-zh">我们将从<code>for</code>关键字开始，逐步完成整个实现。</span><span class="ci-zh2">我们一部分一部分地来实现，先从 <code>for</code> 关键字开始。</span></p>
 <div class="codehilite"><pre class="insert-before">    printStatement();
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>statement</em>()</div>
@@ -816,7 +816,7 @@ in <em>statement</em>()</div>
 
 <p><span class="ci-en">It calls a helper function. If we only supported <code>for</code> loops with empty clauses
 like <code>for (;;)</code>, then we could implement it like this:
-</span><span class="ci-zh">它会调用一个辅助函数。如果我们只支持<code>for(::)</code>这样带有空子句的<code>for</code>循环，那么我们可以这样实现它：</span></p>
+</span><span class="ci-zh">它会调用一个辅助函数。如果我们只支持<code>for(::)</code>这样带有空子句的<code>for</code>循环，那么我们可以这样实现它：</span><span class="ci-zh2">它会调用一个辅助函数。如果我们只支持子句全空的 <code>for</code> 循环，比如 <code>for (;;)</code>，那可以这样实现：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 add after <em>expressionStatement</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">forStatement</span>() {
@@ -837,16 +837,16 @@ add after <em>expressionStatement</em>()</div>
 Like we did for <code>while</code> loops, we record the bytecode offset at the top of the
 body and emit a loop to jump back to that point after it. We&rsquo;ve got a working
 implementation of <span name="infinite">infinite</span> loops now.
-</span><span class="ci-zh">首先是一堆强制性的标点符号。然后我们编译主体。与<code>while</code>循环一样，我们在主体的顶部记录字节码的偏移量，并在之后生成一个循环指令跳回该位置。现在我们已经有了一个无限循环的有效实现。</span></p>
+</span><span class="ci-zh">首先是一堆强制性的标点符号。然后我们编译主体。与<code>while</code>循环一样，我们在主体的顶部记录字节码的偏移量，并在之后生成一个循环指令跳回该位置。现在我们已经有了一个无限循环的有效实现。</span><span class="ci-zh2">开头有一堆强制要求的标点符号。然后我们编译循环体。和处理 <code>while</code> 循环时一样，我们记下循环体开头的字节码偏移量，并在它之后生成一条循环指令跳回那个位置。现在我们已经有一个能用的无限循环实现了。</span></p>
 <aside name="infinite">
 <p><span class="ci-en">Alas, without <code>return</code> statements, there isn&rsquo;t any way to terminate it short of
 a runtime error.
-</span><span class="ci-zh">唉，如果没有 <code>return</code> 语句，就无法终止它，除非运行时出错。</span></p>
+</span><span class="ci-zh">唉，如果没有 <code>return</code> 语句，就无法终止它，除非运行时出错。</span><span class="ci-zh2">可惜，没有 <code>return</code> 语句，除了引发运行时错误之外，没有任何办法让它停下来。</span></p>
 </aside>
 <h3><a href="#初始化子句" id="初始化子句"><small>23&#8202;.&#8202;4&#8202;.&#8202;1</small>初始化子句</a></h3>
 <p><span class="ci-en">Now we&rsquo;ll add the first clause, the initializer. It executes only once, before
 the body, so compiling is straightforward.
-</span><span class="ci-zh">现在我们要添加第一个子句，初始化器。它只在主体之前执行一次，因此编译很简单。</span></p>
+</span><span class="ci-zh">现在我们要添加第一个子句，初始化器。它只在主体之前执行一次，因此编译很简单。</span><span class="ci-zh2">现在我们加上第一个子句，初始化子句。它只在循环体之前执行一次，所以编译起来很直接。</span></p>
 <div class="codehilite"><pre class="insert-before">  consume(TOKEN_LEFT_PAREN, &quot;Expect '(' after 'for'.&quot;);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>forStatement</em>()<br>
@@ -870,10 +870,10 @@ For the expression case, we call <code>expressionStatement()</code> instead of
 <code>expression()</code>. That looks for a semicolon, which we need here too, and also
 emits an <code>OP_POP</code> instruction to discard the value. We don&rsquo;t want the
 initializer to leave anything on the stack.
-</span><span class="ci-zh">语法有点复杂，因为我们允许出现变量声明或表达式。我们通过是否存在<code>var</code>关键字来判断是哪种类型。对于表达式，我们调用<code>expressionStatement()</code>而不是<code>expression()</code>。它会查找分号（我们这里也需要一个分号），并生成一个<code>OP_POP</code>指令来丢弃表达式的值。我们不希望初始化器在堆栈中留下任何东西。</span></p>
+</span><span class="ci-zh">语法有点复杂，因为我们允许出现变量声明或表达式。我们通过是否存在<code>var</code>关键字来判断是哪种类型。对于表达式，我们调用<code>expressionStatement()</code>而不是<code>expression()</code>。它会查找分号（我们这里也需要一个分号），并生成一个<code>OP_POP</code>指令来丢弃表达式的值。我们不希望初始化器在堆栈中留下任何东西。</span><span class="ci-zh2">语法稍微有点复杂，因为我们既允许变量声明也允许表达式。我们靠有没有 <code>var</code> 关键字来判断手里的是哪一种。表达式这种情况，我们调用 <code>expressionStatement()</code> 而不是 <code>expression()</code>。它会去找分号——这里我们也需要分号——并且还会生成一条 <code>OP_POP</code> 指令来丢弃那个值。我们不希望初始化子句在栈上留下任何东西。</span></p>
 <p><span class="ci-en">If a <code>for</code> statement declares a variable, that variable should be scoped to the
 loop body. We ensure that by wrapping the whole statement in a scope.
-</span><span class="ci-zh">如果<code>for</code>语句声明了一个变量，那么该变量的作用域应该限制在循环体中。我们通过将整个语句包装在一个作用域中来确保这一点。</span></p>
+</span><span class="ci-zh">如果<code>for</code>语句声明了一个变量，那么该变量的作用域应该限制在循环体中。我们通过将整个语句包装在一个作用域中来确保这一点。</span><span class="ci-zh2">如果一条 <code>for</code> 语句声明了一个变量，那个变量的作用域应该限定在循环体内。我们通过把整条语句包在一个作用域里来保证这一点。</span></p>
 <div class="codehilite"><pre class="insert-before">static void forStatement() {
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>forStatement</em>()</div>
@@ -883,7 +883,7 @@ in <em>forStatement</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>forStatement</em>()</div>
 
 <p><span class="ci-en">Then we close it at the end.
-</span><span class="ci-zh">然后我们在结尾关闭这个作用域。</span></p>
+</span><span class="ci-zh">然后我们在结尾关闭这个作用域。</span><span class="ci-zh2">然后在末尾把它关掉。</span></p>
 <div class="codehilite"><pre class="insert-before">  emitLoop(loopStart);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>forStatement</em>()</div>
@@ -894,7 +894,7 @@ in <em>forStatement</em>()</div>
 
 <h3><a href="#条件子句" id="条件子句"><small>23&#8202;.&#8202;4&#8202;.&#8202;2</small>条件子句</a></h3>
 <p><span class="ci-en">Next, is the condition expression that can be used to exit the loop.
-</span><span class="ci-zh">接下来，是可以用来退出循环的条件表达式。</span></p>
+</span><span class="ci-zh">接下来，是可以用来退出循环的条件表达式。</span><span class="ci-zh2">接下来是可以用来退出循环的条件表达式。</span></p>
 <div class="codehilite"><pre class="insert-before">  int loopStart = currentChunk()-&gt;count;
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>forStatement</em>()<br>
@@ -916,14 +916,14 @@ replace 1 line</div>
 <p><span class="ci-en">Since the clause is optional, we need to see if it&rsquo;s actually present. If the
 clause is omitted, the next token must be a semicolon, so we look for that to
 tell. If there isn&rsquo;t a semicolon, there must be a condition expression.
-</span><span class="ci-zh">因为子句是可选的，我们需要查看它是否存在。如果子句被省略，下一个标识一定是分号，所以我们通过查找分号来进行判断。如果没有分号，就一定有一个条件表达式。</span></p>
+</span><span class="ci-zh">因为子句是可选的，我们需要查看它是否存在。如果子句被省略，下一个标识一定是分号，所以我们通过查找分号来进行判断。如果没有分号，就一定有一个条件表达式。</span><span class="ci-zh2">因为这个子句是可选的，我们需要看看它是不是真的存在。如果省略了这个子句，下一个标记必须是分号，我们就靠找分号来判断。如果没有分号，那就一定有一个条件表达式。</span></p>
 <p><span class="ci-en">In that case, we compile it. Then, just like with while, we emit a conditional
 jump that exits the loop if the condition is falsey. Since the jump leaves the
 value on the stack, we pop it before executing the body. That ensures we discard
 the value when the condition is true.
-</span><span class="ci-zh">在这种情况下，我们对它进行编译。然后，就像<code>while</code>一样，我们生成一个条件跳转指令，如果条件为假则退出循环。因为跳转指令将值留在了栈上，我们在执行主体之前将值弹出。这样可以确保当条件值为真时，我们会丢弃这个值。</span></p>
+</span><span class="ci-zh">在这种情况下，我们对它进行编译。然后，就像<code>while</code>一样，我们生成一个条件跳转指令，如果条件为假则退出循环。因为跳转指令将值留在了栈上，我们在执行主体之前将值弹出。这样可以确保当条件值为真时，我们会丢弃这个值。</span><span class="ci-zh2">这种情况下，我们就编译它。然后，和 while 一样，我们生成一条条件跳转，条件为假值时就退出循环。因为这条跳转会把值留在栈上，我们在执行循环体之前把它弹出来。这样能保证条件为真值时我们丢弃这个值。</span></p>
 <p><span class="ci-en">After the loop body, we need to patch that jump.
-</span><span class="ci-zh">在循环主体之后，我们需要修补跳转指令。</span></p>
+</span><span class="ci-zh">在循环主体之后，我们需要修补跳转指令。</span><span class="ci-zh2">在循环体之后，我们需要回填那个跳转。</span></p>
 <div class="codehilite"><pre class="insert-before">  emitLoop(loopStart);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>forStatement</em>()</div>
@@ -941,21 +941,21 @@ in <em>forStatement</em>()</div>
 
 <p><span class="ci-en">We do this only when there is a condition clause. If there isn&rsquo;t, there&rsquo;s no
 jump to patch and no condition value on the stack to pop.
-</span><span class="ci-zh">我们只在有条件子句的时候才会这样做。如果没有条件子句，就没有需要修补的跳转指令，堆栈中也没有条件值需要弹出。</span></p>
+</span><span class="ci-zh">我们只在有条件子句的时候才会这样做。如果没有条件子句，就没有需要修补的跳转指令，堆栈中也没有条件值需要弹出。</span><span class="ci-zh2">只有在存在条件子句时我们才这么做。如果没有，就没有跳转可回填，栈上也没有条件值要弹出。</span></p>
 <h3><a href="#增量子句" id="增量子句"><small>23&#8202;.&#8202;4&#8202;.&#8202;3</small>增量子句</a></h3>
 <p><span class="ci-en">I&rsquo;ve saved the best for last, the increment clause. It&rsquo;s pretty convoluted. It
 appears textually before the body, but executes <em>after</em> it. If we parsed to an
 AST and generated code in a separate pass, we could simply traverse into and
 compile the <code>for</code> statement AST&rsquo;s body field before its increment clause.
-</span><span class="ci-zh">我把非常复杂的增量子句部分留到最后。从文本上看，它出现在循环主体之前，但却是在主体<em>之后</em>执行。如果我们将其解析为AST，并在单独的处理过程中生成代码，就可以简单地遍历并编译<code>for</code>语句AST的主体字段，然后再编译其增量子句。</span></p>
+</span><span class="ci-zh">我把非常复杂的增量子句部分留到最后。从文本上看，它出现在循环主体之前，但却是在主体<em>之后</em>执行。如果我们将其解析为AST，并在单独的处理过程中生成代码，就可以简单地遍历并编译<code>for</code>语句AST的主体字段，然后再编译其增量子句。</span><span class="ci-zh2">我把最精彩的留到最后：递增子句。它相当绕。它在文本上出现在循环体之前，却是在循环体<em>之后</em>执行的。如果我们解析成 AST 并在单独的一遍里生成代码，那只要在遍历 <code>for</code> 语句的 AST 时先编译它的 body 字段、再编译递增子句就行了。</span></p>
 <p><span class="ci-en">Unfortunately, we can&rsquo;t compile the increment clause later, since our compiler
 only makes a single pass over the code. Instead, we&rsquo;ll <em>jump over</em> the
 increment, run the body, jump <em>back</em> up to the increment, run it, and then go to
 the next iteration.
-</span><span class="ci-zh">不幸的是，我们不能稍后再编译增量子句，因为我们的编译器只对代码做了一次遍历。相对地，我们会<em>跳过</em>增量子句，运行主体，<em>跳回</em>增量子句，运行它，然后进入下一个迭代。</span></p>
+</span><span class="ci-zh">不幸的是，我们不能稍后再编译增量子句，因为我们的编译器只对代码做了一次遍历。相对地，我们会<em>跳过</em>增量子句，运行主体，<em>跳回</em>增量子句，运行它，然后进入下一个迭代。</span><span class="ci-zh2">不幸的是，我们没法晚一点再编译递增子句，因为我们的编译器只对代码做一遍扫描。所以，我们<em>跳过</em>递增子句，执行循环体，<em>跳回</em>递增子句，执行它，然后再进入下一轮迭代。</span></p>
 <p><span class="ci-en">I know, a little weird, but hey, it beats manually managing ASTs in memory in C,
 right? Here&rsquo;s the code:
-</span><span class="ci-zh">我知道，这有点奇怪，但是，这总比在C语言中手动管理内存中的AST要好，对吗？代码如下：</span></p>
+</span><span class="ci-zh">我知道，这有点奇怪，但是，这总比在C语言中手动管理内存中的AST要好，对吗？代码如下：</span><span class="ci-zh2">我知道，这有点怪，但嘿，总比在 C 里手动管理内存中的 AST 要强，对吧？代码是这样的：</span></p>
 <div class="codehilite"><pre class="insert-before">  }
 
 </pre><div class="source-file"><em>compiler.c</em><br>
@@ -983,25 +983,25 @@ token will be the closing parenthesis. When an increment is present, we need to
 compile it now, but it shouldn&rsquo;t execute yet. So, first, we emit an
 unconditional jump that hops over the increment clause&rsquo;s code to the body of the
 loop.
-</span><span class="ci-zh">同样，它也是可选的。因为这是最后一个子句，下一个标识是右括号。当存在增加子句时，我们需要立即编译它，但是它还不应该执行。因此，首先我们生成一个无条件跳转指令，该指令会跳过增量子句的代码进入循环体中。</span></p>
+</span><span class="ci-zh">同样，它也是可选的。因为这是最后一个子句，下一个标识是右括号。当存在增加子句时，我们需要立即编译它，但是它还不应该执行。因此，首先我们生成一个无条件跳转指令，该指令会跳过增量子句的代码进入循环体中。</span><span class="ci-zh2">同样，它是可选的。因为这是最后一个子句，省略它时，下一个标记会是右括号。有递增子句时，我们现在就得编译它，但它还不该执行。所以首先，我们生成一条无条件跳转，跳过递增子句的代码，落到循环体上。</span></p>
 <p><span class="ci-en">Next, we compile the increment expression itself. This is usually an assignment.
 Whatever it is, we only execute it for its side effect, so we also emit a pop to
 discard its value.
-</span><span class="ci-zh">接下来，我们编译增量表达式本身。这通常是一个赋值语句。不管它是什么，我们执行它只是为了它的副作用，所以我们也生成一个弹出指令丢弃该值。</span></p>
+</span><span class="ci-zh">接下来，我们编译增量表达式本身。这通常是一个赋值语句。不管它是什么，我们执行它只是为了它的副作用，所以我们也生成一个弹出指令丢弃该值。</span><span class="ci-zh2">接着，我们编译递增表达式本身。这通常是一个赋值。不管它是什么，我们只是为了它的副作用而执行它，所以还要生成一条 pop 来丢弃它的值。</span></p>
 <p><span class="ci-en">The last part is a little tricky. First, we emit a loop instruction. This is the
 main loop that takes us back to the top of the <code>for</code> loop<span class="em">&mdash;</span>right before the
 condition expression if there is one. That loop happens right after the
 increment, since the increment executes at the end of each loop iteration.
-</span><span class="ci-zh">最后一部分有点棘手。首先，我们生成一个循环指令。这是主循环，会将我们带到<code>for</code>循环的顶部<span class="em">&mdash;</span>如果有条件表达式的话，就回在它前面。这个循环发生在增量语句之后，因此增量语句是在每次循环迭代结束时执行的。</span></p>
+</span><span class="ci-zh">最后一部分有点棘手。首先，我们生成一个循环指令。这是主循环，会将我们带到<code>for</code>循环的顶部<span class="em">&mdash;</span>如果有条件表达式的话，就回在它前面。这个循环发生在增量语句之后，因此增量语句是在每次循环迭代结束时执行的。</span><span class="ci-zh2">最后一部分有点棘手。首先，我们生成一条循环指令。这是主循环，它把我们带回 <code>for</code> 循环的顶部——如果存在条件表达式的话，就是它的正前方。这个循环紧跟在递增子句之后，因为递增子句是在每轮迭代结束时执行的。</span></p>
 <p><span class="ci-en">Then we change <code>loopStart</code> to point to the offset where the increment expression
 begins. Later, when we emit the loop instruction after the body statement, this
 will cause it to jump up to the <em>increment</em> expression instead of the top of the
 loop like it does when there is no increment. This is how we weave the
 increment in to run after the body.
-</span><span class="ci-zh">然后我们更改<code>loopStart</code>，指向增量表达式开始处的偏移量。之后，当我们在主体语句结束之后生成循环指令时，就会跳转到增量表达式，而不是像没有增量表达式时那样跳转到循环顶部。这就是我们如何在主体之后运行增量子句的办法。</span></p>
+</span><span class="ci-zh">然后我们更改<code>loopStart</code>，指向增量表达式开始处的偏移量。之后，当我们在主体语句结束之后生成循环指令时，就会跳转到增量表达式，而不是像没有增量表达式时那样跳转到循环顶部。这就是我们如何在主体之后运行增量子句的办法。</span><span class="ci-zh2">然后我们把 <code>loopStart</code> 改成指向递增表达式开始的那个偏移量。之后，当我们在循环体语句之后生成循环指令时，它就会跳到<em>递增</em>表达式，而不是像没有递增子句时那样跳到循环顶部。我们就是靠这个把递增子句编织进去，让它在循环体之后执行。</span></p>
 <p><span class="ci-en">It&rsquo;s convoluted, but it all works out. A complete loop with all the clauses
 compiles to a flow like this:
-</span><span class="ci-zh">这很复杂，但一切都解决了。一个包含所有子句的完整循环会被编译为类似这样的流程：</span></p><img src="image/jumping-back-and-forth/for.png" alt="Flowchart of the compiled bytecode of a for statement." />
+</span><span class="ci-zh">这很复杂，但一切都解决了。一个包含所有子句的完整循环会被编译为类似这样的流程：</span><span class="ci-zh2">这确实很绕，但一切都是通的。一个子句齐全的完整循环，编译出来的流程是这样的：</span></p><img src="image/jumping-back-and-forth/for.png" alt="Flowchart of the compiled bytecode of a for statement." />
 <p><span class="ci-en">As with implementing <code>for</code> loops in jlox, we didn&rsquo;t need to touch the runtime.
 It all gets compiled down to primitive control flow operations the VM already
 supports. In this chapter, we&rsquo;ve taken a big <span name="leap">leap</span>
@@ -1009,18 +1009,18 @@ forward<span class="em">&mdash;</span>clox is now Turing complete. We&rsquo;ve a
 syntax: three statements and two expression forms. Even so, it only took three
 new simple instructions. That&rsquo;s a pretty good effort-to-reward ratio for the
 architecture of our VM.
-</span><span class="ci-zh">与jlox中实现<code>for</code>循环一样，我们不需要接触运行时。所有这些都被编译到虚拟机已经支持的原始控制流中。在这一章中，我们向前迈出了一大步<span class="em">&mdash;</span>clox现在图灵完整了。我们还讨论了相当多的新语法：三种语句和两种表达式形式。即便如此，我们也只用了三个简单的新指令。对于我们的虚拟机架构来说，这是一个相当不错的努力-回报比。</span></p>
+</span><span class="ci-zh">与jlox中实现<code>for</code>循环一样，我们不需要接触运行时。所有这些都被编译到虚拟机已经支持的原始控制流中。在这一章中，我们向前迈出了一大步<span class="em">&mdash;</span>clox现在图灵完整了。我们还讨论了相当多的新语法：三种语句和两种表达式形式。即便如此，我们也只用了三个简单的新指令。对于我们的虚拟机架构来说，这是一个相当不错的努力-回报比。</span><span class="ci-zh2">和在 jlox 里实现 <code>for</code> 循环时一样，我们不需要动运行时。所有东西都被编译成虚拟机已经支持的基本控制流操作。在这一章里，我们向前迈出了一大步——clox 现在是图灵完备的了。我们还讲了不少新语法：三种语句和两种表达式形式。即便如此，也只用了三条新的简单指令。对我们虚拟机的架构来说，这个投入产出比相当不错。</span></p>
 <aside name="leap">
 <p><span class="ci-en">I couldn&rsquo;t resist the pun. I regret nothing.
-</span><span class="ci-zh">我忍不住用了双关语。我不后悔。</span></p>
+</span><span class="ci-zh">我忍不住用了双关语。我不后悔。</span><span class="ci-zh2">我忍不住要玩这个谐音梗。我不后悔。</span></p>
 </aside>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">In addition to <code>if</code> statements, most C-family languages have a multi-way
 <code>switch</code> statement. Add one to clox. The grammar is:
-</span><span class="ci-zh">除了<code>if</code>语句，大多数C家族语言都要一个多路<code>switch</code>语句。在clox中添加一个。语法如下：</span></p>
+</span><span class="ci-zh">除了<code>if</code>语句，大多数C家族语言都要一个多路<code>switch</code>语句。在clox中添加一个。语法如下：</span><span class="ci-zh2">除了 <code>if</code> 语句，大多数 C 家族语言还有一个多路的 <code>switch</code> 语句。给 clox 加一个。文法是：</span></p>
 <div class="codehilite"><pre><span class="i">switchStmt</span>     → <span class="s">&quot;switch&quot;</span> <span class="s">&quot;(&quot;</span> <span class="i">expression</span> <span class="s">&quot;)&quot;</span>
                  <span class="s">&quot;{&quot;</span> <span class="i">switchCase</span>* <span class="i">defaultCase</span>? <span class="s">&quot;}&quot;</span> ;
 <span class="i">switchCase</span>     → <span class="s">&quot;case&quot;</span> <span class="i">expression</span> <span class="s">&quot;:&quot;</span> <span class="i">statement</span>* ;
@@ -1032,177 +1032,177 @@ expression. If the case value is equal to the switch value, execute the
 statements under the case and then exit the <code>switch</code> statement. Otherwise,
 try the next case. If no case matches and there is a <code>default</code> clause,
 execute its statements.
-</span><span class="ci-zh">为了执行<code>switch</code>语句，首先要计算括号内的switch值表达式。然后遍历分支。对于每个分支，计算其值表达式。如果case值等于switch值，就执行case下的语句，然后退出<code>switch</code>语句。否则，就尝试下一个case分支。如果没有匹配的分支，并且有<code>default</code>子句，就执行其中的语句。</span></p>
+</span><span class="ci-zh">为了执行<code>switch</code>语句，首先要计算括号内的switch值表达式。然后遍历分支。对于每个分支，计算其值表达式。如果case值等于switch值，就执行case下的语句，然后退出<code>switch</code>语句。否则，就尝试下一个case分支。如果没有匹配的分支，并且有<code>default</code>子句，就执行其中的语句。</span><span class="ci-zh2">要执行一条 <code>switch</code> 语句，首先对括号里的 switch 值表达式求值。然后依次走过各个 case。对每个 case，求值它的值表达式。如果 case 的值等于 switch 的值，就执行该 case 下面的语句，然后退出 <code>switch</code> 语句。否则，试下一个 case。如果没有任何 case 匹配，且存在 <code>default</code> 子句，就执行它的语句。</span></p>
 <p><span class="ci-en">To keep things simpler, we&rsquo;re omitting fallthrough and <code>break</code> statements.
 Each case automatically jumps to the end of the switch statement after its
 statements are done.
-</span><span class="ci-zh">为了让事情更简单，我们省略了fall through和<code>break</code>语句。每个case子句在其语句完成后会自动跳转到switch语句的结尾。</span></p>
+</span><span class="ci-zh">为了让事情更简单，我们省略了fall through和<code>break</code>语句。每个case子句在其语句完成后会自动跳转到switch语句的结尾。</span><span class="ci-zh2">为了让事情简单一点，我们省略了穿透（fallthrough）和 <code>break</code> 语句。每个 case 的语句执行完之后，都会自动跳到 switch 语句的末尾。</span></p>
 </li>
 <li>
 <p><span class="ci-en">In jlox, we had a challenge to add support for <code>break</code> statements. This
 time, let&rsquo;s do <code>continue</code>:
-</span><span class="ci-zh">在jlox中，我们有一个习题是添加对<code>break</code>语句的支持。这一次，我们来做<code>continue</code>：</span></p>
+</span><span class="ci-zh">在jlox中，我们有一个习题是添加对<code>break</code>语句的支持。这一次，我们来做<code>continue</code>：</span><span class="ci-zh2">在 jlox 里，我们有一道给 <code>break</code> 语句加支持的挑战。这一次，我们来做 <code>continue</code>：</span></p>
 <div class="codehilite"><pre><span class="i">continueStmt</span>   → <span class="s">&quot;continue&quot;</span> <span class="s">&quot;;&quot;</span> ;
 </pre></div>
 <p><span class="ci-en">A <code>continue</code> statement jumps directly to the top of the nearest enclosing
 loop, skipping the rest of the loop body. Inside a <code>for</code> loop, a <code>continue</code>
 jumps to the increment clause, if there is one. It&rsquo;s a compile-time error to
 have a <code>continue</code> statement not enclosed in a loop.
-<code>continue</code></span><span class="ci-zh">语句直接跳转到最内层的封闭循环的顶部，跳过循环体的其余部分。在<code>for</code>循环中，如果有增量子句，<code>continue</code>会跳到增量子句。如果<code>continue</code>子句没有被包含在循环中，则是一个编译时错误。</span></p>
+<code>continue</code></span><span class="ci-zh">语句直接跳转到最内层的封闭循环的顶部，跳过循环体的其余部分。在<code>for</code>循环中，如果有增量子句，<code>continue</code>会跳到增量子句。如果<code>continue</code>子句没有被包含在循环中，则是一个编译时错误。</span><span class="ci-zh2"><code>continue</code> 语句直接跳到最近的外层循环的顶部，跳过循环体的其余部分。在 <code>for</code> 循环里，<code>continue</code> 会跳到递增子句（如果有的话）。<code>continue</code> 语句不在循环内是一个编译期错误。<code>continue</code></span></p>
 <p><span class="ci-en">Make sure to think about scope. What should happen to local variables
 declared inside the body of the loop or in blocks nested inside the loop
 when a <code>continue</code> is executed?
-</span><span class="ci-zh">一定要考虑作用域问题。当执行<code>continue</code>语句时，在循环体内或嵌套在循环体中的代码块内声明的局部变量应该如何处理？</span></p>
+</span><span class="ci-zh">一定要考虑作用域问题。当执行<code>continue</code>语句时，在循环体内或嵌套在循环体中的代码块内声明的局部变量应该如何处理？</span><span class="ci-zh2">一定要好好想想作用域。执行 <code>continue</code> 时，在循环体内部声明的、或者在循环内部嵌套的块里声明的局部变量应该怎么处理？</span></p>
 </li>
 <li>
 <p><span class="ci-en">Control flow constructs have been mostly unchanged since Algol 68. Language
 evolution since then has focused on making code more declarative and high
 level, so imperative control flow hasn&rsquo;t gotten much attention.
-</span><span class="ci-zh">自Algol 68以来，控制流结构基本没有变化。从那时起，语言的发展就专注于使代码更具有声明性和高层次，因此命令式控制流并没有得到太多的关注。</span></p>
+</span><span class="ci-zh">自Algol 68以来，控制流结构基本没有变化。从那时起，语言的发展就专注于使代码更具有声明性和高层次，因此命令式控制流并没有得到太多的关注。</span><span class="ci-zh2">控制流结构自 Algol 68 以来基本没有变过。从那以后，语言的演进都集中在让代码更加声明式、更加高层，所以命令式控制流没得到多少关注。</span></p>
 <p><span class="ci-en">For fun, try to invent a useful novel control flow feature for Lox. It can
 be a refinement of an existing form or something entirely new. In practice,
 it&rsquo;s hard to come up with something useful enough at this low expressiveness
 level to outweigh the cost of forcing a user to learn an unfamiliar notation
 and behavior, but it&rsquo;s a good chance to practice your design skills.
-</span><span class="ci-zh">为了好玩，可以试着为Lox发明一个有用的新的控制流功能。它可以是现有形式的改进，也可以是全新的东西。实践中，在这种较低的表达层次上，很难想出足够有用的东西来抵消迫使用户学习不熟悉的符号和行为的代价，但这是一个练习设计技能的好机会。</span></p>
+</span><span class="ci-zh">为了好玩，可以试着为Lox发明一个有用的新的控制流功能。它可以是现有形式的改进，也可以是全新的东西。实践中，在这种较低的表达层次上，很难想出足够有用的东西来抵消迫使用户学习不熟悉的符号和行为的代价，但这是一个练习设计技能的好机会。</span><span class="ci-zh2">图个乐，试着为 Lox 发明一个有用的、新颖的控制流特性。它可以是对现有形式的改进，也可以是全新的东西。实际上，在这么低的表达能力层级上，要拿出一个足够有用、值得让使用者去学一套陌生记法和行为的东西是很难的，但这是一个练习设计能力的好机会。</span></p>
 </li>
 </ol>
 </div>
 <div class="design-note">
 <h2><a href="#design-note" id="design-note">Design Note: 认为GOTO有害</a></h2>
-<p>Discovering that all of our beautiful structured control flow in Lox is actually
+<p><span class="ci-en2">Discovering that all of our beautiful structured control flow in Lox is actually
 compiled to raw unstructured jumps is like the moment in Scooby Doo when the
 monster rips the mask off their face. It was goto all along! Except in this
-case, the monster is <em>under</em> the mask. We all know goto is evil. But<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>why?</p>
-<p>It is true that you can write outrageously unmaintainable code using goto. But I
+case, the monster is <em>under</em> the mask. We all know goto is evil. But<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>why?</span><span class="ci-zh2">发现我们 Lox 里所有漂亮的结构化控制流其实都被编译成了原始的非结构化跳转，这就像《史酷比》里怪物撕下脸上面具的那一刻。原来一直都是 goto！只不过这一次，怪物是在面具<em>下面</em>。我们都知道 goto 是邪恶的。可是……为什么呢？</span></p>
+<p><span class="ci-en2">It is true that you can write outrageously unmaintainable code using goto. But I
 don&rsquo;t think most programmers around today have seen that first hand. It&rsquo;s been a
 long time since that style was common. These days, it&rsquo;s a boogie man we invoke
-in scary stories around the campfire.</p>
-<p>The reason we rarely confront that monster in person is because Edsger Dijkstra
+in scary stories around the campfire.</span><span class="ci-zh2">确实，用 goto 可以写出极其难以维护的代码。但我觉得今天大多数程序员都没有亲眼见过那种代码。那种风格流行已经是很久以前的事了。如今，它是我们围着篝火讲恐怖故事时搬出来的妖怪。</span></p>
+<p><span class="ci-en2">The reason we rarely confront that monster in person is because Edsger Dijkstra
 slayed it with his famous letter &ldquo;Go To Statement Considered Harmful&rdquo;, published
 in <em>Communications of the ACM</em> (March, 1968). Debate around structured
 programming had been fierce for some time with adherents on both sides, but I
 think Dijkstra deserves the most credit for effectively ending it. Most new
-languages today have no unstructured jump statements.</p>
-<p>A one-and-a-half page letter that almost single-handedly destroyed a language
+languages today have no unstructured jump statements.</span><span class="ci-zh2">我们很少当面碰上那个怪物，是因为 Edsger Dijkstra 用他那封著名的信《Go To Statement Considered Harmful》把它斩杀了，这封信发表在 <em>Communications of the ACM</em> 上（1968 年 3 月）。围绕结构化编程的争论激烈了相当长一段时间，双方各有拥趸，但我认为终结这场争论，功劳最大的还是 Dijkstra。今天大多数新语言都没有非结构化的跳转语句。</span></p>
+<p><span class="ci-en2">A one-and-a-half page letter that almost single-handedly destroyed a language
 feature must be pretty impressive stuff. If you haven&rsquo;t read it, I encourage you
 to do so. It&rsquo;s a seminal piece of computer science lore, one of our tribe&rsquo;s
 ancestral songs. Also, it&rsquo;s a nice, short bit of practice for reading academic
-CS <span name="style">writing</span>, which is a useful skill to develop.</p>
+CS <span name="style">writing</span>, which is a useful skill to develop.</span><span class="ci-zh2">一封一页半的信几乎凭一己之力毁掉了一个语言特性，这东西一定相当了不起。如果你还没读过，我鼓励你去读一读。它是计算机科学掌故中的一篇经典之作，是我们这个行当世代相传的歌谣之一。另外，它也是练习阅读计算机科学学术写作的一篇不错的短文，而这是一项值得培养的技能。</span></p>
 <aside name="style">
-<p>That is, if you can get past Dijkstra&rsquo;s insufferable faux-modest
-self-aggrandizing writing style:</p>
+<p><span class="ci-en2">That is, if you can get past Dijkstra&rsquo;s insufferable faux-modest
+self-aggrandizing writing style:</span><span class="ci-zh2">前提是你能忍受 Dijkstra 那种让人受不了的、假装谦虚实则自吹自擂的文风：</span></p>
 <blockquote>
-<p>More recently I discovered why the use of the go to statement has such
+<p><span class="ci-en2">More recently I discovered why the use of the go to statement has such
 disastrous effects. <span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>At that time I did not attach too much importance to
 this discovery; I now submit my considerations for publication because in very
-recent discussions in which the subject turned up, I have been urged to do so.</p>
+recent discussions in which the subject turned up, I have been urged to do so.</span><span class="ci-zh2">最近我才明白为什么使用 go to 语句会有如此灾难性的后果。……当时我并没有太重视这个发现；我现在把我的思考提交发表，是因为在最近几次谈到这个话题的讨论中，大家都敦促我这么做。</span></p>
 </blockquote>
-<p>Ah, yet another one of my many discoveries. I couldn&rsquo;t even be bothered to write
-it up until the clamoring masses begged me to.</p>
+<p><span class="ci-en2">Ah, yet another one of my many discoveries. I couldn&rsquo;t even be bothered to write
+it up until the clamoring masses begged me to.</span><span class="ci-zh2">啊，这又是我的诸多发现之一。要不是那群吵吵嚷嚷的群众求我，我甚至懒得把它写出来。</span></p>
 <p>也就是说，你是否能克服Dijkstra那令人难以忍受的虚伪谦虚、自我吹嘘的写作风格：</p>
 <blockquote>
 <p>最近，我发现了为什么goto语句是使用会产生灾难性的影响。…… 当时我并没有太重视这个发现；现在我把我的想法提交出来进行发表，是因为在最近关于这个问题的讨论中，有人敦促我这样做。</p>
 </blockquote>
 <p>嗯，这是我众多发现中的又一项。我甚至懒得把它写下来，都是吵吵嚷嚷的群众求我写。</p>
 </aside>
-<p>I&rsquo;ve read it through a number of times, along with a few critiques, responses,
+<p><span class="ci-en2">I&rsquo;ve read it through a number of times, along with a few critiques, responses,
 and commentaries. I ended up with mixed feelings, at best. At a very high level,
-I&rsquo;m with him. His general argument is something like this:</p>
+I&rsquo;m with him. His general argument is something like this:</span><span class="ci-zh2">我把它连同几篇批评、回应和评论一起通读了好几遍。结果我的感受充其量是五味杂陈。在很高的层面上，我是赞同他的。他的总体论证大致是这样的：</span></p>
 <ol>
 <li>
-<p>As programmers, we write programs<span class="em">&mdash;</span>static text<span class="em">&mdash;</span>but what we care about
-is the actual running program<span class="em">&mdash;</span>its dynamic behavior.</p>
+<p><span class="ci-en2">As programmers, we write programs<span class="em">&mdash;</span>static text<span class="em">&mdash;</span>but what we care about
+is the actual running program<span class="em">&mdash;</span>its dynamic behavior.</span><span class="ci-zh2">作为程序员，我们写的是程序——静态的文本——但我们真正关心的是实际运行中的程序——它的动态行为。</span></p>
 </li>
 <li>
-<p>We&rsquo;re better at reasoning about static things than dynamic things. (He
-doesn&rsquo;t provide any evidence to support this claim, but I accept it.)</p>
+<p><span class="ci-en2">We&rsquo;re better at reasoning about static things than dynamic things. (He
+doesn&rsquo;t provide any evidence to support this claim, but I accept it.)</span><span class="ci-zh2">我们推理静态事物的能力比推理动态事物更强。（他没有提供任何证据来支持这个说法，但我接受它。）</span></p>
 </li>
 <li>
-<p>Thus, the more we can make the dynamic execution of the program reflect its
-textual structure, the better.</p>
+<p><span class="ci-en2">Thus, the more we can make the dynamic execution of the program reflect its
+textual structure, the better.</span><span class="ci-zh2">所以，我们越能让程序的动态执行反映出它的文本结构，就越好。</span></p>
 </li>
 </ol>
-<p>This is a good start. Drawing our attention to the separation between the code
+<p><span class="ci-en2">This is a good start. Drawing our attention to the separation between the code
 we write and the code as it runs inside the machine is an interesting insight.
 Then he tries to define a &ldquo;correspondence&rdquo; between program text and execution.
 For someone who spent literally his entire career advocating greater rigor in
-programming, his definition is pretty hand-wavey. He says:</p>
+programming, his definition is pretty hand-wavey. He says:</span><span class="ci-zh2">这是个不错的开头。提醒我们注意我们写下的代码与代码在机器里运行的样子之间的分离，是一个有意思的洞见。然后他试图在程序文本和执行之间定义一种“对应关系”。对一个把整个职业生涯都用来倡导编程应当更严谨的人来说，他的定义相当含糊其辞。他说：</span></p>
 <blockquote>
-<p>Let us now consider how we can characterize the progress of a process. (You
+<p><span class="ci-en2">Let us now consider how we can characterize the progress of a process. (You
 may think about this question in a very concrete manner: suppose that a
 process, considered as a time succession of actions, is stopped after an
 arbitrary action, what data do we have to fix in order that we can redo the
-process until the very same point?)</p>
+process until the very same point?)</span><span class="ci-zh2">现在让我们考虑，怎样刻画一个进程的进展。（你可以用一种非常具体的方式来想这个问题：假设一个进程，被看作一连串按时间发生的动作，在任意一个动作之后被停住了；为了能把进程重做到完全相同的那个位置，我们需要固定哪些数据？）</span></p>
 </blockquote>
-<p>Imagine it like this. You have two computers with the same program running on
+<p><span class="ci-en2">Imagine it like this. You have two computers with the same program running on
 the exact same inputs<span class="em">&mdash;</span>so totally deterministic. You pause one of them at an
 arbitrary point in its execution. What data would you need to send to the other
-computer to be able to stop it exactly as far along as the first one was?</p>
-<p>If your program allows only simple statements like assignment, it&rsquo;s easy. You
+computer to be able to stop it exactly as far along as the first one was?</span><span class="ci-zh2">可以这样设想。你有两台计算机，跑着同样的程序、输入完全相同——所以是完全确定性的。你在其中一台执行过程中的任意一点把它暂停。你需要把哪些数据发给另一台计算机，才能让它停在和第一台一模一样的地方？</span></p>
+<p><span class="ci-en2">If your program allows only simple statements like assignment, it&rsquo;s easy. You
 just need to know the point after the last statement you executed. Basically a
 breakpoint, the <code>ip</code> in our VM, or the line number in an error message. Adding
 branching control flow like <code>if</code> and <code>switch</code> doesn&rsquo;t add any more to this. Even
-if the marker points inside a branch, we can still tell where we are.</p>
-<p>Once you add function calls, you need something more. You could have paused the
+if the marker points inside a branch, we can still tell where we are.</span><span class="ci-zh2">如果你的程序只允许赋值这类简单语句，那就很容易。你只需要知道最后执行的那条语句之后的位置。基本上就是一个断点、我们虚拟机里的 <code>ip</code>，或者错误信息里的行号。加上 <code>if</code> 和 <code>switch</code> 这样的分支控制流也不会增加更多东西。即使标记落在某个分支内部，我们仍然能知道自己在哪儿。</span></p>
+<p><span class="ci-en2">Once you add function calls, you need something more. You could have paused the
 first computer in the middle of a function, but that function may be called from
 multiple places. To pause the second machine at exactly the same point in <em>the
 entire program&rsquo;s</em> execution, you need to pause it on the <em>right</em> call to that
-function.</p>
-<p>So you need to know not just the current statement, but, for function calls that
+function.</span><span class="ci-zh2">一旦加上函数调用，你就需要更多东西了。你可能是在某个函数中间暂停第一台计算机的，但那个函数可能从多个地方被调用。要把第二台机器停在<em>整个程序</em>执行中完全相同的那一点，你就得把它停在对这个函数的<em>正确</em>那次调用上。</span></p>
+<p><span class="ci-en2">So you need to know not just the current statement, but, for function calls that
 haven&rsquo;t returned yet, you need to know the locations of the callsites. In other
 words, a call stack, though I don&rsquo;t think that term existed when Dijkstra wrote
-this. Groovy.</p>
-<p>He notes that loops make things harder. If you pause in the middle of a loop
+this. Groovy.</span><span class="ci-zh2">所以你不仅需要知道当前语句，对于那些还没返回的函数调用，你还需要知道各个调用点的位置。换句话说，需要一个调用栈——不过我觉得 Dijkstra 写这篇文章时这个词还不存在。帅呆了。</span></p>
+<p><span class="ci-en2">He notes that loops make things harder. If you pause in the middle of a loop
 body, you don&rsquo;t know how many iterations have run. So he says you also need to
 keep an iteration count. And, since loops can nest, you need a stack of those
 (presumably interleaved with the call stack pointers since you can be in loops
-in outer calls too).</p>
-<p>This is where it gets weird. So we&rsquo;re really building to something now, and you
-expect him to explain how goto breaks all of this. Instead, he just says:</p>
+in outer calls too).</span><span class="ci-zh2">他指出循环让事情变得更难。如果你在循环体中间暂停，你不知道已经跑了多少轮迭代。所以他说你还需要保留一个迭代计数。而且，由于循环可以嵌套，你需要一摞这样的计数（大概和调用栈指针交错存放，因为在外层调用里也可能处在循环中）。</span></p>
+<p><span class="ci-en2">This is where it gets weird. So we&rsquo;re really building to something now, and you
+expect him to explain how goto breaks all of this. Instead, he just says:</span><span class="ci-zh2">事情就是从这里开始变怪的。到这里我们其实已经铺垫得差不多了，你会期待他解释 goto 是怎么把这一切都搞砸的。结果他只是说：</span></p>
 <blockquote>
-<p>The unbridled use of the go to statement has an immediate consequence that it
+<p><span class="ci-en2">The unbridled use of the go to statement has an immediate consequence that it
 becomes terribly hard to find a meaningful set of coordinates in which to
-describe the process progress.</p>
+describe the process progress.</span><span class="ci-zh2">不受约束地使用 go to 语句会立刻带来一个后果：极难找到一组有意义的坐标来描述进程的进展。</span></p>
 </blockquote>
-<p>He doesn&rsquo;t prove that this is hard, or say why. He just says it. He does say
-that one approach is unsatisfactory:</p>
+<p><span class="ci-en2">He doesn&rsquo;t prove that this is hard, or say why. He just says it. He does say
+that one approach is unsatisfactory:</span><span class="ci-zh2">他没有证明这很难，也没有说为什么。他就是直接这么说了。他确实说过有一种做法是不令人满意的：</span></p>
 <blockquote>
-<p>With the go to statement one can, of course, still describe the progress
+<p><span class="ci-en2">With the go to statement one can, of course, still describe the progress
 uniquely by a counter counting the number of actions performed since program
 start (viz. a kind of normalized clock). The difficulty is that such a
-coordinate, although unique, is utterly unhelpful.</p>
+coordinate, although unique, is utterly unhelpful.</span><span class="ci-zh2">当然，用 go to 语句仍然可以通过一个计数器唯一地描述进展，这个计数器数的是程序启动以来执行过的动作数量（也就是一种归一化的时钟）。困难在于，这样一个坐标虽然唯一，却完全帮不上忙。</span></p>
 </blockquote>
-<p>But<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>that&rsquo;s effectively what loop counters do, and he was fine with those.
+<p><span class="ci-en2">But<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>that&rsquo;s effectively what loop counters do, and he was fine with those.
 It&rsquo;s not like every loop is a simple &ldquo;for every integer from 0 to 10&rdquo;
-incrementing count. Many are <code>while</code> loops with complex conditionals.</p>
-<p>Taking an example close to home, consider the core bytecode execution loop at
+incrementing count. Many are <code>while</code> loops with complex conditionals.</span><span class="ci-zh2">可是……循环计数器实际上就是这么干的，而他对循环计数器毫无意见。并不是每个循环都是简单的“从 0 到 10 的每个整数”这种递增计数。很多是带复杂条件的 <code>while</code> 循环。</span></p>
+<p><span class="ci-en2">Taking an example close to home, consider the core bytecode execution loop at
 the heart of clox. Dijkstra argues that that loop is tractable because we can
 simply count how many times the loop has run to reason about its progress. But
 that loop runs once for each executed instruction in some user&rsquo;s compiled Lox
 program. Does knowing that it executed 6,201 bytecode instructions really tell
-us VM maintainers <em>anything</em> edifying about the state of the interpreter?</p>
-<p>In fact, this particular example points to a deeper truth. Böhm and Jacopini
+us VM maintainers <em>anything</em> edifying about the state of the interpreter?</span><span class="ci-zh2">举一个贴近自身的例子，考虑 clox 核心处那个字节码执行主循环。Dijkstra 认为那个循环是可以驾驭的，因为我们可以简单地数一数循环跑了多少次来推理它的进展。但那个循环每执行某个使用者编译出的 Lox 程序里的一条指令就转一圈。知道它执行了 6,201 条字节码指令，真的能告诉我们这些虚拟机维护者关于解释器状态的什么<em>有启发性</em>的东西吗？</span></p>
+<p><span class="ci-en2">In fact, this particular example points to a deeper truth. Böhm and Jacopini
 <a href="https://en.wikipedia.org/wiki/Structured_program_theorem">proved</a> that <em>any</em> control flow using goto can be transformed into one using
 just sequencing, loops, and branches. Our bytecode interpreter loop is a living
 example of that proof: it implements the unstructured control flow of the clox
-bytecode instruction set without using any gotos itself.</p>
-<p>That seems to offer a counter-argument to Dijkstra&rsquo;s claim: you <em>can</em> define a
+bytecode instruction set without using any gotos itself.</span><span class="ci-zh2">事实上，这个具体的例子指向一个更深层的道理。Böhm 和 Jacopini <a href="https://en.wikipedia.org/wiki/Structured_program_theorem">证明了</a>，<em>任何</em>使用 goto 的控制流都可以转换成只用顺序、循环和分支的控制流。我们的字节码解释器主循环就是那个证明的活例子：它自己不用任何 goto，就实现了 clox 字节码指令集那套非结构化的控制流。</span></p>
+<p><span class="ci-en2">That seems to offer a counter-argument to Dijkstra&rsquo;s claim: you <em>can</em> define a
 correspondence for a program using gotos by transforming it to one that doesn&rsquo;t
-and then use the correspondence from that program, which<span class="em">&mdash;</span>according to him<span class="em">&mdash;</span>is acceptable because it uses only branches and loops.</p>
-<p>But, honestly, my argument here is also weak. I think both of us are basically
+and then use the correspondence from that program, which<span class="em">&mdash;</span>according to him<span class="em">&mdash;</span>is acceptable because it uses only branches and loops.</span><span class="ci-zh2">这似乎为 Dijkstra 的论断提供了一个反例：你<em>可以</em>为一个使用 goto 的程序定义对应关系，办法是把它转换成不使用 goto 的程序，然后用那个程序的对应关系——按他的说法，那是可以接受的，因为它只用了分支和循环。</span></p>
+<p><span class="ci-en2">But, honestly, my argument here is also weak. I think both of us are basically
 doing pretend math and using fake logic to make what should be an empirical,
 human-centered argument. Dijkstra is right that some code using goto is really
 bad. Much of that could and should be turned into clearer code by using
-structured control flow.</p>
-<p>By eliminating goto completely from languages, you&rsquo;re definitely prevented from
+structured control flow.</span><span class="ci-zh2">但老实说，我这里的论证也不怎么有力。我觉得我们俩基本上都是在做假装出来的数学，用虚假的逻辑去包装一个本该是经验性的、以人为本的论证。Dijkstra 说得对，有些用 goto 的代码确实很糟。其中很多本来可以、也应该用结构化控制流改写成更清晰的代码。</span></p>
+<p><span class="ci-en2">By eliminating goto completely from languages, you&rsquo;re definitely prevented from
 writing bad code using gotos. It may be that forcing users to use structured
 control flow and making it an uphill battle to write goto-like code using those
-constructs is a net win for all of our productivity.</p>
-<p>But I do wonder sometimes if we threw out the baby with the bathwater. In the
+constructs is a net win for all of our productivity.</span><span class="ci-zh2">把 goto 从语言里彻底拿掉，你当然就不可能再用 goto 写出糟糕的代码了。强制使用者使用结构化控制流，并让用这些结构写出类似 goto 的代码变成一件费力的事，这对我们所有人的生产率而言也许总体上是划算的。</span></p>
+<p><span class="ci-en2">But I do wonder sometimes if we threw out the baby with the bathwater. In the
 absence of goto, we often resort to more complex structured patterns. The
 &ldquo;switch inside a loop&rdquo; is a classic one. Another is using a guard variable to
-exit out of a series of nested loops:</p><span name="break">
+exit out of a series of nested loops:</span><span class="ci-zh2">但我有时候确实会想，我们是不是把洗澡水和孩子一起倒掉了。没有 goto，我们常常会退而使用更复杂的结构化模式。“循环里的 switch”就是一个经典例子。另一个是用一个哨兵变量从一连串嵌套循环里跳出来：</span></p><span name="break">
 </span>
 <div class="codehilite"><pre><span class="c">// See if the matrix contains a zero.</span>
 <span class="t">bool</span> <span class="i">found</span> = <span class="k">false</span>;
@@ -1220,7 +1220,7 @@ exit out of a series of nested loops:</p><span name="break">
   <span class="k">if</span> (<span class="i">found</span>) <span class="k">break</span>;
 }
 </pre></div>
-<p>Is that really better than:</p>
+<p><span class="ci-en2">Is that really better than:</span><span class="ci-zh2">这真的比下面这个更好吗：</span></p>
 <div class="codehilite"><pre><span class="k">for</span> (<span class="t">int</span> <span class="i">x</span> = <span class="n">0</span>; <span class="i">x</span> &lt; <span class="i">xSize</span>; <span class="i">x</span>++) {
   <span class="k">for</span> (<span class="t">int</span> <span class="i">y</span> = <span class="n">0</span>; <span class="i">y</span> &lt; <span class="i">ySize</span>; <span class="i">y</span>++) {
     <span class="k">for</span> (<span class="t">int</span> <span class="i">z</span> = <span class="n">0</span>; <span class="i">z</span> &lt; <span class="i">zSize</span>; <span class="i">z</span>++) {
@@ -1234,16 +1234,16 @@ exit out of a series of nested loops:</p><span name="break">
 <span class="i">done</span>:
 </pre></div>
 <aside name="break">
-<p>You could do this without <code>break</code> statements<span class="em">&mdash;</span>themselves a limited goto-ish
+<p><span class="ci-en2">You could do this without <code>break</code> statements<span class="em">&mdash;</span>themselves a limited goto-ish
 construct<span class="em">&mdash;</span>by inserting <code>!found &amp;&amp;</code> at the beginning of the condition clause
-of each loop.</p>
+of each loop.</span><span class="ci-zh2">不用 <code>break</code> 语句——它们本身也是一种受限的、类似 goto 的结构——你也能做到，只要在每个循环的条件子句开头插上 <code>!found &amp;&amp;</code>。</span></p>
 <p>你可以在每个循环的条件子句的开头插入<code>!found &amp;&amp;</code>，而不需要使用<code>break</code>语句（它们本身就是一种有限的goto式结构）</p>
 </aside>
-<p>I guess what I really don&rsquo;t like is that we&rsquo;re making language design and
+<p><span class="ci-en2">I guess what I really don&rsquo;t like is that we&rsquo;re making language design and
 engineering decisions today based on fear. Few people today have any subtle
 understanding of the problems and benefits of goto. Instead, we just think it&rsquo;s
 &ldquo;considered harmful&rdquo;. Personally, I&rsquo;ve never found dogma a good starting place
-for quality creative work.</p>
+for quality creative work.</span><span class="ci-zh2">我想我真正不喜欢的，是我们今天基于恐惧来做语言设计和工程决策。今天很少有人对 goto 的问题和好处有细致入微的理解。相反，我们只是觉得它“被认为有害”。就我个人而言，我从没觉得教条是做出高质量创造性工作的好起点。</span></p>
 </div>
 <div class="design-note">
 <p>发现我们在Lox中的所有漂亮的结构化控制流实际上都被编译成原始的非结构化跳转，就像《Scooby Doo》中怪兽撕下脸上的面具一样。一直以来都是goto！只不过这一次，怪物藏在面具下。我们都知道goto是魔鬼。但是……为什么呢？</p>

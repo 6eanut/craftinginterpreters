@@ -94,7 +94,7 @@
 <p class="ci-en">Literature is idiosyncratic arrangements in horizontal lines in only
 twenty-six phonetic symbols, ten Arabic numbers, and about eight punctuation
 marks.</p>
-<p>文学就是26个字母、10个阿拉伯数字和大概8个标点符号的水平排列。</p>
+<p class="ci-zh">文学就是26个字母、10个阿拉伯数字和大概8个标点符号的水平排列。</p><p class="ci-zh2">文学，就是用仅仅二十六个表音符号、十个阿拉伯数字和大约八个标点符号，在一行行横线上排出的各不相同的组合。</p>
 <p><cite>Kurt Vonnegut, <em>Like Shaking Hands With God: A Conversation about Writing</em></cite>
 <cite>冯尼古特, <em>像与上帝握手：关于写作的谈话</em></cite></p>
 </blockquote>
@@ -104,17 +104,17 @@ compiler, and chunks of bytecode from compiler to VM. We began our
 implementation near the end with <a href="chunks-of-bytecode.html">chunks</a> and the <a href="a-virtual-machine.html">VM</a>. Now, we&rsquo;re going to
 hop back to the beginning and build a scanner that makes tokens. In the
 <a href="compiling-expressions.html">next chapter</a>, we&rsquo;ll tie the two ends together with our bytecode compiler.
-</span><span class="ci-zh">我们的第二个解释器clox分为三个阶段<span class="em">&mdash;</span>扫描器、编译器和虚拟机。每两个阶段之间有一个数据结构进行衔接。词法标识从扫描器流入编译器，字节码块从编译器流向虚拟机。我们是从尾部开始先实现了字节码块和虚拟机。现在，我们要回到起点，构建一个生成词法标识的扫描器。在下一章中，我们将用字节码编译器将这两部分连接起来。</span></p><img src="image/scanning-on-demand/pipeline.png" alt="Source code &rarr; scanner &rarr; tokens &rarr; compiler &rarr; bytecode chunk &rarr; VM." />
+</span><span class="ci-zh">我们的第二个解释器clox分为三个阶段<span class="em">&mdash;</span>扫描器、编译器和虚拟机。每两个阶段之间有一个数据结构进行衔接。词法标识从扫描器流入编译器，字节码块从编译器流向虚拟机。我们是从尾部开始先实现了字节码块和虚拟机。现在，我们要回到起点，构建一个生成词法标识的扫描器。在下一章中，我们将用字节码编译器将这两部分连接起来。</span><span class="ci-zh2">我们的第二个解释器 clox 有三个阶段——扫描器、编译器和虚拟机。每两个阶段之间由一种数据结构相连。标记从扫描器流向编译器，一段段字节码从编译器流向虚拟机。我们的实现是从靠近结尾的地方开始的，先做了<a href="chunks-of-bytecode.html">字节码块</a>和<a href="a-virtual-machine.html">虚拟机</a>。现在，我们要跳回开头，构建一个生成标记的扫描器。在<a href="compiling-expressions.html">下一章</a>，我们会用字节码编译器把这两头连起来。</span></p><img src="image/scanning-on-demand/pipeline.png" alt="Source code &rarr; scanner &rarr; tokens &rarr; compiler &rarr; bytecode chunk &rarr; VM." />
 <p><span class="ci-en">I&rsquo;ll admit, this is not the most exciting chapter in the book. With two
 implementations of the same language, there&rsquo;s bound to be some redundancy. I did
 sneak in a few interesting differences compared to jlox&rsquo;s scanner. Read on to
 see what they are.
-</span><span class="ci-zh">我承认，这并不是书中最精彩的一章。对于同一种语言的两个实现，肯定会有一些冗余。与jlox的扫描器相比，我确实添加了一些有趣的差异点。往下读，看看它们是什么。</span></p>
+</span><span class="ci-zh">我承认，这并不是书中最精彩的一章。对于同一种语言的两个实现，肯定会有一些冗余。与jlox的扫描器相比，我确实添加了一些有趣的差异点。往下读，看看它们是什么。</span><span class="ci-zh2">我承认，这不是全书最精彩的一章。同一种语言要实现两遍，免不了有些重复。相比 jlox 的扫描器，我确实悄悄塞进了几处有意思的不同之处。继续往下读，看看是哪些。</span></p>
 <h2><a href="#启动编译器-spinning-up-the-interpreter" id="启动编译器-spinning-up-the-interpreter"><small>16&#8202;.&#8202;1</small>启动编译器 Spinning Up the Interpreter</a></h2>
 <p><span class="ci-en">Now that we&rsquo;re building the front end, we can get clox running like a real
 interpreter. No more hand-authored chunks of bytecode. It&rsquo;s time for a REPL and
 script loading. Tear out most of the code in <code>main()</code> and replace it with:
-</span><span class="ci-zh">现在我们正在构建前端，我们可以让clox像一个真正的解释器一样运行。不需要再手动编写字节码块。现在是时候实现REPL和脚本加载了。删除<code>main()</code>方法中的大部分代码，替换成：</span></p>
+</span><span class="ci-zh">现在我们正在构建前端，我们可以让clox像一个真正的解释器一样运行。不需要再手动编写字节码块。现在是时候实现REPL和脚本加载了。删除<code>main()</code>方法中的大部分代码，替换成：</span><span class="ci-zh2">既然我们开始构建前端了，就可以让 clox 像一个真正的解释器那样跑起来。不用再手写字节码块了。是时候加上 REPL 和脚本加载了。把 <code>main()</code> 里的大部分代码删掉，换成：</span></p>
 <div class="codehilite"><pre class="insert-before">int main(int argc, const char* argv[]) {
   initVM();
 
@@ -139,14 +139,14 @@ replace 26 lines</div>
 <p><span class="ci-en">If you pass <span name="args">no arguments</span> to the executable, you are
 dropped into the REPL. A single command line argument is understood to be the
 path to a script to run.
-</span><span class="ci-zh">如果你没有向可执行文件传递任何参数，就会进入REPL。如果传入一个参数，就将其当做要运行的脚本的路径。</span></p>
+</span><span class="ci-zh">如果你没有向可执行文件传递任何参数，就会进入REPL。如果传入一个参数，就将其当做要运行的脚本的路径。</span><span class="ci-zh2">如果你不给可执行文件传任何参数，就会进入 REPL。如果命令行上只有一个参数，就把它当作要运行的脚本的路径。</span></p>
 <aside name="args">
-<p>The code tests for one and two arguments, not zero and one, because the first
-argument in <code>argv</code> is always the name of the executable being run.</p>
+<p><span class="ci-en2">The code tests for one and two arguments, not zero and one, because the first
+argument in <code>argv</code> is always the name of the executable being run.</span><span class="ci-zh2">这里判断的是一个参数和两个参数，而不是零个和一个，因为 <code>argv</code> 里的第一个参数永远是被运行的可执行文件的名字。</span></p>
 <p>代码里面校验是一个参数还是两个参数，而不是0和1，因为argv中的第一个参数总是被运行的可执行文件的名称。</p>
 </aside>
 <p><span class="ci-en">We&rsquo;ll need a few system headers, so let&rsquo;s get them all out of the way.
-</span><span class="ci-zh">我们需要一些系统头文件，所以把它们都列出来。</span></p>
+</span><span class="ci-zh">我们需要一些系统头文件，所以把它们都列出来。</span><span class="ci-zh2">我们需要几个系统头文件，先把它们一并引入。</span></p>
 <div class="codehilite"><div class="source-file"><em>main.c</em><br>
 add to top of file</div>
 <pre class="insert"><span class="a">#include &lt;stdio.h&gt;</span>
@@ -158,7 +158,7 @@ add to top of file</div>
 <div class="source-file-narrow"><em>main.c</em>, add to top of file</div>
 
 <p><span class="ci-en">Next, we get the REPL up and REPL-ing.
-</span><span class="ci-zh">接下来，我们启动REPL并运行。</span></p>
+</span><span class="ci-zh">接下来，我们启动REPL并运行。</span><span class="ci-zh2">接下来，我们让 REPL 跑起来，真正开始 REPL。</span></p>
 <div class="codehilite"><pre class="insert-before">#include &quot;vm.h&quot;
 </pre><div class="source-file"><em>main.c</em></div>
 <pre class="insert">
@@ -182,10 +182,10 @@ add to top of file</div>
 <p><span class="ci-en">A quality REPL handles input that spans multiple lines gracefully and doesn&rsquo;t
 have a hardcoded line length limit. This REPL here is a little more, ahem,
 austere, but it&rsquo;s fine for our purposes.
-</span><span class="ci-zh">一个高质量的REPL可以优雅地处理多行的输入，并且没有硬编码的行长度限制。这里的REPL有点……简朴，但足以满足我们的需求。</span></p>
+</span><span class="ci-zh">一个高质量的REPL可以优雅地处理多行的输入，并且没有硬编码的行长度限制。这里的REPL有点……简朴，但足以满足我们的需求。</span><span class="ci-zh2">一个像样的 REPL 会优雅地处理跨多行的输入，并且不会把行长度写死成固定上限。这里这个 REPL 就简朴得多，嗯，不过对我们的用途来说够用了。</span></p>
 <p><span class="ci-en">The real work happens in <code>interpret()</code>. We&rsquo;ll get to that soon, but first let&rsquo;s
 take care of loading scripts.
-</span><span class="ci-zh">真正的工作发生在<code>interpret()</code>中。我们很快会讲到这个问题，但首先让我们来看看如何加载脚本。</span></p>
+</span><span class="ci-zh">真正的工作发生在<code>interpret()</code>中。我们很快会讲到这个问题，但首先让我们来看看如何加载脚本。</span><span class="ci-zh2">真正的工作发生在 <code>interpret()</code> 里。我们很快就会讲到它，但先来处理脚本加载。</span></p>
 <div class="codehilite"><div class="source-file"><em>main.c</em><br>
 add after <em>repl</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">runFile</span>(<span class="k">const</span> <span class="t">char</span>* <span class="i">path</span>) {
@@ -202,18 +202,18 @@ add after <em>repl</em>()</div>
 <p><span class="ci-en">We read the file and execute the resulting string of Lox source code. Then,
 based on the result of that, we set the exit code appropriately because we&rsquo;re
 scrupulous tool builders and care about little details like that.
-</span><span class="ci-zh">我们读取文件并执行生成的Lox源码字符串。然后，根据其结果，我们适当地设置退出码，因为我们是严谨的工具制作者，并且关心这样的小细节。</span></p>
+</span><span class="ci-zh">我们读取文件并执行生成的Lox源码字符串。然后，根据其结果，我们适当地设置退出码，因为我们是严谨的工具制作者，并且关心这样的小细节。</span><span class="ci-zh2">我们读入文件，然后执行得到的这段 Lox 源代码字符串。接着，根据执行结果，我们恰当地设置退出码——因为我们是严谨的工具构建者，会在意这类小细节。</span></p>
 <p><span class="ci-en">We also need to free the source code string because <code>readFile()</code> dynamically
 allocates it and passes ownership to its caller. That function looks like this:
-</span><span class="ci-zh">我们还需要释放源代码字符串，因为<code>readFile()</code>会动态地分配内存，并将所有权传递给它的调用者。这个函数看起来像这样：</span></p>
+</span><span class="ci-zh">我们还需要释放源代码字符串，因为<code>readFile()</code>会动态地分配内存，并将所有权传递给它的调用者。这个函数看起来像这样：</span><span class="ci-zh2">我们还需要释放这段源代码字符串，因为 <code>readFile()</code> 是动态分配它的，并把所有权交给了调用者。这个函数长这样：</span></p>
 <aside name="owner">
-<p>C asks us not just to manage memory explicitly, but <em>mentally</em>. We programmers
+<p><span class="ci-en2">C asks us not just to manage memory explicitly, but <em>mentally</em>. We programmers
 have to remember the ownership rules and hand-implement them throughout the
 program. Java just does it for us. C++ gives us tools to encode the policy
-directly so that the compiler validates it for us.</p>
+directly so that the compiler validates it for us.</span><span class="ci-zh2">C 要求我们不只是显式地管理内存，还要在<em>头脑里</em>管理。我们程序员得记住所有权的规则，并在整个程序里亲手实现它们。Java 直接替我们做了。C++ 给了我们把策略直接编码进类型的工具，让编译器替我们校验。</span></p>
 <p>C语言不仅要求我们显式地管理内存，而且要在精神上管理。我们程序员必须记住所有权规则，并在整个程序中手动实现。Java为我们做了这些。C++为我们提供了直接编码策略的工具，这样编译器就会为我们验证它。</p>
-<p>I like C&rsquo;s simplicity, but we pay a real price for it<span class="em">&mdash;</span>the language requires
-us to be more conscientious.</p>
+<p><span class="ci-en2">I like C&rsquo;s simplicity, but we pay a real price for it<span class="em">&mdash;</span>the language requires
+us to be more conscientious.</span><span class="ci-zh2">我喜欢 C 的简单，但我们确实要为此付出代价——这门语言要求我们更加用心、更加谨慎。</span></p>
 <p>我喜欢C语言的简洁，但是我们为此付出了真正的代价<span class="em">&mdash;</span>这门语言要求我们更加认真。</p>
 </aside>
 <div class="codehilite"><div class="source-file"><em>main.c</em><br>
@@ -239,33 +239,33 @@ add after <em>repl</em>()</div>
 especially for a language expressly designed for operating systems. The
 difficult part is that we want to allocate a big enough string to read the whole
 file, but we don&rsquo;t know how big the file is until we&rsquo;ve read it.
-</span><span class="ci-zh">像很多C语言代码一样，它所花费的精力比看起来要多，尤其是对于一门专为操作系统而设计的语言而言。困难的地方在于，我们想分配一个足以读取整个文件的字符串，但是我们在读取文件之前并不知道它有多大。</span></p>
+</span><span class="ci-zh">像很多C语言代码一样，它所花费的精力比看起来要多，尤其是对于一门专为操作系统而设计的语言而言。困难的地方在于，我们想分配一个足以读取整个文件的字符串，但是我们在读取文件之前并不知道它有多大。</span><span class="ci-zh2">和很多 C 代码一样，它比看上去要费劲，尤其是对一门专门为操作系统而设计的语言来说。难点在于：我们想分配一个足够大的字符串来读下整个文件，但在读之前我们并不知道文件有多大。</span></p>
 <p><span class="ci-en">The code here is the classic trick to solve that. We open the file, but before
 reading it, we seek to the very end using <code>fseek()</code>. Then we call <code>ftell()</code>
 which tells us how many bytes we are from the start of the file. Since we seeked
 (sought?) to the end, that&rsquo;s the size. We rewind back to the beginning, allocate
 a string of that <span name="one">size</span>, and read the whole file in a
 single batch.
-</span><span class="ci-zh">这里的代码是解决这个问题的经典技巧。我们打开文件，但是在读之前，先通过<code>fseek()</code>寻找到文件的最末端。接下来我们调用<code>ftell()</code>，它会告诉我们里文件起始点有多少字节。既然我们定位到了最末端，那它就是文件大小。我们退回到起始位置，分配一个相同大小的字符串，然后一次性读取整个文件。</span></p>
+</span><span class="ci-zh">这里的代码是解决这个问题的经典技巧。我们打开文件，但是在读之前，先通过<code>fseek()</code>寻找到文件的最末端。接下来我们调用<code>ftell()</code>，它会告诉我们里文件起始点有多少字节。既然我们定位到了最末端，那它就是文件大小。我们退回到起始位置，分配一个相同大小的字符串，然后一次性读取整个文件。</span><span class="ci-zh2">这里的代码是解决这个问题的经典技巧。我们打开文件，但在读之前，先用 <code>fseek()</code> 把位置移到文件最末尾。然后调用 <code>ftell()</code>，它会告诉我们离文件开头有多少字节。既然我们已经 seek 到了末尾，这个数就是文件大小。我们再倒回开头，分配一个这么大的字符串，一次性把整个文件读进来。</span></p>
 <aside name="one">
-<p>Well, that size <em>plus one</em>. Always gotta remember to make room for the null
-byte.</p>
+<p><span class="ci-en2">Well, that size <em>plus one</em>. Always gotta remember to make room for the null
+byte.</span><span class="ci-zh2">嗯，是那个大小<em>再加一</em>。永远要记得给空字节留出位置。</span></p>
 <p>嗯，这个size要加1，永远记得为null字节留出空间。</p>
 </aside>
 <p><span class="ci-en">So we&rsquo;re done, right? Not quite. These function calls, like most calls in the C
 standard library, can fail. If this were Java, the failures would be thrown as
 exceptions and automatically unwind the stack so we wouldn&rsquo;t <em>really</em> need to
 handle them. In C, if we don&rsquo;t check for them, they silently get ignored.
-</span><span class="ci-zh">这样就完成了吗？不完全是。这些函数调用，像C语言标准库中的大多数调用一样，可能会失败。如果是在Java中，这些失败会被当做异常抛出，并自动清除堆栈，所以我们实际上并不需要处理它们。但在C语言中，如果我们不检查，它们就会被忽略。</span></p>
+</span><span class="ci-zh">这样就完成了吗？不完全是。这些函数调用，像C语言标准库中的大多数调用一样，可能会失败。如果是在Java中，这些失败会被当做异常抛出，并自动清除堆栈，所以我们实际上并不需要处理它们。但在C语言中，如果我们不检查，它们就会被忽略。</span><span class="ci-zh2">那我们就完成了，对吧？还没完。这些函数调用，和 C 标准库里的多数调用一样，都可能失败。如果这是 Java，失败会作为异常抛出，并自动展开栈，所以实际上我们并不<em>真的</em>需要处理它们。在 C 里，如果我们不检查，它们就会被悄悄忽略。</span></p>
 <p><span class="ci-en">This isn&rsquo;t really a book on good C programming practice, but I hate to encourage
 bad style, so let&rsquo;s go ahead and handle the errors. It&rsquo;s good for us, like
 eating our vegetables or flossing.
-</span><span class="ci-zh">这并不是一本关于良好C语言编程实践的书，但我讨厌鼓励糟糕的编程风格，所以让我们继续处理这些错误。这对我们有好处，就像吃蔬菜或使用牙线清洁牙齿一样。</span></p>
+</span><span class="ci-zh">这并不是一本关于良好C语言编程实践的书，但我讨厌鼓励糟糕的编程风格，所以让我们继续处理这些错误。这对我们有好处，就像吃蔬菜或使用牙线清洁牙齿一样。</span><span class="ci-zh2">这并不是一本讲 C 编程规范的书，但我也不愿意助长坏风格，所以我们还是老老实实处理错误。这对我们有好处，就像吃蔬菜或者用牙线一样。</span></p>
 <p><span class="ci-en">Fortunately, we don&rsquo;t need to do anything particularly clever if a failure
 occurs. If we can&rsquo;t correctly read the user&rsquo;s script, all we can really do is
 tell the user and exit the interpreter gracefully. First of all, we might fail
 to open the file.
-</span><span class="ci-zh">幸运地是，如果发生故障，我们不需要特别聪明的做法。如果我们不能正确地读取用户的脚本，我们真正能做的就是告诉用户并优雅地退出解释器。首先，我们可能无法打开文件。</span></p>
+</span><span class="ci-zh">幸运地是，如果发生故障，我们不需要特别聪明的做法。如果我们不能正确地读取用户的脚本，我们真正能做的就是告诉用户并优雅地退出解释器。首先，我们可能无法打开文件。</span><span class="ci-zh2">好在，一旦出错，我们不需要做什么特别聪明的事。如果我们没法正确读出用户的脚本，我们真正能做的也就是告诉用户，然后让解释器体面地退出。首先，我们可能打不开文件。</span></p>
 <div class="codehilite"><pre class="insert-before">  FILE* file = fopen(path, &quot;rb&quot;);
 </pre><div class="source-file"><em>main.c</em><br>
 in <em>readFile</em>()</div>
@@ -281,9 +281,9 @@ in <em>readFile</em>()</div>
 
 <p><span class="ci-en">This can happen if the file doesn&rsquo;t exist or the user doesn&rsquo;t have access to it.
 It&rsquo;s pretty common<span class="em">&mdash;</span>people mistype paths all the time.
-</span><span class="ci-zh">如果文件不存在或用户没有访问权限，就会发生这种情况。这是很常见的<span class="em">&mdash;</span>人们经常会输入错误的路径。</span></p>
+</span><span class="ci-zh">如果文件不存在或用户没有访问权限，就会发生这种情况。这是很常见的<span class="em">&mdash;</span>人们经常会输入错误的路径。</span><span class="ci-zh2">文件不存在，或者用户没有访问权限，都会发生这种情况。这很常见——人们老是把路径敲错。</span></p>
 <p><span class="ci-en">This failure is much rarer:
-</span><span class="ci-zh">下面这种错误要少见得多：</span></p>
+</span><span class="ci-zh">下面这种错误要少见得多：</span><span class="ci-zh2">这种失败要罕见得多：</span></p>
 <div class="codehilite"><pre class="insert-before">  char* buffer = (char*)malloc(fileSize + 1);
 </pre><div class="source-file"><em>main.c</em><br>
 in <em>readFile</em>()</div>
@@ -299,9 +299,9 @@ in <em>readFile</em>()</div>
 <p><span class="ci-en">If we can&rsquo;t even allocate enough memory to read the Lox script, the user&rsquo;s
 probably got bigger problems to worry about, but we should do our best to at
 least let them know.
-</span><span class="ci-zh">如果我们甚至不能分配足够的内存来读取Lox脚本，那么用户可能会有更大的问题需要担心，但我们至少应该尽最大努力让他们知道。</span></p>
+</span><span class="ci-zh">如果我们甚至不能分配足够的内存来读取Lox脚本，那么用户可能会有更大的问题需要担心，但我们至少应该尽最大努力让他们知道。</span><span class="ci-zh2">如果我们连读入 Lox 脚本所需的内存都分配不出来，那用户大概有更大的麻烦要担心，但我们还是应该尽力至少告诉他们一声。</span></p>
 <p><span class="ci-en">Finally, the read itself may fail.
-</span><span class="ci-zh">最后，读取本身可能会失败。</span></p>
+</span><span class="ci-zh">最后，读取本身可能会失败。</span><span class="ci-zh2">最后，读取本身也可能失败。</span></p>
 <div class="codehilite"><pre class="insert-before">  size_t bytesRead = fread(buffer, sizeof(char), fileSize, file);
 </pre><div class="source-file"><em>main.c</em><br>
 in <em>readFile</em>()</div>
@@ -317,10 +317,10 @@ in <em>readFile</em>()</div>
 <p><span class="ci-en">This is also unlikely. Actually, the <span name="printf"> calls</span> to
 <code>fseek()</code>, <code>ftell()</code>, and <code>rewind()</code> could theoretically fail too, but let&rsquo;s not
 go too far off in the weeds, shall we?
-</span><span class="ci-zh">这也是不大可能发生的。实际上，<code>fseek()</code>, <code>ftell()</code>, 和<code>rewind()</code> 的调用在理论上也可能会失败，但是我们不要太过深入，好吗？</span></p>
+</span><span class="ci-zh">这也是不大可能发生的。实际上，<code>fseek()</code>, <code>ftell()</code>, 和<code>rewind()</code> 的调用在理论上也可能会失败，但是我们不要太过深入，好吗？</span><span class="ci-zh2">这同样不太可能发生。其实，对 <code>fseek()</code>、<code>ftell()</code> 和 <code>rewind()</code> 的调用理论上也会失败，但我们还是别在细枝末节里走太远，好吗？</span></p>
 <aside name="printf">
-<p>Even good old <code>printf()</code> can fail. Yup. How many times have you handled <em>that</em>
-error?</p>
+<p><span class="ci-en2">Even good old <code>printf()</code> can fail. Yup. How many times have you handled <em>that</em>
+error?</span><span class="ci-zh2">就连老好人 <code>printf()</code> 都可能失败。没错。你处理过<em>这个</em>错误多少次？</span></p>
 <p>即使是老式的 <code>printf()</code> 也会失败。没错。你处理过多少次这样的错误？</p>
 </aside>
 <h3><a href="#开启编译管线" id="开启编译管线"><small>16&#8202;.&#8202;1&#8202;.&#8202;1</small>开启编译管线</a></h3>
@@ -328,7 +328,7 @@ error?</p>
 pipeline to scan, compile, and execute it. It&rsquo;s driven by <code>interpret()</code>. Right
 now, that function runs our old hardcoded test chunk. Let&rsquo;s change it to
 something closer to its final incarnation.
-</span><span class="ci-zh">我们已经得到了Lox源代码字符串，所以现在我们准备建立一个管道来扫描、编译和执行它。管道是由<code>interpret()</code>驱动的。现在，该函数运行的是旧的硬编码测试字节码块。我们来把它改成更接近其最终形态的东西。</span></p>
+</span><span class="ci-zh">我们已经得到了Lox源代码字符串，所以现在我们准备建立一个管道来扫描、编译和执行它。管道是由<code>interpret()</code>驱动的。现在，该函数运行的是旧的硬编码测试字节码块。我们来把它改成更接近其最终形态的东西。</span><span class="ci-zh2">现在我们手里有了一串 Lox 源代码，可以搭建一条流水线来扫描、编译并执行它了。这条流水线由 <code>interpret()</code> 驱动。眼下，这个函数跑的还是我们之前那个写死的测试字节码块。把它改成更接近最终形态的样子吧。</span></p>
 <div class="codehilite"><pre class="insert-before">void freeVM();
 </pre><div class="source-file"><em>vm.h</em><br>
 function <em>interpret</em>()<br>
@@ -340,7 +340,7 @@ replace 1 line</div>
 
 <p><span class="ci-en">Where before we passed in a Chunk, now we pass in the string of source code.
 Here&rsquo;s the new implementation:
-</span><span class="ci-zh">以前我们传入一个字节码块，现在我们传入的是源代码的字符串。下面是新的实现：</span></p>
+</span><span class="ci-zh">以前我们传入一个字节码块，现在我们传入的是源代码的字符串。下面是新的实现：</span><span class="ci-zh2">以前我们传进去的是一个字节码块，现在我们传的是源代码字符串。新的实现如下：</span></p>
 <div class="codehilite"><div class="source-file"><em>vm.c</em><br>
 function <em>interpret</em>()<br>
 replace 4 lines</div>
@@ -353,7 +353,7 @@ replace 4 lines</div>
 
 <p><span class="ci-en">We won&rsquo;t build the actual <em>compiler</em> yet in this chapter, but we can start
 laying out its structure. It lives in a new module.
-</span><span class="ci-zh">在本章中，我们还不会构建真正的<em>编译器</em>，但我们可以开始布局它的结构。它存在于一个新的模块中。</span></p>
+</span><span class="ci-zh">在本章中，我们还不会构建真正的<em>编译器</em>，但我们可以开始布局它的结构。它存在于一个新的模块中。</span><span class="ci-zh2">这一章我们还不会构建真正的<em>编译器</em>，但可以先把它的骨架搭出来。它放在一个新的模块里。</span></p>
 <div class="codehilite"><pre class="insert-before">#include &quot;common.h&quot;
 </pre><div class="source-file"><em>vm.c</em></div>
 <pre class="insert"><span class="a">#include &quot;compiler.h&quot;</span>
@@ -362,7 +362,7 @@ laying out its structure. It lives in a new module.
 <div class="source-file-narrow"><em>vm.c</em></div>
 
 <p><span class="ci-en">For now, the one function in it is declared like so:
-</span><span class="ci-zh">目前，其中有一个函数声明如下：</span></p>
+</span><span class="ci-zh">目前，其中有一个函数声明如下：</span><span class="ci-zh2">目前，里面唯一的函数是这样声明的：</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.h</em><br>
 create new file</div>
 <pre><span class="a">#ifndef clox_compiler_h</span>
@@ -375,10 +375,10 @@ create new file</div>
 <div class="source-file-narrow"><em>compiler.h</em>, create new file</div>
 
 <p><span class="ci-en">That signature will change, but it gets us going.
-</span><span class="ci-zh">这个签名以后会变，但现在足以让我们继续工作。</span></p>
+</span><span class="ci-zh">这个签名以后会变，但现在足以让我们继续工作。</span><span class="ci-zh2">这个签名以后会变，但足够让我们先干起来。</span></p>
 <p><span class="ci-en">The first phase of compilation is scanning<span class="em">&mdash;</span>the thing we&rsquo;re doing in this
 chapter<span class="em">&mdash;</span>so right now all the compiler does is set that up.
-</span><span class="ci-zh">编译的第一阶段是扫描<span class="em">&mdash;</span>即我们在本章中要做的事情<span class="em">&mdash;</span>所以现在编译器所做的就是设置扫描。</span></p>
+</span><span class="ci-zh">编译的第一阶段是扫描<span class="em">&mdash;</span>即我们在本章中要做的事情<span class="em">&mdash;</span>所以现在编译器所做的就是设置扫描。</span><span class="ci-zh2">编译的第一阶段是扫描——也就是本章要做的事——所以现在编译器所做的就是把扫描器搭起来。</span></p>
 <div class="codehilite"><div class="source-file"><em>compiler.c</em><br>
 create new file</div>
 <pre><span class="a">#include &lt;stdio.h&gt;</span>
@@ -394,11 +394,11 @@ create new file</div>
 <div class="source-file-narrow"><em>compiler.c</em>, create new file</div>
 
 <p><span class="ci-en">This will also grow in later chapters, naturally.
-</span><span class="ci-zh">当然，这在后面的章节中也会继续扩展。</span></p>
+</span><span class="ci-zh">当然，这在后面的章节中也会继续扩展。</span><span class="ci-zh2">自然而然，这里在后面的章节里还会继续长大。</span></p>
 <h3><a href="#扫描器扫描" id="扫描器扫描"><small>16&#8202;.&#8202;1&#8202;.&#8202;2</small>扫描器扫描</a></h3>
 <p><span class="ci-en">There are still a few more feet of scaffolding to stand up before we can start
 writing useful code. First, a new header:
-</span><span class="ci-zh">在我们开始编写实际有用的代码之前，还有一些脚手架需要先搭建起来。首先，是一个新的头文件：</span></p>
+</span><span class="ci-zh">在我们开始编写实际有用的代码之前，还有一些脚手架需要先搭建起来。首先，是一个新的头文件：</span><span class="ci-zh2">在我们能开始写有用的代码之前，还有几尺脚手架要搭起来。先是一个新的头文件：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.h</em><br>
 create new file</div>
 <pre><span class="a">#ifndef clox_scanner_h</span>
@@ -411,7 +411,7 @@ create new file</div>
 <div class="source-file-narrow"><em>scanner.h</em>, create new file</div>
 
 <p><span class="ci-en">And its corresponding implementation:
-</span><span class="ci-zh">还有其对应的实现：</span></p>
+</span><span class="ci-zh">还有其对应的实现：</span><span class="ci-zh2">以及它对应的实现文件：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 create new file</div>
 <pre><span class="a">#include &lt;stdio.h&gt;</span>
@@ -434,24 +434,24 @@ create new file</div>
 gone. Like we did with the VM, we wrap that state in a struct and then create a
 single top-level module variable of that type so we don&rsquo;t have to pass it around
 all of the various functions.
-</span><span class="ci-zh">当我们的扫描器一点点处理用户的源代码时，它会跟踪自己已经走了多远。就像我们在虚拟机中所做的那样，我们将状态封装在一个结构体中，然后创建一个该类型的顶层模块变量，这样就不必在所有的函数之间传递它。</span></p>
+</span><span class="ci-zh">当我们的扫描器一点点处理用户的源代码时，它会跟踪自己已经走了多远。就像我们在虚拟机中所做的那样，我们将状态封装在一个结构体中，然后创建一个该类型的顶层模块变量，这样就不必在所有的函数之间传递它。</span><span class="ci-zh2">扫描器在咀嚼用户源代码的同时，会记录自己走了多远。和处理虚拟机时一样，我们把这份状态包进一个结构体，然后创建一个该类型的顶层模块变量，这样就不用在各个函数之间传来传去了。</span></p>
 <p><span class="ci-en">There are surprisingly few fields. The <code>start</code> pointer marks the beginning of
 the current lexeme being scanned, and <code>current</code> points to the current character
 being looked at.
-</span><span class="ci-zh">这里的字段少得惊人。<code>start</code>指针标识正在被扫描的词素的起点，而<code>current</code>指针指向当前正在查看的字符。</span></p>
+</span><span class="ci-zh">这里的字段少得惊人。<code>start</code>指针标识正在被扫描的词素的起点，而<code>current</code>指针指向当前正在查看的字符。</span><span class="ci-zh2">字段出奇地少。<code>start</code> 指针标记当前正在扫描的词素的起点，<code>current</code> 指向当前正在查看的字符。</span></p>
 <p><span name="fields"></span></p><img src="image/scanning-on-demand/fields.png" alt="The start and current fields pointing at 'print bacon;'. Start points at 'b' and current points at 'o'." />
 <aside name="fields">
-<p>Here, we are in the middle of scanning the identifier <code>bacon</code>. The current
-character is <code>o</code> and the character we most recently consumed is <code>c</code>.</p>
+<p><span class="ci-en2">Here, we are in the middle of scanning the identifier <code>bacon</code>. The current
+character is <code>o</code> and the character we most recently consumed is <code>c</code>.</span><span class="ci-zh2">这里，我们正扫描到标识符 <code>bacon</code> 的中间。当前字符是 <code>o</code>，而我们最近消耗掉的字符是 <code>c</code>。</span></p>
 <p>这里，我们正在扫描标识符 <code>bacon</code>。当前的字符是 <code>o</code>，我们最近使用的字符是 <code>c</code>。</p>
 </aside>
 <p><span class="ci-en">We have a <code>line</code> field to track what line the current lexeme is on for error
 reporting. That&rsquo;s it! We don&rsquo;t even keep a pointer to the beginning of the
 source code string. The scanner works its way through the code once and is done
 after that.
-</span><span class="ci-zh">我们还有一个<code>line</code>字段，用于跟踪当前词素在哪一行，以便进行错误报告。就是这样！我们甚至没有保留指向源代码字符串起点的指针。扫描器只处理一遍代码，然后就结束了。</span></p>
+</span><span class="ci-zh">我们还有一个<code>line</code>字段，用于跟踪当前词素在哪一行，以便进行错误报告。就是这样！我们甚至没有保留指向源代码字符串起点的指针。扫描器只处理一遍代码，然后就结束了。</span><span class="ci-zh2">我们还有一个 <code>line</code> 字段，用来记录当前词素在哪一行，以便报错时使用。就这些！我们甚至没有保存指向源代码字符串开头的指针。扫描器把代码从头到尾走一遍，走完就结束了。</span></p>
 <p><span class="ci-en">Since we have some state, we should initialize it.
-</span><span class="ci-zh">因为我们有一些状态，我们还应该初始化它。</span></p>
+</span><span class="ci-zh">因为我们有一些状态，我们还应该初始化它。</span><span class="ci-zh2">既然有了状态，我们就该把它初始化好。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after variable <em>scanner</em></div>
 <pre><span class="t">void</span> <span class="i">initScanner</span>(<span class="k">const</span> <span class="t">char</span>* <span class="i">source</span>) {
@@ -464,24 +464,24 @@ add after variable <em>scanner</em></div>
 
 <p><span class="ci-en">We start at the very first character on the very first line, like a runner
 crouched at the starting line.
-</span><span class="ci-zh">我们从第一行的第一个字符开始，就像一个运动员蹲在起跑线上。</span></p>
+</span><span class="ci-zh">我们从第一行的第一个字符开始，就像一个运动员蹲在起跑线上。</span><span class="ci-zh2">我们从第一行的第一个字符开始，就像蹲在起跑线上的短跑选手。</span></p>
 <h2><a href="#一次一个标识" id="一次一个标识"><small>16&#8202;.&#8202;2</small>一次一个标识</a></h2>
 <p><span class="ci-en">In jlox, when the starting gun went off, the scanner raced ahead and eagerly
 scanned the whole program, returning a list of tokens. This would be a challenge
 in clox. We&rsquo;d need some sort of growable array or list to store the tokens in.
 We&rsquo;d need to manage allocating and freeing the tokens, and the collection
 itself. That&rsquo;s a lot of code, and a lot of memory churn.
-</span><span class="ci-zh">在jlox中，当发令枪响起时，扫描器飞快地前进，急切地扫描整个程序，并返回一个词法标识序列。这在clox中有点困难。我们需要某种可增长的数组或列表来存储标识。我们需要管理标识的分配和释放，以及集合本身。这需要大量的代码和大量的内存。</span></p>
+</span><span class="ci-zh">在jlox中，当发令枪响起时，扫描器飞快地前进，急切地扫描整个程序，并返回一个词法标识序列。这在clox中有点困难。我们需要某种可增长的数组或列表来存储标识。我们需要管理标识的分配和释放，以及集合本身。这需要大量的代码和大量的内存。</span><span class="ci-zh2">在 jlox 里，发令枪一响，扫描器就一路狂奔，急切地把整个程序扫完，返回一个标记列表。这在 clox 里会是个挑战。我们需要某种可增长的数组或列表来存放标记。我们需要管理标记以及集合本身的分配和释放。那是大量的代码，还有大量的内存抖动。</span></p>
 <p><span class="ci-en">At any point in time, the compiler needs only one or two tokens<span class="em">&mdash;</span>remember our
 grammar requires only a single token of lookahead<span class="em">&mdash;</span>so we don&rsquo;t need to keep
 them <em>all</em> around at the same time. Instead, the simplest solution is to not
 scan a token until the compiler needs one. When the scanner provides one, it
 returns the token by value. It doesn&rsquo;t need to dynamically allocate anything<span class="em">&mdash;</span>it can just pass tokens around on the C stack.
-</span><span class="ci-zh">在任何时间点，编译器只需要一个或两个词法标识<span class="em">&mdash;</span>记住我们的语法只需要前瞻一个词法标识<span class="em">&mdash;</span>所以我们不需要同时保留它们。相反，最简单的解决方案是在编译器需要标识的时候再去扫描。当扫描器提供一个标识时，它按值返回标识。它不需要动态分配任何东西<span class="em">&mdash;</span>只需要在C栈上传递词法标识即可。</span></p>
+</span><span class="ci-zh">在任何时间点，编译器只需要一个或两个词法标识<span class="em">&mdash;</span>记住我们的语法只需要前瞻一个词法标识<span class="em">&mdash;</span>所以我们不需要同时保留它们。相反，最简单的解决方案是在编译器需要标识的时候再去扫描。当扫描器提供一个标识时，它按值返回标识。它不需要动态分配任何东西<span class="em">&mdash;</span>只需要在C栈上传递词法标识即可。</span><span class="ci-zh2">在任何时刻，编译器只需要一两个标记——别忘了，我们的文法只需要一个标记的前瞻——所以我们没必要把<em>所有</em>标记同时留着。最简单的办法是：编译器需要标记时才去扫描。扫描器提供标记时，按值返回。它不需要动态分配任何东西——直接把标记放在 C 的栈上传来传去就行。</span></p>
 <p><span class="ci-en">Unfortunately, we don&rsquo;t have a compiler yet that can ask the scanner for tokens,
 so the scanner will just sit there doing nothing. To kick it into action, we&rsquo;ll
 write some temporary code to drive it.
-</span><span class="ci-zh">不巧的是，我们还没有可以向扫描器请求词法标识的编译器，所以扫描器只能干等着什么也不做。为了让它工作起来，我们要编写一些临时代码来驱动它。</span></p>
+</span><span class="ci-zh">不巧的是，我们还没有可以向扫描器请求词法标识的编译器，所以扫描器只能干等着什么也不做。为了让它工作起来，我们要编写一些临时代码来驱动它。</span><span class="ci-zh2">可惜我们还没有编译器去向扫描器要标记，所以扫描器只能干坐着。为了让它动起来，我们先写点临时代码来驱动它。</span></p>
 <div class="codehilite"><pre class="insert-before">  initScanner(source);
 </pre><div class="source-file"><em>compiler.c</em><br>
 in <em>compile</em>()</div>
@@ -503,22 +503,22 @@ in <em>compile</em>()</div>
 <div class="source-file-narrow"><em>compiler.c</em>, in <em>compile</em>()</div>
 
 <aside name="format">
-<p>That <code>%.*s</code> in the format string is a neat feature. Usually, you set the output
+<p><span class="ci-en2">That <code>%.*s</code> in the format string is a neat feature. Usually, you set the output
 precision<span class="em">&mdash;</span>the number of characters to show<span class="em">&mdash;</span>by placing a number inside the
 format string. Using <code>*</code> instead lets you pass the precision as an argument. So
 that <code>printf()</code> call prints the first <code>token.length</code> characters of the string at
 <code>token.start</code>. We need to limit the length like that because the lexeme points
-into the original source string and doesn&rsquo;t have a terminator at the end.</p>
+into the original source string and doesn&rsquo;t have a terminator at the end.</span><span class="ci-zh2">格式字符串里的 <code>%.*s</code> 是个很妙的功能。通常，你把输出精度——也就是要显示的字符数——写在格式字符串里面。改用 <code>*</code> 之后，就可以把精度作为参数传进去。所以那次 <code>printf()</code> 调用会打印出 <code>token.start</code> 处字符串的前 <code>token.length</code> 个字符。之所以要这样限制长度，是因为词素是指向原始源字符串的，结尾并没有终止符。</span></p>
 <p>格式字符串中的<code>%.*s</code>是一个很好的特性。通常情况下，你需要在格式字符串中写入一个数字来设置输出精度<span class="em">&mdash;</span>要显示的字符数。使用<code>*</code>则可以把精度作为一个参数来传递。因此，<code>printf()</code>调用将字符串从<code>token.start</code>开始的前<code>token.length</code>个字符。我们需要这样限制长度，因为词素指向原始的源码字符串，并且在末尾没有终止符。</p>
 </aside>
 <p><span class="ci-en">This loops indefinitely. Each turn through the loop, it scans one token and
 prints it. When it reaches a special &ldquo;end of file&rdquo; token or an error, it stops.
 For example, if we run the interpreter on this program:
-</span><span class="ci-zh">这个循环是无限的。每循环一次，它就会扫描一个词法标识并打印出来。当它遇到特殊的“文件结束”标识或错误时，就会停止。例如，如果我们对下面的程序运行解释器：</span></p>
+</span><span class="ci-zh">这个循环是无限的。每循环一次，它就会扫描一个词法标识并打印出来。当它遇到特殊的“文件结束”标识或错误时，就会停止。例如，如果我们对下面的程序运行解释器：</span><span class="ci-zh2">这个循环会一直转下去。每转一圈，它扫描一个标记并打印出来。当它遇到一个特殊的“文件结束”标记或者一个错误时，就停下来。比如，如果我们在下面这个程序上运行解释器：</span></p>
 <div class="codehilite"><pre><span class="k">print</span> <span class="n">1</span> + <span class="n">2</span>;
 </pre></div>
 <p><span class="ci-en">It prints out:
-</span><span class="ci-zh">就会打印出：</span></p>
+</span><span class="ci-zh">就会打印出：</span><span class="ci-zh2">它会打印出：</span></p>
 <div class="codehilite"><pre>   1 31 'print'
    | 21 '1'
    |  7 '+'
@@ -529,15 +529,15 @@ For example, if we run the interpreter on this program:
 <p><span class="ci-en">The first column is the line number, the second is the numeric value of the
 token <span name="token">type</span>, and then finally the lexeme. That last
 empty lexeme on line 2 is the EOF token.
-</span><span class="ci-zh">第一列是行号，第二列是标识类型的数值，最后是词素。第2行中最后一个空词素就是EOF标识。</span></p>
+</span><span class="ci-zh">第一列是行号，第二列是标识类型的数值，最后是词素。第2行中最后一个空词素就是EOF标识。</span><span class="ci-zh2">第一列是行号，第二列是标记类型的数值，最后是词素。第 2 行上那个空的词素就是 EOF 标记。</span></p>
 <aside name="token">
-<p>Yeah, the raw index of the token type isn&rsquo;t exactly human readable, but it&rsquo;s all
-C gives us.</p>
+<p><span class="ci-en2">Yeah, the raw index of the token type isn&rsquo;t exactly human readable, but it&rsquo;s all
+C gives us.</span><span class="ci-zh2">没错，标记类型的原始下标读起来确实不太像人话，但 C 能给我们的就这些了。</span></p>
 <p>是的，标记类型的原始索引并不完全适合人类阅读，但这是 C 语言为我们提供的全部内容</p>
 </aside>
 <p><span class="ci-en">The goal for the rest of the chapter is to make that blob of code work by
 implementing this key function:
-</span><span class="ci-zh">本章其余部分的目标就是通过实现下面这个关键函数，使这块代码能正常工作：</span></p>
+</span><span class="ci-zh">本章其余部分的目标就是通过实现下面这个关键函数，使这块代码能正常工作：</span><span class="ci-zh2">本章余下的目标，就是通过实现下面这个关键函数，让那一大坨代码真正工作起来：</span></p>
 <div class="codehilite"><pre class="insert-before">void initScanner(const char* source);
 </pre><div class="source-file"><em>scanner.h</em><br>
 add after <em>initScanner</em>()</div>
@@ -550,7 +550,7 @@ add after <em>initScanner</em>()</div>
 
 <p><span class="ci-en">Each call scans and returns the next token in the source code. A token looks
 like this:
-</span><span class="ci-zh">该函数的每次调用都会扫描并返回源代码中的下一个词法标识。一个词法标识结构如下：</span></p>
+</span><span class="ci-zh">该函数的每次调用都会扫描并返回源代码中的下一个词法标识。一个词法标识结构如下：</span><span class="ci-zh2">每次调用都会扫描并返回源代码里的下一个标记。一个标记长这样：</span></p>
 <div class="codehilite"><pre class="insert-before">#define clox_scanner_h
 </pre><div class="source-file"><em>scanner.h</em></div>
 <pre class="insert">
@@ -570,7 +570,7 @@ void initScanner(const char* source);
 <p><span class="ci-en">It&rsquo;s pretty similar to jlox&rsquo;s Token class. We have an enum identifying what type
 of token it is<span class="em">&mdash;</span>number, identifier, <code>+</code> operator, etc. The enum is virtually
 identical to the one in jlox, so let&rsquo;s just hammer out the whole thing.
-</span><span class="ci-zh">它和jlox中的Token类很相似。我们用一个枚举来标记它是什么类型的词法标识<span class="em">&mdash;</span>数字、标识符、<code>+</code>运算符等等。这个枚举与jlox中的枚举几乎完全相同，所以我们直接来敲定整个事情。</span></p>
+</span><span class="ci-zh">它和jlox中的Token类很相似。我们用一个枚举来标记它是什么类型的词法标识<span class="em">&mdash;</span>数字、标识符、<code>+</code>运算符等等。这个枚举与jlox中的枚举几乎完全相同，所以我们直接来敲定整个事情。</span><span class="ci-zh2">它和 jlox 的 Token 类相当接近。我们有一个枚举来标识它是哪种类型的标记——数字、标识符、<code>+</code> 运算符等等。这个枚举和 jlox 里的几乎一模一样，所以我们就一口气把它整个敲出来。</span></p>
 <div class="codehilite"><pre class="insert-before">#ifndef clox_scanner_h
 #define clox_scanner_h
 </pre><div class="source-file"><em>scanner.h</em></div>
@@ -606,35 +606,35 @@ typedef struct {
 <p><span class="ci-en">Aside from prefixing all the names with <code>TOKEN_</code> (since C tosses enum names in
 the top-level namespace) the only difference is that extra <code>TOKEN_ERROR</code> type.
 What&rsquo;s that about?
-</span><span class="ci-zh">除了在所有名称前都加上<code>TOKEN_</code>前缀（因为C语言会将枚举名称抛出到顶层命名空间）之外，唯一的区别就是多了一个<code>TOKEN_ERROR</code>类型。那是什么呢？</span></p>
+</span><span class="ci-zh">除了在所有名称前都加上<code>TOKEN_</code>前缀（因为C语言会将枚举名称抛出到顶层命名空间）之外，唯一的区别就是多了一个<code>TOKEN_ERROR</code>类型。那是什么呢？</span><span class="ci-zh2">除了给所有名字都加上 <code>TOKEN_</code> 前缀（因为 C 把枚举名直接丢进顶层命名空间）之外，唯一的区别就是多了个 <code>TOKEN_ERROR</code> 类型。那是干什么用的？</span></p>
 <p><span class="ci-en">There are only a couple of errors that get detected during scanning:
 unterminated strings and unrecognized characters. In jlox, the scanner reports
 those itself. In clox, the scanner produces a synthetic &ldquo;error&rdquo; token for that
 error and passes it over to the compiler. This way, the compiler knows an error
 occurred and can kick off error recovery before reporting it.
-</span><span class="ci-zh">在扫描过程中只会检测到几种错误：未终止的字符串和无法识别的字符。在jlox中，扫描器会自己报告这些错误。在clox中，扫描器会针对这些错误生成一个合成的“错误”标识，并将其传递给编译器。这样一来，编译器就知道发生了一个错误，并可以在报告错误之前启动错误恢复。</span></p>
+</span><span class="ci-zh">在扫描过程中只会检测到几种错误：未终止的字符串和无法识别的字符。在jlox中，扫描器会自己报告这些错误。在clox中，扫描器会针对这些错误生成一个合成的“错误”标识，并将其传递给编译器。这样一来，编译器就知道发生了一个错误，并可以在报告错误之前启动错误恢复。</span><span class="ci-zh2">扫描阶段能发现的错误只有两种：没有结尾的字符串，以及无法识别的字符。在 jlox 里，扫描器自己报告这些错误。在 clox 里，扫描器会为这类错误生成一个合成的“错误”标记，交给编译器。这样一来，编译器就知道出错了，可以在报告错误之前先启动错误恢复。</span></p>
 <p><span class="ci-en">The novel part in clox&rsquo;s Token type is how it represents the lexeme. In jlox,
 each Token stored the lexeme as its own separate little Java string. If we did
 that for clox, we&rsquo;d have to figure out how to manage the memory for those
 strings. That&rsquo;s especially hard since we pass tokens by value<span class="em">&mdash;</span>multiple tokens could point to the same lexeme string. Ownership gets weird.
-</span><span class="ci-zh">在clox的Token类型中，新颖之处在于它如何表示一个词素。在jlox中，每个Token将词素保存到其单独的Java字符串中。如果我们在clox中也这样做，我们就必须想办法管理这些字符串的内存。这非常困难，因为我们是通过值传递词法标识的<span class="em">&mdash;</span>多个标识可能指向相同的词素字符串。所有权会变得混乱。</span></p>
+</span><span class="ci-zh">在clox的Token类型中，新颖之处在于它如何表示一个词素。在jlox中，每个Token将词素保存到其单独的Java字符串中。如果我们在clox中也这样做，我们就必须想办法管理这些字符串的内存。这非常困难，因为我们是通过值传递词法标识的<span class="em">&mdash;</span>多个标识可能指向相同的词素字符串。所有权会变得混乱。</span><span class="ci-zh2">clox 的 Token 类型里新颖的地方在于它如何表示词素。在 jlox 里，每个 Token 都把词素存成它自己独立的一小段 Java 字符串。如果在 clox 里也这么做，我们就得想办法管理这些字符串的内存。这尤其麻烦，因为我们是按值传递标记的——多个标记可能指向同一个词素字符串。所有权会变得很别扭。</span></p>
 <p><span class="ci-en">Instead, we use the original source string as our character store. We represent
 a lexeme by a pointer to its first character and the number of characters it
 contains. This means we don&rsquo;t need to worry about managing memory for lexemes at
 all and we can freely copy tokens around. As long as the main source code string
 <span name="outlive">outlives</span> all of the tokens, everything works fine.
-</span><span class="ci-zh">相反，我们将原始的源码字符串作为我们的字符存储。我们用指向第一个字符的指针和其中包含的字符数来表示一个词素。这意味着我们完全不需要担心管理词素的内存，而且我们可以自由地复制词法标识。只要主源码字符串的寿命超过所有词法标识，一切都可以正常工作。</span></p>
+</span><span class="ci-zh">相反，我们将原始的源码字符串作为我们的字符存储。我们用指向第一个字符的指针和其中包含的字符数来表示一个词素。这意味着我们完全不需要担心管理词素的内存，而且我们可以自由地复制词法标识。只要主源码字符串的寿命超过所有词法标识，一切都可以正常工作。</span><span class="ci-zh2">取而代之，我们用原始的源字符串当作字符仓库。我们用一个指向词素首字符的指针，加上它所包含的字符数，来表示一个词素。这意味着我们完全不必操心词素的内存管理，也可以随意复制标记。只要主源代码字符串活得比所有标记都长，一切就都没问题。</span></p>
 <aside name="outlive">
-<p>I don&rsquo;t mean to sound flippant. We really do need to think about and ensure that
+<p><span class="ci-en2">I don&rsquo;t mean to sound flippant. We really do need to think about and ensure that
 the source string, which is created far away over in the &ldquo;main&rdquo; module, has a
 long enough lifetime. That&rsquo;s why <code>runFile()</code> doesn&rsquo;t free the string until
-<code>interpret()</code> finishes executing the code and returns.</p>
+<code>interpret()</code> finishes executing the code and returns.</span><span class="ci-zh2">我并不是想说得轻描淡写。我们确实需要认真考虑并保证：那个在“main”模块里老远的地方创建出来的源字符串，生命周期足够长。这正是 <code>runFile()</code> 要等到 <code>interpret()</code> 执行完代码并返回之后才释放字符串的原因。</span></p>
 <p>我并不想让这个听起来太轻率。我们确实需要考虑并确保在“main”模块中创建的源字符串具有足够长的生命周期。这就是<code>runFile()</code>中会在<code>interpret()</code>执行完代码并返回后才释放字符串的原因。</p>
 </aside>
 <h3><a href="#扫描标识符" id="扫描标识符"><small>16&#8202;.&#8202;2&#8202;.&#8202;1</small>扫描标识符</a></h3>
 <p><span class="ci-en">We&rsquo;re ready to scan some tokens. We&rsquo;ll work our way up to the complete
 implementation, starting with this:
-</span><span class="ci-zh">我们已经准备好扫描一些标识了。我们将从下面的代码开始，逐步达成完整的实现：</span></p>
+</span><span class="ci-zh">我们已经准备好扫描一些标识了。我们将从下面的代码开始，逐步达成完整的实现：</span><span class="ci-zh2">我们准备好扫描一些标记了。我们从下面这段代码起步，逐步走向完整的实现。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>initScanner</em>()</div>
 <pre><span class="t">Token</span> <span class="i">scanToken</span>() {
@@ -651,20 +651,20 @@ add after <em>initScanner</em>()</div>
 beginning of a new token when we enter the function. Thus, we set
 <code>scanner.start</code> to point to the current character so we remember where the
 lexeme we&rsquo;re about to scan starts.
-</span><span class="ci-zh">由于对该函数的每次调用都会扫描一个完整的词法标识，所以当我们进入该函数时，就知道我们正处于一个新词法标识的开始处。因此，我们将<code>scanner.start</code>设置为指向当前字符，这样我们就能记住我们将要扫描的词素的开始位置。</span></p>
+</span><span class="ci-zh">由于对该函数的每次调用都会扫描一个完整的词法标识，所以当我们进入该函数时，就知道我们正处于一个新词法标识的开始处。因此，我们将<code>scanner.start</code>设置为指向当前字符，这样我们就能记住我们将要扫描的词素的开始位置。</span><span class="ci-zh2">既然对这个函数的每次调用都会扫描出一个完整的标记，那么进入函数时我们一定处在一个新标记的开头。因此，我们把 <code>scanner.start</code> 指向当前字符，好记住即将扫描的词素从哪里开始。</span></p>
 <p><span class="ci-en">Then we check to see if we&rsquo;ve reached the end of the source code. If so, we
 return an EOF token and stop. This is a sentinel value that signals to the
 compiler to stop asking for more tokens.
-</span><span class="ci-zh">然后检查是否已达到源代码的结尾。如果是，我们返回一个EOF标识并停止。这是一个标记值，它向编译器发出信号，停止请求更多标记。</span></p>
+</span><span class="ci-zh">然后检查是否已达到源代码的结尾。如果是，我们返回一个EOF标识并停止。这是一个标记值，它向编译器发出信号，停止请求更多标记。</span><span class="ci-zh2">然后我们检查是否已经到达源代码的末尾。如果是，就返回一个 EOF 标记并停下。这是一个哨兵值，用来告诉编译器别再索要更多标记了。</span></p>
 <p><span class="ci-en">If we aren&rsquo;t at the end, we do some<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>stuff<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>to scan the next token. But we
 haven&rsquo;t written that code yet. We&rsquo;ll get to that soon. If that code doesn&rsquo;t
 successfully scan and return a token, then we reach the end of the function.
 That must mean we&rsquo;re at a character that the scanner can&rsquo;t recognize, so we
 return an error token for that.
-</span><span class="ci-zh">如果我们没有达到结尾，我们会做一些……事情……来扫描下一个标识。但我们还没有写这些代码。我们很快就会讲到。如果这段代码没有成功扫描并返回一个词法标识，那么我们就到达了函数的终点。这肯定意味着我们遇到了一个扫描器无法识别的字符，所以我们为此返回一个错误标识。</span></p>
+</span><span class="ci-zh">如果我们没有达到结尾，我们会做一些……事情……来扫描下一个标识。但我们还没有写这些代码。我们很快就会讲到。如果这段代码没有成功扫描并返回一个词法标识，那么我们就到达了函数的终点。这肯定意味着我们遇到了一个扫描器无法识别的字符，所以我们为此返回一个错误标识。</span><span class="ci-zh2">如果还没到末尾，我们就做些……事情……来扫描下一个标记。但这段代码我们还没写，马上就会写。如果那段代码没能成功扫描并返回一个标记，我们就会走到函数的末尾。那一定意味着我们遇到了扫描器无法识别的字符，于是为它返回一个错误标记。</span></p>
 <p><span class="ci-en">This function relies on a couple of helpers, most of which are familiar from
 jlox. First up:
-</span><span class="ci-zh">这个函数依赖于几个辅助函数，其中大部分都是在jlox中已熟悉的。首先是：</span></p>
+</span><span class="ci-zh">这个函数依赖于几个辅助函数，其中大部分都是在jlox中已熟悉的。首先是：</span><span class="ci-zh2">这个函数依赖几个辅助函数，其中大多数在 jlox 里已经很熟悉了。先看第一个：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>initScanner</em>()</div>
 <pre><span class="k">static</span> <span class="t">bool</span> <span class="i">isAtEnd</span>() {
@@ -675,9 +675,9 @@ add after <em>initScanner</em>()</div>
 
 <p><span class="ci-en">We require the source string to be a good null-terminated C string. If the
 current character is the null byte, then we&rsquo;ve reached the end.
-</span><span class="ci-zh">我们要求源字符串是一个良好的以null结尾的C字符串。如果当前字符是null字节，那我们就到达了终点。</span></p>
+</span><span class="ci-zh">我们要求源字符串是一个良好的以null结尾的C字符串。如果当前字符是null字节，那我们就到达了终点。</span><span class="ci-zh2">我们要求源字符串是一个以空字符结尾的合格 C 字符串。如果当前字符是空字节，那就说明我们到头了。</span></p>
 <p><span class="ci-en">To create a token, we have this constructor-like function:
-</span><span class="ci-zh">要创建一个标识，我们还需要这个类似于构造函数的函数：</span></p>
+</span><span class="ci-zh">要创建一个标识，我们还需要这个类似于构造函数的函数：</span><span class="ci-zh2">要创建一个标记，我们有这样一个类似构造函数的函数：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>isAtEnd</em>()</div>
 <pre><span class="k">static</span> <span class="t">Token</span> <span class="i">makeToken</span>(<span class="t">TokenType</span> <span class="i">type</span>) {
@@ -694,7 +694,7 @@ add after <em>isAtEnd</em>()</div>
 <p><span class="ci-en">It uses the scanner&rsquo;s <code>start</code> and <code>current</code> pointers to capture the token&rsquo;s
 lexeme. It sets a couple of other obvious fields then returns the token. It has
 a sister function for returning error tokens.
-</span><span class="ci-zh">其中使用扫描器的<code>start</code>和<code>current</code>指针来捕获标识的词素。它还设置了其它几个明显的字段，如何返回标识。它还有一个用于返回错误标识的姊妹函数。</span></p>
+</span><span class="ci-zh">其中使用扫描器的<code>start</code>和<code>current</code>指针来捕获标识的词素。它还设置了其它几个明显的字段，如何返回标识。它还有一个用于返回错误标识的姊妹函数。</span><span class="ci-zh2">它用扫描器的 <code>start</code> 和 <code>current</code> 指针来截取标记的词素。它设置好几个显而易见的字段，然后返回标记。它还有一个姊妹函数，用来返回错误标记。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>makeToken</em>()</div>
 <pre><span class="k">static</span> <span class="t">Token</span> <span class="i">errorToken</span>(<span class="k">const</span> <span class="t">char</span>* <span class="i">message</span>) {
@@ -710,7 +710,7 @@ add after <em>makeToken</em>()</div>
 
 <p><span name="axolotl"></span></p>
 <aside name="axolotl">
-<p>This part of the chapter is pretty dry, so here&rsquo;s a picture of an axolotl.</p>
+<p><span class="ci-en2">This part of the chapter is pretty dry, so here&rsquo;s a picture of an axolotl.</span><span class="ci-zh2">这一章的这部分相当枯燥，所以放一张美西螈的图给你看看。</span></p>
 <p>这一章的这部分内容很枯燥，所以这里有一张斧头龙的图片。</p><img src="image/scanning-on-demand/axolotl.png" alt="A drawing of an axolotl." />
 </aside>
 <p><span class="ci-en">The only difference is that the &ldquo;lexeme&rdquo; points to the error message string
@@ -718,15 +718,15 @@ instead of pointing into the user&rsquo;s source code. Again, we need to ensure 
 the error message sticks around long enough for the compiler to read it. In
 practice, we only ever call this function with C string literals. Those are
 constant and eternal, so we&rsquo;re fine.
-</span><span class="ci-zh">唯一的区别在于，“词素”指向错误信息字符串而不是用户的源代码。同样，我们需要确保错误信息能保持足够长的时间，以便编译器能够读取它。在实践中，我们只会用C语言的字符串字面量来调用这个函数。它们是恒定不变的，所以我们不会有问题。</span></p>
+</span><span class="ci-zh">唯一的区别在于，“词素”指向错误信息字符串而不是用户的源代码。同样，我们需要确保错误信息能保持足够长的时间，以便编译器能够读取它。在实践中，我们只会用C语言的字符串字面量来调用这个函数。它们是恒定不变的，所以我们不会有问题。</span><span class="ci-zh2">唯一的区别在于，这里的“词素”指向的是错误信息字符串，而不是指向用户的源代码。同样，我们需要保证错误信息活得足够久，能让编译器读到。实际上，我们只会用 C 字符串字面量来调用这个函数。它们是常量，永恒存在，所以没问题。</span></p>
 <p><span class="ci-en">What we have now is basically a working scanner for a language with an empty
 lexical grammar. Since the grammar has no productions, every character is an
 error. That&rsquo;s not exactly a fun language to program in, so let&rsquo;s fill in the
 rules.
-</span><span class="ci-zh">我们现在所拥有的是一个基本可用的扫描器，用于扫描空语法语言。因为语法没有产生式，所以每个字符都是一个错误。这并不是一种有趣的编程语言，所以让我们把规则填进去。</span></p>
+</span><span class="ci-zh">我们现在所拥有的是一个基本可用的扫描器，用于扫描空语法语言。因为语法没有产生式，所以每个字符都是一个错误。这并不是一种有趣的编程语言，所以让我们把规则填进去。</span><span class="ci-zh2">现在我们手头的，基本就是一个能工作的扫描器，只不过它面对的是一门词法文法为空的语言。既然文法里没有任何产生式，每个字符都是错误。用这样的语言编程可一点都不好玩，所以我们来把规则补上。</span></p>
 <h2><a href="#lox语法" id="lox语法"><small>16&#8202;.&#8202;3</small>Lox语法</a></h2>
 <p><span class="ci-en">The simplest tokens are only a single character. We recognize those like so:
-</span><span class="ci-zh">最简单的词法标识只有一个字符。我们这样来识别它们：</span></p>
+</span><span class="ci-zh">最简单的词法标识只有一个字符。我们这样来识别它们：</span><span class="ci-zh2">最简单的标记只有一个字符。我们这样识别它们：</span></p>
 <div class="codehilite"><pre class="insert-before">  if (isAtEnd()) return makeToken(TOKEN_EOF);
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>scanToken</em>()</div>
@@ -757,7 +757,7 @@ in <em>scanToken</em>()</div>
 switch to see if it matches any of Lox&rsquo;s one-character lexemes. To read the next
 character, we use a new helper which consumes the current character and returns
 it.
-</span><span class="ci-zh">我们从源代码中读取下一个字符，然后做一个简单的switch判断，看它是否与Lox中的某个单字符词素相匹配。为了读取下一个字符，我们使用一个新的辅助函数，它会消费当前字符并将其返回。</span></p>
+</span><span class="ci-zh">我们从源代码中读取下一个字符，然后做一个简单的switch判断，看它是否与Lox中的某个单字符词素相匹配。为了读取下一个字符，我们使用一个新的辅助函数，它会消费当前字符并将其返回。</span><span class="ci-zh2">我们从源代码里读出下一个字符，然后用一个直截了当的 switch 来看它是否匹配 Lox 的单字符词素。为了读下一个字符，我们用一个新的辅助函数，它会消耗当前字符并返回它。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>isAtEnd</em>()</div>
 <pre><span class="k">static</span> <span class="t">char</span> <span class="i">advance</span>() {
@@ -773,7 +773,7 @@ see a character like <code>!</code>, we don&rsquo;t know if we&rsquo;re in a <co
 we look at the next character too. We handle those like so:
 </span><span class="ci-zh">接下来是两个字符的符号，如<code>!=</code>和<code>&gt;=</code>，其中每一个都包含对应的单字符标识。这意味着，当我们看到一个像<code>!</code>这样的字符时，我们只有看到下一个字符，才能确认当前是<code>!</code>标识还是<code>!=</code>标识。我们是这样处理的：
 <em>scanner.c</em>
-in <em>scanToken</em>()</span></p>
+in <em>scanToken</em>()</span><span class="ci-zh2">接下来是像 <code>!=</code> 和 <code>&gt;=</code> 这样的双字符标点标记。它们每一个都对应着一个单字符标记。也就是说，当我们看到一个像 <code>!</code> 这样的字符时，在看到下一个字符之前，我们无法知道它是 <code>!</code> 标记还是 <code>!=</code> 的一部分。我们这样处理：</span></p>
 <div class="codehilite"><pre class="insert-before">    case '*': return makeToken(TOKEN_STAR);
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>scanToken</em>()</div>
@@ -797,9 +797,9 @@ in <em>scanToken</em>()</div>
 and return the corresponding two-character token. Otherwise, we leave the
 current character alone (so it can be part of the <em>next</em> token) and return the
 appropriate one-character token.
-</span><span class="ci-zh">在消费第一个字符之后，我们会尝试寻找一个<code>=</code>。如果找到了，我们就消费它并返回对应的双字符标识。否则，我们就不处理当前字符（这样它就是下一个标识的一部分）并返回相应的单字符标识。</span></p>
+</span><span class="ci-zh">在消费第一个字符之后，我们会尝试寻找一个<code>=</code>。如果找到了，我们就消费它并返回对应的双字符标识。否则，我们就不处理当前字符（这样它就是下一个标识的一部分）并返回相应的单字符标识。</span><span class="ci-zh2">消耗掉第一个字符之后，我们去找一个 <code>=</code>。如果找到了，就把它也消耗掉，返回对应的双字符标记。否则，我们就不动当前字符（让它成为<em>下一个</em>标记的一部分），返回相应的单字符标记。</span></p>
 <p><span class="ci-en">That logic for conditionally consuming the second character lives here:
-</span><span class="ci-zh">这个有条件地消费第二个字符的逻辑如下：</span></p>
+</span><span class="ci-zh">这个有条件地消费第二个字符的逻辑如下：</span><span class="ci-zh2">有条件地消耗第二个字符的那段逻辑放在这里：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>advance</em>()</div>
 <pre><span class="k">static</span> <span class="t">bool</span> <span class="i">match</span>(<span class="t">char</span> <span class="i">expected</span>) {
@@ -813,11 +813,11 @@ add after <em>advance</em>()</div>
 
 <p><span class="ci-en">If the current character is the desired one, we advance and return <code>true</code>.
 Otherwise, we return <code>false</code> to indicate it wasn&rsquo;t matched.
-</span><span class="ci-zh">如果当前字符是所需的字符，则指针前进并返回<code>true</code>。否则，我们返回<code>false</code>表示没有匹配。</span></p>
+</span><span class="ci-zh">如果当前字符是所需的字符，则指针前进并返回<code>true</code>。否则，我们返回<code>false</code>表示没有匹配。</span><span class="ci-zh2">如果当前字符正是我们想要的那个，就前进并返回 <code>true</code>。否则，返回 <code>false</code>，表示没有匹配上。</span></p>
 <p><span class="ci-en">Now our scanner supports all of the punctuation-like tokens. Before we get to
 the longer ones, let&rsquo;s take a little side trip to handle characters that aren&rsquo;t
 part of a token at all.
-</span><span class="ci-zh">现在我们的扫描器支持所有类似标点符号的标识。在我们处理更长的字符之前，我们先来处理一下那些根本不属于标识的字符。</span></p>
+</span><span class="ci-zh">现在我们的扫描器支持所有类似标点符号的标识。在我们处理更长的字符之前，我们先来处理一下那些根本不属于标识的字符。</span><span class="ci-zh2">现在我们的扫描器支持所有类似标点的标记了。在处理更长的标记之前，我们先绕个小小的弯，去处理那些根本不属于任何标记的字符。</span></p>
 <h3><a href="#空白符" id="空白符"><small>16&#8202;.&#8202;3&#8202;.&#8202;1</small>空白符</a></h3>
 <p><span class="ci-en">Our scanner needs to handle spaces, tabs, and newlines, but those characters
 don&rsquo;t become part of any token&rsquo;s lexeme. We could check for those inside the
@@ -825,9 +825,9 @@ main character switch in <code>scanToken()</code> but it gets a little tricky to
 that the function still correctly finds the next token <em>after</em> the whitespace
 when you call it. We&rsquo;d have to wrap the whole body of the function in a loop or
 something.
-</span><span class="ci-zh">我们的扫描器需要处理空格、制表符和换行符，但是这些字符不会成为任何标识词素的一部分。我们可以在<code>scanToken()</code>中的主要的字符switch语句中检查这些字符，但要想确保当你调用该函数时，它仍然能正确地找到空白字符后的下一个标识，这就有点棘手了。我们必须将整个函数封装在一个循环或其它东西中。</span></p>
+</span><span class="ci-zh">我们的扫描器需要处理空格、制表符和换行符，但是这些字符不会成为任何标识词素的一部分。我们可以在<code>scanToken()</code>中的主要的字符switch语句中检查这些字符，但要想确保当你调用该函数时，它仍然能正确地找到空白字符后的下一个标识，这就有点棘手了。我们必须将整个函数封装在一个循环或其它东西中。</span><span class="ci-zh2">扫描器需要处理空格、制表符和换行，但这些字符不会成为任何标记词素的一部分。我们可以在 <code>scanToken()</code> 的主字符 switch 里检查它们，但要想保证调用这个函数时它仍然能正确找到空白<em>之后</em>的下一个标记，就有点微妙了。那样的话，我们得把整个函数体包在一个循环里之类的。</span></p>
 <p><span class="ci-en">Instead, before starting the token, we shunt off to a separate function.
-</span><span class="ci-zh">相应地，在开始扫描标识之前，我们切换到一个单独的函数。</span></p>
+</span><span class="ci-zh">相应地，在开始扫描标识之前，我们切换到一个单独的函数。</span><span class="ci-zh2">取而代之，在开始一个标记之前，我们先把活儿分派给一个单独的函数。</span></p>
 <div class="codehilite"><pre class="insert-before">Token scanToken() {
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>scanToken</em>()</div>
@@ -839,7 +839,7 @@ in <em>scanToken</em>()</div>
 <p><span class="ci-en">This advances the scanner past any leading whitespace. After this call returns,
 we know the very next character is a meaningful one (or we&rsquo;re at the end of the
 source code).
-</span><span class="ci-zh">这将使扫描器跳过所有的前置空白字符。在这个调用返回后，我们知道下一个字符是一个有意义的字符（或者我们到达了源代码的末尾）。</span></p>
+</span><span class="ci-zh">这将使扫描器跳过所有的前置空白字符。在这个调用返回后，我们知道下一个字符是一个有意义的字符（或者我们到达了源代码的末尾）。</span><span class="ci-zh2">它会让扫描器跳过所有前导空白。这个调用返回之后，我们知道紧接着的下一个字符一定是有意义的（或者我们已经到了源代码的末尾）。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>errorToken</em>()</div>
 <pre><span class="k">static</span> <span class="t">void</span> <span class="i">skipWhitespace</span>() {
@@ -862,7 +862,7 @@ add after <em>errorToken</em>()</div>
 <p><span class="ci-en">It&rsquo;s sort of a separate mini-scanner. It loops, consuming every whitespace
 character it encounters. We need to be careful that it does <em>not</em> consume any
 <em>non</em>-whitespace characters. To support that, we use this:
-</span><span class="ci-zh">这有点像一个独立的微型扫描器。它循环，消费遇到的每一个空白字符。我们需要注意的是，它<em>不会</em>消耗任何非空白字符。为了支持这一点，我们使用下面的函数：</span></p>
+</span><span class="ci-zh">这有点像一个独立的微型扫描器。它循环，消费遇到的每一个空白字符。我们需要注意的是，它<em>不会</em>消耗任何非空白字符。为了支持这一点，我们使用下面的函数：</span><span class="ci-zh2">它相当于一个独立的小型扫描器。它不断循环，把遇到的每一个空白字符都消耗掉。我们必须小心，它<em>不要</em>消耗任何<em>非</em>空白字符。为了做到这一点，我们用下面这个：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>advance</em>()</div>
 <pre><span class="k">static</span> <span class="t">char</span> <span class="i">peek</span>() {
@@ -873,7 +873,7 @@ add after <em>advance</em>()</div>
 
 <p><span class="ci-en">This simply returns the current character, but doesn&rsquo;t consume it. The previous
 code handles all the whitespace characters except for newlines.
-</span><span class="ci-zh">这只是简单地返回当前字符，但并不消费它。前面的代码已经处理了除换行符外的所有空白字符。</span></p>
+</span><span class="ci-zh">这只是简单地返回当前字符，但并不消费它。前面的代码已经处理了除换行符外的所有空白字符。</span><span class="ci-zh2">它只是返回当前字符，但不消耗它。前面的代码处理了除换行之外的所有空白字符。</span></p>
 <div class="codehilite"><pre class="insert-before">        break;
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>skipWhitespace</em>()</div>
@@ -887,12 +887,12 @@ in <em>skipWhitespace</em>()</div>
 <div class="source-file-narrow"><em>scanner.c</em>, in <em>skipWhitespace</em>()</div>
 
 <p><span class="ci-en">When we consume one of those, we also bump the current line number.
-</span><span class="ci-zh">当我们消费换行符时，也会增加当前行数。</span></p>
+</span><span class="ci-zh">当我们消费换行符时，也会增加当前行数。</span><span class="ci-zh2">每当我们消耗掉一个换行符，也会把当前行号加一。</span></p>
 <h3><a href="#注释" id="注释"><small>16&#8202;.&#8202;3&#8202;.&#8202;2</small>注释</a></h3>
 <p><span class="ci-en">Comments aren&rsquo;t technically &ldquo;whitespace&rdquo;, if you want to get all precise with
 your terminology, but as far as Lox is concerned, they may as well be, so we
 skip those too.
-</span><span class="ci-zh">如果你想用精确的术语，那注释在技术上来说不是“空白字符”，但就Lox目前而言，它们也可以是，所以我们也跳过它们。</span></p>
+</span><span class="ci-zh">如果你想用精确的术语，那注释在技术上来说不是“空白字符”，但就Lox目前而言，它们也可以是，所以我们也跳过它们。</span><span class="ci-zh2">严格从术语上说，注释并不算“空白”，但就 Lox 而言，把它们当作空白也无妨，所以我们也跳过它们。</span></p>
 <div class="codehilite"><pre class="insert-before">        break;
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>skipWhitespace</em>()</div>
@@ -913,9 +913,9 @@ in <em>skipWhitespace</em>()</div>
 character of lookahead. However, with <code>!=</code>, we still wanted to consume the <code>!</code>
 even if the <code>=</code> wasn&rsquo;t found. Comments are different. If we don&rsquo;t find a second
 <code>/</code>, then <code>skipWhitespace()</code> needs to not consume the <em>first</em> slash either.
-</span><span class="ci-zh">Lox中的注释以<code>//</code>开头，因此与<code>!=</code>类似，我们需要前瞻第二个字符。然而，在处理<code>!=</code>时，即使没有找到<code>=</code>，也仍然希望消费<code>!</code>。注释是不同的。如果我们没有找到第二个<code>/</code>，那么<code>skipWhitespace()</code>也不需要消费第一个斜杠。</span></p>
+</span><span class="ci-zh">Lox中的注释以<code>//</code>开头，因此与<code>!=</code>类似，我们需要前瞻第二个字符。然而，在处理<code>!=</code>时，即使没有找到<code>=</code>，也仍然希望消费<code>!</code>。注释是不同的。如果我们没有找到第二个<code>/</code>，那么<code>skipWhitespace()</code>也不需要消费第一个斜杠。</span><span class="ci-zh2">在 Lox 里，注释以 <code>//</code> 开头，所以和 <code>!=</code> 之流一样，我们需要多前瞻一个字符。不过对于 <code>!=</code>，即使没找到 <code>=</code>，我们仍然想把 <code>!</code> 消耗掉。注释不一样。如果没有找到第二个 <code>/</code>，那么 <code>skipWhitespace()</code> 也不能消耗掉<em>第一个</em>斜杠。</span></p>
 <p><span class="ci-en">To handle that, we add:
-</span><span class="ci-zh">为此，我们添加以下函数：</span></p>
+</span><span class="ci-zh">为此，我们添加以下函数：</span><span class="ci-zh2">为了处理这种情况，我们加上：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>peek</em>()</div>
 <pre><span class="k">static</span> <span class="t">char</span> <span class="i">peekNext</span>() {
@@ -928,16 +928,16 @@ add after <em>peek</em>()</div>
 <p><span class="ci-en">This is like <code>peek()</code> but for one character past the current one. If the current
 character and the next one are both <code>/</code>, we consume them and then any other
 characters until the next newline or the end of the source code.
-</span><span class="ci-zh">这就像<code>peek()</code>一样，但是是针对当前字符之后的一个字符。如果当前字符和下一个字符都是<code>/</code>，则消费它们，然后再消费其它字符，直到遇见下一个换行符或源代码结束。</span></p>
+</span><span class="ci-zh">这就像<code>peek()</code>一样，但是是针对当前字符之后的一个字符。如果当前字符和下一个字符都是<code>/</code>，则消费它们，然后再消费其它字符，直到遇见下一个换行符或源代码结束。</span><span class="ci-zh2">它和 <code>peek()</code> 很像，只不过看的是当前字符后面一个字符。如果当前字符和下一个字符都是 <code>/</code>，我们就把它们消耗掉，然后一直消耗到下一个换行符或者源代码末尾为止的所有字符。</span></p>
 <p><span class="ci-en">We use <code>peek()</code> to check for the newline but not consume it. That way, the
 newline will be the current character on the next turn of the outer loop in
 <code>skipWhitespace()</code> and we&rsquo;ll recognize it and increment <code>scanner.line</code>.
-</span><span class="ci-zh">我们使用<code>peek()</code>来检查换行符，但是不消费它。这样一来，换行符将成为<code>skipWhitespace()</code>外部下一轮循环中的当前字符，我们就能识别它并增加<code>scanner.line</code>。</span></p>
+</span><span class="ci-zh">我们使用<code>peek()</code>来检查换行符，但是不消费它。这样一来，换行符将成为<code>skipWhitespace()</code>外部下一轮循环中的当前字符，我们就能识别它并增加<code>scanner.line</code>。</span><span class="ci-zh2">我们用 <code>peek()</code> 来检查换行符，但并不消耗它。这样一来，这个换行符就会在 <code>skipWhitespace()</code> 外层循环的下一轮成为当前字符，我们就会认出它并给 <code>scanner.line</code> 加一。</span></p>
 <h3><a href="#字面量标识" id="字面量标识"><small>16&#8202;.&#8202;3&#8202;.&#8202;3</small>字面量标识</a></h3>
 <p><span class="ci-en">Number and string tokens are special because they have a runtime value
 associated with them. We&rsquo;ll start with strings because they are easy to
 recognize<span class="em">&mdash;</span>they always begin with a double quote.
-</span><span class="ci-zh">数字和字符串标识比较特殊，因为它们有一个与之关联的运行时值。我们会从字符串开始，因为它们很容易识别<span class="em">&mdash;</span>总是以双引号开始。</span></p>
+</span><span class="ci-zh">数字和字符串标识比较特殊，因为它们有一个与之关联的运行时值。我们会从字符串开始，因为它们很容易识别<span class="em">&mdash;</span>总是以双引号开始。</span><span class="ci-zh2">数字标记和字符串标记比较特殊，因为它们附带一个运行时值。我们先从字符串开始，因为它们容易识别——总是以双引号开头。</span></p>
 <div class="codehilite"><pre class="insert-before">          match('=') ? TOKEN_GREATER_EQUAL : TOKEN_GREATER);
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>scanToken</em>()</div>
@@ -947,7 +947,7 @@ in <em>scanToken</em>()</div>
 <div class="source-file-narrow"><em>scanner.c</em>, in <em>scanToken</em>()</div>
 
 <p><span class="ci-en">That calls a new function.
-</span><span class="ci-zh">它会调用一个新函数：</span></p>
+</span><span class="ci-zh">它会调用一个新函数：</span><span class="ci-zh2">这会调用一个新函数。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>skipWhitespace</em>()</div>
 <pre><span class="k">static</span> <span class="t">Token</span> <span class="i">string</span>() {
@@ -969,34 +969,34 @@ add after <em>skipWhitespace</em>()</div>
 track newlines inside the string literal. (Lox supports multi-line strings.)
 And, as ever, we gracefully handle running out of source code before we find the
 end quote.
-</span><span class="ci-zh">与jlox类似，我们消费字符，直到遇见右引号。我们也会追踪字符串字面量中的换行符（Lox支持多行字符串）。并且，与之前一样，我们会优雅地处理在找到结束引号之前源代码耗尽的问题。</span></p>
+</span><span class="ci-zh">与jlox类似，我们消费字符，直到遇见右引号。我们也会追踪字符串字面量中的换行符（Lox支持多行字符串）。并且，与之前一样，我们会优雅地处理在找到结束引号之前源代码耗尽的问题。</span><span class="ci-zh2">和 jlox 类似，我们一直消耗字符，直到遇到结尾的引号。我们也会记录字符串字面量内部的换行。（Lox 支持多行字符串。）而且，和往常一样，我们优雅地处理在找到结尾引号之前源代码就用完的情况。</span></p>
 <p><span class="ci-en">The main change here in clox is something that&rsquo;s <em>not</em> present. Again, it
 relates to memory management. In jlox, the Token class had a field of type
 Object to store the runtime value converted from the literal token&rsquo;s lexeme.
-</span><span class="ci-zh">clox中的主要变化是一些不存在的东西。同样，这与内存管理有关。在jlox中，Token类有一个Object类型的字段，用于存储从字面量词素转换而来的运行时值。</span></p>
+</span><span class="ci-zh">clox中的主要变化是一些不存在的东西。同样，这与内存管理有关。在jlox中，Token类有一个Object类型的字段，用于存储从字面量词素转换而来的运行时值。</span><span class="ci-zh2">clox 在这里的主要变化是某个东西<em>没有</em>出现。没错，这又和内存管理有关。在 jlox 里，Token 类有一个 Object 类型的字段，用来存放由字面量标记的词素转换成的运行时值。</span></p>
 <p><span class="ci-en">Implementing that in C would require a lot of work. We&rsquo;d need some sort of union
 and type tag to tell whether the token contains a string or double value. If
 it&rsquo;s a string, we&rsquo;d need to manage the memory for the string&rsquo;s character array
 somehow.
-</span><span class="ci-zh">在C语言中实现这一点需要大量的工作。我们需要某种union和type标签来告诉我们标识中是否包含字符串或浮点数。如果是字符串，我们还需要以某种方式管理字符串中字符数组的内存。</span></p>
+</span><span class="ci-zh">在C语言中实现这一点需要大量的工作。我们需要某种union和type标签来告诉我们标识中是否包含字符串或浮点数。如果是字符串，我们还需要以某种方式管理字符串中字符数组的内存。</span><span class="ci-zh2">在 C 里实现这一点要费很大功夫。我们需要某种联合体加类型标签，来区分标记里装的是字符串还是 double 值。如果是字符串，我们还得想办法管理这个字符串的字符数组的内存。</span></p>
 <p><span class="ci-en">Instead of adding that complexity to the scanner, we defer <span
 name="convert">converting</span> the literal lexeme to a runtime value until
 later. In clox, tokens only store the lexeme<span class="em">&mdash;</span>the character sequence exactly
 as it appears in the user&rsquo;s source code. Later in the compiler, we&rsquo;ll convert
 that lexeme to a runtime value right when we are ready to store it in the
 chunk&rsquo;s constant table.
-</span><span class="ci-zh">我们没有给扫描器增加这种复杂性，我们把字面量词素转换为运行值的工作推迟到以后。在clox中，词法标识只存储词素<span class="em">&mdash;</span>即用户源代码中出现的字符序列。稍后在编译器中，当我们准备将其存储在字节码块中的常量表中时，我们会将词素转换为运行时值。</span></p>
+</span><span class="ci-zh">我们没有给扫描器增加这种复杂性，我们把字面量词素转换为运行值的工作推迟到以后。在clox中，词法标识只存储词素<span class="em">&mdash;</span>即用户源代码中出现的字符序列。稍后在编译器中，当我们准备将其存储在字节码块中的常量表中时，我们会将词素转换为运行时值。</span><span class="ci-zh2">我们没有把这份复杂性加进扫描器，而是把字面量词素转换成运行时值这件事推迟到后面。在 clox 里，标记只保存词素——也就是字符序列完全按它在用户源代码里出现的样子保存。到了编译器里稍后的地方，等我们准备把运行时值存进字节码块的常量表时，才把那个词素转换成运行时值。</span></p>
 <aside name="convert">
-<p>Doing the lexeme-to-value conversion in the compiler does introduce some
+<p><span class="ci-en2">Doing the lexeme-to-value conversion in the compiler does introduce some
 redundancy. The work to scan a number literal is awfully similar to the work
 required to convert a sequence of digit characters to a number value. But there
 isn&rsquo;t <em>that</em> much redundancy, it isn&rsquo;t in anything performance critical, and it
-keeps our scanner simpler.</p>
+keeps our scanner simpler.</span><span class="ci-zh2">把词素到值的转换放到编译器里确实会带来一些重复。扫描数字字面量所做的工作，和把一串数字字符转换成数值所需的工作，相似得厉害。不过这种重复并不<em>算</em>多，又不在任何性能关键路径上，而且它让扫描器保持简单。</span></p>
 <p>在编译器中进行词素到运行时值的转换确实会引入一些冗余。扫描一个数字字面量的工作与将一串数字字符转换为一个数值的工作非常相似。但是并没有那么多冗余，它并不是任何性能上的关键点，而且能使得我们的扫描器更加简单。</p>
 </aside>
 <p><span class="ci-en">Next up, numbers. Instead of adding a switch case for each of the ten digits
 that can start a number, we handle them here:
-</span><span class="ci-zh">接下来是数字。我们没有为可能作为数字开头的10个数位各添加对应的switch分支，而是使用如下方式处理：</span></p>
+</span><span class="ci-zh">接下来是数字。我们没有为可能作为数字开头的10个数位各添加对应的switch分支，而是使用如下方式处理：</span><span class="ci-zh2">接下来是数字。我们没有给能作为数字开头的十个数字各加一个 switch 分支，而是这样统一处理：</span></p>
 <div class="codehilite"><pre class="insert-before">  char c = advance();
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>scanToken</em>()</div>
@@ -1008,7 +1008,7 @@ in <em>scanToken</em>()</div>
 <div class="source-file-narrow"><em>scanner.c</em>, in <em>scanToken</em>()</div>
 
 <p><span class="ci-en">That uses this obvious utility function:
-</span><span class="ci-zh">这里使用了下面这个明显的工具函数：</span></p>
+</span><span class="ci-zh">这里使用了下面这个明显的工具函数：</span><span class="ci-zh2">它用到了这个显而易见的工具函数：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>initScanner</em>()</div>
 <pre><span class="k">static</span> <span class="t">bool</span> <span class="i">isDigit</span>(<span class="t">char</span> <span class="i">c</span>) {
@@ -1018,7 +1018,7 @@ add after <em>initScanner</em>()</div>
 <div class="source-file-narrow"><em>scanner.c</em>, add after <em>initScanner</em>()</div>
 
 <p><span class="ci-en">We finish scanning the number using this:
-</span><span class="ci-zh">我们使用下面的函数完成扫描数字的工作：</span></p>
+</span><span class="ci-zh">我们使用下面的函数完成扫描数字的工作：</span><span class="ci-zh2">我们用下面这段来把数字扫描完：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>skipWhitespace</em>()</div>
 <pre><span class="k">static</span> <span class="t">Token</span> <span class="i">number</span>() {
@@ -1039,16 +1039,16 @@ add after <em>skipWhitespace</em>()</div>
 
 <p><span class="ci-en">It&rsquo;s virtually identical to jlox&rsquo;s version except, again, we don&rsquo;t convert the
 lexeme to a double yet.
-</span><span class="ci-zh">它与jlox版本几乎是相同的，只是我们还没有将词素转换为浮点数。</span></p>
+</span><span class="ci-zh">它与jlox版本几乎是相同的，只是我们还没有将词素转换为浮点数。</span><span class="ci-zh2">它和 jlox 的版本几乎一模一样，只不过，同样地，我们暂时还不把词素转换成 double。</span></p>
 <h2><a href="#标识符和关键字" id="标识符和关键字"><small>16&#8202;.&#8202;4</small>标识符和关键字</a></h2>
 <p><span class="ci-en">The last batch of tokens are identifiers, both user-defined and reserved. This
 section should be fun<span class="em">&mdash;</span>the way we recognize keywords in clox is quite
 different from how we did it in jlox, and touches on some important data
 structures.
-</span><span class="ci-zh">最后一批词法是标识符，包括用户定义的和保留字。这一部分应该很有趣<span class="em">&mdash;</span>我们在clox中识别关键字的方式与我们在jlox中的方式完全不同，而且涉及到一些重要的数据结构。</span></p>
+</span><span class="ci-zh">最后一批词法是标识符，包括用户定义的和保留字。这一部分应该很有趣<span class="em">&mdash;</span>我们在clox中识别关键字的方式与我们在jlox中的方式完全不同，而且涉及到一些重要的数据结构。</span><span class="ci-zh2">最后一批标记是标识符，包括用户定义的和保留的。这一节应该会比较有趣——clox 识别关键字的方式和 jlox 里做的相当不同，还涉及一些重要的数据结构。</span></p>
 <p><span class="ci-en">First, though, we have to scan the lexeme. Names start with a letter or
 underscore.
-</span><span class="ci-zh">不过，首先我们需要扫描词素。名称以字母或下划线开头。</span></p>
+</span><span class="ci-zh">不过，首先我们需要扫描词素。名称以字母或下划线开头。</span><span class="ci-zh2">不过首先，我们得先把词素扫描出来。名字以字母或下划线开头。</span></p>
 <div class="codehilite"><pre class="insert-before">  char c = advance();
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>scanToken</em>()</div>
@@ -1058,7 +1058,7 @@ in <em>scanToken</em>()</div>
 <div class="source-file-narrow"><em>scanner.c</em>, in <em>scanToken</em>()</div>
 
 <p><span class="ci-en">We recognize those using this:
-</span><span class="ci-zh">我们使用这个方法识别这些标识符：</span></p>
+</span><span class="ci-zh">我们使用这个方法识别这些标识符：</span><span class="ci-zh2">我们用下面这个来识别它们：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>initScanner</em>()</div>
 <pre><span class="k">static</span> <span class="t">bool</span> <span class="i">isAlpha</span>(<span class="t">char</span> <span class="i">c</span>) {
@@ -1070,7 +1070,7 @@ add after <em>initScanner</em>()</div>
 <div class="source-file-narrow"><em>scanner.c</em>, add after <em>initScanner</em>()</div>
 
 <p><span class="ci-en">Once we&rsquo;ve found an identifier, we scan the rest of it here:
-</span><span class="ci-zh">一旦我们发现一个标识符，我们就通过下面的方法扫描其余部分：</span></p>
+</span><span class="ci-zh">一旦我们发现一个标识符，我们就通过下面的方法扫描其余部分：</span><span class="ci-zh2">一旦找到了一个标识符，我们在这里扫描它的剩余部分：</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>skipWhitespace</em>()</div>
 <pre><span class="k">static</span> <span class="t">Token</span> <span class="i">identifier</span>() {
@@ -1083,7 +1083,7 @@ add after <em>skipWhitespace</em>()</div>
 <p><span class="ci-en">After the first letter, we allow digits too, and we keep consuming alphanumerics
 until we run out of them. Then we produce a token with the proper type.
 Determining that &ldquo;proper&rdquo; type is the unique part of this chapter.
-</span><span class="ci-zh">在第一个字母之后，我们也允许使用数字，并且我们会一直消费字母数字，直到消费完为止。然后我们生成一个具有适当类型的词法标识。确定“适当”类型是本章的特点部分。</span></p>
+</span><span class="ci-zh">在第一个字母之后，我们也允许使用数字，并且我们会一直消费字母数字，直到消费完为止。然后我们生成一个具有适当类型的词法标识。确定“适当”类型是本章的特点部分。</span><span class="ci-zh2">第一个字母之后我们也允许数字，并且会一直消耗字母数字，直到再也没有为止。然后生成一个类型正确的标记。确定那个“正确”的类型，是本章独一无二的部分。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>skipWhitespace</em>()</div>
 <pre><span class="k">static</span> <span class="t">TokenType</span> <span class="i">identifierType</span>() {
@@ -1096,35 +1096,35 @@ add after <em>skipWhitespace</em>()</div>
 have no reserved words at all. How should we go about recognizing keywords? In
 jlox, we stuffed them all in a Java Map and looked them up by name. We don&rsquo;t
 have any sort of hash table structure in clox, at least not yet.
-</span><span class="ci-zh">好吧，我想这还不算很令人兴奋。如果我们没有保留字，那就是这个样子了。我们应该如何去识别关键字呢？在jlox中，我们将其都塞入一个Java Map中，然后按名称查找它们。在clox中，我们没有任何类型的哈希表结构，至少现在还没有。</span></p>
+</span><span class="ci-zh">好吧，我想这还不算很令人兴奋。如果我们没有保留字，那就是这个样子了。我们应该如何去识别关键字呢？在jlox中，我们将其都塞入一个Java Map中，然后按名称查找它们。在clox中，我们没有任何类型的哈希表结构，至少现在还没有。</span><span class="ci-zh2">好吧，我猜现在这样还谈不上多有趣。这是完全没有保留字时的样子。那我们该怎么识别关键字呢？在 jlox 里，我们把关键字全塞进一个 Java Map，然后按名字查找。在 clox 里我们没有任何哈希表结构，至少现在还没有。</span></p>
 <p><span class="ci-en">A hash table would be overkill anyway. To look up a string in a hash <span
 name="hash">table</span>, we need to walk the string to calculate its hash code,
 find the corresponding bucket in the hash table, and then do a
 character-by-character equality comparison on any string it happens to find
 there.
-</span><span class="ci-zh">无论如何，哈希表都是冗余的。要在哈希表中查找一个字符串，我们需要遍历该字符串以计算其哈希码，在哈希表中找到对应的桶，然后对其中的所有字符串逐个字符进行相等比较。</span></p>
+</span><span class="ci-zh">无论如何，哈希表都是冗余的。要在哈希表中查找一个字符串，我们需要遍历该字符串以计算其哈希码，在哈希表中找到对应的桶，然后对其中的所有字符串逐个字符进行相等比较。</span><span class="ci-zh2">再说了，用哈希表也未免小题大做。要在哈希表里查找一个字符串，我们得遍历这个字符串来计算它的哈希码，找到哈希表里对应的桶，然后把碰巧在那里找到的字符串逐字符做相等比较。</span></p>
 <aside name="hash">
-<p>Don&rsquo;t worry if this is unfamiliar to you. When we get to <a href="hash-tables.html">building our own hash
-table from scratch</a>, we&rsquo;ll learn all about it in exquisite detail.</p>
+<p><span class="ci-en2">Don&rsquo;t worry if this is unfamiliar to you. When we get to <a href="hash-tables.html">building our own hash
+table from scratch</a>, we&rsquo;ll learn all about it in exquisite detail.</span><span class="ci-zh2">如果你对这块不熟悉，也别担心。等我们讲到<a href="hash-tables.html">从零开始实现自己的哈希表</a>时，会把它里里外外讲个清清楚楚。</span></p>
 <p>如果你对此不熟悉，请不要担心。当我们从头开始构建我们自己的哈希表时，将会学习关于它的所有细节。</p>
 </aside>
 <p><span class="ci-en">Let&rsquo;s say we&rsquo;ve scanned the identifier &ldquo;gorgonzola&rdquo;. How much work <em>should</em> we
 need to do to tell if that&rsquo;s a reserved word? Well, no Lox keyword starts with
 &ldquo;g&rdquo;, so looking at the first character is enough to definitively answer no.
 That&rsquo;s a lot simpler than a hash table lookup.
-</span><span class="ci-zh">假定我们已经扫描到了标识符“gorgonzola”。我们需要做多少工作来判断这是否是一个保留字？好吧，没有Lox关键字是以“g”开头的，所以看第一个字符就足以明确地回答不是。这比哈希表查询要简单的多。</span></p>
+</span><span class="ci-zh">假定我们已经扫描到了标识符“gorgonzola”。我们需要做多少工作来判断这是否是一个保留字？好吧，没有Lox关键字是以“g”开头的，所以看第一个字符就足以明确地回答不是。这比哈希表查询要简单的多。</span><span class="ci-zh2">假设我们扫描到了标识符“gorgonzola”。要判断它是不是保留字，我们<em>应该</em>做多少工作？嗯，没有哪个 Lox 关键字以“g”开头，所以只要看第一个字符就足以确定答案是否定的。这比查哈希表简单多了。</span></p>
 <p><span class="ci-en">What about &ldquo;cardigan&rdquo;? We do have a keyword in Lox that starts with &ldquo;c&rdquo;:
 &ldquo;class&rdquo;. But the second character in &ldquo;cardigan&rdquo;, &ldquo;a&rdquo;, rules that out. What about
 &ldquo;forest&rdquo;? Since &ldquo;for&rdquo; is a keyword, we have to go farther in the string before
 we can establish that we don&rsquo;t have a reserved word. But, in most cases, only a
 character or two is enough to tell we&rsquo;ve got a user-defined name on our hands.
 We should be able to recognize that and fail fast.
-</span><span class="ci-zh">那“cardigan”呢？我们在Lox中确实有一个以“c”开头的关键字：“class”。但是“cardigan”中的第二个字符“a”就排除了这种情况。那“forest”呢？因为“for”是一个关键字，我们必须在字符串中继续遍历，才能确定这不是一个保留字。但是，在大多数情况下，只有一两个字符就足以告诉我们现在处理的是一个用户定义的名称。我们应该能够意识到这一点，并快速失败。</span></p>
+</span><span class="ci-zh">那“cardigan”呢？我们在Lox中确实有一个以“c”开头的关键字：“class”。但是“cardigan”中的第二个字符“a”就排除了这种情况。那“forest”呢？因为“for”是一个关键字，我们必须在字符串中继续遍历，才能确定这不是一个保留字。但是，在大多数情况下，只有一两个字符就足以告诉我们现在处理的是一个用户定义的名称。我们应该能够意识到这一点，并快速失败。</span><span class="ci-zh2">那“cardigan”呢？Lox 里确实有个以“c”开头的关键字：“class”。但“cardigan”的第二个字符“a”排除了这种可能。那“forest”呢？由于“for”是关键字，我们得在字符串里再往后看一些，才能确定这不是一个保留字。不过在大多数情况下，看一两个字符就足以判断我们手里的是用户定义的名字了。我们应该能识别出这一点并及早放弃。</span></p>
 <p><span class="ci-en">Here&rsquo;s a visual representation of that branching character-inspection logic:
-</span><span class="ci-zh">下面是这个分支字符检查逻辑的一个可视化表示：</span></p>
+</span><span class="ci-zh">下面是这个分支字符检查逻辑的一个可视化表示：</span><span class="ci-zh2">下面是这套分支式的字符检查逻辑的可视化表示：</span></p>
 <p><span name="down"></span></p><img src="image/scanning-on-demand/keywords.png" alt="A trie that contains all of Lox's keywords." />
 <aside name="down">
-<p>Read down each chain of nodes and you&rsquo;ll see Lox&rsquo;s keywords emerge.</p>
+<p><span class="ci-en2">Read down each chain of nodes and you&rsquo;ll see Lox&rsquo;s keywords emerge.</span><span class="ci-zh2">沿着每条节点链往下读，你会看到 Lox 的关键字一个个浮现出来。</span></p>
 <p>从上向下阅读每个节点链，你将看到Lox的关键字。</p>
 </aside>
 <p><span class="ci-en">We start at the root node. If there is a child node whose letter matches the
@@ -1133,21 +1133,21 @@ letter in the lexeme and so on. If at any point the next letter in the lexeme
 doesn&rsquo;t match a child node, then the identifier must not be a keyword and we
 stop. If we reach a double-lined box, and we&rsquo;re at the last character of the
 lexeme, then we found a keyword.
-</span><span class="ci-zh">我们从根节点开始。如果有一个子节点的字母与词素中的第一个字符相匹配，我们就移动到该节点上。然后对词素中的下一个字母重复此操作，以此类推。如果在任意节点上，词素的下一个字符没有匹配到子节点，那么该标识符一定不是一个关键字，我们就停止。如果我们到达了一个双线框，并且我们在词素的最后一个字符处，那么我们就找到了一个关键字。</span></p>
+</span><span class="ci-zh">我们从根节点开始。如果有一个子节点的字母与词素中的第一个字符相匹配，我们就移动到该节点上。然后对词素中的下一个字母重复此操作，以此类推。如果在任意节点上，词素的下一个字符没有匹配到子节点，那么该标识符一定不是一个关键字，我们就停止。如果我们到达了一个双线框，并且我们在词素的最后一个字符处，那么我们就找到了一个关键字。</span><span class="ci-zh2">我们从根节点开始。如果存在一个子节点，它的字母和词素的第一个字符匹配，我们就移到那个节点。然后对词素的下一个字母重复这个过程，依此类推。如果在任何时刻，词素的下一个字母都不匹配任何子节点，那么这个标识符一定不是关键字，我们就停下。如果我们到达了一个双线框的方框，而且此时正好在词素的最后一个字符上，那么我们就找到了一个关键字。</span></p>
 <h3><a href="#字典树和状态机" id="字典树和状态机"><small>16&#8202;.&#8202;4&#8202;.&#8202;1</small>字典树和状态机</a></h3>
 <p><span class="ci-en">This tree diagram is an example of a thing called a <span
 name="trie"><a href="https://en.wikipedia.org/wiki/Trie"><strong>trie</strong></a></span>. A trie stores a set of strings. Most other
 data structures for storing strings contain the raw character arrays and then
 wrap them inside some larger construct that helps you search faster. A trie is
 different. Nowhere in the trie will you find a whole string.
-</span><span class="ci-zh">这个树状图是<a href="https://en.wikipedia.org/wiki/Trie"><strong>字典树(trie)</strong></a>的一个例子。字典树会存储一组字符串。大多数其它用于存储字符串的数据结构都包含原始字符数组，然后将它们封装在一些更大的结果中，以帮助你更快地搜索。字典树则不同，在其中你找不到一个完整的字符串。</span></p>
+</span><span class="ci-zh">这个树状图是<a href="https://en.wikipedia.org/wiki/Trie"><strong>字典树(trie)</strong></a>的一个例子。字典树会存储一组字符串。大多数其它用于存储字符串的数据结构都包含原始字符数组，然后将它们封装在一些更大的结果中，以帮助你更快地搜索。字典树则不同，在其中你找不到一个完整的字符串。</span><span class="ci-zh2">这棵树形图是名叫<a href="https://en.wikipedia.org/wiki/Trie">**字典树**</a>的东西的一个例子。字典树用来存储一组字符串。其它大多数存储字符串的数据结构都会保存原始的字符数组，再把它们包在某个更大的结构里，好让你搜索得更快。字典树不一样。你在字典树里任何地方都找不到一个完整的字符串。</span></p>
 <aside name="trie">
-<p>&ldquo;Trie&rdquo; is one of the most confusing names in CS. Edward Fredkin yanked it out of
+<p><span class="ci-en2">&ldquo;Trie&rdquo; is one of the most confusing names in CS. Edward Fredkin yanked it out of
 the middle of the word &ldquo;retrieval&rdquo;, which means it should be pronounced like
 &ldquo;tree&rdquo;. But, uh, there is already a pretty important data structure pronounced
 &ldquo;tree&rdquo; <em>which tries are a special case of</em>, so unless you never speak of these
 things out loud, no one can tell which one you&rsquo;re talking about. Thus, people
-these days often pronounce it like &ldquo;try&rdquo; to avoid the headache.</p>
+these days often pronounce it like &ldquo;try&rdquo; to avoid the headache.</span><span class="ci-zh2">“Trie”是计算机科学里最让人困惑的名字之一。Edward Fredkin 是从单词“retrieval”中间把它拽出来的，所以它本该读作“tree”。但是，呃，已经有一个相当重要的数据结构读作“tree”，<em>而 trie 正是它的一个特例</em>，所以除非你从不把这些东西说出口，否则没人听得清你在说哪一个。因此，如今人们常常把它读作“try”，免得头疼。</span></p>
 <p>&ldquo;Trie&rdquo; 是CS中最令人困惑的名字之一。Edward Fredkin从 &ldquo;检索（retrieval）&rdquo; 中把这个词提取出来，这意味着它的读音应该像 &ldquo;tree&rdquo; 。但是，已经有一个非常重要的数据结构发音为 &ldquo;tree&rdquo; ，而trie只是一个特例。所以如果你谈论这些东西时，没人能分辨出你在说哪一个。因此，现在人们经常把它读作 &ldquo;try&rdquo; ，以免头痛。</p>
 </aside>
 <p><span class="ci-en">Instead, each string the trie &ldquo;contains&rdquo; is represented as a <em>path</em> through the
@@ -1156,34 +1156,34 @@ character in a string have a special marker<span class="em">&mdash;</span>the do
 illustration. That way, if your trie contains, say, &ldquo;banquet&rdquo; and &ldquo;ban&rdquo;, you are
 able to tell that it does <em>not</em> contain &ldquo;banque&rdquo;<span class="em">&mdash;</span>the &ldquo;e&rdquo; node won&rsquo;t have that
 marker, while the &ldquo;n&rdquo; and &ldquo;t&rdquo; nodes will.
-</span><span class="ci-zh">相应地，字典树中“包含”的每个字符串被表示为通过字符树中节点的路径，就像上面的遍历一样。用于匹配字符串中最后一个字符的节点中有一个特殊的标记<span class="em">&mdash;</span>插图中的双线框。这样一来，假定你的字典树中包含“banquet”和“ban”，你就能知道它不包括“banque”<span class="em">&mdash;</span>“e”节点没有这个标记，而“n”和“t”节点中有。</span></p>
+</span><span class="ci-zh">相应地，字典树中“包含”的每个字符串被表示为通过字符树中节点的路径，就像上面的遍历一样。用于匹配字符串中最后一个字符的节点中有一个特殊的标记<span class="em">&mdash;</span>插图中的双线框。这样一来，假定你的字典树中包含“banquet”和“ban”，你就能知道它不包括“banque”<span class="em">&mdash;</span>“e”节点没有这个标记，而“n”和“t”节点中有。</span><span class="ci-zh2">取而代之，字典树“包含”的每个字符串，都是以一条穿过字符节点树的<em>路径</em>来表示的，就像我们上面那次遍历一样。匹配字符串最后一个字符的节点带有一个特殊的标记——图中的双线框。这样一来，如果你的字典树里包含比如“banquet”和“ban”，你就能判断出它<em>不</em>包含“banque”——因为“e”节点上没有那个标记，而“n”和“t”节点上有。</span></p>
 <p><span class="ci-en">Tries are a special case of an even more fundamental data structure: a
 <a href="https://en.wikipedia.org/wiki/Deterministic_finite_automaton"><strong>deterministic finite automaton</strong></a> (<strong>DFA</strong>). You might also know these
 by other names: <strong>finite state machine</strong>, or just <strong>state machine</strong>. State
 machines are rad. They end up useful in everything from <a href="http://gameprogrammingpatterns.com/state.html">game
 programming</a> to implementing networking protocols.
-</span><span class="ci-zh">字典树是一种更基本的数据结构的特殊情况：确定性有限状态机（<a href="https://en.wikipedia.org/wiki/Deterministic_finite_automaton"><strong>deterministic finite automaton</strong></a> ，<strong>DFA</strong>）。你可能还知道它的其它名字：<strong>有限状态机</strong>，或就叫<strong>状态机</strong>。状态机是非常重要的，从<a href="http://gameprogrammingpatterns.com/state.html">游戏编程</a>到实现网络协议的一切方面都很有用。</span></p>
+</span><span class="ci-zh">字典树是一种更基本的数据结构的特殊情况：确定性有限状态机（<a href="https://en.wikipedia.org/wiki/Deterministic_finite_automaton"><strong>deterministic finite automaton</strong></a> ，<strong>DFA</strong>）。你可能还知道它的其它名字：<strong>有限状态机</strong>，或就叫<strong>状态机</strong>。状态机是非常重要的，从<a href="http://gameprogrammingpatterns.com/state.html">游戏编程</a>到实现网络协议的一切方面都很有用。</span><span class="ci-zh2">字典树是一个更基础的数据结构的特例：<a href="https://en.wikipedia.org/wiki/Deterministic_finite_automaton">**确定有限自动机**</a>（<strong>DFA</strong>）。你可能也听过它的其它名字：<strong>有限状态机</strong>，或者干脆叫<strong>状态机</strong>。状态机酷毙了。从<a href="http://gameprogrammingpatterns.com/state.html">游戏编程</a>到实现网络协议，它们在哪儿都派得上用场。</span></p>
 <p><span class="ci-en">In a DFA, you have a set of <em>states</em> with <em>transitions</em> between them, forming a
 graph. At any point in time, the machine is &ldquo;in&rdquo; exactly one state. It gets to
 other states by following transitions. When you use a DFA for lexical analysis,
 each transition is a character that gets matched from the string. Each state
 represents a set of allowed characters.
-</span><span class="ci-zh">在DFA中，你有一组<em>状态</em>，它们之间有<em>转换</em>，形成一个图。在任何时间点，机器都“处于”其中一个状态。它通过转换过渡到其它状态。当你使用DFA进行词法分析时，每个转换都是从字符串中匹配到的一个字符。每个状态代表一组允许的字符。</span></p>
+</span><span class="ci-zh">在DFA中，你有一组<em>状态</em>，它们之间有<em>转换</em>，形成一个图。在任何时间点，机器都“处于”其中一个状态。它通过转换过渡到其它状态。当你使用DFA进行词法分析时，每个转换都是从字符串中匹配到的一个字符。每个状态代表一组允许的字符。</span><span class="ci-zh2">在 DFA 里，你有一组<em>状态</em>，状态之间有<em>转移</em>，共同构成一张图。在任意时刻，这台机器都恰好“处于”某一个状态。它通过沿着转移走而到达别的状态。当你在词法分析中使用 DFA 时，每条转移就是一个要从字符串里匹配出来的字符。每个状态代表一组允许的字符。</span></p>
 <p><span class="ci-en">Our keyword tree is exactly a DFA that recognizes Lox keywords. But DFAs are
 more powerful than simple trees because they can be arbitrary <em>graphs</em>.
 Transitions can form cycles between states. That lets you recognize arbitrarily
 long strings. For example, here&rsquo;s a DFA that recognizes number literals:
-</span><span class="ci-zh">我们的关键字树正是一个能够识别Lox关键字的DFA。但是DFA比简单的树更强大，因为它们可以是任意的图。转换可以在状态之间形成循环。这让你可以识别任意长的字符串。举例来说，下面是一个可以识别数字字面量的DFA：</span></p>
+</span><span class="ci-zh">我们的关键字树正是一个能够识别Lox关键字的DFA。但是DFA比简单的树更强大，因为它们可以是任意的图。转换可以在状态之间形成循环。这让你可以识别任意长的字符串。举例来说，下面是一个可以识别数字字面量的DFA：</span><span class="ci-zh2">我们的关键字树，正是一个能识别 Lox 关键字的 DFA。但 DFA 比简单的树更强大，因为它们可以是任意的<em>图</em>。转移可以在状态之间形成环。这让你能识别任意长的字符串。比如，下面这个 DFA 能识别数字字面量：</span></p>
 <p><span name="railroad"></span></p><img src="image/scanning-on-demand/numbers.png" alt="A syntax diagram that recognizes integer and floating point literals." />
 <aside name="railroad">
-<p>This style of diagram is called a <a href="https://en.wikipedia.org/wiki/Syntax_diagram"><strong>syntax diagram</strong></a> or the
+<p><span class="ci-en2">This style of diagram is called a <a href="https://en.wikipedia.org/wiki/Syntax_diagram"><strong>syntax diagram</strong></a> or the
 more charming <strong>railroad diagram</strong>. The latter name is because it looks
-something like a switching yard for trains.</p>
+something like a switching yard for trains.</span><span class="ci-zh2">这种风格的图叫作<a href="https://en.wikipedia.org/wiki/Syntax_diagram">**语法图**</a>，或者更迷人的名字——<strong>铁路图</strong>。后一个名字是因为它看起来有点像火车的调车场。</span></p>
 <p>这种风格的图被称为<a href="https://en.wikipedia.org/wiki/Syntax_diagram">语法图</a>或<strong>铁路图</strong>。后者的名字是因为它看起来像火车的调度场。</p>
-<p>Back before Backus-Naur Form was a thing, this was one of the predominant ways
+<p><span class="ci-en2">Back before Backus-Naur Form was a thing, this was one of the predominant ways
 of documenting a language&rsquo;s grammar. These days, we mostly use text, but there&rsquo;s
 something delightful about the official specification for a <em>textual language</em>
-relying on an <em>image</em>.</p>
+relying on an <em>image</em>.</span><span class="ci-zh2">在 Backus-Naur Form 出现之前，这是记录一门语言文法的主要方式之一。如今我们大多用文字，但一门<em>文本语言</em>的官方规范居然要依赖一张<em>图片</em>，这事儿挺可爱的。</span></p>
 <p>在 Backus-Naur 范式出现之前，这是记录语言语法的主要方式之一。如今，我们大多使用文本，但一种<em>文本语言</em>的官方规范依赖于 <em>图像</em> ，这一点很令人高兴。</p>
 </aside>
 <p><span class="ci-en">I&rsquo;ve collapsed the nodes for the ten digits together to keep it more readable,
@@ -1192,34 +1192,34 @@ nodes whenever you consume a corresponding character in the lexeme. If we were
 so inclined, we could construct one big giant DFA that does <em>all</em> of the lexical
 analysis for Lox, a single state machine that recognizes and spits out all of
 the tokens we need.
-</span><span class="ci-zh">我把十个数位的节点折叠在一起，以使其更易于阅读，但是基本的过程是相同的<span class="em">&mdash;</span>遍历路径，每当你消费词素中的一个字符，就进入对应节点。如果我们愿意的话，可以构建一个巨大的DFA来完成Lox的所有词法分析，用一个状态机来识别并输出我们需要的所有词法标识。</span></p>
+</span><span class="ci-zh">我把十个数位的节点折叠在一起，以使其更易于阅读，但是基本的过程是相同的<span class="em">&mdash;</span>遍历路径，每当你消费词素中的一个字符，就进入对应节点。如果我们愿意的话，可以构建一个巨大的DFA来完成Lox的所有词法分析，用一个状态机来识别并输出我们需要的所有词法标识。</span><span class="ci-zh2">为了更易读，我把十个数字对应的节点合并在了一起，但基本过程是一样的——你沿着路径走，每在词素里消耗一个对应的字符，就进入一个节点。如果我们愿意，我们可以构造一个巨大的 DFA，包揽 Lox 的<em>全部</em>词法分析，用一个状态机识别并吐出我们需要的所有标记。</span></p>
 <p><span class="ci-en">However, crafting that mega-DFA by <span name="regex">hand</span> would be
 challenging. That&rsquo;s why <a href="https://en.wikipedia.org/wiki/Lex_(software)">Lex</a> was created. You give it a simple textual
 description of your lexical grammar<span class="em">&mdash;</span>a bunch of regular expressions<span class="em">&mdash;</span>and it
 automatically generates a DFA for you and produces a pile of C code that
 implements it.
-</span><span class="ci-zh">然而，手工完成这种巨型DFA是一个巨大的挑战。这就是<a href="https://en.wikipedia.org/wiki/Lex_(software)">Lex</a>诞生的原因。你给它一个关于语法的简单文本描述<span class="em">&mdash;</span>一堆正则表达式<span class="em">&mdash;</span>它就会自动为你生成一个DFA，并生成一堆实现它的C代码。</span></p>
+</span><span class="ci-zh">然而，手工完成这种巨型DFA是一个巨大的挑战。这就是<a href="https://en.wikipedia.org/wiki/Lex_(software)">Lex</a>诞生的原因。你给它一个关于语法的简单文本描述<span class="em">&mdash;</span>一堆正则表达式<span class="em">&mdash;</span>它就会自动为你生成一个DFA，并生成一堆实现它的C代码。</span><span class="ci-zh2">不过，手工打造那样一个超级 DFA 会很有挑战性。<a href="https://en.wikipedia.org/wiki/Lex_(software">Lex</a>) 就是为此而生的。你给它一份词法文法的简单文字描述——一堆正则表达式——它就会自动为你生成一个 DFA，并产出一大堆实现它的 C 代码。</span></p>
 <aside name="regex">
-<p>This is also how most regular expression engines in programming languages and
+<p><span class="ci-en2">This is also how most regular expression engines in programming languages and
 text editors work under the hood. They take your regex string and convert it to
-a DFA, which they then use to match strings.</p>
+a DFA, which they then use to match strings.</span><span class="ci-zh2">这也是编程语言和文本编辑器里大多数正则表达式引擎在底层的做法。它们拿到你的正则字符串，把它转换成 DFA，然后用它来匹配字符串。</span></p>
 <p>这也是大多数编程语言和文本编辑器中的正则表达式引擎的工作原理。它们获取你的正则表达式字符串并将其转换为DFA，然后使用DFA来匹配字符串。</p>
-<p>If you want to learn the algorithm to convert a regular expression into a DFA,
-<a href="https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools">the dragon book</a> has you covered.</p>
+<p><span class="ci-en2">If you want to learn the algorithm to convert a regular expression into a DFA,
+<a href="https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools">the dragon book</a> has you covered.</span><span class="ci-zh2">如果你想学习把正则表达式转换成 DFA 的算法，<a href="https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools">龙书</a>里全都有。</span></p>
 <p><br>如果你想学习将正则表达式转换为DFA的算法，<a href="https://en.wikipedia.org/wiki/Compilers:_Principles,_Techniques,_and_Tools">龙书</a>中已经为你提供了答案。</p>
 </aside>
 <p><span class="ci-en">We won&rsquo;t go down that road. We already have a perfectly serviceable hand-rolled
 scanner. We just need a tiny trie for recognizing keywords. How should we map
 that to code?
-</span><span class="ci-zh">我们就不走这条路了。我们已经有了一个完全可用的简单扫描器。我们只需要一个很小的字典树来识别关键字。我们应该如何将其映射到代码中？</span></p>
+</span><span class="ci-zh">我们就不走这条路了。我们已经有了一个完全可用的简单扫描器。我们只需要一个很小的字典树来识别关键字。我们应该如何将其映射到代码中？</span><span class="ci-zh2">我们不走那条路。我们已经有一个相当好用的手写扫描器了。我们只需要一棵小小的字典树来识别关键字。怎么把它映射成代码呢？</span></p>
 <p><span class="ci-en">The absolute simplest <span name="v8">solution</span> is to use a switch
 statement for each node with cases for each branch. We&rsquo;ll start with the root
 node and handle the easy keywords.
-</span><span class="ci-zh">最简单的解决方案是对每个节点使用一个switch语句，每个分支是一个case。我们从根节点开始，处理简单的关键字。</span></p>
+</span><span class="ci-zh">最简单的解决方案是对每个节点使用一个switch语句，每个分支是一个case。我们从根节点开始，处理简单的关键字。</span><span class="ci-zh2">最简单的办法就是给每个节点写一个 switch 语句，每个分支一个 case。我们从根节点开始，先处理那些简单的关键字。</span></p>
 <aside name="v8">
-<p>Simple doesn&rsquo;t mean dumb. The same approach is <a href="https://github.com/v8/v8/blob/e77eebfe3b747fb315bd3baad09bec0953e53e68/src/parsing/scanner.cc#L1643">essentially what V8 does</a>,
+<p><span class="ci-en2">Simple doesn&rsquo;t mean dumb. The same approach is <a href="https://github.com/v8/v8/blob/e77eebfe3b747fb315bd3baad09bec0953e53e68/src/parsing/scanner.cc#L1643">essentially what V8 does</a>,
 and that&rsquo;s currently one of the world&rsquo;s most sophisticated, fastest language
-implementations.</p>
+implementations.</span><span class="ci-zh2">简单不代表傻。<a href="https://github.com/v8/v8/blob/e77eebfe3b747fb315bd3baad09bec0953e53e68/src/parsing/scanner.cc#L1643">V8 基本上就是这么做的</a>，而它目前是世界上最精巧、最快的语言实现之一。</span></p>
 <p>简单并不意味着愚蠢。<a href="https://github.com/v8/v8/blob/e77eebfe3b747fb315bd3baad09bec0953e53e68/src/parsing/scanner.cc#L1643">v8</a>也采用了同样的方法，而它是目前世界上最复杂、最快的语言实现之一。</p>
 </aside>
 <div class="codehilite"><pre class="insert-before">static TokenType identifierType() {
@@ -1247,10 +1247,10 @@ in <em>identifierType</em>()</div>
 &ldquo;s&rdquo;, the only keyword the identifier could possibly be is <code>super</code>. It might not
 be, though, so we still need to check the rest of the letters too. In the tree
 diagram, this is basically that straight path hanging off the &ldquo;s&rdquo;.
-</span><span class="ci-zh">这些是对应于单个关键字的首字母。如果我们看到一个“s”，那么这个标识符唯一可能的关键字就是<code>super</code>。但也可能不是，所以我们仍然需要检查其余的字母。在树状图中，这基本上就是挂在“s”上的一条直线路径。</span></p>
+</span><span class="ci-zh">这些是对应于单个关键字的首字母。如果我们看到一个“s”，那么这个标识符唯一可能的关键字就是<code>super</code>。但也可能不是，所以我们仍然需要检查其余的字母。在树状图中，这基本上就是挂在“s”上的一条直线路径。</span><span class="ci-zh2">这些是各自只对应一个关键字的首字母。如果我们看到一个“s”，这个标识符唯一可能是的关键字就是 <code>super</code>。不过它也可能不是，所以剩下的字母我们仍然得检查。在树形图里，这基本就是挂在“s”下面的那条笔直的路径。</span></p>
 <p><span class="ci-en">We won&rsquo;t roll a switch for each of those nodes. Instead, we have a utility
 function that tests the rest of a potential keyword&rsquo;s lexeme.
-</span><span class="ci-zh">我们不会为每个节点都增加一个switch语句。相反，我们有一个工具函数来测试潜在关键字词素的剩余部分。</span></p>
+</span><span class="ci-zh">我们不会为每个节点都增加一个switch语句。相反，我们有一个工具函数来测试潜在关键字词素的剩余部分。</span><span class="ci-zh2">我们不会为那些节点各写一个 switch。取而代之，我们有一个工具函数，用来检查候选关键字词素的其余部分。</span></p>
 <div class="codehilite"><div class="source-file"><em>scanner.c</em><br>
 add after <em>skipWhitespace</em>()</div>
 <pre><span class="k">static</span> <span class="t">TokenType</span> <span class="i">checkKeyword</span>(<span class="t">int</span> <span class="i">start</span>, <span class="t">int</span> <span class="i">length</span>,
@@ -1270,15 +1270,15 @@ prefix that could only be one possible reserved word, we need to verify two
 things. The lexeme must be exactly as long as the keyword. If the first letter
 is &ldquo;s&rdquo;, the lexeme could still be &ldquo;sup&rdquo; or &ldquo;superb&rdquo;. And the remaining
 characters must match exactly<span class="em">&mdash;</span>&ldquo;supar&rdquo; isn&rsquo;t good enough.
-</span><span class="ci-zh">我们将此用于树中的所有无分支路径。一旦我们发现一个前缀，其只有可能是一种保留字，我们需要验证两件事。词素必须与关键字一样长。如果第一个字母是“s”，词素仍然可以是“sup”或“superb”。剩下的字符必须完全匹配<span class="em">&mdash;</span>“supar”就不够好。</span></p>
+</span><span class="ci-zh">我们将此用于树中的所有无分支路径。一旦我们发现一个前缀，其只有可能是一种保留字，我们需要验证两件事。词素必须与关键字一样长。如果第一个字母是“s”，词素仍然可以是“sup”或“superb”。剩下的字符必须完全匹配<span class="em">&mdash;</span>“supar”就不够好。</span><span class="ci-zh2">树上所有不分叉的路径都用这个。一旦我们找到某个前缀，它只可能是某一个保留字，我们就需要验证两件事。词素的长度必须和关键字完全一样。如果首字母是“s”，词素仍然可能是“sup”或者“superb”。剩下的字符也必须完全匹配——“supar”可不行。</span></p>
 <p><span class="ci-en">If we do have the right number of characters, and they&rsquo;re the ones we want, then
 it&rsquo;s a keyword, and we return the associated token type. Otherwise, it must be a
 normal identifier.
-</span><span class="ci-zh">如果我们字符数量确实正确，并且它们是我们想要的字符，那这就是一个关键字，我们返回相关的标识类型。否则，它必然是一个普通的标识符。</span></p>
+</span><span class="ci-zh">如果我们字符数量确实正确，并且它们是我们想要的字符，那这就是一个关键字，我们返回相关的标识类型。否则，它必然是一个普通的标识符。</span><span class="ci-zh2">如果字符个数对得上，而且正是我们要的那些，那它就是个关键字，我们返回对应的标记类型。否则，它一定是个普通的标识符。</span></p>
 <p><span class="ci-en">We have a couple of keywords where the tree branches again after the first
 letter. If the lexeme starts with &ldquo;f&rdquo;, it could be <code>false</code>, <code>for</code>, or <code>fun</code>. So
 we add another switch for the branches coming off the &ldquo;f&rdquo; node.
-</span><span class="ci-zh">我们有几个关键字是在第一个字母之后又有树的分支。如果词素以“f”开头，它可能是<code>false</code>、<code>for</code>或<code>fun</code>。因此我们在“f”节点下的分支中添加一个switch语句。</span></p>
+</span><span class="ci-zh">我们有几个关键字是在第一个字母之后又有树的分支。如果词素以“f”开头，它可能是<code>false</code>、<code>for</code>或<code>fun</code>。因此我们在“f”节点下的分支中添加一个switch语句。</span><span class="ci-zh2">有几个关键字在第一个字母之后树又分叉了。如果词素以“f”开头，它可能是 <code>false</code>、<code>for</code> 或 <code>fun</code>。所以我们为从“f”节点分出来的分支再加一个 switch。</span></p>
 <div class="codehilite"><pre class="insert-before">    case 'e': return checkKeyword(1, 3, &quot;lse&quot;, TOKEN_ELSE);
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>identifierType</em>()</div>
@@ -1298,7 +1298,7 @@ in <em>identifierType</em>()</div>
 <p><span class="ci-en">Before we switch, we need to check that there even <em>is</em> a second letter. &ldquo;f&rdquo; by
 itself is a valid identifier too, after all. The other letter that branches is
 &ldquo;t&rdquo;.
-</span><span class="ci-zh">在我们进入switch语句之前，需要先检查是否有第二个字母。毕竟，“f”本身也是一个有效的标识符。另外一个需要分支的字母是“t”。</span></p>
+</span><span class="ci-zh">在我们进入switch语句之前，需要先检查是否有第二个字母。毕竟，“f”本身也是一个有效的标识符。另外一个需要分支的字母是“t”。</span><span class="ci-zh2">在 switch 之前，我们得先确认确实<em>存在</em>第二个字母。毕竟，单独的“f”也是一个合法的标识符。另一个会分叉的字母是“t”。</span></p>
 <div class="codehilite"><pre class="insert-before">    case 's': return checkKeyword(1, 4, &quot;uper&quot;, TOKEN_SUPER);
 </pre><div class="source-file"><em>scanner.c</em><br>
 in <em>identifierType</em>()</div>
@@ -1318,18 +1318,18 @@ in <em>identifierType</em>()</div>
 name="short">short</span>, but it&rsquo;s very, very fast. It does the minimum amount
 of work required to detect a keyword, and bails out as soon as it can tell the
 identifier will not be a reserved one.
-</span><span class="ci-zh">就是这样。几个嵌套的<code>switch</code>语句。这段代码不仅短，而且非常非常快。它只做了检测一个关键字所需的最少的工作，而且一旦知道这个标识符不是一个保留字，就会直接结束。</span></p>
+</span><span class="ci-zh">就是这样。几个嵌套的<code>switch</code>语句。这段代码不仅短，而且非常非常快。它只做了检测一个关键字所需的最少的工作，而且一旦知道这个标识符不是一个保留字，就会直接结束。</span><span class="ci-zh2">就是这样。几个嵌套的 <code>switch</code> 语句。这段代码不但短，而且非常、非常快。它只做检测关键字所需的最少工作，一旦能判断出这个标识符不会是保留字，就立刻退出。</span></p>
 <p><span class="ci-en">And with that, our scanner is complete.
-</span><span class="ci-zh">这样一来，我们的扫描器就完整了。</span></p>
+</span><span class="ci-zh">这样一来，我们的扫描器就完整了。</span><span class="ci-zh2">至此，我们的扫描器就完成了。</span></p>
 <aside name="short">
-<p>We sometimes fall into the trap of thinking that performance comes from
+<p><span class="ci-en2">We sometimes fall into the trap of thinking that performance comes from
 complicated data structures, layers of caching, and other fancy optimizations.
 But, many times, all that&rsquo;s required is to do less work, and I often find that
-writing the simplest code I can is sufficient to accomplish that.</p>
+writing the simplest code I can is sufficient to accomplish that.</span><span class="ci-zh2">我们有时会掉进一个陷阱，以为性能来自于复杂的数据结构、一层层缓存，以及其它花哨的优化。但很多时候，需要的仅仅是少做些工作，而且我经常发现，写出我能写出的最简单的代码，就足以做到这一点。</span></p>
 <p>我们有时会陷入这样的误区：任务性能来自于复杂的数据结构、多级缓存和其它花哨的优化。但是，很多时候所需要的就是做更少的工作，而我经常发现，编写最简单的代码就足以完成这些工作。</p>
 </aside>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">Many newer languages support <a href="https://en.wikipedia.org/wiki/String_interpolation"><strong>string interpolation</strong></a>. Inside a
@@ -1338,57 +1338,57 @@ string literal, you have some sort of special delimiters<span class="em">&mdash;
 expression can appear. When the string literal is executed, the inner
 expression is evaluated, converted to a string, and then merged with the
 surrounding string literal.
-</span><span class="ci-zh">许多较新的语言都支持<a href="https://en.wikipedia.org/wiki/String_interpolation">字符串插值</a>。在字符串字面量中，有一些特殊的分隔符<span class="em">&mdash;</span>最常见的是以<code>${</code>开头以<code>}</code>结尾。在这些分隔符之间，可以出现任何表达式。当字符串字面量被执行时，内部表达式也会求值，转换为字符串，然后与周围的字符串字面量合并。</span></p>
+</span><span class="ci-zh">许多较新的语言都支持<a href="https://en.wikipedia.org/wiki/String_interpolation">字符串插值</a>。在字符串字面量中，有一些特殊的分隔符<span class="em">&mdash;</span>最常见的是以<code>${</code>开头以<code>}</code>结尾。在这些分隔符之间，可以出现任何表达式。当字符串字面量被执行时，内部表达式也会求值，转换为字符串，然后与周围的字符串字面量合并。</span><span class="ci-zh2">许多较新的语言都支持<a href="https://en.wikipedia.org/wiki/String_interpolation">**字符串插值**</a>。在字符串字面量内部，有某种特殊的定界符——最常见的是开头用 <code>${</code>、结尾用 <code>}</code>。在这两个定界符之间，可以出现任何表达式。当字符串字面量被执行时，里面的表达式会被求值、转换成字符串，然后和周围的字符串字面量拼接起来。</span></p>
 <p><span class="ci-en">For example, if Lox supported string interpolation, then this<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>
-</span><span class="ci-zh">举例来说，如果Lox支持字符串插值，那么下面的代码……</span></p>
+</span><span class="ci-zh">举例来说，如果Lox支持字符串插值，那么下面的代码……</span><span class="ci-zh2">例如，如果 Lox 支持字符串插值，那么下面这段……</span></p>
 <div class="codehilite"><pre><span class="k">var</span> <span class="i">drink</span> = <span class="s">&quot;Tea&quot;</span>;
 <span class="k">var</span> <span class="i">steep</span> = <span class="n">4</span>;
 <span class="k">var</span> <span class="i">cool</span> = <span class="n">2</span>;
 <span class="k">print</span> <span class="s">&quot;${drink} will be ready in ${steep + cool} minutes.&quot;</span>;
 </pre></div>
 <p><span class="ci-en"><span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>would print:
-</span><span class="ci-zh">将会输出：</span></p>
+</span><span class="ci-zh">将会输出：</span><span class="ci-zh2">……会打印出：</span></p>
 <div class="codehilite"><pre>Tea will be ready in 6 minutes.
 </pre></div>
 <p><span class="ci-en">What token types would you define to implement a scanner for string
 interpolation? What sequence of tokens would you emit for the above string
 literal?
-</span><span class="ci-zh">你会定义什么标识类型来实现支持字符串插值的扫描器？对于上面的字符串，你会生成什么样的标识序列？</span></p>
+</span><span class="ci-zh">你会定义什么标识类型来实现支持字符串插值的扫描器？对于上面的字符串，你会生成什么样的标识序列？</span><span class="ci-zh2">要实现一个支持字符串插值的扫描器，你会定义哪些标记类型？针对上面这个字符串字面量，你会吐出怎样一串标记？</span></p>
 <p><span class="ci-en">What tokens would you emit for:
-</span><span class="ci-zh">下面的字符串会产生哪些标识：</span></p>
+</span><span class="ci-zh">下面的字符串会产生哪些标识：</span><span class="ci-zh2">针对下面这段，你会吐出哪些标记：</span></p>
 <div class="codehilite"><pre>&quot;Nested ${&quot;interpolation?! Are you ${&quot;mad?!&quot;}&quot;}&quot;
 </pre></div>
 <p><span class="ci-en">Consider looking at other language implementations that support
 interpolation to see how they handle it.
-</span><span class="ci-zh">可以考虑看看其它支持插值的语言实现，看它们是如何处理的。</span></p>
+</span><span class="ci-zh">可以考虑看看其它支持插值的语言实现，看它们是如何处理的。</span><span class="ci-zh2">可以考虑看看其它支持插值的语言实现是怎么处理的。</span></p>
 </li>
 <li>
 <p><span class="ci-en">Several languages use angle brackets for generics and also have a <code>&gt;&gt;</code> right
 shift operator. This led to a classic problem in early versions of C++:
-</span><span class="ci-zh">有些语言使用尖括号来表示泛型，也有右移操作符<code>&gt;&gt;</code>。这就导致了C++早期版本中的一个经典问题：</span></p>
+</span><span class="ci-zh">有些语言使用尖括号来表示泛型，也有右移操作符<code>&gt;&gt;</code>。这就导致了C++早期版本中的一个经典问题：</span><span class="ci-zh2">有好几种语言用尖括号表示泛型，同时又有一个 <code>&gt;&gt;</code> 右移运算符。这在早期版本的 C++ 里导致了一个经典问题：</span></p>
 <div class="codehilite"><pre><span class="t">vector</span>&lt;<span class="t">vector</span>&lt;<span class="t">string</span>&gt;&gt; <span class="i">nestedVectors</span>;
 </pre></div>
 <p><span class="ci-en">This would produce a compile error because the <code>&gt;&gt;</code> was lexed to a single
 right shift token, not two <code>&gt;</code> tokens. Users were forced to avoid this by
 putting a space between the closing angle brackets.
-</span><span class="ci-zh">这将产生一个编译错误，因为<code>&gt;&gt;</code>被词法识别为一个右移符号，而不是两个<code>&gt;</code>标识。用户不得不在右侧的两个尖括号之间增加一个空格来避免这种情况。</span></p>
+</span><span class="ci-zh">这将产生一个编译错误，因为<code>&gt;&gt;</code>被词法识别为一个右移符号，而不是两个<code>&gt;</code>标识。用户不得不在右侧的两个尖括号之间增加一个空格来避免这种情况。</span><span class="ci-zh2">这段代码会产生一个编译错误，因为 <code>&gt;&gt;</code> 被词法分析成了一个单独的右移标记，而不是两个 <code>&gt;</code> 标记。用户被迫在两个收尾的尖括号之间加一个空格来避开这个问题。</span></p>
 <p><span class="ci-en">Later versions of C++ are smarter and can handle the above code. Java and C#
 never had the problem. How do those languages specify and implement this?
-</span><span class="ci-zh">后续的C++版本更加智能，可以处理上述代码。Java和C#从未出现过这个问题。这些语言是如何规定和实现这一点的呢？</span></p>
+</span><span class="ci-zh">后续的C++版本更加智能，可以处理上述代码。Java和C#从未出现过这个问题。这些语言是如何规定和实现这一点的呢？</span><span class="ci-zh2">后来的 C++ 版本更聪明了，能处理上面这段代码。Java 和 C# 从来没有过这个问题。这些语言是怎么规定并实现这一点的？</span></p>
 </li>
 <li>
 <p><span class="ci-en">Many languages, especially later in their evolution, define &ldquo;contextual
 keywords&rdquo;. These are identifiers that act like reserved words in some
 contexts but can be normal user-defined identifiers in others.
-</span><span class="ci-zh">许多语言，尤其是在其发展的后期，都定义了“上下文式关键字”。这些标识符在某些情况下类似于保留字，但在其它上下文中可以是普通的用户定义的标识符。</span></p>
+</span><span class="ci-zh">许多语言，尤其是在其发展的后期，都定义了“上下文式关键字”。这些标识符在某些情况下类似于保留字，但在其它上下文中可以是普通的用户定义的标识符。</span><span class="ci-zh2">许多语言，尤其是在演化的后期，都会定义“上下文关键字”。这些标识符在某些上下文里表现得像保留字，但在其它上下文里又可以是普通的用户定义标识符。</span></p>
 <p><span class="ci-en">For example, <code>await</code> is a keyword inside an <code>async</code> method in C#, but
 in other methods, you can use <code>await</code> as your own identifier.
-</span><span class="ci-zh">例如，在C#中，<code>await</code>在<code>async</code>方法中是一个关键字，但在其它方法中，你可以使用<code>await</code>作为自己的标识符。</span></p>
+</span><span class="ci-zh">例如，在C#中，<code>await</code>在<code>async</code>方法中是一个关键字，但在其它方法中，你可以使用<code>await</code>作为自己的标识符。</span><span class="ci-zh2">例如，在 C# 里，<code>await</code> 在 <code>async</code> 方法内部是关键字，但在其它方法里，你可以把 <code>await</code> 用作自己的标识符。</span></p>
 <p><span class="ci-en">Name a few contextual keywords from other languages, and the context where
 they are meaningful. What are the pros and cons of having contextual
 keywords? How would you implement them in your language&rsquo;s front end if you
 needed to?
-</span><span class="ci-zh">说出几个来自其它语言中的上下文关键字，以及它们在哪些情况下是有意义的。拥有上下文关键字的优点和缺点是什么？如果需要的话，你要如何在语言的前端中实现它们？</span></p>
+</span><span class="ci-zh">说出几个来自其它语言中的上下文关键字，以及它们在哪些情况下是有意义的。拥有上下文关键字的优点和缺点是什么？如果需要的话，你要如何在语言的前端中实现它们？</span><span class="ci-zh2">举出几个其它语言里的上下文关键字，以及它们在什么上下文里有意义。引入上下文关键字有什么利弊？如果需要的话，你会怎么在自己的语言前端里实现它们？</span></p>
 </li>
 </ol>
 </div>

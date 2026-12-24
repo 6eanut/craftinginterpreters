@@ -1,0 +1,21 @@
+{
+ "page": "chunks-of-bytecode.html",
+ "part": 2,
+ "units": [
+  {
+   "id": 208,
+   "kind": "plain",
+   "en": "It can be a chore to craft a valid program that tickles some obscure corner\nof the implementation. This is particularly true for highly optimized\ncompilers where you may need to write convoluted code to ensure that you\nend up on just the right optimization path where a bug may be hiding."
+  },
+  {
+   "id": 209,
+   "kind": "plain",
+   "en": "The overhead can be high to fire up the interpreter, parse, compile, and\nrun each test script. With a big suite of tests—which you *do* want,\nremember—that can mean a lot of time spent waiting for the tests to\nfinish running."
+  },
+  {
+   "id": 210,
+   "kind": "plain",
+   "en": "I could go on, but I don’t want this to turn into a sermon. Also, I don’t\npretend to be an expert on *how* to test languages. I just want you to\ninternalize how important it is *that* you test yours. Seriously. Test your\nlanguage. You’ll thank me for it."
+  }
+ ]
+}

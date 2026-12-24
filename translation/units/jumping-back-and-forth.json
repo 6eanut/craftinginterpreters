@@ -1,0 +1,750 @@
+{
+ "page": "jumping-back-and-forth.html",
+ "units": [
+  {
+   "id": 1,
+   "kind": "epigraph",
+   "en": "The order that our mind imagines is like a net, or like a ladder, built to\nattain something. But afterward you must throw the ladder away, because you\ndiscover that, even if it was useful, it was meaningless."
+  },
+  {
+   "id": 2,
+   "kind": "split",
+   "en": "It’s taken a while to get here, but we’re finally ready to add control flow to\nour virtual machine. In the tree-walk interpreter we built for jlox, we\nimplemented Lox’s control flow in terms of Java’s. To execute a Lox `if`\nstatement, we used a Java `if` statement to run the chosen branch. That works,\nbut isn’t entirely satisfying. By what magic does the *JVM itself* or a native\nCPU implement `if` statements? Now that we have our own bytecode VM to hack on,\nwe can answer that."
+  },
+  {
+   "id": 3,
+   "kind": "split",
+   "en": "When we talk about “control flow”, what are we referring to? By “flow” we mean\nthe way execution moves through the text of the program. Almost like there is a\nlittle robot inside the computer wandering through our code, executing bits and\npieces here and there. Flow is the path that robot takes, and by *controlling*\nthe robot, we drive which pieces of code it executes."
+  },
+  {
+   "id": 4,
+   "kind": "split",
+   "en": "In jlox, the robot’s locus of attention—the *current* bit of code—was\nimplicit based on which AST nodes were stored in various Java variables and what\nJava code we were in the middle of running. In clox, it is much more explicit.\nThe VM’s `ip` field stores the address of the current bytecode instruction. The\nvalue of that field is exactly “where we are” in the program."
+  },
+  {
+   "id": 5,
+   "kind": "split",
+   "en": "Execution proceeds normally by incrementing the `ip`. But we can mutate that\nvariable however we want to. In order to implement control flow, all that’s\nnecessary is to change the `ip` in more interesting ways. The simplest control\nflow construct is an `if` statement with no `else` clause:"
+  },
+  {
+   "id": 6,
+   "kind": "split",
+   "en": "The VM evaluates the bytecode for the condition expression. If the result is\ntruthy, then it continues along and executes the `print` statement in the body.\nThe interesting case is when the condition is falsey. When that happens,\nexecution skips over the then branch and proceeds to the next statement."
+  },
+  {
+   "id": 7,
+   "kind": "split",
+   "en": "To skip over a chunk of code, we simply set the `ip` field to the address of the\nbytecode instruction following that code. To *conditionally* skip over some\ncode, we need an instruction that looks at the value on top of the stack. If\nit’s falsey, it adds a given offset to the `ip` to jump over a range of\ninstructions. Otherwise, it does nothing and lets execution proceed to the next\ninstruction as usual."
+  },
+  {
+   "id": 8,
+   "kind": "split",
+   "en": "When we compile to bytecode, the explicit nested block structure of the code\nevaporates, leaving only a flat series of instructions behind. Lox is a\n[structured programming](https://en.wikipedia.org/wiki/Structured_programming) language, but clox bytecode isn’t. The right—or\nwrong, depending on how you look at it—set of bytecode instructions could\njump into the middle of a block, or from one scope into another."
+  },
+  {
+   "id": 9,
+   "kind": "split",
+   "en": "The VM will happily execute that, even if the result leaves the stack in an\nunknown, inconsistent state. So even though the bytecode is unstructured, we’ll\ntake care to ensure that our compiler only generates clean code that maintains\nthe same structure and nesting that Lox itself does."
+  },
+  {
+   "id": 10,
+   "kind": "split",
+   "en": "This is exactly how real CPUs behave. Even though we might program them using\nhigher-level languages that mandate structured control flow, the compiler lowers\nthat down to raw jumps. At the bottom, it turns out goto is the only real\ncontrol flow."
+  },
+  {
+   "id": 11,
+   "kind": "split",
+   "en": "Anyway, I didn’t mean to get all philosophical. The important bit is that if we\nhave that one conditional jump instruction, that’s enough to implement Lox’s\n`if` statement, as long as it doesn’t have an `else` clause. So let’s go ahead\nand get started with that."
+  },
+  {
+   "id": 12,
+   "kind": "split",
+   "en": "This many chapters in, you know the drill. Any new feature starts in the front\nend and works its way through the pipeline. An `if` statement is, well, a\nstatement, so that’s where we hook it into the parser."
+  },
+  {
+   "id": 13,
+   "kind": "split",
+   "en": "When we see an `if` keyword, we hand off compilation to this function:"
+  },
+  {
+   "id": 14,
+   "kind": "split",
+   "en": "Have you ever noticed that the `(` after the `if` keyword doesn’t actually do\nanything useful? The language would be just as unambiguous and easy to parse\nwithout it, like:"
+  },
+  {
+   "id": 15,
+   "kind": "split",
+   "en": "The closing `)` is useful because it separates the condition expression from the\nbody. Some languages use a `then` keyword instead. But the opening `(` doesn’t\ndo anything. It’s just there because unmatched parentheses look bad to us\nhumans."
+  },
+  {
+   "id": 16,
+   "kind": "split",
+   "en": "First we compile the condition expression, bracketed by parentheses. At runtime,\nthat will leave the condition value on top of the stack. We’ll use that to\ndetermine whether to execute the then branch or skip it."
+  },
+  {
+   "id": 17,
+   "kind": "split",
+   "en": "Then we emit a new `OP_JUMP_IF_FALSE` instruction. It has an operand for how\nmuch to offset the `ip`—how many bytes of code to skip. If the condition is\nfalsey, it adjusts the `ip` by that amount. Something like this:"
+  },
+  {
+   "id": 18,
+   "kind": "split",
+   "en": "The boxes with the torn edges here represent the blob of bytecode generated by\ncompiling some sub-clause of a control flow construct. So the “condition\nexpression” box is all of the instructions emitted when we compiled that\nexpression."
+  },
+  {
+   "id": 19,
+   "kind": "split",
+   "en": "But we have a problem. When we’re writing the `OP_JUMP_IF_FALSE` instruction’s\noperand, how do we know how far to jump? We haven’t compiled the then branch\nyet, so we don’t know how much bytecode it contains."
+  },
+  {
+   "id": 20,
+   "kind": "split",
+   "en": "To fix that, we use a classic trick called **backpatching**. We emit the jump\ninstruction first with a placeholder offset operand. We keep track of where that\nhalf-finished instruction is. Next, we compile the then body. Once that’s done,\nwe know how far to jump. So we go back and replace that placeholder offset with\nthe real one now that we can calculate it. Sort of like sewing a patch onto the\nexisting fabric of the compiled code."
+  },
+  {
+   "id": 21,
+   "kind": "split",
+   "en": "We encode this trick into two helper functions."
+  },
+  {
+   "id": 22,
+   "kind": "split",
+   "en": "The first emits a bytecode instruction and writes a placeholder operand for the\njump offset. We pass in the opcode as an argument because later we’ll have two\ndifferent instructions that use this helper. We use two bytes for the jump\noffset operand. A 16-bit offset lets us jump over up\nto 65,535 bytes of code, which should be plenty for our needs."
+  },
+  {
+   "id": 23,
+   "kind": "split",
+   "en": "Some instruction sets have separate “long” jump instructions that take larger\noperands for when you need to jump a greater distance."
+  },
+  {
+   "id": 24,
+   "kind": "split",
+   "en": "The function returns the offset of the emitted instruction in the chunk. After\ncompiling the then branch, we take that offset and pass it to this:"
+  },
+  {
+   "id": 25,
+   "kind": "split",
+   "en": "This goes back into the bytecode and replaces the operand at the given location\nwith the calculated jump offset. We call `patchJump()` right before we emit the\nnext instruction that we want the jump to land on, so it uses the current\nbytecode count to determine how far to jump. In the case of an `if` statement,\nthat means right after we compile the then branch and before we compile the next\nstatement."
+  },
+  {
+   "id": 26,
+   "kind": "split",
+   "en": "That’s all we need at compile time. Let’s define the new instruction."
+  },
+  {
+   "id": 27,
+   "kind": "split",
+   "en": "Over in the VM, we get it working like so:"
+  },
+  {
+   "id": 28,
+   "kind": "split",
+   "en": "This is the first instruction we’ve added that takes a 16-bit operand. To read\nthat from the chunk, we use a new macro."
+  },
+  {
+   "id": 29,
+   "kind": "split",
+   "en": "It yanks the next two bytes from the chunk and builds a 16-bit unsigned integer\nout of them. As usual, we clean up our macro when we’re done with it."
+  },
+  {
+   "id": 30,
+   "kind": "split",
+   "en": "After reading the offset, we check the condition value on top of the stack.\nIf it’s falsey, we apply this jump offset to the `ip`.\nOtherwise, we leave the `ip` alone and execution will automatically proceed to\nthe next instruction following the jump instruction."
+  },
+  {
+   "id": 31,
+   "kind": "split",
+   "en": "In the case where the condition is falsey, we don’t need to do any other work.\nWe’ve offset the `ip`, so when the outer instruction dispatch loop turns again,\nit will pick up execution at that new instruction, past all of the code in the\nthen branch."
+  },
+  {
+   "id": 32,
+   "kind": "split",
+   "en": "I said we wouldn’t use C’s `if` statement to implement Lox’s control flow, but\nwe do use one here to determine whether or not to offset the instruction\npointer. But we aren’t really using C for *control flow*. If we wanted to, we\ncould do the same thing purely arithmetically. Let’s assume we have a function\n`falsey()` that takes a Lox Value and returns 1 if it’s falsey or 0 otherwise.\nThen we could implement the jump instruction like:"
+  },
+  {
+   "id": 33,
+   "kind": "split",
+   "en": "The `falsey()` function would probably use some control flow to handle the\ndifferent value types, but that’s an implementation detail of that function and\ndoesn’t affect how our VM does its own control flow.\n`falsey()`"
+  },
+  {
+   "id": 34,
+   "kind": "split",
+   "en": "Note that the jump instruction doesn’t pop the condition value off the stack. So\nwe aren’t totally done here, since this leaves an extra value floating around on\nthe stack. We’ll clean that up soon. Ignoring that for the moment, we do have a\nworking `if` statement in Lox now, with only one little instruction required to\nsupport it at runtime in the VM."
+  },
+  {
+   "id": 35,
+   "kind": "split",
+   "en": "An `if` statement without support for `else` clauses is like Morticia Addams\nwithout Gomez. So, after we compile the then branch, we look for an `else`\nkeyword. If we find one, we compile the else branch."
+  },
+  {
+   "id": 36,
+   "kind": "split",
+   "en": "When the condition is falsey, we’ll jump over the then branch. If there’s an\nelse branch, the `ip` will land right at the beginning of its code. But that’s\nnot enough, though. Here’s the flow that leads to:"
+  },
+  {
+   "id": 37,
+   "kind": "split",
+   "en": "If the condition is truthy, we execute the then branch like we want. But after\nthat, execution rolls right on through into the else branch. Oops! When the\ncondition is true, after we run the then branch, we need to jump over the else\nbranch. That way, in either case, we only execute a single branch, like this:"
+  },
+  {
+   "id": 38,
+   "kind": "split",
+   "en": "To implement that, we need another jump from the end of the then branch."
+  },
+  {
+   "id": 39,
+   "kind": "split",
+   "en": "We patch that offset after the end of the else body."
+  },
+  {
+   "id": 40,
+   "kind": "split",
+   "en": "After executing the then branch, this jumps to the next statement after the else\nbranch. Unlike the other jump, this jump is unconditional. We always take it, so\nwe need another instruction that expresses that."
+  },
+  {
+   "id": 41,
+   "kind": "split",
+   "en": "We interpret it like so:"
+  },
+  {
+   "id": 42,
+   "kind": "split",
+   "en": "Nothing too surprising here—the only difference is that it doesn’t check a\ncondition and always applies the offset."
+  },
+  {
+   "id": 43,
+   "kind": "split",
+   "en": "We have then and else branches working now, so we’re close. The last bit is to\nclean up that condition value we left on the stack. Remember, each statement is\nrequired to have zero stack effect—after the statement is finished executing,\nthe stack should be as tall as it was before."
+  },
+  {
+   "id": 44,
+   "kind": "split",
+   "en": "We could have the `OP_JUMP_IF_FALSE` instruction pop the condition itself, but\nsoon we’ll use that same instruction for the logical operators where we don’t\nwant the condition popped. Instead, we’ll have the compiler emit a couple of\nexplicit `OP_POP` instructions when compiling an `if` statement. We need to take\ncare that every execution path through the generated code pops the condition."
+  },
+  {
+   "id": 45,
+   "kind": "split",
+   "en": "When the condition is truthy, we pop it right before the code inside the then\nbranch."
+  },
+  {
+   "id": 46,
+   "kind": "split",
+   "en": "Otherwise, we pop it at the beginning of the else branch."
+  },
+  {
+   "id": 47,
+   "kind": "split",
+   "en": "This little instruction here also means that every `if` statement has an\nimplicit else branch even if the user didn’t write an `else` clause. In the case\nwhere they left it off, all the branch does is discard the condition value."
+  },
+  {
+   "id": 48,
+   "kind": "split",
+   "en": "The full correct flow looks like this:"
+  },
+  {
+   "id": 49,
+   "kind": "split",
+   "en": "If you trace through, you can see that it always executes a single branch and\nensures the condition is popped first. All that remains is a little disassembler\nsupport."
+  },
+  {
+   "id": 50,
+   "kind": "split",
+   "en": "These two instructions have a new format with a 16-bit operand, so we add a new\nutility function to disassemble them."
+  },
+  {
+   "id": 51,
+   "kind": "split",
+   "en": "There we go, that’s one complete control flow construct. If this were an ’80s\nmovie, the montage music would kick in and the rest of the control flow syntax\nwould take care of itself. Alas, the ’80s are long over,\nso we’ll have to grind it out ourselves."
+  },
+  {
+   "id": 52,
+   "kind": "split",
+   "en": "My enduring love of Depeche Mode notwithstanding."
+  },
+  {
+   "id": 53,
+   "kind": "split",
+   "en": "You probably remember this from jlox, but the logical operators `and` and `or`\naren’t just another pair of binary operators like `+` and `-`. Because they\nshort-circuit and may not evaluate their right operand depending on the value of\nthe left one, they work more like control flow expressions."
+  },
+  {
+   "id": 54,
+   "kind": "split",
+   "en": "They’re basically a little variation on an `if` statement with an `else` clause.\nThe easiest way to explain them is to just show you the compiler code and the\ncontrol flow it produces in the resulting bytecode. Starting with `and`, we hook\nit into the expression parsing table here:"
+  },
+  {
+   "id": 55,
+   "kind": "split",
+   "en": "That hands off to a new parser function."
+  },
+  {
+   "id": 56,
+   "kind": "split",
+   "en": "At the point this is called, the left-hand side expression has already been\ncompiled. That means at runtime, its value will be on top of the stack. If that\nvalue is falsey, then we know the entire `and` must be false, so we skip the\nright operand and leave the left-hand side value as the result of the entire\nexpression. Otherwise, we discard the left-hand value and evaluate the right\noperand which becomes the result of the whole `and` expression."
+  },
+  {
+   "id": 57,
+   "kind": "split",
+   "en": "Those four lines of code right there produce exactly that. The flow looks like\nthis:"
+  },
+  {
+   "id": 58,
+   "kind": "split",
+   "en": "Now you can see why `OP_JUMP_IF_FALSE` leaves the\nvalue on top of the stack. When the left-hand side of the `and` is falsey, that\nvalue sticks around to become the result of the entire expression."
+  },
+  {
+   "id": 59,
+   "kind": "split",
+   "en": "We’ve got plenty of space left in our opcode range, so we could have separate\ninstructions for conditional jumps that implicitly pop and those that don’t, I\nsuppose. But I’m trying to keep things minimal for the book. In your bytecode\nVM, it’s worth exploring adding more specialized instructions and seeing how\nthey affect performance."
+  },
+  {
+   "id": 60,
+   "kind": "split",
+   "en": "The `or` operator is a little more complex. First we add it to the parse table.\n`or`"
+  },
+  {
+   "id": 61,
+   "kind": "split",
+   "en": "When that parser consumes an infix `or` token, it calls this:"
+  },
+  {
+   "id": 62,
+   "kind": "split",
+   "en": "In an `or` expression, if the left-hand side is *truthy*, then we skip over the\nright operand. Thus we need to jump when a value is truthy. We could add a\nseparate instruction, but just to show how our compiler is free to map the\nlanguage’s semantics to whatever instruction sequence it wants, I implemented it\nin terms of the jump instructions we already have."
+  },
+  {
+   "id": 63,
+   "kind": "split",
+   "en": "When the left-hand side is falsey, it does a tiny jump over the next statement.\nThat statement is an unconditional jump over the code for the right operand.\nThis little dance effectively does a jump when the value is truthy. The flow\nlooks like this:"
+  },
+  {
+   "id": 64,
+   "kind": "split",
+   "en": "If I’m honest with you, this isn’t the best way to do this. There are more\ninstructions to dispatch and more overhead. There’s no good reason why `or`\nshould be slower than `and`. But it is kind of fun to see that it’s possible to\nimplement both operators without adding any new instructions. Forgive me my\nindulgences."
+  },
+  {
+   "id": 65,
+   "kind": "split",
+   "en": "OK, those are the three *branching* constructs in Lox. By that, I mean, these\nare the control flow features that only jump *forward* over code. Other\nlanguages often have some kind of multi-way branching statement like `switch`\nand maybe a conditional expression like `?:`, but Lox keeps it simple."
+  },
+  {
+   "id": 66,
+   "kind": "split",
+   "en": "That takes us to the *looping* statements, which jump *backward* so that code\ncan be executed more than once. Lox only has two loop constructs, `while` and\n`for`. A `while` loop is (much) simpler, so we start the party there."
+  },
+  {
+   "id": 67,
+   "kind": "split",
+   "en": "When we reach a `while` token, we call:"
+  },
+  {
+   "id": 68,
+   "kind": "split",
+   "en": "Most of this mirrors `if` statements—we compile the condition expression,\nsurrounded by mandatory parentheses. That’s followed by a jump instruction that\nskips over the subsequent body statement if the condition is falsey."
+  },
+  {
+   "id": 69,
+   "kind": "split",
+   "en": "We patch the jump after compiling the body and take care to pop the condition value from the stack on either path. The\nonly difference from an `if` statement is the loop. That looks like this:"
+  },
+  {
+   "id": 70,
+   "kind": "split",
+   "en": "Really starting to second-guess my decision to use the same jump instructions\nfor the logical operators."
+  },
+  {
+   "id": 71,
+   "kind": "split",
+   "en": "After the body, we call this function to emit a “loop” instruction. That\ninstruction needs to know how far back to jump. When jumping forward, we had to\nemit the instruction in two stages since we didn’t know how far we were going to\njump until after we emitted the jump instruction. We don’t have that problem\nnow. We’ve already compiled the point in code that we want to jump back to—it’s right before the condition expression."
+  },
+  {
+   "id": 72,
+   "kind": "split",
+   "en": "All we need to do is capture that location as we compile it."
+  },
+  {
+   "id": 73,
+   "kind": "split",
+   "en": "After executing the body of a `while` loop, we jump all the way back to before\nthe condition. That way, we re-evaluate the condition expression on each\niteration. We store the chunk’s current instruction count in `loopStart` to\nrecord the offset in the bytecode right before the condition expression we’re\nabout to compile. Then we pass that into this helper function:"
+  },
+  {
+   "id": 74,
+   "kind": "split",
+   "en": "It’s a bit like `emitJump()` and `patchJump()` combined. It emits a new loop\ninstruction, which unconditionally jumps *backwards* by a given offset. Like the\njump instructions, after that we have a 16-bit operand. We calculate the offset\nfrom the instruction we’re currently at to the `loopStart` point that we want to\njump back to. The `+ 2` is to take into account the size of the `OP_LOOP`\ninstruction’s own operands which we also need to jump over."
+  },
+  {
+   "id": 75,
+   "kind": "split",
+   "en": "From the VM’s perspective, there really is no semantic difference between\n`OP_LOOP` and `OP_JUMP`. Both just add an offset to the `ip`. We could have used\na single instruction for both and given it a signed offset operand. But I\nfigured it was a little easier to sidestep the annoying bit twiddling required\nto manually pack a signed 16-bit integer into two bytes, and we’ve got the\nopcode space available, so why not use it?"
+  },
+  {
+   "id": 76,
+   "kind": "split",
+   "en": "The new instruction is here:"
+  },
+  {
+   "id": 77,
+   "kind": "split",
+   "en": "And in the VM, we implement it thusly:"
+  },
+  {
+   "id": 78,
+   "kind": "split",
+   "en": "The only difference from `OP_JUMP` is a subtraction instead of an addition.\nDisassembly is similar too."
+  },
+  {
+   "id": 79,
+   "kind": "split",
+   "en": "That’s our `while` statement. It contains two jumps—a conditional forward one\nto escape the loop when the condition is not met, and an unconditional loop\nbackward after we have executed the body. The flow looks like this:"
+  },
+  {
+   "id": 80,
+   "kind": "split",
+   "en": "The other looping statement in Lox is the venerable `for` loop, inherited from\nC. It’s got a lot more going on with it compared to a `while` loop. It has three\nclauses, all of which are optional:"
+  },
+  {
+   "id": 81,
+   "kind": "plain",
+   "en": "The initializer can be a variable declaration or an expression. It runs once\nat the beginning of the statement."
+  },
+  {
+   "id": 82,
+   "kind": "plain",
+   "en": "The condition clause is an expression. Like in a `while` loop, we exit the\nloop when it evaluates to something falsey."
+  },
+  {
+   "id": 83,
+   "kind": "plain",
+   "en": "The increment expression runs once at the end of each loop iteration."
+  },
+  {
+   "id": 84,
+   "kind": "split",
+   "en": "If you want a refresher, the corresponding chapter in part II goes through the\nsemantics [in more detail](control-flow.html#for-loops)."
+  },
+  {
+   "id": 85,
+   "kind": "split",
+   "en": "In jlox, the parser desugared a `for` loop to a synthesized AST for a `while`\nloop with some extra stuff before it and at the end of the body. We’ll do\nsomething similar, though we won’t go through anything like an AST. Instead,\nour bytecode compiler will use the jump and loop instructions we already have."
+  },
+  {
+   "id": 86,
+   "kind": "split",
+   "en": "We’ll work our way through the implementation a piece at a time, starting with\nthe `for` keyword."
+  },
+  {
+   "id": 87,
+   "kind": "split",
+   "en": "It calls a helper function. If we only supported `for` loops with empty clauses\nlike `for (;;)`, then we could implement it like this:"
+  },
+  {
+   "id": 88,
+   "kind": "split",
+   "en": "There’s a bunch of mandatory punctuation at the top. Then we compile the body.\nLike we did for `while` loops, we record the bytecode offset at the top of the\nbody and emit a loop to jump back to that point after it. We’ve got a working\nimplementation of infinite loops now."
+  },
+  {
+   "id": 89,
+   "kind": "split",
+   "en": "Alas, without `return` statements, there isn’t any way to terminate it short of\na runtime error."
+  },
+  {
+   "id": 90,
+   "kind": "split",
+   "en": "Now we’ll add the first clause, the initializer. It executes only once, before\nthe body, so compiling is straightforward."
+  },
+  {
+   "id": 91,
+   "kind": "split",
+   "en": "The syntax is a little complex since we allow either a variable declaration or\nan expression. We use the presence of the `var` keyword to tell which we have.\nFor the expression case, we call `expressionStatement()` instead of\n`expression()`. That looks for a semicolon, which we need here too, and also\nemits an `OP_POP` instruction to discard the value. We don’t want the\ninitializer to leave anything on the stack."
+  },
+  {
+   "id": 92,
+   "kind": "split",
+   "en": "If a `for` statement declares a variable, that variable should be scoped to the\nloop body. We ensure that by wrapping the whole statement in a scope."
+  },
+  {
+   "id": 93,
+   "kind": "split",
+   "en": "Then we close it at the end."
+  },
+  {
+   "id": 94,
+   "kind": "split",
+   "en": "Next, is the condition expression that can be used to exit the loop."
+  },
+  {
+   "id": 95,
+   "kind": "split",
+   "en": "Since the clause is optional, we need to see if it’s actually present. If the\nclause is omitted, the next token must be a semicolon, so we look for that to\ntell. If there isn’t a semicolon, there must be a condition expression."
+  },
+  {
+   "id": 96,
+   "kind": "split",
+   "en": "In that case, we compile it. Then, just like with while, we emit a conditional\njump that exits the loop if the condition is falsey. Since the jump leaves the\nvalue on the stack, we pop it before executing the body. That ensures we discard\nthe value when the condition is true."
+  },
+  {
+   "id": 97,
+   "kind": "split",
+   "en": "After the loop body, we need to patch that jump."
+  },
+  {
+   "id": 98,
+   "kind": "split",
+   "en": "We do this only when there is a condition clause. If there isn’t, there’s no\njump to patch and no condition value on the stack to pop."
+  },
+  {
+   "id": 99,
+   "kind": "split",
+   "en": "I’ve saved the best for last, the increment clause. It’s pretty convoluted. It\nappears textually before the body, but executes *after* it. If we parsed to an\nAST and generated code in a separate pass, we could simply traverse into and\ncompile the `for` statement AST’s body field before its increment clause."
+  },
+  {
+   "id": 100,
+   "kind": "split",
+   "en": "Unfortunately, we can’t compile the increment clause later, since our compiler\nonly makes a single pass over the code. Instead, we’ll *jump over* the\nincrement, run the body, jump *back* up to the increment, run it, and then go to\nthe next iteration."
+  },
+  {
+   "id": 101,
+   "kind": "split",
+   "en": "I know, a little weird, but hey, it beats manually managing ASTs in memory in C,\nright? Here’s the code:"
+  },
+  {
+   "id": 102,
+   "kind": "split",
+   "en": "Again, it’s optional. Since this is the last clause, when omitted, the next\ntoken will be the closing parenthesis. When an increment is present, we need to\ncompile it now, but it shouldn’t execute yet. So, first, we emit an\nunconditional jump that hops over the increment clause’s code to the body of the\nloop."
+  },
+  {
+   "id": 103,
+   "kind": "split",
+   "en": "Next, we compile the increment expression itself. This is usually an assignment.\nWhatever it is, we only execute it for its side effect, so we also emit a pop to\ndiscard its value."
+  },
+  {
+   "id": 104,
+   "kind": "split",
+   "en": "The last part is a little tricky. First, we emit a loop instruction. This is the\nmain loop that takes us back to the top of the `for` loop—right before the\ncondition expression if there is one. That loop happens right after the\nincrement, since the increment executes at the end of each loop iteration."
+  },
+  {
+   "id": 105,
+   "kind": "split",
+   "en": "Then we change `loopStart` to point to the offset where the increment expression\nbegins. Later, when we emit the loop instruction after the body statement, this\nwill cause it to jump up to the *increment* expression instead of the top of the\nloop like it does when there is no increment. This is how we weave the\nincrement in to run after the body."
+  },
+  {
+   "id": 106,
+   "kind": "split",
+   "en": "It’s convoluted, but it all works out. A complete loop with all the clauses\ncompiles to a flow like this:"
+  },
+  {
+   "id": 107,
+   "kind": "split",
+   "en": "As with implementing `for` loops in jlox, we didn’t need to touch the runtime.\nIt all gets compiled down to primitive control flow operations the VM already\nsupports. In this chapter, we’ve taken a big leap\nforward—clox is now Turing complete. We’ve also covered quite a bit of new\nsyntax: three statements and two expression forms. Even so, it only took three\nnew simple instructions. That’s a pretty good effort-to-reward ratio for the\narchitecture of our VM."
+  },
+  {
+   "id": 108,
+   "kind": "split",
+   "en": "I couldn’t resist the pun. I regret nothing."
+  },
+  {
+   "id": 109,
+   "kind": "plain",
+   "en": "[Challenges](#challenges)"
+  },
+  {
+   "id": 110,
+   "kind": "split",
+   "en": "In addition to `if` statements, most C-family languages have a multi-way\n`switch` statement. Add one to clox. The grammar is:"
+  },
+  {
+   "id": 111,
+   "kind": "split",
+   "en": "To execute a `switch` statement, first evaluate the parenthesized switch\nvalue expression. Then walk the cases. For each case, evaluate its value\nexpression. If the case value is equal to the switch value, execute the\nstatements under the case and then exit the `switch` statement. Otherwise,\ntry the next case. If no case matches and there is a `default` clause,\nexecute its statements."
+  },
+  {
+   "id": 112,
+   "kind": "split",
+   "en": "To keep things simpler, we’re omitting fallthrough and `break` statements.\nEach case automatically jumps to the end of the switch statement after its\nstatements are done."
+  },
+  {
+   "id": 113,
+   "kind": "split",
+   "en": "In jlox, we had a challenge to add support for `break` statements. This\ntime, let’s do `continue`:"
+  },
+  {
+   "id": 114,
+   "kind": "split",
+   "en": "A `continue` statement jumps directly to the top of the nearest enclosing\nloop, skipping the rest of the loop body. Inside a `for` loop, a `continue`\njumps to the increment clause, if there is one. It’s a compile-time error to\nhave a `continue` statement not enclosed in a loop.\n`continue`"
+  },
+  {
+   "id": 115,
+   "kind": "split",
+   "en": "Make sure to think about scope. What should happen to local variables\ndeclared inside the body of the loop or in blocks nested inside the loop\nwhen a `continue` is executed?"
+  },
+  {
+   "id": 116,
+   "kind": "split",
+   "en": "Control flow constructs have been mostly unchanged since Algol 68. Language\nevolution since then has focused on making code more declarative and high\nlevel, so imperative control flow hasn’t gotten much attention."
+  },
+  {
+   "id": 117,
+   "kind": "split",
+   "en": "For fun, try to invent a useful novel control flow feature for Lox. It can\nbe a refinement of an existing form or something entirely new. In practice,\nit’s hard to come up with something useful enough at this low expressiveness\nlevel to outweigh the cost of forcing a user to learn an unfamiliar notation\nand behavior, but it’s a good chance to practice your design skills."
+  },
+  {
+   "id": 118,
+   "kind": "plain",
+   "en": "Discovering that all of our beautiful structured control flow in Lox is actually\ncompiled to raw unstructured jumps is like the moment in Scooby Doo when the\nmonster rips the mask off their face. It was goto all along! Except in this\ncase, the monster is *under* the mask. We all know goto is evil. But . . . why?"
+  },
+  {
+   "id": 119,
+   "kind": "plain",
+   "en": "It is true that you can write outrageously unmaintainable code using goto. But I\ndon’t think most programmers around today have seen that first hand. It’s been a\nlong time since that style was common. These days, it’s a boogie man we invoke\nin scary stories around the campfire."
+  },
+  {
+   "id": 120,
+   "kind": "plain",
+   "en": "The reason we rarely confront that monster in person is because Edsger Dijkstra\nslayed it with his famous letter “Go To Statement Considered Harmful”, published\nin *Communications of the ACM* (March, 1968). Debate around structured\nprogramming had been fierce for some time with adherents on both sides, but I\nthink Dijkstra deserves the most credit for effectively ending it. Most new\nlanguages today have no unstructured jump statements."
+  },
+  {
+   "id": 121,
+   "kind": "plain",
+   "en": "A one-and-a-half page letter that almost single-handedly destroyed a language\nfeature must be pretty impressive stuff. If you haven’t read it, I encourage you\nto do so. It’s a seminal piece of computer science lore, one of our tribe’s\nancestral songs. Also, it’s a nice, short bit of practice for reading academic\nCS writing, which is a useful skill to develop."
+  },
+  {
+   "id": 122,
+   "kind": "plain",
+   "en": "That is, if you can get past Dijkstra’s insufferable faux-modest\nself-aggrandizing writing style:"
+  },
+  {
+   "id": 123,
+   "kind": "plain",
+   "en": "More recently I discovered why the use of the go to statement has such\ndisastrous effects.  . . . At that time I did not attach too much importance to\nthis discovery; I now submit my considerations for publication because in very\nrecent discussions in which the subject turned up, I have been urged to do so."
+  },
+  {
+   "id": 124,
+   "kind": "plain",
+   "en": "Ah, yet another one of my many discoveries. I couldn’t even be bothered to write\nit up until the clamoring masses begged me to."
+  },
+  {
+   "id": 125,
+   "kind": "plain",
+   "en": "I’ve read it through a number of times, along with a few critiques, responses,\nand commentaries. I ended up with mixed feelings, at best. At a very high level,\nI’m with him. His general argument is something like this:"
+  },
+  {
+   "id": 126,
+   "kind": "plain",
+   "en": "As programmers, we write programs—static text—but what we care about\nis the actual running program—its dynamic behavior."
+  },
+  {
+   "id": 127,
+   "kind": "plain",
+   "en": "We’re better at reasoning about static things than dynamic things. (He\ndoesn’t provide any evidence to support this claim, but I accept it.)"
+  },
+  {
+   "id": 128,
+   "kind": "plain",
+   "en": "Thus, the more we can make the dynamic execution of the program reflect its\ntextual structure, the better."
+  },
+  {
+   "id": 129,
+   "kind": "plain",
+   "en": "This is a good start. Drawing our attention to the separation between the code\nwe write and the code as it runs inside the machine is an interesting insight.\nThen he tries to define a “correspondence” between program text and execution.\nFor someone who spent literally his entire career advocating greater rigor in\nprogramming, his definition is pretty hand-wavey. He says:"
+  },
+  {
+   "id": 130,
+   "kind": "plain",
+   "en": "Let us now consider how we can characterize the progress of a process. (You\nmay think about this question in a very concrete manner: suppose that a\nprocess, considered as a time succession of actions, is stopped after an\narbitrary action, what data do we have to fix in order that we can redo the\nprocess until the very same point?)"
+  },
+  {
+   "id": 131,
+   "kind": "plain",
+   "en": "Imagine it like this. You have two computers with the same program running on\nthe exact same inputs—so totally deterministic. You pause one of them at an\narbitrary point in its execution. What data would you need to send to the other\ncomputer to be able to stop it exactly as far along as the first one was?"
+  },
+  {
+   "id": 132,
+   "kind": "plain",
+   "en": "If your program allows only simple statements like assignment, it’s easy. You\njust need to know the point after the last statement you executed. Basically a\nbreakpoint, the `ip` in our VM, or the line number in an error message. Adding\nbranching control flow like `if` and `switch` doesn’t add any more to this. Even\nif the marker points inside a branch, we can still tell where we are."
+  },
+  {
+   "id": 133,
+   "kind": "plain",
+   "en": "Once you add function calls, you need something more. You could have paused the\nfirst computer in the middle of a function, but that function may be called from\nmultiple places. To pause the second machine at exactly the same point in *the\nentire program’s* execution, you need to pause it on the *right* call to that\nfunction."
+  },
+  {
+   "id": 134,
+   "kind": "plain",
+   "en": "So you need to know not just the current statement, but, for function calls that\nhaven’t returned yet, you need to know the locations of the callsites. In other\nwords, a call stack, though I don’t think that term existed when Dijkstra wrote\nthis. Groovy."
+  },
+  {
+   "id": 135,
+   "kind": "plain",
+   "en": "He notes that loops make things harder. If you pause in the middle of a loop\nbody, you don’t know how many iterations have run. So he says you also need to\nkeep an iteration count. And, since loops can nest, you need a stack of those\n(presumably interleaved with the call stack pointers since you can be in loops\nin outer calls too)."
+  },
+  {
+   "id": 136,
+   "kind": "plain",
+   "en": "This is where it gets weird. So we’re really building to something now, and you\nexpect him to explain how goto breaks all of this. Instead, he just says:"
+  },
+  {
+   "id": 137,
+   "kind": "plain",
+   "en": "The unbridled use of the go to statement has an immediate consequence that it\nbecomes terribly hard to find a meaningful set of coordinates in which to\ndescribe the process progress."
+  },
+  {
+   "id": 138,
+   "kind": "plain",
+   "en": "He doesn’t prove that this is hard, or say why. He just says it. He does say\nthat one approach is unsatisfactory:"
+  },
+  {
+   "id": 139,
+   "kind": "plain",
+   "en": "With the go to statement one can, of course, still describe the progress\nuniquely by a counter counting the number of actions performed since program\nstart (viz. a kind of normalized clock). The difficulty is that such a\ncoordinate, although unique, is utterly unhelpful."
+  },
+  {
+   "id": 140,
+   "kind": "plain",
+   "en": "But . . . that’s effectively what loop counters do, and he was fine with those.\nIt’s not like every loop is a simple “for every integer from 0 to 10”\nincrementing count. Many are `while` loops with complex conditionals."
+  },
+  {
+   "id": 141,
+   "kind": "plain",
+   "en": "Taking an example close to home, consider the core bytecode execution loop at\nthe heart of clox. Dijkstra argues that that loop is tractable because we can\nsimply count how many times the loop has run to reason about its progress. But\nthat loop runs once for each executed instruction in some user’s compiled Lox\nprogram. Does knowing that it executed 6,201 bytecode instructions really tell\nus VM maintainers *anything* edifying about the state of the interpreter?"
+  },
+  {
+   "id": 142,
+   "kind": "plain",
+   "en": "In fact, this particular example points to a deeper truth. Böhm and Jacopini\n[proved](https://en.wikipedia.org/wiki/Structured_program_theorem) that *any* control flow using goto can be transformed into one using\njust sequencing, loops, and branches. Our bytecode interpreter loop is a living\nexample of that proof: it implements the unstructured control flow of the clox\nbytecode instruction set without using any gotos itself."
+  },
+  {
+   "id": 143,
+   "kind": "plain",
+   "en": "That seems to offer a counter-argument to Dijkstra’s claim: you *can* define a\ncorrespondence for a program using gotos by transforming it to one that doesn’t\nand then use the correspondence from that program, which—according to him—is acceptable because it uses only branches and loops."
+  },
+  {
+   "id": 144,
+   "kind": "plain",
+   "en": "But, honestly, my argument here is also weak. I think both of us are basically\ndoing pretend math and using fake logic to make what should be an empirical,\nhuman-centered argument. Dijkstra is right that some code using goto is really\nbad. Much of that could and should be turned into clearer code by using\nstructured control flow."
+  },
+  {
+   "id": 145,
+   "kind": "plain",
+   "en": "By eliminating goto completely from languages, you’re definitely prevented from\nwriting bad code using gotos. It may be that forcing users to use structured\ncontrol flow and making it an uphill battle to write goto-like code using those\nconstructs is a net win for all of our productivity."
+  },
+  {
+   "id": 146,
+   "kind": "plain",
+   "en": "But I do wonder sometimes if we threw out the baby with the bathwater. In the\nabsence of goto, we often resort to more complex structured patterns. The\n“switch inside a loop” is a classic one. Another is using a guard variable to\nexit out of a series of nested loops:"
+  },
+  {
+   "id": 147,
+   "kind": "plain",
+   "en": "Is that really better than:"
+  },
+  {
+   "id": 148,
+   "kind": "plain",
+   "en": "You could do this without `break` statements—themselves a limited goto-ish\nconstruct—by inserting `!found &&` at the beginning of the condition clause\nof each loop."
+  },
+  {
+   "id": 149,
+   "kind": "plain",
+   "en": "I guess what I really don’t like is that we’re making language design and\nengineering decisions today based on fear. Few people today have any subtle\nunderstanding of the problems and benefits of goto. Instead, we just think it’s\n“considered harmful”. Personally, I’ve never found dogma a good starting place\nfor quality creative work."
+  }
+ ]
+}

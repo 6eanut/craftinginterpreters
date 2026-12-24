@@ -103,7 +103,7 @@
 knowledge of its nature. Great love springs from great knowledge of the
 beloved object, and if you know it but little you will be able to love it only
 a little or not at all.</p>
-<p>如果一个人没有完全了解任何事物的本质，他就没有权利去爱或恨它。伟大的爱来自于对所爱之物的深刻了解，如果你对它知之甚少，你就只能爱一点点，或者根本不爱它。</p>
+<p class="ci-zh">如果一个人没有完全了解任何事物的本质，他就没有权利去爱或恨它。伟大的爱来自于对所爱之物的深刻了解，如果你对它知之甚少，你就只能爱一点点，或者根本不爱它。</p><p class="ci-zh2">如果不曾彻底了解一件事物的本性，人就无权去爱它或恨它。伟大的爱源于对所爱之物深刻的了解；如果你对它知之甚少，你就只能爱它一点点，甚至根本爱不起来。</p>
 <p><cite>Leonardo da Vinci</cite>
 <cite>列奥纳多 · 达 · 芬奇</cite></p>
 </blockquote>
@@ -113,19 +113,19 @@ like lists and maps, and it certainly needs a core library for file I/O, user
 input, etc. But the language itself is sufficient. We&rsquo;ve got a little procedural
 language in the same vein as BASIC, Tcl, Scheme (minus macros), and early
 versions of Python and Lua.
-</span><span class="ci-zh">我们已经完成了11章，你机器上的解释器几乎是一个完整的脚本语言实现了。它可以使用一些内置的数据结构，如列表和map，当然还需要一个用于文件IO、用户输入等的核心库。但作为语言本身已经足够了。我们有一个与BASIC、Tcl、Scheme（不包括宏）以及早期版本的Python和Lua相同的小程序语言。</span></p>
+</span><span class="ci-zh">我们已经完成了11章，你机器上的解释器几乎是一个完整的脚本语言实现了。它可以使用一些内置的数据结构，如列表和map，当然还需要一个用于文件IO、用户输入等的核心库。但作为语言本身已经足够了。我们有一个与BASIC、Tcl、Scheme（不包括宏）以及早期版本的Python和Lua相同的小程序语言。</span><span class="ci-zh2">我们已经写了十一章，你机器上那个解释器已经差不多是一门完整的脚本语言了。它还缺一些内置数据结构，比如列表和映射，也确实需要一个核心库来处理文件 I/O、用户输入等等。但语言本身已经够用了。我们手里是一门小小的过程式语言，和 BASIC、Tcl、Scheme（去掉宏）以及早期的 Python 和 Lua 是一路的。</span></p>
 <p><span class="ci-en">If this were the &rsquo;80s, we&rsquo;d stop here. But today, many popular languages support
 &ldquo;object-oriented programming&rdquo;. Adding that to Lox will give users a familiar set
 of tools for writing larger programs. Even if you personally don&rsquo;t <span
 name="hate">like</span> OOP, this chapter and <a href="inheritance.html">the next</a> will help
 you understand how others design and build object systems.
-</span><span class="ci-zh">如果现在是80年代，我们就可以到此为止。但是现在，很多流行的语言都支持“面向对象编程”。在Lox中添加该功能，可以为用户提供一套熟悉的工具来编写大型程序。即使你个人不喜欢OOP，这一章和下一章将帮助你理解别人是如何设计和构建对象系统的。</span></p>
+</span><span class="ci-zh">如果现在是80年代，我们就可以到此为止。但是现在，很多流行的语言都支持“面向对象编程”。在Lox中添加该功能，可以为用户提供一套熟悉的工具来编写大型程序。即使你个人不喜欢OOP，这一章和下一章将帮助你理解别人是如何设计和构建对象系统的。</span><span class="ci-zh2">如果这是 80 年代，我们到这里就停下了。但今天，许多流行的语言都支持“面向对象编程”。把它加进 Lox，能给用户提供一套熟悉的工具来写更大的程序。即使你个人不喜欢 OOP，本章和<a href="inheritance.html">下一章</a>也能帮你理解别人是怎样设计和构建对象系统的。</span></p>
 <aside name="hate">
 <p><span class="ci-en">If you <em>really</em> hate classes, though, you can skip these two chapters. They are
 fairly isolated from the rest of the book. Personally, I find it&rsquo;s good to learn
 more about the things I dislike. Things look simple at a distance, but as I get
 closer, details emerge and I gain a more nuanced perspective.
-</span><span class="ci-zh">但是，如果你 <em>真的</em> 讨厌类，也可以跳过这两章。它们与本书的其它部分是相当孤立的。就我个人而言，我觉得多了解自己不喜欢的对象是好事。有些事情乍一看很简单，但当我近距离观看时，细节出现了，我也获得了一个更细致入微的视角。</span></p>
+</span><span class="ci-zh">但是，如果你 <em>真的</em> 讨厌类，也可以跳过这两章。它们与本书的其它部分是相当孤立的。就我个人而言，我觉得多了解自己不喜欢的对象是好事。有些事情乍一看很简单，但当我近距离观看时，细节出现了，我也获得了一个更细致入微的视角。</span><span class="ci-zh2">不过，如果你<em>真的</em>讨厌类，可以跳过这两章。它们和本书其余部分相当独立。就我个人而言，多了解一点自己不喜欢的东西是有好处的。事物远看很简单，可越走近，细节就越多，看法也就越细腻。</span></p>
 </aside>
 <h2><a href="#oop-与-classes" id="oop-与-classes"><small>12&#8202;.&#8202;1</small>OOP 与 Classes</a></h2>
 <p><span class="ci-en">There are three broad paths to object-oriented programming: classes,
@@ -134,35 +134,35 @@ came first and are the most popular style. With the rise of JavaScript (and to a
 lesser extent <a href="https://www.lua.org/pil/13.4.1.html">Lua</a>), prototypes are more widely known than they used to be.
 I&rsquo;ll talk more about those <a href="#design-note">later</a>. For Lox, we&rsquo;re taking the, ahem, classic
 approach.
-</span><span class="ci-zh">面向对象编程有三大途径：类(classes)、<a href="http://gameprogrammingpatterns.com/prototype.html">原型(prototypes)</a>和<a href="https://en.wikipedia.org/wiki/Multiple_dispatch">多方法(multimethods)</a>。类排在第一位，是最流行的风格。随着JavaScript（其次是<a href="https://www.lua.org/pil/13.4.1.html">Lua</a>）的兴起，原型也比以前更加广为人知。稍后我们会更多地讨论这些问题。对于Lox，我们采取的是经典的方法。</span></p>
+</span><span class="ci-zh">面向对象编程有三大途径：类(classes)、<a href="http://gameprogrammingpatterns.com/prototype.html">原型(prototypes)</a>和<a href="https://en.wikipedia.org/wiki/Multiple_dispatch">多方法(multimethods)</a>。类排在第一位，是最流行的风格。随着JavaScript（其次是<a href="https://www.lua.org/pil/13.4.1.html">Lua</a>）的兴起，原型也比以前更加广为人知。稍后我们会更多地讨论这些问题。对于Lox，我们采取的是经典的方法。</span><span class="ci-zh2">通往面向对象编程大致有三条路：类、<a href="http://gameprogrammingpatterns.com/prototype.html">原型</a>和<a href="https://en.wikipedia.org/wiki/Multiple_dispatch">多分派方法</a>。类出现得最早，也是最流行的风格。随着 JavaScript 的兴起（<a href="https://www.lua.org/pil/13.4.1.html">Lua</a> 也在一定程度上起了作用），原型比以前广为人知得多了。关于它们，我<a href="#design-note">稍后</a>还会再谈。至于 Lox，我们采取的是——咳咳——经典的做法。</span></p>
 <aside name="multimethods">
 <p><span class="ci-en">Multimethods are the approach you&rsquo;re least likely to be familiar with. I&rsquo;d love
 to talk more about them<span class="em">&mdash;</span>I designed <a href="http://magpie-lang.org/">a hobby language</a> around them
 once and they are <em>super rad</em><span class="em">&mdash;</span>but there are only so many pages I can fit in.
 If you&rsquo;d like to learn more, take a look at <a href="https://en.wikipedia.org/wiki/Common_Lisp_Object_System">CLOS</a> (the object system in
 Common Lisp), <a href="https://opendylan.org/">Dylan</a>, <a href="https://julialang.org/">Julia</a>, or <a href="https://docs.raku.org/language/functions#Multi-dispatch">Raku</a>.
-</span><span class="ci-zh">Multimethods是你最不可能熟悉的方法。我很想多谈论一下它们<span class="em">&mdash;</span>我曾经围绕它们设计了一个<a href="http://magpie-lang.org/">业余语言</a>，它们特别棒<span class="em">&mdash;</span>但是我只能装下这么多页面了。如果你想了解更多，可以看看<a href="https://en.wikipedia.org/wiki/Common_Lisp_Object_System">CLOS</a> (Common Lisp中的对象系统), <a href="https://opendylan.org/">Dylan</a>, <a href="https://julialang.org/">Julia</a>, 或 <a href="https://docs.raku.org/language/functions#Multi-dispatch">Raku</a>。</span></p>
+</span><span class="ci-zh">Multimethods是你最不可能熟悉的方法。我很想多谈论一下它们<span class="em">&mdash;</span>我曾经围绕它们设计了一个<a href="http://magpie-lang.org/">业余语言</a>，它们特别棒<span class="em">&mdash;</span>但是我只能装下这么多页面了。如果你想了解更多，可以看看<a href="https://en.wikipedia.org/wiki/Common_Lisp_Object_System">CLOS</a> (Common Lisp中的对象系统), <a href="https://opendylan.org/">Dylan</a>, <a href="https://julialang.org/">Julia</a>, 或 <a href="https://docs.raku.org/language/functions#Multi-dispatch">Raku</a>。</span><span class="ci-zh2">多分派方法是你最不可能熟悉的那条路。我很想多聊几句——我曾经围绕它设计过<a href="http://magpie-lang.org/">一门业余语言</a>，而且它们<em>酷毙了</em>——但我能塞进书里的页数是有限的。如果你想了解更多，可以看看 <a href="https://en.wikipedia.org/wiki/Common_Lisp_Object_System">CLOS</a>（Common Lisp 里的对象系统）、<a href="https://opendylan.org/">Dylan</a>、<a href="https://julialang.org/">Julia</a> 或 <a href="https://docs.raku.org/language/functions#Multi-dispatch">Raku</a>。</span></p>
 </aside>
 <p><span class="ci-en">Since you&rsquo;ve written about a thousand lines of Java code with me already, I&rsquo;m
 assuming you don&rsquo;t need a detailed introduction to object orientation. The main
 goal is to bundle data with the code that acts on it. Users do that by declaring
 a <em>class</em> that:
-</span><span class="ci-zh">既然你已经跟我一起编写了大约1000行Java代码，我假设你不需要对面向对象进行详细介绍。OOP的主要目标就是将数据与作用于数据的代码捆绑在一起。用户通过声明一个类来实现这一点：</span></p>
+</span><span class="ci-zh">既然你已经跟我一起编写了大约1000行Java代码，我假设你不需要对面向对象进行详细介绍。OOP的主要目标就是将数据与作用于数据的代码捆绑在一起。用户通过声明一个类来实现这一点：</span><span class="ci-zh2">既然你已经跟着我写了大约一千行 Java 代码，我猜你不需要我再详细地介绍一遍面向对象。它的主要目标是把数据和操作数据的代码捆在一起。用户通过声明一个<em>类</em>来做到这一点，这个类：</span></p>
 <p><span name="circle"></span></p>
 <ol>
 <li>
 <p><span class="ci-en">Exposes a <em>constructor</em> to create and initialize new <em>instances</em> of the
 class
-</span><span class="ci-zh">  暴露<em>构造函数</em>以创建和初始化该类的新实例</span></p>
+</span><span class="ci-zh">  暴露<em>构造函数</em>以创建和初始化该类的新实例</span><span class="ci-zh2">对外提供一个<em>构造器</em>，用来创建并初始化该类的新<em>实例</em></span></p>
 </li>
 <li>
 <p><span class="ci-en">Provides a way to store and access <em>fields</em> on instances
-</span><span class="ci-zh">  提供在实例上存储和访问<em>字段</em>的方法。</span></p>
+</span><span class="ci-zh">  提供在实例上存储和访问<em>字段</em>的方法。</span><span class="ci-zh2">提供一种在实例上存取<em>字段</em>的办法</span></p>
 </li>
 <li>
 <p><span class="ci-en">Defines a set of <em>methods</em> shared by all instances of the class that
 operate on each instances&rsquo; state.
-</span><span class="ci-zh">  定义一组由类的所有实例共享的<em>方法</em>，这些方法对各个实例的状态进行操作。</span></p>
+</span><span class="ci-zh">  定义一组由类的所有实例共享的<em>方法</em>，这些方法对各个实例的状态进行操作。</span><span class="ci-zh2">定义一组由该类所有实例共享的<em>方法</em>，这些方法操作各个实例的状态。</span></p>
 </li>
 </ol>
 <p><span class="ci-en">That&rsquo;s about as minimal as it gets. Most object-oriented languages, all the way
@@ -170,15 +170,15 @@ back to Simula, also do inheritance to reuse behavior across classes. We&rsquo;l
 that in the <a href="inheritance.html">next chapter</a>. Even kicking that out, we still have a
 lot to get through. This is a big chapter and everything doesn&rsquo;t quite come
 together until we have all of the above pieces, so gather your stamina.
-</span><span class="ci-zh">这大概是最低要求。大多数面向对象的语言（一直追溯到Simula），也都是通过继承来跨类重用行为。我们会在<a href="inheritance.html">下一章</a>中添加该功能。即使剔除了这些，我们仍然有很多东西需要完成。这是一个很大的章节，直到我们完成上述所有内容之后，才能把所有东西整合到一起。所以请集中精力。</span></p>
+</span><span class="ci-zh">这大概是最低要求。大多数面向对象的语言（一直追溯到Simula），也都是通过继承来跨类重用行为。我们会在<a href="inheritance.html">下一章</a>中添加该功能。即使剔除了这些，我们仍然有很多东西需要完成。这是一个很大的章节，直到我们完成上述所有内容之后，才能把所有东西整合到一起。所以请集中精力。</span><span class="ci-zh2">这已经是最精简的形态了。绝大多数面向对象语言——一直可以追溯到 Simula——还支持继承，以便在类之间复用行为。我们会在<a href="inheritance.html">下一章</a>加上它。即便把继承排除在外，要讲的东西仍然很多。这一章很长，而且要等上面这些部件全部到位，整件事才算真正成形，所以请攒足体力。</span></p>
 <aside name="circle"><img src="image/classes/circle.png" alt="The relationships between classes, methods, instances, constructors, and fields." />
 <p><span class="ci-en">It&rsquo;s like the circle of life, <em>sans</em> Sir Elton John.
-</span><span class="ci-zh">这就像生命的轮回，<em>除了</em> Elton John 爵士。</span></p>
+</span><span class="ci-zh">这就像生命的轮回，<em>除了</em> Elton John 爵士。</span><span class="ci-zh2">这就像生命之轮，只不过 <em>sans</em> Elton John 爵士。</span></p>
 </aside>
 <h2><a href="#类声明" id="类声明"><small>12&#8202;.&#8202;2</small>类声明</a></h2>
 <p><span class="ci-en">Like we do, we&rsquo;re gonna start with syntax. A <code>class</code> statement introduces a new
 name, so it lives in the <code>declaration</code> grammar rule.
-</span><span class="ci-zh">跟之前一样，我们从语法开始。<code>class</code>语句引入了一个新名称，所以它应该在<code>declaration</code> 语法规则中。</span></p>
+</span><span class="ci-zh">跟之前一样，我们从语法开始。<code>class</code>语句引入了一个新名称，所以它应该在<code>declaration</code> 语法规则中。</span><span class="ci-zh2">老规矩，我们从语法开始。<code>class</code> 语句引入一个新名字，所以它归在 <code>declaration</code> 这条文法规则里。</span></p>
 <div class="codehilite"><pre><span class="i">declaration</span>    → <span class="i">classDecl</span>
                | <span class="i">funDecl</span>
                | <span class="i">varDecl</span>
@@ -188,7 +188,7 @@ name, so it lives in the <code>declaration</code> grammar rule.
 </pre></div>
 <p><span class="ci-en">The new <code>classDecl</code> rule relies on the <code>function</code> rule we defined
 <a href="functions.html#function-declarations">earlier</a>. To refresh your memory:
-</span><span class="ci-zh">新的<code>classDecl</code>规则依赖于前面定义的<code>function</code>规则。复习一下：</span></p>
+</span><span class="ci-zh">新的<code>classDecl</code>规则依赖于前面定义的<code>function</code>规则。复习一下：</span><span class="ci-zh2">新的 <code>classDecl</code> 规则依赖我们<a href="functions.html#function-declarations">之前</a>定义过的 <code>function</code> 规则。帮你回忆一下：</span></p>
 <div class="codehilite"><pre><span class="i">function</span>       → <span class="t">IDENTIFIER</span> <span class="s">&quot;(&quot;</span> <span class="i">parameters</span>? <span class="s">&quot;)&quot;</span> <span class="i">block</span> ;
 <span class="i">parameters</span>     → <span class="t">IDENTIFIER</span> ( <span class="s">&quot;,&quot;</span> <span class="t">IDENTIFIER</span> )* ;
 </pre></div>
@@ -197,10 +197,10 @@ class&rsquo;s name, then a curly-braced body. Inside that body is a list of meth
 declarations. Unlike function declarations, methods don&rsquo;t have a leading <span
 name="fun"><code>fun</code></span> keyword. Each method is a name, parameter list, and
 body. Here&rsquo;s an example:
-</span><span class="ci-zh">用简单的英语来说，类声明就是<code>class</code>关键字，后跟类的名称，然后是一对花括号包含的主体。在这个主体中，有一个方法声明的列表。与函数声明不同的是，方法没有前导的<code>fun</code>关键字。每个方法就是一个名称、参数列表和方法主体。下面是一个例子：</span></p>
+</span><span class="ci-zh">用简单的英语来说，类声明就是<code>class</code>关键字，后跟类的名称，然后是一对花括号包含的主体。在这个主体中，有一个方法声明的列表。与函数声明不同的是，方法没有前导的<code>fun</code>关键字。每个方法就是一个名称、参数列表和方法主体。下面是一个例子：</span><span class="ci-zh2">用大白话说，一个类声明就是 <code>class</code> 关键字，后面跟类名，再跟一个花括号包起来的主体。这个主体里是一串方法声明。和函数声明不同，方法前面没有 <code>fun</code> 关键字。每个方法由名字、参数列表和主体组成。下面是个例子：</span></p>
 <aside name="fun">
 <p><span class="ci-en">Not that I&rsquo;m trying to say methods aren&rsquo;t fun or anything.
-</span><span class="ci-zh">我并不是想说方法不好玩什么的。</span></p>
+</span><span class="ci-zh">我并不是想说方法不好玩什么的。</span><span class="ci-zh2">我可不是在说方法不 fun 啊什么的。</span></p>
 </aside>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Breakfast</span> {
   <span class="i">cook</span>() {
@@ -215,10 +215,10 @@ body. Here&rsquo;s an example:
 <p><span class="ci-en">Like most dynamically typed languages, fields are not explicitly listed in the
 class declaration. Instances are loose bags of data and you can freely add
 fields to them as you see fit using normal imperative code.
-</span><span class="ci-zh">像大多数动态类型的语言一样，字段没有在类的声明中明确列出。实例是松散的数据包，你可以使用正常的命令式代码自由地向其中添加字段。</span></p>
+</span><span class="ci-zh">像大多数动态类型的语言一样，字段没有在类的声明中明确列出。实例是松散的数据包，你可以使用正常的命令式代码自由地向其中添加字段。</span><span class="ci-zh2">和大多数动态类型语言一样，字段不会在类声明里显式列出。实例就是一个松散的数据袋，你可以用普通的命令式代码随自己的需要往里添加字段。</span></p>
 <p><span class="ci-en">Over in our AST generator, the <code>classDecl</code> grammar rule gets its own statement
 <span name="class-ast">node</span>.
-</span><span class="ci-zh">在AST生成器中，<code>classDecl</code>语法规则有自己的语句节点。</span></p>
+</span><span class="ci-zh">在AST生成器中，<code>classDecl</code>语法规则有自己的语句节点。</span><span class="ci-zh2">在 AST 生成器那边，<code>classDecl</code> 这条文法规则有了自己的语句节点。</span></p>
 <div class="codehilite"><pre class="insert-before">      &quot;Block      : List&lt;Stmt&gt; statements&quot;,
 </pre><div class="source-file"><em>tool/GenerateAst.java</em><br>
 in <em>main</em>()</div>
@@ -229,16 +229,16 @@ in <em>main</em>()</div>
 
 <aside name="class-ast">
 <p><span class="ci-en">The generated code for the new node is in <a href="appendix-ii.html#class-statement">Appendix II</a>.
-</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#class-statement">附录 II</a>。</span></p>
+</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#class-statement">附录 II</a>。</span><span class="ci-zh2">新节点生成的代码在<a href="appendix-ii.html#class-statement">附录 II</a>里。</span></p>
 </aside>
 <p><span class="ci-en">It stores the class&rsquo;s name and the methods inside its body. Methods are
 represented by the existing Stmt.Function class that we use for function
 declaration AST nodes. That gives us all the bits of state that we need for a
 method: name, parameter list, and body.
-</span><span class="ci-zh">它存储了类的名称和其主体内的方法。方法使用现有的表示函数声明的Stmt.Function类来表示。这就为我们提供了一个方法所需的所有状态：名称、参数列表和方法体。</span></p>
+</span><span class="ci-zh">它存储了类的名称和其主体内的方法。方法使用现有的表示函数声明的Stmt.Function类来表示。这就为我们提供了一个方法所需的所有状态：名称、参数列表和方法体。</span><span class="ci-zh2">它保存类的名字和主体里的方法。方法用现成的 Stmt.Function 类来表示，也就是我们用于函数声明 AST 节点的那个类。这样方法所需要的状态就都齐了：名字、参数列表和主体。</span></p>
 <p><span class="ci-en">A class can appear anywhere a named declaration is allowed, triggered by the
 leading <code>class</code> keyword.
-</span><span class="ci-zh">类可以出现在任何允许名称声明的地方，由前导的<code>class</code>关键字来触发。</span></p>
+</span><span class="ci-zh">类可以出现在任何允许名称声明的地方，由前导的<code>class</code>关键字来触发。</span><span class="ci-zh2">只要是允许具名声明的地方，都可以出现类，由开头的 <code>class</code> 关键字触发。</span></p>
 <div class="codehilite"><pre class="insert-before">    try {
 </pre><div class="source-file"><em>lox/Parser.java</em><br>
 in <em>declaration</em>()</div>
@@ -248,7 +248,7 @@ in <em>declaration</em>()</div>
 <div class="source-file-narrow"><em>lox/Parser.java</em>, in <em>declaration</em>()</div>
 
 <p><span class="ci-en">That calls out to:
-</span><span class="ci-zh">进一步调用：</span></p>
+</span><span class="ci-zh">进一步调用：</span><span class="ci-zh2">它会调用：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Parser.java</em><br>
 add after <em>declaration</em>()</div>
 <pre>  <span class="k">private</span> <span class="t">Stmt</span> <span class="i">classDeclaration</span>() {
@@ -273,17 +273,17 @@ the expected class name next, followed by the opening curly brace. Once inside
 the body, we keep parsing method declarations until we hit the closing brace.
 Each method declaration is parsed by a call to <code>function()</code>, which we defined
 back in the <a href="functions.html">chapter where functions were introduced</a>.
-</span><span class="ci-zh">这比其它大多数解析方法有更多的内容，但它大致上遵循了语法。我们已经使用了<code>class</code>关键字，所以我们接下来会查找预期的类名，然后是左花括号。一旦进入主体，我们就继续解析方法声明，直到碰到右花括号。每个方法声明是通过调用<code>function()</code>方法来解析的，我们在介绍函数的那一章中定义了该函数。</span></p>
+</span><span class="ci-zh">这比其它大多数解析方法有更多的内容，但它大致上遵循了语法。我们已经使用了<code>class</code>关键字，所以我们接下来会查找预期的类名，然后是左花括号。一旦进入主体，我们就继续解析方法声明，直到碰到右花括号。每个方法声明是通过调用<code>function()</code>方法来解析的，我们在介绍函数的那一章中定义了该函数。</span><span class="ci-zh2">这个方法比大多数其它解析方法要更有料一些，但基本上还是照着文法来的。我们已经吃掉了 <code>class</code> 关键字，接下来去找期望的类名，再往后是左花括号。进到主体里之后，我们不断解析方法声明，直到遇到右花括号。每个方法声明都由一次 <code>function()</code> 调用来解析，那个方法是我们在<a href="functions.html">介绍函数的那一章</a>里定义的。</span></p>
 <p><span class="ci-en">Like we do in any open-ended loop in the parser, we also check for hitting the
 end of the file. That won&rsquo;t happen in correct code since a class should have a
 closing brace at the end, but it ensures the parser doesn&rsquo;t get stuck in an
 infinite loop if the user has a syntax error and forgets to correctly end the
 class body.
-</span><span class="ci-zh">就像我们在解析器中的所有开放式循环中的操作一样，我们也要检查是否到达文件结尾。这在正确的代码是不会发生的，因为类的结尾应该有一个右花括号，但它可以确保在用户出现语法错误而忘记正确结束类的主体时，解析器不会陷入无限循环。</span></p>
+</span><span class="ci-zh">就像我们在解析器中的所有开放式循环中的操作一样，我们也要检查是否到达文件结尾。这在正确的代码是不会发生的，因为类的结尾应该有一个右花括号，但它可以确保在用户出现语法错误而忘记正确结束类的主体时，解析器不会陷入无限循环。</span><span class="ci-zh2">就像解析器里其它没有明确终点的循环一样，我们也要检查是否到了文件末尾。在正确的代码里这不会发生，因为类最后总该有个右花括号；但如果用户写错了语法、忘了正确地结束类的主体，这就能保证解析器不会陷入死循环。</span></p>
 <p><span class="ci-en">We wrap the name and list of methods into a Stmt.Class node and we&rsquo;re done.
 Previously, we would jump straight into the interpreter, but now we need to
 plumb the node through the resolver first.
-<span name="resolver_zh"></span></span><span class="ci-zh">我们将名称和方法列表封装到Stmt.Class节点中，这样就完成了。以前，我们会直接进入解释器中，但是现在我们需要先进入分析器中对节点进行分析。</span></p>
+<span name="resolver_zh"></span></span><span class="ci-zh">我们将名称和方法列表封装到Stmt.Class节点中，这样就完成了。以前，我们会直接进入解释器中，但是现在我们需要先进入分析器中对节点进行分析。</span><span class="ci-zh2">我们把名字和方法列表包进一个 Stmt.Class 节点，就完成了。以前我们会直接跳到解释器，但现在得先把这个节点接进解析器（resolver）里走一遭。</span></p>
 <aside name="resolver_zh">
 <p>译者注：为了区分parse和resolve，这里将resolver称为分析器，用于对代码中的变量进行分析</p>
 </aside>
@@ -302,9 +302,9 @@ add after <em>visitBlockStmt</em>()</div>
 all we need to do is declare the class using its name. It&rsquo;s not common to
 declare a class as a local variable, but Lox permits it, so we need to handle it
 correctly.
-</span><span class="ci-zh">我们还不用担心针对方法本身的分析，我们目前需要做的是使用类的名称来声明这个类。将类声明为一个局部变量并不常见，但是Lox中允许这样做，所以我们需要正确处理。</span></p>
+</span><span class="ci-zh">我们还不用担心针对方法本身的分析，我们目前需要做的是使用类的名称来声明这个类。将类声明为一个局部变量并不常见，但是Lox中允许这样做，所以我们需要正确处理。</span><span class="ci-zh2">方法本身怎么解析我们暂时还不操心，眼下只需要用类的名字把它声明出来。把类声明成局部变量并不常见，但 Lox 允许这么做，所以我们得正确处理。</span></p>
 <p><span class="ci-en">Now we interpret the class declaration.
-</span><span class="ci-zh">现在我们解释一下类的声明。</span></p>
+</span><span class="ci-zh">现在我们解释一下类的声明。</span><span class="ci-zh2">现在来解释类声明。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Interpreter.java</em><br>
 add after <em>visitBlockStmt</em>()</div>
 <pre>  <span class="a">@Override</span>
@@ -322,10 +322,10 @@ class&rsquo;s name in the current environment. Then we turn the class <em>syntax
 into a LoxClass, the <em>runtime</em> representation of a class. We circle back and
 store the class object in the variable we previously declared. That two-stage
 variable binding process allows references to the class inside its own methods.
-</span><span class="ci-zh">这看起来类似于我们执行函数声明的方式。我们在当前环境中声明该类的名称。然后我们把类的<em>语法节点</em>转换为LoxClass，即类的<em>运行时</em>表示。我们回过头来，将类对象存储在我们之前声明的变量中。这个二阶段的变量绑定过程允许在类的方法中引用其自身。</span></p>
+</span><span class="ci-zh">这看起来类似于我们执行函数声明的方式。我们在当前环境中声明该类的名称。然后我们把类的<em>语法节点</em>转换为LoxClass，即类的<em>运行时</em>表示。我们回过头来，将类对象存储在我们之前声明的变量中。这个二阶段的变量绑定过程允许在类的方法中引用其自身。</span><span class="ci-zh2">这看起来和我们执行函数声明的方式很像。我们先在当前环境里声明类的名字，然后把类的<em>语法节点</em>变成 LoxClass，也就是类的<em>运行时</em>表示。接着我们再绕回来，把类对象存进刚才声明的那个变量里。这种两阶段的变量绑定过程，让类可以在自己的方法内部引用自己。</span></p>
 <p><span class="ci-en">We will refine it throughout the chapter, but the first draft of LoxClass looks
 like this:
-</span><span class="ci-zh">我们会在整个章节中对其进行完善，但是LoxClass的初稿看起来如下：</span></p>
+</span><span class="ci-zh">我们会在整个章节中对其进行完善，但是LoxClass的初稿看起来如下：</span><span class="ci-zh2">这一章里我们会不断打磨它，不过 LoxClass 的第一版长这样：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/LoxClass.java</em><br>
 create new file</div>
 <pre><span class="k">package</span> <span class="i">com.craftinginterpreters.lox</span>;
@@ -351,7 +351,7 @@ create new file</div>
 <p><span class="ci-en">Literally a wrapper around a name. We don&rsquo;t even store the methods yet. Not
 super useful, but it does have a <code>toString()</code> method so we can write a trivial
 script and test that class objects are actually being parsed and executed.
-</span><span class="ci-zh">字面上看，就是一个对name的包装。我们甚至还没有保存类中的方法。不算很有用，但是它确实有一个<code>toString()</code>方法，所以我们可以编写一个简单的脚本，测试类对象是否真的被解析和执行。</span></p>
+</span><span class="ci-zh">字面上看，就是一个对name的包装。我们甚至还没有保存类中的方法。不算很有用，但是它确实有一个<code>toString()</code>方法，所以我们可以编写一个简单的脚本，测试类对象是否真的被解析和执行。</span><span class="ci-zh2">字面上说，它就是包着一个名字。我们连方法都还没存。没什么大用，不过它有个 <code>toString()</code> 方法，这样我们就能写个极简单的脚本，验证类对象确实被解析并执行了。</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">DevonshireCream</span> {
   <span class="i">serveOn</span>() {
     <span class="k">return</span> <span class="s">&quot;Scones&quot;</span>;
@@ -364,20 +364,20 @@ script and test that class objects are actually being parsed and executed.
 <p><span class="ci-en">We have classes, but they don&rsquo;t do anything yet. Lox doesn&rsquo;t have &ldquo;static&rdquo;
 methods that you can call right on the class itself, so without actual
 instances, classes are useless. Thus instances are the next step.
-</span><span class="ci-zh">我们有了类，但是它们还不能做任何事。Lox没有可以直接在类本身调用的“静态”方法，所以如果没有实例，类是没有用的。因此，下一步就是实例化。</span></p>
+</span><span class="ci-zh">我们有了类，但是它们还不能做任何事。Lox没有可以直接在类本身调用的“静态”方法，所以如果没有实例，类是没有用的。因此，下一步就是实例化。</span><span class="ci-zh2">我们有了类，但它们还什么也干不了。Lox 没有可以直接在类本身上调用的“静态”方法，所以没有真正的实例，类就毫无用处。因此下一步就是实例。</span></p>
 <p><span class="ci-en">While some syntax and semantics are fairly standard across OOP languages, the
 way you create new instances isn&rsquo;t. Ruby, following Smalltalk, creates instances
 by calling a method on the class object itself, a <span
 name="turtles">recursively</span> graceful approach. Some, like C++ and Java,
 have a <code>new</code> keyword dedicated to birthing a new object. Python has you &ldquo;call&rdquo;
 the class itself like a function. (JavaScript, ever weird, sort of does both.)
-</span><span class="ci-zh">虽然一些语法和语义在OOP语言中是相当标准的，但创建新实例的方式并不是。Ruby，继Smalltalk之后，通过调用类对象本身的一个方法来创建实例，这是一种递归的优雅方法。有些语言，像C++和Java，有一个<code>new</code>关键字专门用来创建一个新的对象。Python让你像调用函数一样“调用”类本身。(JavaScript，永远都是那么奇怪，两者兼而有之)</span></p>
+</span><span class="ci-zh">虽然一些语法和语义在OOP语言中是相当标准的，但创建新实例的方式并不是。Ruby，继Smalltalk之后，通过调用类对象本身的一个方法来创建实例，这是一种递归的优雅方法。有些语言，像C++和Java，有一个<code>new</code>关键字专门用来创建一个新的对象。Python让你像调用函数一样“调用”类本身。(JavaScript，永远都是那么奇怪，两者兼而有之)</span><span class="ci-zh2">在 OOP 语言之间，有些语法和语义是相当标准的，但创建新实例的方式却不是。Ruby 追随 Smalltalk，通过在类对象自身上调用一个方法来创建实例，这是一种递归地优雅的做法。有些语言，比如 C++ 和 Java，有一个专门的 <code>new</code> 关键字来催生一个新对象。Python 则让你像调用函数一样去“调用”类本身。（JavaScript 一向古怪，两种都沾一点。）</span></p>
 <aside name="turtles">
 <p><span class="ci-en">In Smalltalk, even <em>classes</em> are created by calling methods on an existing
 object, usually the desired superclass. It&rsquo;s sort of a turtles-all-the-way-down
 thing. It ultimately bottoms out on a few magical classes like Object and
 Metaclass that the runtime conjures into being <em>ex nihilo</em>.
-</span><span class="ci-zh">在Smalltalk中，甚至连 <em>类</em> 也是通过现有对象（通常是所需的超类）的方法来创建的。有点像是一直向下龟缩。最后，它会在一些神奇的类上触底，比如Object和Metaclass，它们是运行时 <em>凭空创造</em> 出来的。</span></p>
+</span><span class="ci-zh">在Smalltalk中，甚至连 <em>类</em> 也是通过现有对象（通常是所需的超类）的方法来创建的。有点像是一直向下龟缩。最后，它会在一些神奇的类上触底，比如Object和Metaclass，它们是运行时 <em>凭空创造</em> 出来的。</span><span class="ci-zh2">在 Smalltalk 里，连<em>类</em>本身也是在某个已有对象上调用方法创建出来的，通常那个对象就是想要的超类。这有点像乌龟驮着乌龟、一路往下的情形。它最终落脚在少数几个魔法般的类上，比如 Object 和 Metaclass，这些是运行时<em>无中生有</em>变出来的。</span></p>
 </aside>
 <p><span class="ci-en">I took a minimal approach with Lox. We already have class objects, and we
 already have function calls, so we&rsquo;ll use call expressions on class objects to
@@ -385,16 +385,16 @@ create new instances. It&rsquo;s as if a class is a factory function that genera
 instances of itself. This feels elegant to me, and also spares us the need to
 introduce syntax like <code>new</code>. Therefore, we can skip past the front end straight
 into the runtime.
-</span><span class="ci-zh">我在Lox中采用了一种最简单的方法。我们已经有了类对象，也有了函数调用，所以我们直接使用类对象的调用表达式来创建新的实例。这就好像类是一个生产自身实例的工厂函数。这让我感觉很优雅，也不需要引入<code>new</code>这样的语法。因此，我们可以跳过前端直接进入运行时。</span></p>
+</span><span class="ci-zh">我在Lox中采用了一种最简单的方法。我们已经有了类对象，也有了函数调用，所以我们直接使用类对象的调用表达式来创建新的实例。这就好像类是一个生产自身实例的工厂函数。这让我感觉很优雅，也不需要引入<code>new</code>这样的语法。因此，我们可以跳过前端直接进入运行时。</span><span class="ci-zh2">在 Lox 上我采取了最简的做法。我们已经有类对象，也已经有函数调用，所以我们就用类对象上的调用表达式来创建新实例。就好像类是一个工厂函数，专门生产它自己的实例。我觉得这很优雅，也省得我们再引入 <code>new</code> 之类的语法。因此，我们可以跳过前端，直接进入运行时。</span></p>
 <p><span class="ci-en">Right now, if you try this:
-</span><span class="ci-zh">现在，如果你试着运行下面的代码：</span></p>
+</span><span class="ci-zh">现在，如果你试着运行下面的代码：</span><span class="ci-zh2">现在，如果你试着运行这个：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Bagel</span> {}
 <span class="t">Bagel</span>();
 </pre></div>
 <p><span class="ci-en">You get a runtime error. <code>visitCallExpr()</code> checks to see if the called object
 implements <code>LoxCallable</code> and reports an error since LoxClass doesn&rsquo;t. Not <em>yet</em>,
 that is.
-</span><span class="ci-zh">你会得到一个运行时错误。<code>visitCallExpr()</code>方法会检查被调用的对象是否实现了<code>LoxCallable</code> 接口，因为LoxClass没有实现所以会报错。只是目前还没有。</span></p>
+</span><span class="ci-zh">你会得到一个运行时错误。<code>visitCallExpr()</code>方法会检查被调用的对象是否实现了<code>LoxCallable</code> 接口，因为LoxClass没有实现所以会报错。只是目前还没有。</span><span class="ci-zh2">你会得到一个运行时错误。<code>visitCallExpr()</code> 会检查被调用的对象是否实现了 <code>LoxCallable</code>，而 LoxClass 没有实现，于是报错。<em>目前</em>还没有而已。</span></p>
 <div class="codehilite"><pre class="insert-before">import java.util.Map;
 
 </pre><div class="source-file"><em>lox/LoxClass.java</em><br>
@@ -405,7 +405,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>lox/LoxClass.java</em>, replace 1 line</div>
 
 <p><span class="ci-en">Implementing that interface requires two methods.
-</span><span class="ci-zh">实现该接口需要两个方法。</span></p>
+</span><span class="ci-zh">实现该接口需要两个方法。</span><span class="ci-zh2">实现那个接口需要两个方法。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/LoxClass.java</em><br>
 add after <em>toString</em>()</div>
 <pre>  <span class="a">@Override</span>
@@ -427,10 +427,10 @@ LoxInstance for the called class and returns it. The <code>arity()</code> method
 interpreter validates that you passed the right number of arguments to a
 callable. For now, we&rsquo;ll say you can&rsquo;t pass any. When we get to user-defined
 constructors, we&rsquo;ll revisit this.
-</span><span class="ci-zh">有趣的是<code>call()</code>。当你“调用”一个类时，它会为被调用的类实例化一个新的LoxInstance并返回。<code>arity()</code> 方法是解释器用于验证你是否向callable中传入了正确数量的参数。现在，我们会说你不用传任何参数。当我们讨论用户自定义的构造函数时，我们再重新考虑这个问题。</span></p>
+</span><span class="ci-zh">有趣的是<code>call()</code>。当你“调用”一个类时，它会为被调用的类实例化一个新的LoxInstance并返回。<code>arity()</code> 方法是解释器用于验证你是否向callable中传入了正确数量的参数。现在，我们会说你不用传任何参数。当我们讨论用户自定义的构造函数时，我们再重新考虑这个问题。</span><span class="ci-zh2">有意思的是 <code>call()</code>。当你“调用”一个类时，它会为被调用的类实例化出一个新的 LoxInstance 并返回。<code>arity()</code> 方法则是解释器用来校验你传给可调用对象的参数个数是否正确的。眼下我们规定一个参数都不能传。等讲到用户自定义的构造器时，我们再回过头来看这里。</span></p>
 <p><span class="ci-en">That leads us to LoxInstance, the runtime representation of an instance of a Lox
 class. Again, our first implementation starts small.
-</span><span class="ci-zh">这就引出了LoxInstance，它是Lox类实例的运行时表示。同样，我们的第一个实现从小处着手。</span></p>
+</span><span class="ci-zh">这就引出了LoxInstance，它是Lox类实例的运行时表示。同样，我们的第一个实现从小处着手。</span><span class="ci-zh2">这就引出了 LoxInstance，它是 Lox 类的实例在运行时的表示。同样，我们的第一个实现从很小的地方开始。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/LoxInstance.java</em><br>
 create new file</div>
 <pre><span class="k">package</span> <span class="i">com.craftinginterpreters.lox</span>;
@@ -455,24 +455,24 @@ create new file</div>
 
 <p><span class="ci-en">Like LoxClass, it&rsquo;s pretty bare bones, but we&rsquo;re only getting started. If you
 want to give it a try, here&rsquo;s a script to run:
-</span><span class="ci-zh">和LoxClass一样，它也是相当简陋的，但我们才刚刚开始。如果你想测试一下，可以运行下面的脚本：</span></p>
+</span><span class="ci-zh">和LoxClass一样，它也是相当简陋的，但我们才刚刚开始。如果你想测试一下，可以运行下面的脚本：</span><span class="ci-zh2">和 LoxClass 一样，它也相当简陋，不过我们才刚开始。如果你想试一试，可以运行下面这个脚本：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Bagel</span> {}
 <span class="k">var</span> <span class="i">bagel</span> = <span class="t">Bagel</span>();
 <span class="k">print</span> <span class="i">bagel</span>; <span class="c">// Prints &quot;Bagel instance&quot;.</span>
 </pre></div>
 <p><span class="ci-en">This program doesn&rsquo;t do much, but it&rsquo;s starting to do <em>something</em>.
-</span><span class="ci-zh">这段程序没有做太多事，但是已经开始做<em>一些事情</em>了。</span></p>
+</span><span class="ci-zh">这段程序没有做太多事，但是已经开始做<em>一些事情</em>了。</span><span class="ci-zh2">这个程序干不了多少事，但它已经开始<em>做点什么</em>了。</span></p>
 <h2><a href="#实例属性" id="实例属性"><small>12&#8202;.&#8202;4</small>实例属性</a></h2>
 <p><span class="ci-en">We have instances, so we should make them useful. We&rsquo;re at a fork in the road.
 We could add behavior first<span class="em">&mdash;</span>methods<span class="em">&mdash;</span>or we could start with state<span class="em">&mdash;</span>properties. We&rsquo;re going to take the latter because, as we&rsquo;ll see, the two get
 entangled in an interesting way and it will be easier to make sense of them if
 we get properties working first.
-</span><span class="ci-zh">我们有了实例，所以我们应该让它们发挥作用。我们正处于一个岔路口。我们可以首先添加行为（方法），或者我们可以先从状态（属性）开始。我们将选择后者，因为我们后面将会看到，这两者以一种有趣的方式纠缠在一起，如果我们先支持属性，就会更容易理解它们。</span></p>
+</span><span class="ci-zh">我们有了实例，所以我们应该让它们发挥作用。我们正处于一个岔路口。我们可以首先添加行为（方法），或者我们可以先从状态（属性）开始。我们将选择后者，因为我们后面将会看到，这两者以一种有趣的方式纠缠在一起，如果我们先支持属性，就会更容易理解它们。</span><span class="ci-zh2">我们有了实例，该让它们有用了。现在我们站在岔路口。可以先加行为——方法——也可以先从状态——属性——入手。我们选择后者，因为正如后面会看到的，这两者会以一种有趣的方式纠缠在一起，而先把属性弄通，会更容易把整件事理清楚。</span></p>
 <p><span class="ci-en">Lox follows JavaScript and Python in how it handles state. Every instance is an
 open collection of named values. Methods on the instance&rsquo;s class can access and
 modify properties, but so can <span name="outside">outside</span> code.
 Properties are accessed using a <code>.</code> syntax.
-</span><span class="ci-zh">Lox遵循了JavaScript和Python处理状态的方式。每个实例都是一个开放的命名值集合。实例类中的方法可以访问和修改属性，但外部代码也可以。属性通过<code>.</code>语法进行访问。</span></p>
+</span><span class="ci-zh">Lox遵循了JavaScript和Python处理状态的方式。每个实例都是一个开放的命名值集合。实例类中的方法可以访问和修改属性，但外部代码也可以。属性通过<code>.</code>语法进行访问。</span><span class="ci-zh2">在处理状态的方式上，Lox 追随 JavaScript 和 Python。每个实例都是一个开放的具名值的集合。实例所属类上的方法可以存取和修改属性，外部代码同样也可以。属性通过 <code>.</code> 语法来访问。</span></p>
 <aside name="outside">
 <p><span class="ci-en">Allowing code outside of the class to directly modify an object&rsquo;s fields goes
 against the object-oriented credo that a class <em>encapsulates</em> state. Some
@@ -481,9 +481,9 @@ simple identifiers<span class="em">&mdash;</span>essentially, variables that are
 class&rsquo;s methods. Ruby uses <code>@</code> followed by a name to access a field in an
 object. That syntax is only meaningful inside a method and always accesses state
 on the current object.
-</span><span class="ci-zh">允许类之外的代码直接修改对象的字段，这违背了面向对象的原则，即类封装状态。有些语言采取了更有原则的立场。在SmallTalk中，字段实际上是使用简单的标识符访问的，这些标识符是类方法作用域内的变量。Ruby使用@后跟名字来访问对象中的字段。这种语法只有在方法中才有意义，并且总是访问当前对象的状态。</span></p>
+</span><span class="ci-zh">允许类之外的代码直接修改对象的字段，这违背了面向对象的原则，即类封装状态。有些语言采取了更有原则的立场。在SmallTalk中，字段实际上是使用简单的标识符访问的，这些标识符是类方法作用域内的变量。Ruby使用@后跟名字来访问对象中的字段。这种语法只有在方法中才有意义，并且总是访问当前对象的状态。</span><span class="ci-zh2">允许类外面的代码直接修改对象的字段，是有违“类<em>封装</em>状态”这一面向对象信条的。有些语言的立场要更讲原则一些。在 Smalltalk 里，字段通过简单的标识符来访问——本质上就是只在类的方法内部才在作用域里的变量。Ruby 用 <code>@</code> 后面跟一个名字来访问对象里的字段。这种语法只有在方法内部才有意义，而且访问的总是当前对象上的状态。</span></p>
 <p><span class="ci-en">Lox, for better or worse, isn&rsquo;t quite so pious about its OOP faith.
-</span><span class="ci-zh">不管怎样，Lox对OOP的信仰并不是那么虔诚。</span></p>
+</span><span class="ci-zh">不管怎样，Lox对OOP的信仰并不是那么虔诚。</span><span class="ci-zh2">不管是好是坏，Lox 对它的 OOP 信仰可没那么虔诚。</span></p>
 </aside>
 <div class="codehilite"><pre><span class="i">someObject</span>.<span class="i">someProperty</span>
 </pre></div>
@@ -491,16 +491,16 @@ on the current object.
 name from the object the expression evaluates to. That dot has the same
 precedence as the parentheses in a function call expression, so we slot it into
 the grammar by replacing the existing <code>call</code> rule with:
-</span><span class="ci-zh">一个后面跟着<code>.</code>和一个标识符的表达式，会从表达式计算出的对象中读取该名称对应的属性。这个点符号与函数调用表达式中的括号具有相同的优先级，所以我们要将该符号加入语法时，可以替换已有的<code>call</code>规则如下：</span></p>
+</span><span class="ci-zh">一个后面跟着<code>.</code>和一个标识符的表达式，会从表达式计算出的对象中读取该名称对应的属性。这个点符号与函数调用表达式中的括号具有相同的优先级，所以我们要将该符号加入语法时，可以替换已有的<code>call</code>规则如下：</span><span class="ci-zh2">一个表达式后面跟上 <code>.</code> 和一个标识符，表示从该表达式求值得到的对象上读取同名的属性。这个点的优先级和函数调用表达式里的括号相同，所以我们把它安插进文法里，把原有的 <code>call</code> 规则替换成：</span></p>
 <div class="codehilite"><pre><span class="i">call</span>           → <span class="i">primary</span> ( <span class="s">&quot;(&quot;</span> <span class="i">arguments</span>? <span class="s">&quot;)&quot;</span> | <span class="s">&quot;.&quot;</span> <span class="t">IDENTIFIER</span> )* ;
 </pre></div>
 <p><span class="ci-en">After a primary expression, we allow a series of any mixture of parenthesized
 calls and dotted property accesses. &ldquo;Property access&rdquo; is a mouthful, so from
 here on out, we&rsquo;ll call these &ldquo;get expressions&rdquo;.
-</span><span class="ci-zh">在基本表达式之后，我们允许跟一系列括号调用和点属性访问的任何混合。属性访问有点拗口，所以自此以后，我们称其为“get表达式”。</span></p>
+</span><span class="ci-zh">在基本表达式之后，我们允许跟一系列括号调用和点属性访问的任何混合。属性访问有点拗口，所以自此以后，我们称其为“get表达式”。</span><span class="ci-zh2">在基本表达式之后，我们允许接上一串任意组合的带括号的调用和带点的属性访问。“属性访问”说起来有点拗口，所以从现在起，我们把它们叫作“get 表达式”。</span></p>
 <h3><a href="#get表达式" id="get表达式"><small>12&#8202;.&#8202;4&#8202;.&#8202;1</small>Get表达式</a></h3>
 <p><span class="ci-en">The <span name="get-ast">syntax tree node</span> is:
-</span><span class="ci-zh">语法树节点是：</span></p>
+</span><span class="ci-zh">语法树节点是：</span><span class="ci-zh2">对应的语法树节点是：</span></p>
 <div class="codehilite"><pre class="insert-before">      &quot;Call     : Expr callee, Token paren, List&lt;Expr&gt; arguments&quot;,
 </pre><div class="source-file"><em>tool/GenerateAst.java</em><br>
 in <em>main</em>()</div>
@@ -511,11 +511,11 @@ in <em>main</em>()</div>
 
 <aside name="get-ast">
 <p><span class="ci-en">The generated code for the new node is in <a href="appendix-ii.html#get-expression">Appendix II</a>.
-</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#get-expression">附录 II</a>。</span></p>
+</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#get-expression">附录 II</a>。</span><span class="ci-zh2">新节点生成的代码在<a href="appendix-ii.html#get-expression">附录 II</a>里。</span></p>
 </aside>
 <p><span class="ci-en">Following the grammar, the new parsing code goes in our existing <code>call()</code>
 method.
-</span><span class="ci-zh">按照语法，在现有的<code>call()</code>方法中加入新的解析代码。</span></p>
+</span><span class="ci-zh">按照语法，在现有的<code>call()</code>方法中加入新的解析代码。</span><span class="ci-zh2">照着文法，新的解析代码放进我们已有的 <code>call()</code> 方法里。</span></p>
 <div class="codehilite"><pre class="insert-before">    while (true) {<span name="while-true"> </span>
       if (match(LEFT_PAREN)) {
         expr = finishCall(expr);
@@ -535,9 +535,9 @@ in <em>call</em>()</div>
 <p><span class="ci-en">The outer <code>while</code> loop there corresponds to the <code>*</code> in the grammar rule. We zip
 along the tokens building up a chain of calls and gets as we find parentheses
 and dots, like so:
-</span><span class="ci-zh">外面的<code>while</code>循环对应于语法规则中的<code>*</code>。随着查找括号和点，我们会沿着标记构建一系列的call和get，就像：</span></p><img src="image/classes/zip.png" alt="Parsing a series of '.' and '()' expressions to an AST." />
+</span><span class="ci-zh">外面的<code>while</code>循环对应于语法规则中的<code>*</code>。随着查找括号和点，我们会沿着标记构建一系列的call和get，就像：</span><span class="ci-zh2">那里的外层 <code>while</code> 循环对应文法规则里的 <code>*</code>。我们一路扫过标记，遇到括号和点就往上搭一条由调用和 get 组成的链，像这样：</span></p><img src="image/classes/zip.png" alt="Parsing a series of '.' and '()' expressions to an AST." />
 <p><span class="ci-en">Instances of the new Expr.Get node feed into the resolver.
-</span><span class="ci-zh">新的Expr.Get节点实例会被送入分析器。</span></p>
+</span><span class="ci-zh">新的Expr.Get节点实例会被送入分析器。</span><span class="ci-zh2">新的 Expr.Get 节点的实例也要送进解析器（resolver）。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Resolver.java</em><br>
 add after <em>visitCallExpr</em>()</div>
 <pre>  <span class="a">@Override</span>
@@ -552,11 +552,11 @@ add after <em>visitCallExpr</em>()</div>
 name="dispatch">dynamically</span>, they don&rsquo;t get resolved. During resolution,
 we recurse only into the expression to the left of the dot. The actual property
 access happens in the interpreter.
-</span><span class="ci-zh">好吧，没什么好说的。因为属性是动态查找的，所以不会解析它们。在解析过程中，我们只递归到点符左边的表达式中。实际的属性访问发生在解释器中。</span></p>
+</span><span class="ci-zh">好吧，没什么好说的。因为属性是动态查找的，所以不会解析它们。在解析过程中，我们只递归到点符左边的表达式中。实际的属性访问发生在解释器中。</span><span class="ci-zh2">好，这儿没什么可说的。既然属性是动态查找的，它们就不需要被解析。在解析过程中，我们只递归进入点左边的那个表达式。真正的属性访问发生在解释器里。</span></p>
 <aside name="dispatch">
 <p><span class="ci-en">You can literally see that property dispatch in Lox is dynamic since we don&rsquo;t
 process the property name during the static resolution pass.
-</span><span class="ci-zh">从字面上可以看出，Lox 中的属性分派是动态的，因为我们在静态解析传递过程中不处理属性名称。</span></p>
+</span><span class="ci-zh">从字面上可以看出，Lox 中的属性分派是动态的，因为我们在静态解析传递过程中不处理属性名称。</span><span class="ci-zh2">从我们在静态解析阶段根本不处理属性名，你就能实打实地看出来：Lox 里的属性分派是动态的。</span></p>
 </aside>
 <div class="codehilite"><div class="source-file"><em>lox/Interpreter.java</em><br>
 add after <em>visitCallExpr</em>()</div>
@@ -576,10 +576,10 @@ add after <em>visitCallExpr</em>()</div>
 <p><span class="ci-en">First, we evaluate the expression whose property is being accessed. In Lox, only
 instances of classes have properties. If the object is some other type like a
 number, invoking a getter on it is a runtime error.
-</span><span class="ci-zh">首先，我们对属性被访问的表达式求值。在Lox中，只有类的实例才具有属性。如果对象是其它类型（如数字），则对其执行getter是运行时错误。</span></p>
+</span><span class="ci-zh">首先，我们对属性被访问的表达式求值。在Lox中，只有类的实例才具有属性。如果对象是其它类型（如数字），则对其执行getter是运行时错误。</span><span class="ci-zh2">首先，我们对那个属性正被访问的表达式求值。在 Lox 里，只有类的实例才有属性。如果对象是别的类型，比如数字，那么在它上面调用 getter 就是一个运行时错误。</span></p>
 <p><span class="ci-en">If the object is a LoxInstance, then we ask it to look up the property. It must
 be time to give LoxInstance some actual state. A map will do fine.
-</span><span class="ci-zh">如果该对象是LoxInstance，我们就要求它去查找该属性。现在必须给LoxInstance一些实际的状态了。一个map就行了。</span></p>
+</span><span class="ci-zh">如果该对象是LoxInstance，我们就要求它去查找该属性。现在必须给LoxInstance一些实际的状态了。一个map就行了。</span><span class="ci-zh2">如果对象是 LoxInstance，我们就请它去查找这个属性。看来是时候给 LoxInstance 一些真正的状态了。用一个 map 就挺好。</span></p>
 <div class="codehilite"><pre class="insert-before">  private LoxClass klass;
 </pre><div class="source-file"><em>lox/LoxInstance.java</em><br>
 in class <em>LoxInstance</em></div>
@@ -592,7 +592,7 @@ in class <em>LoxInstance</em></div>
 
 <p><span class="ci-en">Each key in the map is a property name and the corresponding value is the
 property&rsquo;s value. To look up a property on an instance:
-</span><span class="ci-zh">map中的每个键是一个属性名称，对应的值就是该属性的值。查找实例中的一个属性：</span></p>
+</span><span class="ci-zh">map中的每个键是一个属性名称，对应的值就是该属性的值。查找实例中的一个属性：</span><span class="ci-zh2">map 里的每个键是一个属性名，对应的值就是该属性的值。要在实例上查找一个属性：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/LoxInstance.java</em><br>
 add after <em>LoxInstance</em>()</div>
 <pre>  <span class="t">Object</span> <span class="i">get</span>(<span class="t">Token</span> <span class="i">name</span>) {
@@ -611,58 +611,58 @@ add after <em>LoxInstance</em>()</div>
 language implementations, but not ideal. High performance VMs for languages like
 JavaScript use sophisticated optimizations like &ldquo;<a href="http://richardartoul.github.io/jekyll/update/2015/04/26/hidden-classes.html">hidden classes</a>&rdquo; to avoid
 that overhead.
-</span><span class="ci-zh">对于许多语言的实现来说，每次字段访问都进行哈希表查找已经足够快了，但这并不理想。JavaScript 等语言的高性能虚拟机使用 &ldquo;<a href="http://richardartoul.github.io/jekyll/update/2015/04/26/hidden-classes.html">隐藏类</a>&rdquo; 等复杂的优化方法来避免这种开销。</span></p>
+</span><span class="ci-zh">对于许多语言的实现来说，每次字段访问都进行哈希表查找已经足够快了，但这并不理想。JavaScript 等语言的高性能虚拟机使用 &ldquo;<a href="http://richardartoul.github.io/jekyll/update/2015/04/26/hidden-classes.html">隐藏类</a>&rdquo; 等复杂的优化方法来避免这种开销。</span><span class="ci-zh2">每次访问字段都做一次哈希表查找，对很多语言的实现来说已经够快了，但并不理想。面向 JavaScript 这类语言的高性能虚拟机会用一些精妙的优化，比如“<a href="http://richardartoul.github.io/jekyll/update/2015/04/26/hidden-classes.html">隐藏类</a>”，来避开这部分开销。</span></p>
 <p><span class="ci-en">Paradoxically, many of the optimizations invented to make dynamic languages fast
 rest on the observation that<span class="em">&mdash;</span>even in those languages<span class="em">&mdash;</span>most code is fairly
 static in terms of the types of objects it works with and their fields.
-</span><span class="ci-zh">自相矛盾的是，许多为使动态语言快速而发明的优化方法都是基于这样一种观点，即: 即使在这些语言中，大多数代码在对象类型及其字段方面都是相当静态的。</span></p>
+</span><span class="ci-zh">自相矛盾的是，许多为使动态语言快速而发明的优化方法都是基于这样一种观点，即: 即使在这些语言中，大多数代码在对象类型及其字段方面都是相当静态的。</span><span class="ci-zh2">有点矛盾的是，为了让动态语言变快而发明的许多优化，恰恰建立在这样一个观察之上：即使在这些语言里，大多数代码在它所操作的对象类型及其字段方面，也是相当静态的。</span></p>
 </aside>
 <p><span class="ci-en">An interesting edge case we need to handle is what happens if the instance
 doesn&rsquo;t <em>have</em> a property with the given name. We could silently return some
 dummy value like <code>nil</code>, but my experience with languages like JavaScript is that
 this behavior masks bugs more often than it does anything useful. Instead, we&rsquo;ll
 make it a runtime error.
-</span><span class="ci-zh">我们需要处理的一个有趣的边缘情况是，如果这个实例中<em>不包含</em>给定名称的属性，会发生什么。我们可以悄悄返回一些假值，如<code>nil</code>，但是根据我对JavaScript等语言的经验，这种行为只是掩盖了错误，而没有做任何有用的事。相反，我们将它作为一个运行时错误。</span></p>
+</span><span class="ci-zh">我们需要处理的一个有趣的边缘情况是，如果这个实例中<em>不包含</em>给定名称的属性，会发生什么。我们可以悄悄返回一些假值，如<code>nil</code>，但是根据我对JavaScript等语言的经验，这种行为只是掩盖了错误，而没有做任何有用的事。相反，我们将它作为一个运行时错误。</span><span class="ci-zh2">有一个需要处理的有趣的边界情况：如果实例并<em>没有</em>给定名字的属性，该怎么办？我们可以悄悄返回一个 <code>nil</code> 之类的假值，但以我在 JavaScript 这类语言上的经验来看，这种行为与其说有什么用，不如说更多是在掩盖 bug。所以我们把它做成一个运行时错误。</span></p>
 <p><span class="ci-en">So the first thing we do is see if the instance actually has a field with the
 given name. Only then do we return it. Otherwise, we raise an error.
-</span><span class="ci-zh">因此，我们首先要做的就是看看这个实例中是否真的包含给定名称的字段。只有这样，我们才会返回其值。其它情况下，我们会引发一个错误。</span></p>
+</span><span class="ci-zh">因此，我们首先要做的就是看看这个实例中是否真的包含给定名称的字段。只有这样，我们才会返回其值。其它情况下，我们会引发一个错误。</span><span class="ci-zh2">所以我们做的第一件事，就是看看实例是否真的有一个给定名字的字段。只有确实有，我们才返回它。否则就抛出一个错误。</span></p>
 <p><span class="ci-en">Note how I switched from talking about &ldquo;properties&rdquo; to &ldquo;fields&rdquo;. There is a
 subtle difference between the two. Fields are named bits of state stored
 directly in an instance. Properties are the named, uh, <em>things</em>, that a get
 expression may return. Every field is a property, but as we&rsquo;ll see <span
 name="foreshadowing">later</span>, not every property is a field.
-</span><span class="ci-zh">注意我是如何从讨论“属性”转换到讨论“字段”的。这两者之间有一个微妙的区别。字段是直接保存在实例中的命名状态。属性是get表达式可能返回的已命名的<em>东西</em>。每个字段都是一个属性，但是正如我们稍后将看到的，并非每个属性都是一个字段。</span></p>
+</span><span class="ci-zh">注意我是如何从讨论“属性”转换到讨论“字段”的。这两者之间有一个微妙的区别。字段是直接保存在实例中的命名状态。属性是get表达式可能返回的已命名的<em>东西</em>。每个字段都是一个属性，但是正如我们稍后将看到的，并非每个属性都是一个字段。</span><span class="ci-zh2">注意我刚才从说“属性”改口成了“字段”。这两者之间有个微妙的区别。字段是直接存放在实例里的具名状态。属性则是 get 表达式可能返回的那些具名的、呃，<em>东西</em>。每个字段都是属性，但正如后面会看到的，并非每个属性都是字段。</span></p>
 <aside name="foreshadowing">
 <p><span class="ci-en">Ooh, foreshadowing. Spooky!
-</span><span class="ci-zh">哦，看吧。真诡异!</span></p>
+</span><span class="ci-zh">哦，看吧。真诡异!</span><span class="ci-zh2">噢，这是伏笔。怪吓人的！</span></p>
 </aside>
 <p><span class="ci-en">In theory, we can now read properties on objects. But since there&rsquo;s no way to
 actually stuff any state into an instance, there are no fields to access. Before
 we can test out reading, we must support writing.
-</span><span class="ci-zh">理论上，我们现在可以读取对象的属性。但是由于没有办法将任何状态真正填充到实例中，所以也没有字段可以访问。在我们测试读取之前，我们需要先支持写入。</span></p>
+</span><span class="ci-zh">理论上，我们现在可以读取对象的属性。但是由于没有办法将任何状态真正填充到实例中，所以也没有字段可以访问。在我们测试读取之前，我们需要先支持写入。</span><span class="ci-zh2">理论上，我们现在可以在对象上读取属性了。但因为还没办法真的往实例里塞任何状态，也就没有字段可供访问。在能测试读取之前，我们必须先支持写入。</span></p>
 <h3><a href="#set表达式" id="set表达式"><small>12&#8202;.&#8202;4&#8202;.&#8202;2</small>Set表达式</a></h3>
 <p><span class="ci-en">Setters use the same syntax as getters, except they appear on the left side of
 an assignment.
-</span><span class="ci-zh">setter和getter使用相同的语法，区别只是它们出现在赋值表达式的左侧。</span></p>
+</span><span class="ci-zh">setter和getter使用相同的语法，区别只是它们出现在赋值表达式的左侧。</span><span class="ci-zh2">setter 的语法和 getter 一样，只不过它们出现在赋值号的左边。</span></p>
 <div class="codehilite"><pre><span class="i">someObject</span>.<span class="i">someProperty</span> = <span class="i">value</span>;
 </pre></div>
 <p><span class="ci-en">In grammar land, we extend the rule for assignment to allow dotted identifiers
 on the left-hand side.
-</span><span class="ci-zh">在语言方面，我们扩展了赋值规则，允许在左侧使用点标识符。</span></p>
+</span><span class="ci-zh">在语言方面，我们扩展了赋值规则，允许在左侧使用点标识符。</span><span class="ci-zh2">在文法这边，我们扩展赋值规则，允许左边的操作数是带点的标识符。</span></p>
 <div class="codehilite"><pre><span class="i">assignment</span>     → ( <span class="i">call</span> <span class="s">&quot;.&quot;</span> )? <span class="t">IDENTIFIER</span> <span class="s">&quot;=&quot;</span> <span class="i">assignment</span>
                | <span class="i">logic_or</span> ;
 </pre></div>
 <p><span class="ci-en">Unlike getters, setters don&rsquo;t chain. However, the reference to <code>call</code> allows any
 high-precedence expression before the last dot, including any number of
 <em>getters</em>, as in:
-</span><span class="ci-zh">与getter不同，setter不使用链。但是，对<code>call</code> 规则的引用允许在最后的点符号之前出现任何高优先级的表达式，包括任何数量的<em>getters</em>，如：</span></p><img src="image/classes/setter.png" alt="breakfast.omelette.filling.meat = ham" />
+</span><span class="ci-zh">与getter不同，setter不使用链。但是，对<code>call</code> 规则的引用允许在最后的点符号之前出现任何高优先级的表达式，包括任何数量的<em>getters</em>，如：</span><span class="ci-zh2">和 getter 不同，setter 不能串联。不过，对 <code>call</code> 的引用允许在最后一个点之前出现任何高优先级的表达式，包括任意多个 <em>getter</em>，比如：</span></p><img src="image/classes/setter.png" alt="breakfast.omelette.filling.meat = ham" />
 <p><span class="ci-en">Note here that only the <em>last</em> part, the <code>.meat</code> is the <em>setter</em>. The
 <code>.omelette</code> and <code>.filling</code> parts are both <em>get</em> expressions.
-</span><span class="ci-zh">注意，这里只有最后一部分<code>.meat</code>是<em>setter</em>。<code>.omelette</code>和<code>.filling</code>部分都是<em>get</em>表达式。</span></p>
+</span><span class="ci-zh">注意，这里只有最后一部分<code>.meat</code>是<em>setter</em>。<code>.omelette</code>和<code>.filling</code>部分都是<em>get</em>表达式。</span><span class="ci-zh2">注意这里只有<em>最后</em>那一部分，也就是 <code>.meat</code>，才是 <em>setter</em>。<code>.omelette</code> 和 <code>.filling</code> 这两部分都是 <em>get</em> 表达式。</span></p>
 <p><span class="ci-en">Just as we have two separate AST nodes for variable access and variable
 assignment, we need a <span name="set-ast">second setter node</span> to
 complement our getter node.
-</span><span class="ci-zh">就像我们有两个独立的AST节点用于变量访问和变量赋值一样，我们也需要一个setter节点来补充getter节点。</span></p>
+</span><span class="ci-zh">就像我们有两个独立的AST节点用于变量访问和变量赋值一样，我们也需要一个setter节点来补充getter节点。</span><span class="ci-zh2">正如变量访问和变量赋值各有一个独立的 AST 节点一样，我们还需要第二个 setter 节点来配合我们的 getter 节点。</span></p>
 <div class="codehilite"><pre class="insert-before">      &quot;Logical  : Expr left, Token operator, Expr right&quot;,
 </pre><div class="source-file"><em>tool/GenerateAst.java</em><br>
 in <em>main</em>()</div>
@@ -673,7 +673,7 @@ in <em>main</em>()</div>
 
 <aside name="set-ast">
 <p><span class="ci-en">The generated code for the new node is in <a href="appendix-ii.html#set-expression">Appendix II</a>.
-</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#set-expression">附录 II</a>。</span></p>
+</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#set-expression">附录 II</a>。</span><span class="ci-zh2">新节点生成的代码在<a href="appendix-ii.html#set-expression">附录 II</a>里。</span></p>
 </aside>
 <p><span class="ci-en">In case you don&rsquo;t remember, the way we handle assignment in the parser is a
 little funny. We can&rsquo;t easily tell that a series of tokens is the left-hand side
@@ -681,15 +681,15 @@ of an assignment until we reach the <code>=</code>. Now that our assignment gram
 has <code>call</code> on the left side, which can expand to arbitrarily large expressions,
 that final <code>=</code> may be many tokens away from the point where we need to know
 we&rsquo;re parsing an assignment.
-</span><span class="ci-zh">也许你不记得了，我们在解析器中处理赋值的方法有点奇怪。在遇到<code>=</code>之前，我们无法轻易判断一系列标记是否是一个赋值表达式的左侧部分。现在我们的赋值语法规则在左侧添加了<code>call</code>，它可以扩展为任意大的表达式，最后的<code>=</code>可能与我们需要知道是否正在解析赋值表达式的地方隔着很多标记。</span></p>
+</span><span class="ci-zh">也许你不记得了，我们在解析器中处理赋值的方法有点奇怪。在遇到<code>=</code>之前，我们无法轻易判断一系列标记是否是一个赋值表达式的左侧部分。现在我们的赋值语法规则在左侧添加了<code>call</code>，它可以扩展为任意大的表达式，最后的<code>=</code>可能与我们需要知道是否正在解析赋值表达式的地方隔着很多标记。</span><span class="ci-zh2">万一你记得不太清了，我们在解析器里处理赋值的方式有点滑稽。在读到 <code>=</code> 之前，我们很难判断一串标记就是赋值号左边的东西。现在赋值文法规则的左边是 <code>call</code>，而它可以展开成任意大的表达式，所以最后那个 <code>=</code> 离我们需要知道“这是一个赋值”的地方，可能隔着很多个标记。</span></p>
 <p><span class="ci-en">Instead, the trick we do is parse the left-hand side as a normal expression.
 Then, when we stumble onto the equal sign after it, we take the expression we
 already parsed and transform it into the correct syntax tree node for the
 assignment.
-</span><span class="ci-zh">相对地，我们的技巧就是把左边的表达式作为一个正常表达式来解析。然后，当我们在后面发现等号时，我们就把已经解析的表达式转换为正确的赋值语法树节点。</span></p>
+</span><span class="ci-zh">相对地，我们的技巧就是把左边的表达式作为一个正常表达式来解析。然后，当我们在后面发现等号时，我们就把已经解析的表达式转换为正确的赋值语法树节点。</span><span class="ci-zh2">于是我们耍了个小技巧：先把左边当成一个普通表达式来解析。然后，当我们在后面撞上等号时，就拿已经解析好的那个表达式，把它变换成赋值所对应的正确语法树节点。</span></p>
 <p><span class="ci-en">We add another clause to that transformation to handle turning an Expr.Get
 expression on the left into the corresponding Expr.Set.
-</span><span class="ci-zh">我们在该转换中添加另一个子句，将左边的Expr.Get表达式转化为相应的Expr.Set表达式。</span></p>
+</span><span class="ci-zh">我们在该转换中添加另一个子句，将左边的Expr.Get表达式转化为相应的Expr.Set表达式。</span><span class="ci-zh2">我们给这个变换再加一个分支，用来把左边的 Expr.Get 表达式变成对应的 Expr.Set。</span></p>
 <div class="codehilite"><pre class="insert-before">        return new Expr.Assign(name, value);
 </pre><div class="source-file"><em>lox/Parser.java</em><br>
 in <em>assignment</em>()</div>
@@ -701,7 +701,7 @@ in <em>assignment</em>()</div>
 <div class="source-file-narrow"><em>lox/Parser.java</em>, in <em>assignment</em>()</div>
 
 <p><span class="ci-en">That&rsquo;s parsing our syntax. We push that node through into the resolver.
-</span><span class="ci-zh">这就是语法解析。我们将该节点推入分析器中。</span></p>
+</span><span class="ci-zh">这就是语法解析。我们将该节点推入分析器中。</span><span class="ci-zh2">语法的解析就是这样。我们把这个节点推进解析器（resolver）里。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Resolver.java</em><br>
 add after <em>visitLogicalExpr</em>()</div>
 <pre>  <span class="a">@Override</span>
@@ -717,9 +717,9 @@ add after <em>visitLogicalExpr</em>()</div>
 nothing to resolve there. All we need to do is recurse into the two
 subexpressions of Expr.Set, the object whose property is being set, and the
 value it&rsquo;s being set to.
-</span><span class="ci-zh">同样，像Expr.Get一样，属性本身是动态计算的，所以没有什么需要分析的。我们只需要递归到Expr.Set的两个子表达式中，即被设置属性的对象和它被设置的值。</span></p>
+</span><span class="ci-zh">同样，像Expr.Get一样，属性本身是动态计算的，所以没有什么需要分析的。我们只需要递归到Expr.Set的两个子表达式中，即被设置属性的对象和它被设置的值。</span><span class="ci-zh2">同样，和 Expr.Get 一样，属性本身是动态求值的，所以那里没什么可解析的。我们只需要递归进入 Expr.Set 的两个子表达式：属性被设置的那个对象，以及要设置成的那个值。</span></p>
 <p><span class="ci-en">That leads us to the interpreter.
-</span><span class="ci-zh">这又会把我们引向解释器。</span></p>
+</span><span class="ci-zh">这又会把我们引向解释器。</span><span class="ci-zh2">这就把我们带到了解释器。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Interpreter.java</em><br>
 add after <em>visitLogicalExpr</em>()</div>
 <pre>  <span class="a">@Override</span>
@@ -742,23 +742,23 @@ add after <em>visitLogicalExpr</em>()</div>
 LoxInstance. If not, that&rsquo;s a runtime error. Otherwise, we evaluate the value
 being set and store it on the instance. That relies on a new method in
 LoxInstance.
-</span><span class="ci-zh">我们先计算出被设置属性的对象，然后检查它是否是一个LoxInstance。如果不是，这就是一个运行时错误。否则，我们计算设置的值，并将其保存到该实例中。这一步依赖于LoxInstance中的一个新方法。</span></p>
+</span><span class="ci-zh">我们先计算出被设置属性的对象，然后检查它是否是一个LoxInstance。如果不是，这就是一个运行时错误。否则，我们计算设置的值，并将其保存到该实例中。这一步依赖于LoxInstance中的一个新方法。</span><span class="ci-zh2">我们先对属性被设置的那个对象求值，并检查它是不是 LoxInstance。如果不是，那就是一个运行时错误。否则，我们再对要设置的值求值，并把它存到实例上。这需要 LoxInstance 里新增一个方法。</span></p>
 <aside name="order">
-<p>This is another semantic edge case. There are three distinct operations:</p>
+<p><span class="ci-en2">This is another semantic edge case. There are three distinct operations:</span><span class="ci-zh2">这是另一个语义上的边界情况。这里有三个各自独立的操作：</span></p>
 <ol>
 <li>
-<p>Evaluate the object.</p>
+<p><span class="ci-en2">Evaluate the object.</span><span class="ci-zh2">对对象求值。</span></p>
 </li>
 <li>
-<p>Raise a runtime error if it&rsquo;s not an instance of a class.</p>
+<p><span class="ci-en2">Raise a runtime error if it&rsquo;s not an instance of a class.</span><span class="ci-zh2">如果它不是某个类的实例，就抛出一个运行时错误。</span></p>
 </li>
 <li>
-<p>Evaluate the value.</p>
+<p><span class="ci-en2">Evaluate the value.</span><span class="ci-zh2">对值求值。</span></p>
 </li>
 </ol>
-<p>The order that those are performed in could be user visible, which means we need
+<p><span class="ci-en2">The order that those are performed in could be user visible, which means we need
 to carefully specify it and ensure our implementations do these in the same
-order.</p>
+order.</span><span class="ci-zh2">这几个操作执行的先后顺序是用户可见的，这意味着我们必须谨慎地把它规定下来，并保证我们的各个实现都以相同的顺序来做这些事。</span></p>
 <p>这是另一种语义边缘情况。有三种不同的操作：</p>
 <ol>
 <li>
@@ -784,31 +784,31 @@ add after <em>get</em>()</div>
 <p><span class="ci-en">No real magic here. We stuff the values straight into the Java map where fields
 live. Since Lox allows freely creating new fields on instances, there&rsquo;s no need
 to see if the key is already present.
-</span><span class="ci-zh">这里没什么复杂的。我们把这些值之间塞入字段所在的Java map中。由于Lox允许在实例上自由创建新字段，所以不需要检查键是否已经存在。</span></p>
+</span><span class="ci-zh">这里没什么复杂的。我们把这些值之间塞入字段所在的Java map中。由于Lox允许在实例上自由创建新字段，所以不需要检查键是否已经存在。</span><span class="ci-zh2">这里没什么魔法。我们直接把值塞进存放字段的那个 Java map 里。既然 Lox 允许在实例上随意创建新字段，就没必要先看看键是否已经存在。</span></p>
 <h2><a href="#类中的方法" id="类中的方法"><small>12&#8202;.&#8202;5</small>类中的方法</a></h2>
 <p><span class="ci-en">You can create instances of classes and stuff data into them, but the class
 itself doesn&rsquo;t really <em>do</em> anything. Instances are just maps and all instances
 are more or less the same. To make them feel like instances <em>of classes</em>, we
 need behavior<span class="em">&mdash;</span>methods.
-</span><span class="ci-zh">你可以创建类的实例并将数据填入其中，但是类本身实际上并不能做任何事。实例只是一个map，而且所有的实例都是大同小异的。为了让它们更像是<em>类</em>的实例，我们需要行为<span class="em">&mdash;</span>方法。</span></p>
+</span><span class="ci-zh">你可以创建类的实例并将数据填入其中，但是类本身实际上并不能做任何事。实例只是一个map，而且所有的实例都是大同小异的。为了让它们更像是<em>类</em>的实例，我们需要行为<span class="em">&mdash;</span>方法。</span><span class="ci-zh2">你可以创建类的实例并往里塞数据，但类本身其实并不<em>做</em>任何事。实例不过是一个个 map，所有实例都大同小异。要让它们真正像是<em>某个类</em>的实例，我们需要行为——也就是方法。</span></p>
 <p><span class="ci-en">Our helpful parser already parses method declarations, so we&rsquo;re good there. We
 also don&rsquo;t need to add any new parser support for method <em>calls</em>. We already
 have <code>.</code> (getters) and <code>()</code> (function calls). A &ldquo;method call&rdquo; simply chains
 those together.
-</span><span class="ci-zh">我们的解析器已经解析了方法声明，所以我们在这部分做的不错。我们也不需要为方法<em>调用</em>添加任何新的解析器支持。我们已经有了<code>.</code>(getter)和<code>()</code>(函数调用)。“方法调用”只是简单地将这些串在一起。</span></p><img src="image/classes/method.png" alt="The syntax tree for 'object.method(argument)" />
+</span><span class="ci-zh">我们的解析器已经解析了方法声明，所以我们在这部分做的不错。我们也不需要为方法<em>调用</em>添加任何新的解析器支持。我们已经有了<code>.</code>(getter)和<code>()</code>(函数调用)。“方法调用”只是简单地将这些串在一起。</span><span class="ci-zh2">我们那位乐于助人的解析器已经会解析方法声明了，所以这块没问题。方法<em>调用</em>也不需要解析器提供任何新支持。我们已经有 <code>.</code>（getter）和 <code>()</code>（函数调用）了。“方法调用”不过就是把它们串起来。</span></p><img src="image/classes/method.png" alt="The syntax tree for 'object.method(argument)" />
 <p><span class="ci-en">That raises an interesting question. What happens when those two expressions are
 pulled apart? Assuming that <code>method</code> in this example is a method on the class of
 <code>object</code> and not a field on the instance, what should the following piece of
 code do?
-</span><span class="ci-zh">这引出了一个有趣的问题。当这两个表达式分开时会发生什么？假设这个例子中的方法<code>method</code>是<code>object</code>的类中的一个方法，而不是实例中的 一个字段，下面的代码应该做什么？</span></p>
+</span><span class="ci-zh">这引出了一个有趣的问题。当这两个表达式分开时会发生什么？假设这个例子中的方法<code>method</code>是<code>object</code>的类中的一个方法，而不是实例中的 一个字段，下面的代码应该做什么？</span><span class="ci-zh2">这就引出了一个有趣的问题。如果把这两个表达式拆开会怎样？假设这个例子里的 <code>method</code> 是 <code>object</code> 所属类上的一个方法，而不是实例上的字段，那么下面这段代码应该做什么？</span></p>
 <div class="codehilite"><pre><span class="k">var</span> <span class="i">m</span> = <span class="i">object</span>.<span class="i">method</span>;
 <span class="i">m</span>(<span class="i">argument</span>);
 </pre></div>
 <p><span class="ci-en">This program &ldquo;looks up&rdquo; the method and stores the result<span class="em">&mdash;</span>whatever that is<span class="em">&mdash;</span>in a variable and then calls that object later. Is this allowed? Can you treat a
 method like it&rsquo;s a function on the instance?
-</span><span class="ci-zh">这个程序会“查找”该方法，并将结果（不管是什么）存储到一个变量中，稍后会调用该对象。允许这样吗？你能将方法作为实例中的一个函数来对待吗？</span></p>
+</span><span class="ci-zh">这个程序会“查找”该方法，并将结果（不管是什么）存储到一个变量中，稍后会调用该对象。允许这样吗？你能将方法作为实例中的一个函数来对待吗？</span><span class="ci-zh2">这个程序“查找”出方法，把结果——不管那是什么——存进一个变量，然后再在后面调用那个对象。这允许吗？你能把方法当成实例上的一个函数来对待吗？</span></p>
 <p><span class="ci-en">What about the other direction?
-</span><span class="ci-zh">另一个方向呢？</span></p>
+</span><span class="ci-zh">另一个方向呢？</span><span class="ci-zh2">那反过来呢？</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Box</span> {}
 
 <span class="k">fun</span> <span class="i">notMethod</span>(<span class="i">argument</span>) {
@@ -822,21 +822,21 @@ method like it&rsquo;s a function on the instance?
 <p><span class="ci-en">This program creates an instance and then stores a function in a field on it.
 Then it calls that function using the same syntax as a method call. Does that
 work?
-</span><span class="ci-zh">这个程序创建了一个实例，然后在它的一个字段中存储了一个函数。然后使用与方法调用相同的语法来调用该函数。这样做有用吗？</span></p>
+</span><span class="ci-zh">这个程序创建了一个实例，然后在它的一个字段中存储了一个函数。然后使用与方法调用相同的语法来调用该函数。这样做有用吗？</span><span class="ci-zh2">这个程序创建了一个实例，然后在它的一个字段里存了一个函数。接着它用和方法调用一样的语法去调用那个函数。这行得通吗？</span></p>
 <p><span class="ci-en">Different languages have different answers to these questions. One could write a
 treatise on it. For Lox, we&rsquo;ll say the answer to both of these is yes, it does
 work. We have a couple of reasons to justify that. For the second example<span class="em">&mdash;</span>calling a function stored in a field<span class="em">&mdash;</span>we want to support that because
 first-class functions are useful and storing them in fields is a perfectly
 normal thing to do.
-</span><span class="ci-zh">不同的语言对这些问题有不同的答案。人们可以就此写一篇论文。对于Lox来说，这两个问题的答案都是肯定的，它确实有效。我们有几个理由来证明这一点。对于第二个例子<span class="em">&mdash;</span>调用存储在字段中的函数<span class="em">&mdash;</span>我们想要支持它，是因为头等函数是有用的，而且将它们存储在字段中是一件很正常的事情。</span></p>
+</span><span class="ci-zh">不同的语言对这些问题有不同的答案。人们可以就此写一篇论文。对于Lox来说，这两个问题的答案都是肯定的，它确实有效。我们有几个理由来证明这一点。对于第二个例子<span class="em">&mdash;</span>调用存储在字段中的函数<span class="em">&mdash;</span>我们想要支持它，是因为头等函数是有用的，而且将它们存储在字段中是一件很正常的事情。</span><span class="ci-zh2">不同的语言对这些问题有不同的答案。为此写一篇专论都够了。对 Lox 来说，这两个问题的答案都是肯定的，行得通。我们有两条理由。第二个例子——调用存在字段里的函数——我们要支持它，因为一等函数很有用，而把函数存进字段是完全正常的事。</span></p>
 <p><span class="ci-en">The first example is more obscure. One motivation is that users generally expect
 to be able to hoist a subexpression out into a local variable without changing
 the meaning of the program. You can take this:
-</span><span class="ci-zh">第一个例子就比较晦涩了。一个场景是，用户通常希望能够在不改变程序含义的情况下，将子表达式赋值到一个局部变量中。你可以这样做：</span></p>
+</span><span class="ci-zh">第一个例子就比较晦涩了。一个场景是，用户通常希望能够在不改变程序含义的情况下，将子表达式赋值到一个局部变量中。你可以这样做：</span><span class="ci-zh2">第一个例子就要晦涩一些了。一个动机是：用户通常期望能把一个子表达式提出来放进局部变量，而不改变程序的含义。你可以把这段代码：</span></p>
 <div class="codehilite"><pre><span class="i">breakfast</span>(<span class="i">omelette</span>.<span class="i">filledWith</span>(<span class="i">cheese</span>), <span class="i">sausage</span>);
 </pre></div>
 <p><span class="ci-en">And turn it into this:
-</span><span class="ci-zh">并将其变成这样：</span></p>
+</span><span class="ci-zh">并将其变成这样：</span><span class="ci-zh2">改成这样：</span></p>
 <div class="codehilite"><pre><span class="k">var</span> <span class="i">eggs</span> = <span class="i">omelette</span>.<span class="i">filledWith</span>(<span class="i">cheese</span>);
 <span class="i">breakfast</span>(<span class="i">eggs</span>, <span class="i">sausage</span>);
 </pre></div>
@@ -846,13 +846,13 @@ call <em>are</em> two separate expressions, it seems you should be able to hoist
 name="callback">later</span>. We need to think carefully about what the <em>thing</em>
 you get when you look up a method is, and how it behaves, even in weird cases
 like:
-</span><span class="ci-zh">它做的是同样的事情。同样，由于方法调用中的<code>.</code>和<code>()</code>是两个独立的表达式，你似乎应该把查询部分提取到一个变量中，然后再调用它。我们需要仔细思考，当你查找一个方法时你得到的东西是什么，它如何作用，甚至是在一些奇怪的情况下，比如：</span></p>
+</span><span class="ci-zh">它做的是同样的事情。同样，由于方法调用中的<code>.</code>和<code>()</code>是两个独立的表达式，你似乎应该把查询部分提取到一个变量中，然后再调用它。我们需要仔细思考，当你查找一个方法时你得到的东西是什么，它如何作用，甚至是在一些奇怪的情况下，比如：</span><span class="ci-zh2">而它做的事是一样的。同样地，既然方法调用里的 <code>.</code> 和 <code>()</code> <em>确实</em>是两个各自独立的表达式，那么按理说你也应该能把<em>查找</em>那一部分提出来放进变量，然后再在后面调用它。我们需要仔细想想：查找一个方法时得到的那个<em>东西</em>究竟是什么、它怎么表现——即使是在下面这种古怪的情况下：</span></p>
 <aside name="callback">
 <p><span class="ci-en">A motivating use for this is callbacks. Often, you want to pass a callback whose
 body simply invokes a method on some object. Being able to look up the method and
 pass it directly saves you the chore of manually declaring a function to wrap
 it. Compare this:
-</span><span class="ci-zh">它的经典用途之一就是回调。通常，你想要传递一个回调函数，其主体只是调用某个对象上的一个方法。既然能够找到该方法并直接传递它，就省去了手动声明一个函数对其进行包装的麻烦工作。比较一下下面两段代码：</span></p>
+</span><span class="ci-zh">它的经典用途之一就是回调。通常，你想要传递一个回调函数，其主体只是调用某个对象上的一个方法。既然能够找到该方法并直接传递它，就省去了手动声明一个函数对其进行包装的麻烦工作。比较一下下面两段代码：</span><span class="ci-zh2">这样做的一个动机是回调。很多时候，你想传一个回调，而它的主体只是在某个对象上调用一个方法。如果能直接查出方法并把它传出去，就省得你再手工声明一个函数去包一层。比较一下这段：</span></p>
 <div class="codehilite"><pre><span class="k">fun</span> <span class="i">callback</span>(<span class="i">a</span>, <span class="i">b</span>, <span class="i">c</span>) {
   <span class="i">object</span>.<span class="i">method</span>(<span class="i">a</span>, <span class="i">b</span>, <span class="i">c</span>);
 }
@@ -860,7 +860,7 @@ it. Compare this:
 <span class="i">takeCallback</span>(<span class="i">callback</span>);
 </pre></div>
 <p><span class="ci-en">With this:
-</span><span class="ci-zh">以及:</span></p>
+</span><span class="ci-zh">以及:</span><span class="ci-zh2">和这段：</span></p>
 <div class="codehilite"><pre><span class="i">takeCallback</span>(<span class="i">object</span>.<span class="i">method</span>);
 </pre></div>
 </aside>
@@ -879,9 +879,9 @@ it. Compare this:
 <p><span class="ci-en">If you grab a handle to a method on some instance and call it later, does it
 &ldquo;remember&rdquo; the instance it was pulled off from? Does <code>this</code> inside the method
 still refer to that original object?
-</span><span class="ci-zh">如果你在某个实例上获取了一个方法的句柄，并在稍后再调用它，它是否能“记住”它是从哪个实例中提取出来的？方法内部的<code>this</code>是否仍然指向原始的那个对象？</span></p>
+</span><span class="ci-zh">如果你在某个实例上获取了一个方法的句柄，并在稍后再调用它，它是否能“记住”它是从哪个实例中提取出来的？方法内部的<code>this</code>是否仍然指向原始的那个对象？</span><span class="ci-zh2">如果你抓住了某个实例上某个方法的句柄，过后再调用它，它会“记得”自己是从哪个实例上摘下来的吗？方法内部的 <code>this</code> 仍然指向原来那个对象吗？</span></p>
 <p><span class="ci-en">Here&rsquo;s a more pathological example to bend your brain:
-</span><span class="ci-zh">下面有一个更变态的例子，可以摧毁你的大脑：</span></p>
+</span><span class="ci-zh">下面有一个更变态的例子，可以摧毁你的大脑：</span><span class="ci-zh2">下面这个例子更病态一些，够你绕一绕的：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Person</span> {
   <span class="i">sayName</span>() {
     <span class="k">print</span> <span class="k">this</span>.<span class="i">name</span>;
@@ -900,30 +900,30 @@ still refer to that original object?
 <p><span class="ci-en">Does that last line print &ldquo;Bill&rdquo; because that&rsquo;s the instance that we <em>called</em>
 the method through, or &ldquo;Jane&rdquo; because it&rsquo;s the instance where we first grabbed
 the method?
-</span><span class="ci-zh">最后一行会因为<em>调用</em>方法的实体是bill而打印“Bill”，还是因为我们第一次获取方法的实例是jane而打印“Jane”。</span></p>
+</span><span class="ci-zh">最后一行会因为<em>调用</em>方法的实体是bill而打印“Bill”，还是因为我们第一次获取方法的实例是jane而打印“Jane”。</span><span class="ci-zh2">最后一行打印的是“Bill”，因为那是我们<em>调用</em>方法时所经过的实例；还是“Jane”，因为那是我们最初抓到方法的那个实例？</span></p>
 <p><span class="ci-en">Equivalent code in Lua and JavaScript would print &ldquo;Bill&rdquo;. Those languages don&rsquo;t
 really have a notion of &ldquo;methods&rdquo;. Everything is sort of functions-in-fields, so
 it&rsquo;s not clear that <code>jane</code> &ldquo;owns&rdquo; <code>sayName</code> any more than <code>bill</code> does.
-</span><span class="ci-zh">在Lua和JavaScript中，同样的代码会打印 &ldquo;Bill&rdquo;。这些语言并没有真正的“方法”的概念。所有东西都类似于字段中的函数，所以并不清楚<code>jane</code> 是否更应该比<code>bill</code>“拥有”<code>sayName</code>。</span></p>
+</span><span class="ci-zh">在Lua和JavaScript中，同样的代码会打印 &ldquo;Bill&rdquo;。这些语言并没有真正的“方法”的概念。所有东西都类似于字段中的函数，所以并不清楚<code>jane</code> 是否更应该比<code>bill</code>“拥有”<code>sayName</code>。</span><span class="ci-zh2">Lua 和 JavaScript 里等价的代码会打印“Bill”。这些语言其实没有“方法”这个概念。所有东西差不多都是“字段里的函数”，所以很难说 <code>jane</code> 比 <code>bill</code> 更“拥有” <code>sayName</code>。</span></p>
 <p><span class="ci-en">Lox, though, has real class syntax so we do know which callable things are
 methods and which are functions. Thus, like Python, C#, and others, we will have
 methods &ldquo;bind&rdquo; <code>this</code> to the original instance when the method is first grabbed.
 Python calls <span name="bound">these</span> <strong>bound methods</strong>.
-</span><span class="ci-zh">不过，Lox有真正的类语法，所以我们确实知道哪些可调用的东西是方法，哪些是函数。因此，像Python、C#和其他语言一样，当方法第一次被获取时，我们会让方法与原始实例<code>this</code>进行 &ldquo;绑定&ldquo;。Python将这些绑定的方法称为<strong>bound methods</strong>（绑定方法）。</span></p>
+</span><span class="ci-zh">不过，Lox有真正的类语法，所以我们确实知道哪些可调用的东西是方法，哪些是函数。因此，像Python、C#和其他语言一样，当方法第一次被获取时，我们会让方法与原始实例<code>this</code>进行 &ldquo;绑定&ldquo;。Python将这些绑定的方法称为<strong>bound methods</strong>（绑定方法）。</span><span class="ci-zh2">不过 Lox 有真正的类语法，所以我们确实知道哪些可调用的东西是方法、哪些是函数。因此，和 Python、C# 等语言一样，我们让方法在被初次抓到时把 <code>this</code> “绑定”到原来的实例上。Python 把这种东西叫作<strong>绑定方法</strong>。</span></p>
 <aside name="bound">
 <p><span class="ci-en">I know, imaginative name, right?
-</span><span class="ci-zh">我知道，富有想象力的名字，对吧？</span></p>
+</span><span class="ci-zh">我知道，富有想象力的名字，对吧？</span><span class="ci-zh2">我知道，这名字真有想象力，对吧？</span></p>
 </aside>
 <p><span class="ci-en">In practice, that&rsquo;s usually what you want. If you take a reference to a method
 on some object so you can use it as a callback later, you want to remember the
 instance it belonged to, even if that callback happens to be stored in a field
 on some other object.
-</span><span class="ci-zh">在实践中，这通常也是你想要的。如果你获取到了某个对象中一个方法的引用，这样你以后就可以把它作为一个回调函数使用，你想要记住它所属的实例，即使这个回调被存储在其它对象的字段中。</span></p>
+</span><span class="ci-zh">在实践中，这通常也是你想要的。如果你获取到了某个对象中一个方法的引用，这样你以后就可以把它作为一个回调函数使用，你想要记住它所属的实例，即使这个回调被存储在其它对象的字段中。</span><span class="ci-zh2">实际上，这通常正是你想要的。如果你取了某个对象上一个方法的引用，打算以后把它当回调用，你会希望它记住自己所属的那个实例，哪怕这个回调恰好被存在了另一个对象的字段里。</span></p>
 <p><span class="ci-en">OK, that&rsquo;s a lot of semantics to load into your head. Forget about the edge
 cases for a bit. We&rsquo;ll get back to those. For now, let&rsquo;s get basic method calls
 working. We&rsquo;re already parsing the method declarations inside the class body, so
 the next step is to resolve them.
-</span><span class="ci-zh">好吧，这里有很多语义需要装到你的脑子里。暂时先不考虑那些边缘情况了，我们以后再讲。现在，让我们先把基本的方法调用做好。我们已经解析了类主体内的方法声明，所以下一步就是对其分析。</span></p>
+</span><span class="ci-zh">好吧，这里有很多语义需要装到你的脑子里。暂时先不考虑那些边缘情况了，我们以后再讲。现在，让我们先把基本的方法调用做好。我们已经解析了类主体内的方法声明，所以下一步就是对其分析。</span><span class="ci-zh2">好，要塞进脑子里的语义已经不少了。先把那些边界情况放一放，我们回头再说。现在，先让基本的方法调用跑起来。类主体里的方法声明我们已经能解析了，下一步就是解析（resolve）它们。</span></p>
 <div class="codehilite"><pre class="insert-before">    define(stmt.name);
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
 in <em>visitClassStmt</em>()</div>
@@ -941,12 +941,12 @@ in <em>visitClassStmt</em>()</div>
 <aside name="local">
 <p><span class="ci-en">Storing the function type in a local variable is pointless right now, but we&rsquo;ll
 expand this code before too long and it will make more sense.
-</span><span class="ci-zh">现在将函数类型保存到一个局部变量中是没有意义的，但我们稍后会扩展这段代码，到时它就有意义了。</span></p>
+</span><span class="ci-zh">现在将函数类型保存到一个局部变量中是没有意义的，但我们稍后会扩展这段代码，到时它就有意义了。</span><span class="ci-zh2">现在把函数类型存进一个局部变量看起来毫无意义，但过不了多久我们就会扩展这段代码，到时候它就说得通了。</span></p>
 </aside>
 <p><span class="ci-en">We iterate through the methods in the class body and call the
 <code>resolveFunction()</code> method we wrote for handling function declarations already.
 The only difference is that we pass in a new FunctionType enum value.
-</span><span class="ci-zh">我们遍历类主体中的方法，并调用我们已经写好的用来处理函数声明的<code>resolveFunction()</code>方法。唯一的区别在于，我们传入了一个新的FunctionType枚举值。</span></p>
+</span><span class="ci-zh">我们遍历类主体中的方法，并调用我们已经写好的用来处理函数声明的<code>resolveFunction()</code>方法。唯一的区别在于，我们传入了一个新的FunctionType枚举值。</span><span class="ci-zh2">我们遍历类主体里的方法，调用之前为处理函数声明而写好的 <code>resolveFunction()</code> 方法。唯一的区别是，我们传入一个新的 FunctionType 枚举值。</span></p>
 <div class="codehilite"><pre class="insert-before">    NONE,
 </pre><pre class="insert-before">    <span class="i">FUNCTION</span><span class="insert-comma">,</span>
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
@@ -959,7 +959,7 @@ add <em>&ldquo;,&rdquo;</em> to previous line</div>
 
 <p><span class="ci-en">That&rsquo;s going to be important when we resolve <code>this</code> expressions. For now, don&rsquo;t
 worry about it. The interesting stuff is in the interpreter.
-</span><span class="ci-zh">这一点在我们分析<code>this</code>表达式时很重要。现在还不用担心这个问题。有趣的部分在解释器中。</span></p>
+</span><span class="ci-zh">这一点在我们分析<code>this</code>表达式时很重要。现在还不用担心这个问题。有趣的部分在解释器中。</span><span class="ci-zh2">等我们解析 <code>this</code> 表达式的时候，这一点会很重要。眼下先别操心。有意思的部分在解释器里。</span></p>
 <div class="codehilite"><pre class="insert-before">    environment.define(stmt.name.lexeme, null);
 </pre><div class="source-file"><em>lox/Interpreter.java</em><br>
 in <em>visitClassStmt</em>()<br>
@@ -981,10 +981,10 @@ replace 1 line</div>
 representation of the class<span class="em">&mdash;</span>its AST node<span class="em">&mdash;</span>into its runtime representation.
 Now, we need to do that for the methods contained in the class as well. Each
 method declaration blossoms into a LoxFunction object.
-</span><span class="ci-zh">当我们解释一个类声明语句时，我们把类的语法表示（其AST节点）变成它的运行时表示。现在，我们也需要对类中包含的方法进行这样的操作。每个方法声明都会变成一个LoxFunction对象。</span></p>
+</span><span class="ci-zh">当我们解释一个类声明语句时，我们把类的语法表示（其AST节点）变成它的运行时表示。现在，我们也需要对类中包含的方法进行这样的操作。每个方法声明都会变成一个LoxFunction对象。</span><span class="ci-zh2">解释类声明语句时，我们把类的语法表示——它的 AST 节点——变成它的运行时表示。现在，类里包含的方法也得这么处理。每个方法声明都会开出一个 LoxFunction 对象。</span></p>
 <p><span class="ci-en">We take all of those and wrap them up into a map, keyed by the method names.
 That gets stored in LoxClass.
-</span><span class="ci-zh">我们把所有这些都打包到一个map中，以方法名称作为键。这些数据存储在LoxClass中。</span></p>
+</span><span class="ci-zh">我们把所有这些都打包到一个map中，以方法名称作为键。这些数据存储在LoxClass中。</span><span class="ci-zh2">我们把这一切收拢起来，包成一个以方法名为键的 map，再把它存进 LoxClass。</span></p>
 <div class="codehilite"><pre class="insert-before">  final String name;
 </pre><div class="source-file"><em>lox/LoxClass.java</em><br>
 in class <em>LoxClass</em><br>
@@ -1005,7 +1005,7 @@ replace 4 lines</div>
 <p><span class="ci-en">Where an instance stores state, the class stores behavior. LoxInstance has its
 map of fields, and LoxClass gets a map of methods. Even though methods are
 owned by the class, they are still accessed through instances of that class.
-</span><span class="ci-zh">实例存储状态，类存储行为。LoxInstance包含字段的map，而LoxClass包含方法的map。虽然方法是归类所有，但仍然是通过类的实例来访问。</span></p>
+</span><span class="ci-zh">实例存储状态，类存储行为。LoxInstance包含字段的map，而LoxClass包含方法的map。虽然方法是归类所有，但仍然是通过类的实例来访问。</span><span class="ci-zh2">实例存放状态，类存放行为。LoxInstance 有它那张字段的 map，LoxClass 则得到一张方法的 map。尽管方法归类所有，访问它们却仍然要通过该类的实例。</span></p>
 <div class="codehilite"><pre class="insert-before">  Object get(Token name) {
     if (fields.containsKey(name.lexeme)) {
       return fields.get(name.lexeme);
@@ -1027,13 +1027,13 @@ on the instance&rsquo;s class. If found, we return that. This is where the disti
 between &ldquo;field&rdquo; and &ldquo;property&rdquo; becomes meaningful. When accessing a property,
 you might get a field<span class="em">&mdash;</span>a bit of state stored on the instance<span class="em">&mdash;</span>or you could
 hit a method defined on the instance&rsquo;s class.
-</span><span class="ci-zh">在实例上查找属性时，如果我们没有找到匹配的字段，我们就在实例的类中查找是否包含该名称的方法。如果找到，我们就返回该方法。这就是“字段”和“属性”之间的区别变得有意义的地方。当访问一个属性时，你可能会得到一个字段（存储在实例上的状态值），或者你会得到一个实例类中定义的方法。</span></p>
+</span><span class="ci-zh">在实例上查找属性时，如果我们没有找到匹配的字段，我们就在实例的类中查找是否包含该名称的方法。如果找到，我们就返回该方法。这就是“字段”和“属性”之间的区别变得有意义的地方。当访问一个属性时，你可能会得到一个字段（存储在实例上的状态值），或者你会得到一个实例类中定义的方法。</span><span class="ci-zh2">在实例上查找属性时，如果没找到匹配的字段，我们就去实例所属的类上找同名的方法。找到了就返回它。这正是“字段”和“属性”的区别变得有意义的地方。访问一个属性时，你可能拿到一个字段——存在实例上的一小块状态——也可能碰上定义在实例所属类上的一个方法。</span></p>
 <p><span class="ci-en">The method is looked up using this:
-</span><span class="ci-zh">方法是通过下面的代码进行查找的：</span></p>
+</span><span class="ci-zh">方法是通过下面的代码进行查找的：</span><span class="ci-zh2">方法是用下面这段代码查出来的：</span></p>
 <aside name="shadow">
 <p><span class="ci-en">Looking for a field first implies that fields shadow methods, a subtle but
 important semantic point.
-</span><span class="ci-zh">首先寻找字段，意味着字段会遮蔽方法，这是一个微妙但重要的语义点。</span></p>
+</span><span class="ci-zh">首先寻找字段，意味着字段会遮蔽方法，这是一个微妙但重要的语义点。</span><span class="ci-zh2">先找字段，意味着字段会遮蔽方法，这是一个微妙但重要的语义点。</span></p>
 </aside>
 <div class="codehilite"><div class="source-file"><em>lox/LoxClass.java</em><br>
 add after <em>LoxClass</em>()</div>
@@ -1050,7 +1050,7 @@ add after <em>LoxClass</em>()</div>
 <p><span class="ci-en">You can probably guess this method is going to get more interesting later. For
 now, a simple map lookup on the class&rsquo;s method table is enough to get us
 started. Give it a try:
-</span><span class="ci-zh">你大概能猜到这个方法后面会变得更有趣。但是现在，在类的方法表中进行简单的映射查询就足够了。试一下：</span></p>
+</span><span class="ci-zh">你大概能猜到这个方法后面会变得更有趣。但是现在，在类的方法表中进行简单的映射查询就足够了。试一下：</span><span class="ci-zh2">你大概猜得到，这个方法后面会变得更有意思。眼下，在类的方法表上做一次简单的 map 查找就足够我们起步了。试试看：</span></p>
 <p><span name="crunch"></span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Bacon</span> {
   <span class="i">eat</span>() {
@@ -1063,31 +1063,31 @@ started. Give it a try:
 <aside name="crunch">
 <p><span class="ci-en">Apologies if you prefer chewy bacon over crunchy. Feel free to adjust the script
 to your taste.
-</span><span class="ci-zh">如果您喜欢有嚼劲的培根而不是松脆的培根，请见谅。请根据自己的口味调整代码。</span></p>
+</span><span class="ci-zh">如果您喜欢有嚼劲的培根而不是松脆的培根，请见谅。请根据自己的口味调整代码。</span><span class="ci-zh2">如果你喜欢有嚼劲的培根而不是脆的，我先道个歉。请随意按自己的口味调整这个脚本。</span></p>
 </aside>
-<h2><a href="#this" id="this"><small>12&#8202;.&#8202;6</small>This</a></h2>
+<h2 id="this"><span class="ci-en2"><a href="#this"><small>12&#8202;.&#8202;6</small>This</a></span><span class="ci-zh2"><a href="#this">12 . 6this</a></span></h2>
 <p><span class="ci-en">We can define both behavior and state on objects, but they aren&rsquo;t tied together
 yet. Inside a method, we have no way to access the fields of the &ldquo;current&rdquo;
 object<span class="em">&mdash;</span>the instance that the method was called on<span class="em">&mdash;</span>nor can we call other
 methods on that same object.
-</span><span class="ci-zh">我们可以在对象上定义行为和状态，但是它们并没有被绑定在一起。在一个方法中，我们没有办法访问“当前”对象（调用该方法的实例）的字段，也不能调用同一个对象的其它方法。</span></p>
+</span><span class="ci-zh">我们可以在对象上定义行为和状态，但是它们并没有被绑定在一起。在一个方法中，我们没有办法访问“当前”对象（调用该方法的实例）的字段，也不能调用同一个对象的其它方法。</span><span class="ci-zh2">我们可以在对象上定义行为和状态，但两者还没有绑在一起。在方法内部，我们既无法访问“当前”对象的字段——也就是方法被调用的那个实例——也无法在同一个对象上调用其它方法。</span></p>
 <p><span class="ci-en">To get at that instance, it needs a <span name="i">name</span>. Smalltalk,
 Ruby, and Swift use &ldquo;self&rdquo;. Simula, C++, Java, and others use &ldquo;this&rdquo;. Python
 uses &ldquo;self&rdquo; by convention, but you can technically call it whatever you like.
-</span><span class="ci-zh">为了获得这个实例，它需要一个名称。Smalltalk、Ruby和Swift使用 &ldquo;self&rdquo;。Simula、C++、Java等使用 &ldquo;this&rdquo;。Python按惯例使用 &ldquo;self&rdquo;，但从技术上讲，你可以随便叫它什么。</span></p>
+</span><span class="ci-zh">为了获得这个实例，它需要一个名称。Smalltalk、Ruby和Swift使用 &ldquo;self&rdquo;。Simula、C++、Java等使用 &ldquo;this&rdquo;。Python按惯例使用 &ldquo;self&rdquo;，但从技术上讲，你可以随便叫它什么。</span><span class="ci-zh2">要拿到那个实例，它得有个名字。Smalltalk、Ruby 和 Swift 用“self”。Simula、C++、Java 等用“this”。Python 按惯例用“self”，不过严格说来你爱叫它什么都行。</span></p>
 <aside name="i">
 <p><span class="ci-en">&ldquo;I&rdquo; would have been a great choice, but using &ldquo;i&rdquo; for loop variables predates
 OOP and goes all the way back to Fortran. We are victims of the incidental
 choices of our forebears.
-</span><span class="ci-zh">使用 &ldquo;I&rdquo; 本来是个不错的选择，但使用 &ldquo;i&rdquo; 来表示循环变量早在 OOP 之前就有了，而且可以追溯到 Fortran。我们是前人偶然选择的牺牲品。</span></p>
+</span><span class="ci-zh">使用 &ldquo;I&rdquo; 本来是个不错的选择，但使用 &ldquo;i&rdquo; 来表示循环变量早在 OOP 之前就有了，而且可以追溯到 Fortran。我们是前人偶然选择的牺牲品。</span><span class="ci-zh2">“I”本来是个很好的选择，但用“i”做循环变量比 OOP 出现得还早，一直可以追溯到 Fortran。我们都是前辈们那些偶然选择的受害者。</span></p>
 </aside>
 <p><span class="ci-en">For Lox, since we generally hew to Java-ish style, we&rsquo;ll go with &ldquo;this&rdquo;. Inside
 a method body, a <code>this</code> expression evaluates to the instance that the method was
 called on. Or, more specifically, since methods are accessed and then invoked as
 two steps, it will refer to the object that the method was <em>accessed</em> from.
-</span><span class="ci-zh">对于Lox来说，因为我们通常遵循Java风格，我们会使用“this”。在方法体中，<code>this</code>表达式计算结果为调用该方法的实例。或者，更确切地说，由于方法是分为两个步骤进行访问和调用的，因此它会引用调用方法的对象。</span></p>
+</span><span class="ci-zh">对于Lox来说，因为我们通常遵循Java风格，我们会使用“this”。在方法体中，<code>this</code>表达式计算结果为调用该方法的实例。或者，更确切地说，由于方法是分为两个步骤进行访问和调用的，因此它会引用调用方法的对象。</span><span class="ci-zh2">至于 Lox，既然我们总体上向 Java 式的风格靠拢，那就用“this”。在方法主体内部，<code>this</code> 表达式求值得到的是方法被调用的那个实例。或者更准确地说，既然方法是先被访问、再被调用这两步，它指向的是方法被<em>访问</em>时的那个对象。</span></p>
 <p><span class="ci-en">That makes our job harder. Peep at:
-</span><span class="ci-zh">这使得我们的工作更加困难。请看：</span></p>
+</span><span class="ci-zh">这使得我们的工作更加困难。请看：</span><span class="ci-zh2">这让我们的活儿更难了些。瞧这个：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Egotist</span> {
   <span class="i">speak</span>() {
     <span class="k">print</span> <span class="k">this</span>;
@@ -1101,19 +1101,19 @@ two steps, it will refer to the object that the method was <em>accessed</em> fro
 instance of the class. That returns a function, and that function needs to
 remember the instance it was pulled off of so that <em>later</em>, on the last line, it
 can still find it when the function is called.
-</span><span class="ci-zh">在倒数第二行，我们从该类的一个实例中获取到了指向<code>speak()</code> 的引用。这个操作会返回一个函数，并且该函数需要记住它来自哪个实例，这样稍后在最后一行，当函数被调用时，它仍然可用找到对应实例。</span></p>
+</span><span class="ci-zh">在倒数第二行，我们从该类的一个实例中获取到了指向<code>speak()</code> 的引用。这个操作会返回一个函数，并且该函数需要记住它来自哪个实例，这样稍后在最后一行，当函数被调用时，它仍然可用找到对应实例。</span><span class="ci-zh2">在倒数第二行，我们从类的一个实例上抓取了 <code>speak()</code> 方法的引用。那会返回一个函数，而这个函数需要记住它是从哪个实例上摘下来的，这样<em>之后</em>在最后一行调用这个函数时，它仍然能找到那个实例。</span></p>
 <p><span class="ci-en">We need to take <code>this</code> at the point that the method is accessed and attach it to
 the function somehow so that it stays around as long as we need it to. Hmm<span class="ellipse">&thinsp;.&thinsp;.&thinsp;.&nbsp;</span>a
 way to store some extra data that hangs around a function, eh? That sounds an
 awful lot like a <em>closure</em>, doesn&rsquo;t it?
-</span><span class="ci-zh">我们需要在方法被访问时获取到<code>this</code>，并将其附到函数上，这样当我们需要的时候它就一直存在。嗯…一种存储函数周围的额外数据的方法，嗯？听起来很像一个闭包，不是吗？</span></p>
+</span><span class="ci-zh">我们需要在方法被访问时获取到<code>this</code>，并将其附到函数上，这样当我们需要的时候它就一直存在。嗯…一种存储函数周围的额外数据的方法，嗯？听起来很像一个闭包，不是吗？</span><span class="ci-zh2">我们需要在方法被访问的那一刻取到 <code>this</code>，并想办法把它挂到函数上，让它在我们需要的时间里一直待在那儿。嗯……一种能存放额外数据、并且跟着函数一起留存的办法，是吧？这听起来可太像<em>闭包</em>了，不是吗？</span></p>
 <p><span class="ci-en">If we defined <code>this</code> as a sort of hidden variable in an environment that
 surrounds the function returned when looking up a method, then uses of <code>this</code> in
 the body would be able to find it later. LoxFunction already has the ability to
 hold on to a surrounding environment, so we have the machinery we need.
-</span><span class="ci-zh">如果我们把<code>this</code>定义为在查找方法时返回的函数外围环境中的一个隐藏变量，那么稍后在方法主体中使用<code>this</code>时就可以找到它了。LoxFunction已经具备了保持外围环境的能力，所以我们已经有了需要的机制。</span></p>
+</span><span class="ci-zh">如果我们把<code>this</code>定义为在查找方法时返回的函数外围环境中的一个隐藏变量，那么稍后在方法主体中使用<code>this</code>时就可以找到它了。LoxFunction已经具备了保持外围环境的能力，所以我们已经有了需要的机制。</span><span class="ci-zh2">如果我们把 <code>this</code> 定义成某种隐藏变量，放在查找方法时返回的那个函数外围的一个环境里，那么方法主体中对 <code>this</code> 的使用之后就能找到它。LoxFunction 本来就有能力持有一个外围环境，所以需要的机制我们已经有了。</span></p>
 <p><span class="ci-en">Let&rsquo;s walk through an example to see how it works:
-</span><span class="ci-zh">我们通过一个例子来看看它是如何工作的：</span></p>
+</span><span class="ci-zh">我们通过一个例子来看看它是如何工作的：</span><span class="ci-zh2">我们走一个例子，看看它是怎么工作的：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Cake</span> {
   <span class="i">taste</span>() {
     <span class="k">var</span> <span class="i">adjective</span> = <span class="s">&quot;delicious&quot;</span>;
@@ -1129,23 +1129,23 @@ hold on to a surrounding environment, so we have the machinery we need.
 <code>taste()</code>. Its closure is the environment surrounding the class, in this case
 the global one. So the LoxFunction we store in the class&rsquo;s method map looks
 like so:
-</span><span class="ci-zh">当我们第一次执行类定义时，我们为<code>taste()</code>创建了一个LoxFunction。它的闭包是类外围的环境，在这个例子中就是全局环境。所以我们在类的方法map中保存的LoxFunction看起来像是这样的：</span></p><img src="image/classes/closure.png" alt="The initial closure for the method." />
+</span><span class="ci-zh">当我们第一次执行类定义时，我们为<code>taste()</code>创建了一个LoxFunction。它的闭包是类外围的环境，在这个例子中就是全局环境。所以我们在类的方法map中保存的LoxFunction看起来像是这样的：</span><span class="ci-zh2">第一次对类定义求值时，我们为 <code>taste()</code> 创建一个 LoxFunction。它的闭包是包围这个类的环境，这里就是全局环境。所以我们存进类的方法 map 里的那个 LoxFunction 长这样：</span></p><img src="image/classes/closure.png" alt="The initial closure for the method." />
 <p><span class="ci-en">When we evaluate the <code>cake.taste</code> get expression, we create a new environment
 that binds <code>this</code> to the object the method is accessed from (here, <code>cake</code>). Then
 we make a <em>new</em> LoxFunction with the same code as the original one but using
 that new environment as its closure.
-</span><span class="ci-zh">当我们执行<code>cake.taste</code>这个get表达式时，我们会创建一个新的环境，其中将<code>this</code>绑定到了访问该方法的对象（这里是<code>cake</code>）。然后我们创建一个<em>新</em>的LoxFunction，它的代码与原始的代码相同，但是使用新环境作为其闭包。</span></p><img src="image/classes/bound-method.png" alt="The new closure that binds 'this'." />
+</span><span class="ci-zh">当我们执行<code>cake.taste</code>这个get表达式时，我们会创建一个新的环境，其中将<code>this</code>绑定到了访问该方法的对象（这里是<code>cake</code>）。然后我们创建一个<em>新</em>的LoxFunction，它的代码与原始的代码相同，但是使用新环境作为其闭包。</span><span class="ci-zh2">在对 <code>cake.taste</code> 这个 get 表达式求值时，我们创建一个新环境，把 <code>this</code> 绑定到方法被访问的那个对象上（这里是 <code>cake</code>）。然后我们造一个<em>新的</em> LoxFunction，代码和原来那个一样，但用这个新环境作为它的闭包。</span></p><img src="image/classes/bound-method.png" alt="The new closure that binds 'this'." />
 <p><span class="ci-en">This is the LoxFunction that gets returned when evaluating the get expression
 for the method name. When that function is later called by a <code>()</code> expression,
 we create an environment for the method body as usual.
-</span><span class="ci-zh">这个是在执行方法名的get表达式时返回的LoxFunction。当这个函数稍后被一个<code>()</code>表达式调用时，我们像往常一样为方法主体创建一个环境。</span></p><img src="image/classes/call.png" alt="Calling the bound method and creating a new environment for the method body." />
+</span><span class="ci-zh">这个是在执行方法名的get表达式时返回的LoxFunction。当这个函数稍后被一个<code>()</code>表达式调用时，我们像往常一样为方法主体创建一个环境。</span><span class="ci-zh2">对方法名的 get 表达式求值时返回的，就是这个 LoxFunction。之后当这个函数被一个 <code>()</code> 表达式调用时，我们照例为方法主体创建一个环境。</span></p><img src="image/classes/call.png" alt="Calling the bound method and creating a new environment for the method body." />
 <p><span class="ci-en">The parent of the body environment is the environment we created earlier to bind
 <code>this</code> to the current object. Thus any use of <code>this</code> inside the body
 successfully resolves to that instance.
-</span><span class="ci-zh">主体环境的父环境，也就是我们先前创建并在其中将<code>this</code>绑定到当前对象的那个环境。因此，在函数主体内使用<code>this</code>都可以成功解析到那个实例。</span></p>
+</span><span class="ci-zh">主体环境的父环境，也就是我们先前创建并在其中将<code>this</code>绑定到当前对象的那个环境。因此，在函数主体内使用<code>this</code>都可以成功解析到那个实例。</span><span class="ci-zh2">主体环境的父环境，就是我们先前为了把 <code>this</code> 绑定到当前对象而创建的那个环境。于是主体内部对 <code>this</code> 的任何使用，都能成功解析到那个实例。</span></p>
 <p><span class="ci-en">Reusing our environment code for implementing <code>this</code> also takes care of
 interesting cases where methods and functions interact, like:
-</span><span class="ci-zh">重用环境代码来实现<code>this</code>时，也需要注意方法和函数交互的情况，比如：</span></p>
+</span><span class="ci-zh">重用环境代码来实现<code>this</code>时，也需要注意方法和函数交互的情况，比如：</span><span class="ci-zh2">复用环境相关的代码来实现 <code>this</code>，还顺带解决了方法和函数相互影响的一些有趣情况，比如：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Thing</span> {
   <span class="i">getCallback</span>() {
     <span class="k">fun</span> <span class="i">localFunction</span>() {
@@ -1163,10 +1163,10 @@ interesting cases where methods and functions interact, like:
 callback may want to hang on to and retain access to the original object<span class="em">&mdash;</span>the
 <code>this</code> value<span class="em">&mdash;</span>that the method was associated with. Our existing support for
 closures and environment chains should do all this correctly.
-</span><span class="ci-zh">例如，在JavaScript中，在一个方法中返回一个回调函数是很常见的。这个回调函数可能希望保留对方法所关联的原对象（<code>this</code>值）的访问。我们现有的对闭包和环境链的支持应该可以正确地做到这一点。</span></p>
+</span><span class="ci-zh">例如，在JavaScript中，在一个方法中返回一个回调函数是很常见的。这个回调函数可能希望保留对方法所关联的原对象（<code>this</code>值）的访问。我们现有的对闭包和环境链的支持应该可以正确地做到这一点。</span><span class="ci-zh2">比方说在 JavaScript 里，从方法内部返回一个回调是很常见的。那个回调可能想一直抓着并保有对原对象——也就是方法所关联的那个 <code>this</code> 值——的访问能力。我们现有的闭包和环境链支持，应该能把这一切正确处理好。</span></p>
 <p><span class="ci-en">Let&rsquo;s code it up. The first step is adding <span name="this-ast">new
 syntax</span> for <code>this</code>.
-</span><span class="ci-zh">让我们把它写出来。第一步是为<code>this</code>添加新的语法。</span></p>
+</span><span class="ci-zh">让我们把它写出来。第一步是为<code>this</code>添加新的语法。</span><span class="ci-zh2">动手写吧。第一步是为 <code>this</code> 添加新的语法。</span></p>
 <div class="codehilite"><pre class="insert-before">      &quot;Set      : Expr object, Token name, Expr value&quot;,
 </pre><div class="source-file"><em>tool/GenerateAst.java</em><br>
 in <em>main</em>()</div>
@@ -1177,11 +1177,11 @@ in <em>main</em>()</div>
 
 <aside name="this-ast">
 <p><span class="ci-en">The generated code for the new node is in <a href="appendix-ii.html#this-expression">Appendix II</a>.
-</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#this-expression">附录 II</a>。</span></p>
+</span><span class="ci-zh">新节点的生成代码见<a href="appendix-ii.html#this-expression">附录 II</a>。</span><span class="ci-zh2">新节点生成的代码在<a href="appendix-ii.html#this-expression">附录 II</a>里。</span></p>
 </aside>
 <p><span class="ci-en">Parsing is simple since it&rsquo;s a single token which our lexer already
 recognizes as a reserved word.
-</span><span class="ci-zh">解析很简单，因为它是已经被词法解析器当作关键字识别出来的单个词法标记。</span></p>
+</span><span class="ci-zh">解析很简单，因为它是已经被词法解析器当作关键字识别出来的单个词法标记。</span><span class="ci-zh2">解析很简单，因为它只是单个标记，而我们的词法分析器已经把它认作保留字了。</span></p>
 <div class="codehilite"><pre class="insert-before">      return new Expr.Literal(previous().literal);
     }
 </pre><div class="source-file"><em>lox/Parser.java</em><br>
@@ -1197,7 +1197,7 @@ in <em>primary</em>()</div>
 
 <p><span class="ci-en">You can start to see how <code>this</code> works like a variable when we get to the
 resolver.
-</span><span class="ci-zh">当进入分析器后，就可以看到 <code>this</code> 是如何像变量一样工作的。</span></p>
+</span><span class="ci-zh">当进入分析器后，就可以看到 <code>this</code> 是如何像变量一样工作的。</span><span class="ci-zh2">到了解析器（resolver）里，你就能开始看出 <code>this</code> 的行为像是一个变量。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Resolver.java</em><br>
 add after <em>visitSetExpr</em>()</div>
 <pre>  <span class="a">@Override</span>
@@ -1212,7 +1212,7 @@ add after <em>visitSetExpr</em>()</div>
 <p><span class="ci-en">We resolve it exactly like any other local variable using &ldquo;this&rdquo; as the name for
 the &ldquo;variable&rdquo;. Of course, that&rsquo;s not going to work right now, because &ldquo;this&rdquo;
 <em>isn&rsquo;t</em> declared in any scope. Let&rsquo;s fix that over in <code>visitClassStmt()</code>.
-</span><span class="ci-zh">我们使用<code>this</code>作为“变量”的名称，并像其它局部变量一样对其分析。当然，现在这是行不通的，因为“this”没有在任何作用域进行声明。我们在<code>visitClassStmt()</code>方法中解决这个问题。</span></p>
+</span><span class="ci-zh">我们使用<code>this</code>作为“变量”的名称，并像其它局部变量一样对其分析。当然，现在这是行不通的，因为“this”没有在任何作用域进行声明。我们在<code>visitClassStmt()</code>方法中解决这个问题。</span><span class="ci-zh2">我们完全像解析其它局部变量那样来解析它，把“this”当作这个“变量”的名字。当然，现在这样是行不通的，因为“this”<em>并没有</em>在任何作用域里声明过。我们到 <code>visitClassStmt()</code> 里把它补上。</span></p>
 <div class="codehilite"><pre class="insert-before">    define(stmt.name);
 
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
@@ -1227,7 +1227,7 @@ in <em>visitClassStmt</em>()</div>
 <p><span class="ci-en">Before we step in and start resolving the method bodies, we push a new scope and
 define &ldquo;this&rdquo; in it as if it were a variable. Then, when we&rsquo;re done, we discard
 that surrounding scope.
-</span><span class="ci-zh">在我们开始分析方法体之前，我们推入一个新的作用域，并在其中像定义变量一样定义“this”。然后，当我们完成后，会丢弃这个外围作用域。</span></p>
+</span><span class="ci-zh">在我们开始分析方法体之前，我们推入一个新的作用域，并在其中像定义变量一样定义“this”。然后，当我们完成后，会丢弃这个外围作用域。</span><span class="ci-zh2">在踏入并开始解析方法主体之前，我们先压入一个新作用域，并在里面把“this”定义得像个变量。然后，等解析完了，再把这个外围作用域丢掉。</span></p>
 <div class="codehilite"><pre class="insert-before">    }
 
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
@@ -1241,14 +1241,14 @@ in <em>visitClassStmt</em>()</div>
 <p><span class="ci-en">Now, whenever a <code>this</code> expression is encountered (at least inside a method) it
 will resolve to a &ldquo;local variable&rdquo; defined in an implicit scope just outside of
 the block for the method body.
-</span><span class="ci-zh">现在，只要遇到<code>this</code>表达式（至少是在方法内部），它就会解析为一个“局部变量”，该变量定义在方法体块之外的隐含作用域中。</span></p>
+</span><span class="ci-zh">现在，只要遇到<code>this</code>表达式（至少是在方法内部），它就会解析为一个“局部变量”，该变量定义在方法体块之外的隐含作用域中。</span><span class="ci-zh2">现在，无论何时遇到 <code>this</code> 表达式（至少在方法内部是这样），它都会解析到一个“局部变量”，这个变量定义在方法主体那个块紧外面的一层隐式作用域里。</span></p>
 <p><span class="ci-en">The resolver has a new <em>scope</em> for <code>this</code>, so the interpreter needs to create a
 corresponding <em>environment</em> for it. Remember, we always have to keep the
 resolver&rsquo;s scope chains and the interpreter&rsquo;s linked environments in sync with
 each other. At runtime, we create the environment after we find the method on
 the instance. We replace the previous line of code that simply returned the
 method&rsquo;s LoxFunction with this:
-</span><span class="ci-zh">分析器对<code>this</code>有一个新的<em>作用域</em>，所以解释器需要为它创建一个对应的<em>环境</em>。记住，我们必须始终保持分析器的作用域链与解释器的链式环境保持同步。在运行时，我们在找到实例上的方法后创建环境。我们把之前那行直接返回方法对应LoxFunction的代码替换如下：</span></p>
+</span><span class="ci-zh">分析器对<code>this</code>有一个新的<em>作用域</em>，所以解释器需要为它创建一个对应的<em>环境</em>。记住，我们必须始终保持分析器的作用域链与解释器的链式环境保持同步。在运行时，我们在找到实例上的方法后创建环境。我们把之前那行直接返回方法对应LoxFunction的代码替换如下：</span><span class="ci-zh2">解析器（resolver）为 <code>this</code> 准备了一个新的<em>作用域</em>，所以解释器也需要为它创建一个对应的<em>环境</em>。记住，解析器的作用域链和解释器里相互链接的环境，必须始终保持同步。在运行时，我们在实例上找到方法之后再创建这个环境。我们把之前那行单纯返回方法的 LoxFunction 的代码替换成：</span></p>
 <div class="codehilite"><pre class="insert-before">    LoxFunction method = klass.findMethod(name.lexeme);
 </pre><div class="source-file"><em>lox/LoxInstance.java</em><br>
 in <em>get</em>()<br>
@@ -1262,7 +1262,7 @@ replace 1 line</div>
 <div class="source-file-narrow"><em>lox/LoxInstance.java</em>, in <em>get</em>(), replace 1 line</div>
 
 <p><span class="ci-en">Note the new call to <code>bind()</code>. That looks like so:
-</span><span class="ci-zh">注意这里对<code>bind()</code>的新调用。该方法看起来是这样的：</span></p>
+</span><span class="ci-zh">注意这里对<code>bind()</code>的新调用。该方法看起来是这样的：</span><span class="ci-zh2">注意这里新加了对 <code>bind()</code> 的调用。它长这样：</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/LoxFunction.java</em><br>
 add after <em>LoxFunction</em>()</div>
 <pre>  <span class="t">LoxFunction</span> <span class="i">bind</span>(<span class="t">LoxInstance</span> <span class="i">instance</span>) {
@@ -1276,15 +1276,15 @@ add after <em>LoxFunction</em>()</div>
 <p><span class="ci-en">There isn&rsquo;t much to it. We create a new environment nestled inside the method&rsquo;s
 original closure. Sort of a closure-within-a-closure. When the method is called,
 that will become the parent of the method body&rsquo;s environment.
-</span><span class="ci-zh">这没什么好说的。我们基于方法的原始闭包创建了一个新的环境。就像是闭包内的闭包。当方法被调用时，它将变成方法体对应环境的父环境。</span></p>
+</span><span class="ci-zh">这没什么好说的。我们基于方法的原始闭包创建了一个新的环境。就像是闭包内的闭包。当方法被调用时，它将变成方法体对应环境的父环境。</span><span class="ci-zh2">没什么内容。我们在方法原本的闭包里面嵌套着创建一个新环境。有点闭包里套闭包的意思。方法被调用时，它会成为方法主体环境的父环境。</span></p>
 <p><span class="ci-en">We declare &ldquo;this&rdquo; as a variable in that environment and bind it to the given
 instance, the instance that the method is being accessed from. <em>Et voilà</em>, the
 returned LoxFunction now carries around its own little persistent world where
 &ldquo;this&rdquo; is bound to the object.
-</span><span class="ci-zh">我们将<code>this</code>声明为该环境中的一个变量，并将其绑定到给定的实例（即方法被访问时的实例）上。就是这样，现在返回的LoxFunction带着它自己的小持久化世界，其中的“this”被绑定到对象上。</span></p>
+</span><span class="ci-zh">我们将<code>this</code>声明为该环境中的一个变量，并将其绑定到给定的实例（即方法被访问时的实例）上。就是这样，现在返回的LoxFunction带着它自己的小持久化世界，其中的“this”被绑定到对象上。</span><span class="ci-zh2">我们在那个环境里把“this”声明为一个变量，并把它绑定到给定的实例上，也就是方法正被访问的那个实例。<em>Et voilà</em>，返回的 LoxFunction 现在随身带着它自己那个小小的持久世界，在那里“this”绑定在这个对象上。</span></p>
 <p><span class="ci-en">The remaining task is interpreting those <code>this</code> expressions. Similar to the
 resolver, it is the same as interpreting a variable expression.
-</span><span class="ci-zh">剩下的任务就是解释那些<code>this</code>表达式。与分析器类似，与解释变量表达式是一样的。</span></p>
+</span><span class="ci-zh">剩下的任务就是解释那些<code>this</code>表达式。与分析器类似，与解释变量表达式是一样的。</span><span class="ci-zh2">剩下的任务是解释这些 <code>this</code> 表达式。和解析器（resolver）里一样，这和解释一个变量表达式没有区别。</span></p>
 <div class="codehilite"><div class="source-file"><em>lox/Interpreter.java</em><br>
 add after <em>visitSetExpr</em>()</div>
 <pre>  <span class="a">@Override</span>
@@ -1298,14 +1298,14 @@ add after <em>visitSetExpr</em>()</div>
 twenty lines of code, our interpreter handles <code>this</code> inside methods even in all
 of the weird ways it can interact with nested classes, functions inside methods,
 handles to methods, etc.
-</span><span class="ci-zh">来吧，用前面那个蛋糕的例子试一试。通过添加不到20行代码，我们的解释器就能处理方法内部的<code>this</code>，甚至能以各种奇怪的方式与嵌套类、方法内部的函数、方法句柄等进行交互。</span></p>
-<h3><span class="ci-en"><a href="#invalid-uses-of-this--this的无效使用"><small>12&#8202;.&#8202;6&#8202;.&#8202;1</small>Invalid uses of this  </a></span><span class="ci-zh"><a href="#invalid-uses-of-this--this的无效使用" id="invalid-uses-of-this--this的无效使用">this的无效使用</a></span></h3>
+</span><span class="ci-zh">来吧，用前面那个蛋糕的例子试一试。通过添加不到20行代码，我们的解释器就能处理方法内部的<code>this</code>，甚至能以各种奇怪的方式与嵌套类、方法内部的函数、方法句柄等进行交互。</span><span class="ci-zh2">用前面那个蛋糕的例子试试看吧。只用了不到二十行代码，我们的解释器就能处理方法内部的 <code>this</code>，哪怕它以各种古怪的方式和嵌套的类、方法里的函数、方法句柄等等纠缠在一起。</span></p>
+<h3><span class="ci-en"><a href="#invalid-uses-of-this--this的无效使用"><small>12&#8202;.&#8202;6&#8202;.&#8202;1</small>Invalid uses of this  </a></span><span class="ci-zh"><a href="#invalid-uses-of-this--this的无效使用" id="invalid-uses-of-this--this的无效使用">this的无效使用</a></span><span class="ci-zh2"><a href="#invalid-uses-of-this--this的无效使用">12 . 6 . 1this 的无效使用 </a></span></h3>
 <p><span class="ci-en">Wait a minute. What happens if you try to use <code>this</code> <em>outside</em> of a method? What
 about:
-</span><span class="ci-zh">等一下，如果你尝试在方法之外使用<code>this</code>会怎么样？比如：</span></p>
+</span><span class="ci-zh">等一下，如果你尝试在方法之外使用<code>this</code>会怎么样？比如：</span><span class="ci-zh2">等一下。如果你试图在方法<em>外面</em>使用 <code>this</code> 会怎样？比如：</span></p>
 <div class="codehilite"><pre><span class="k">print</span> <span class="k">this</span>;
 </pre></div>
-<p>Or:</p>
+<p><span class="ci-en2">Or:</span><span class="ci-zh2">或者：</span></p>
 <div class="codehilite"><pre><span class="k">fun</span> <span class="i">notAMethod</span>() {
   <span class="k">print</span> <span class="k">this</span>;
 }
@@ -1314,12 +1314,12 @@ about:
 give it some default value like <code>nil</code> or make it a runtime error, but the user
 has clearly made a mistake. The sooner they find and fix that mistake, the
 happier they&rsquo;ll be.
-</span><span class="ci-zh">如果你不在一个方法中，就没有可供<code>this</code>指向的实例。我们可以给它一些默认值如<code>nil</code>或者抛出一个运行时错误，但是用户显然犯了一个错误。他们越早发现并纠正这个错误，就会越高兴。</span></p>
+</span><span class="ci-zh">如果你不在一个方法中，就没有可供<code>this</code>指向的实例。我们可以给它一些默认值如<code>nil</code>或者抛出一个运行时错误，但是用户显然犯了一个错误。他们越早发现并纠正这个错误，就会越高兴。</span><span class="ci-zh2">不在方法里的时候，就没有实例可供 <code>this</code> 指向。我们可以给它一个 <code>nil</code> 之类的默认值，或者把它做成运行时错误，但用户显然是犯了错。他们越早发现并改正这个错误，就越高兴。</span></p>
 <p><span class="ci-en">Our resolution pass is a fine place to detect this error statically. It already
 detects <code>return</code> statements outside of functions. We&rsquo;ll do something similar for
 <code>this</code>. In the vein of our existing FunctionType enum, we define a new ClassType
 one.
-</span><span class="ci-zh">我们的分析过程是一个静态检测这个错误的好地方。它已经检测了函数之外的<code>return</code>语句。我们可以针对<code>this</code>做一些类似的事情。在我们现有的FunctionType枚举的基础上，我们定义一个新的ClassType枚举。</span></p>
+</span><span class="ci-zh">我们的分析过程是一个静态检测这个错误的好地方。它已经检测了函数之外的<code>return</code>语句。我们可以针对<code>this</code>做一些类似的事情。在我们现有的FunctionType枚举的基础上，我们定义一个新的ClassType枚举。</span><span class="ci-zh2">我们的解析阶段正是静态地检测这个错误的好地方。它已经能检测出函数外面的 <code>return</code> 语句。对 <code>this</code> 我们也做类似的事。仿照已有的 FunctionType 枚举，我们再定义一个新的 ClassType 枚举。</span></p>
 <div class="codehilite"><pre class="insert-before">  }
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
 add after enum <em>FunctionType</em></div>
@@ -1341,9 +1341,9 @@ value, hence the enum right now. We also add a corresponding field,
 <code>currentClass</code>. Its value tells us if we are currently inside a class
 declaration while traversing the syntax tree. It starts out <code>NONE</code> which means
 we aren&rsquo;t in one.
-</span><span class="ci-zh">是的，它可以是一个布尔值。当我们谈到继承时，它会扩展第三个值，因此使用了枚举。我们还添加了一个相应的字段<code>currentClass</code>。它的值告诉我们，在遍历语法树时，我们目前是否在一个类声明中。它一开始是<code>NONE</code>，意味着我们不在类中。</span></p>
+</span><span class="ci-zh">是的，它可以是一个布尔值。当我们谈到继承时，它会扩展第三个值，因此使用了枚举。我们还添加了一个相应的字段<code>currentClass</code>。它的值告诉我们，在遍历语法树时，我们目前是否在一个类声明中。它一开始是<code>NONE</code>，意味着我们不在类中。</span><span class="ci-zh2">没错，它本可以是个布尔值。等讲到继承，它会多出第三个取值，所以现在才用枚举。我们还加一个对应的字段 <code>currentClass</code>。它的值告诉我们，在遍历语法树的过程中当前是否处在某个类声明内部。它一开始是 <code>NONE</code>，表示我们不在类里。</span></p>
 <p><span class="ci-en">When we begin to resolve a class declaration, we change that.
-</span><span class="ci-zh">当我们开始分析一个类声明时，我们会改变它。</span></p>
+</span><span class="ci-zh">当我们开始分析一个类声明时，我们会改变它。</span><span class="ci-zh2">开始解析一个类声明时，我们就把这个值改掉。</span></p>
 <div class="codehilite"><pre class="insert-before">  public Void visitClassStmt(Stmt.Class stmt) {
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
 in <em>visitClassStmt</em>()</div>
@@ -1358,10 +1358,10 @@ in <em>visitClassStmt</em>()</div>
 variable. This lets us piggyback onto the JVM to keep a stack of <code>currentClass</code>
 values. That way we don&rsquo;t lose track of the previous value if one class nests
 inside another.
-</span><span class="ci-zh">与<code>currentFunction</code>一样，我们将字段的前一个值存储在一个局部变量中。这样我们可以在JVM中保持一个<code>currentClass</code>的栈。如果一个类嵌套在另一个类中，我们就不会丢失对前一个值的跟踪。</span></p>
+</span><span class="ci-zh">与<code>currentFunction</code>一样，我们将字段的前一个值存储在一个局部变量中。这样我们可以在JVM中保持一个<code>currentClass</code>的栈。如果一个类嵌套在另一个类中，我们就不会丢失对前一个值的跟踪。</span><span class="ci-zh2">和处理 <code>currentFunction</code> 时一样，我们把字段原来的值存进一个局部变量。这样我们就能借 JVM 的光，保存一个 <code>currentClass</code> 值的栈。这样一来，即使一个类嵌套在另一个类里面，我们也不会弄丢之前的值。</span></p>
 <p><span class="ci-en">Once the methods have been resolved, we &ldquo;pop&rdquo; that stack by restoring the old
 value.
-</span><span class="ci-zh">一旦这么方法完成了分析，我们通过恢复旧值来“弹出”堆栈。</span></p>
+</span><span class="ci-zh">一旦这么方法完成了分析，我们通过恢复旧值来“弹出”堆栈。</span><span class="ci-zh2">等方法都解析完了，我们就把旧值恢复回去，从而“弹出”那个栈。</span></p>
 <div class="codehilite"><pre class="insert-before">    endScope();
 
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
@@ -1374,7 +1374,7 @@ in <em>visitClassStmt</em>()</div>
 <p><span class="ci-en">When we resolve a <code>this</code> expression, the <code>currentClass</code> field gives us the bit
 of data we need to report an error if the expression doesn&rsquo;t occur nestled
 inside a method body.
-</span><span class="ci-zh">当我们解析<code>this</code>表达式时，如果表达式没有出现在一个方法体内，<code>currentClass</code>就为我们提供了报告错误所需的数据。</span></p>
+</span><span class="ci-zh">当我们解析<code>this</code>表达式时，如果表达式没有出现在一个方法体内，<code>currentClass</code>就为我们提供了报告错误所需的数据。</span><span class="ci-zh2">解析一个 <code>this</code> 表达式时，如果这个表达式不是出现在某个方法主体内部，<code>currentClass</code> 字段就给了我们报告错误所需要的那点信息。</span></p>
 <div class="codehilite"><pre class="insert-before">  public Void visitThisExpr(Expr.This expr) {
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
 in <em>visitThisExpr</em>()</div>
@@ -1390,57 +1390,57 @@ in <em>visitThisExpr</em>()</div>
 
 <p><span class="ci-en">That should help users use <code>this</code> correctly, and it saves us from having to
 handle misuse at runtime in the interpreter.
-</span><span class="ci-zh">这应该能帮助用户正确地使用<code>this</code>，并且它使我们不必在解释器运行时中处理这个误用问题。</span></p>
+</span><span class="ci-zh">这应该能帮助用户正确地使用<code>this</code>，并且它使我们不必在解释器运行时中处理这个误用问题。</span><span class="ci-zh2">这应该能帮助用户正确地使用 <code>this</code>，也省得我们在解释器的运行时再去处理误用的情况。</span></p>
 <h2><a href="#构造函数和初始化" id="构造函数和初始化"><small>12&#8202;.&#8202;7</small>构造函数和初始化</a></h2>
 <p><span class="ci-en">We can do almost everything with classes now, and as we near the end of the
 chapter we find ourselves strangely focused on a beginning. Methods and fields
 let us encapsulate state and behavior together so that an object always <em>stays</em>
 in a valid configuration. But how do we ensure a brand new object <em>starts</em> in a
 good state?
-</span><span class="ci-zh">我们现在几乎可以用类来做任何事情，而当我们接近本章结尾时，却发现自己奇怪地专注于开头。方法和字段让我们把状态和行为封装在一起，这样一个对象就能始终保持在有效的配置状态。但我们如何确保一个全新的对象是以良好的状态开始的？</span></p>
+</span><span class="ci-zh">我们现在几乎可以用类来做任何事情，而当我们接近本章结尾时，却发现自己奇怪地专注于开头。方法和字段让我们把状态和行为封装在一起，这样一个对象就能始终保持在有效的配置状态。但我们如何确保一个全新的对象是以良好的状态开始的？</span><span class="ci-zh2">现在我们几乎能用类做所有事了，而在这一章快结束时，我们却奇怪地把注意力放回到了“开始”上。方法和字段让我们把状态和行为封装在一起，从而让对象始终<em>保持</em>在一种有效的配置上。可我们怎么保证一个全新的对象<em>一开始</em>就处在良好的状态呢？</span></p>
 <p><span class="ci-en">For that, we need constructors. I find them one of the trickiest parts of a
 language to design, and if you peer closely at most other languages, you&rsquo;ll see
 <span name="cracks">cracks</span> around object construction where the seams of
 the design don&rsquo;t quite fit together perfectly. Maybe there&rsquo;s something
 intrinsically messy about the moment of birth.
-</span><span class="ci-zh">为此，我们需要构造函数。我发现它们是语言设计中最棘手的部分之一，如果你仔细观察大多数其它语言，就会发现围绕着对象构造的缺陷，设计的接缝并不完全吻合。也许在一开始就存在本质上的混乱。</span></p>
+</span><span class="ci-zh">为此，我们需要构造函数。我发现它们是语言设计中最棘手的部分之一，如果你仔细观察大多数其它语言，就会发现围绕着对象构造的缺陷，设计的接缝并不完全吻合。也许在一开始就存在本质上的混乱。</span><span class="ci-zh2">为此我们需要构造器。我觉得构造器是语言设计里最难搞的部分之一；如果你仔细端详大多数其它语言，就会在对象构造的周围看到裂缝，那是设计的接缝没能完全对上的地方。也许诞生那一刻本来就注定是乱糟糟的。</span></p>
 <aside name="cracks">
 <p><span class="ci-en">A few examples: In Java, even though final fields must be initialized, it is
 still possible to read one <em>before</em> it has been. Exceptions<span class="em">&mdash;</span>a huge, complex
 feature<span class="em">&mdash;</span>were added to C++ mainly as a way to emit errors from constructors.
-</span><span class="ci-zh">举几个例子：在Java中，尽管final字段必须被初始化，但仍有可能在被初始化之前被读取。异常（一个庞大而复杂的特性）被添加到C++中主要是作为一种从构造函数发出错误的方式。</span></p>
+</span><span class="ci-zh">举几个例子：在Java中，尽管final字段必须被初始化，但仍有可能在被初始化之前被读取。异常（一个庞大而复杂的特性）被添加到C++中主要是作为一种从构造函数发出错误的方式。</span><span class="ci-zh2">举几个例子：在 Java 里，尽管 final 字段必须被初始化，你仍然有可能在它被初始化<em>之前</em>就读到它。异常——一个庞大而复杂的特性——之所以被加进 C++，主要就是为了让构造器能发出错误。</span></p>
 </aside>
 <p><span class="ci-en">&ldquo;Constructing&rdquo; an object is actually a pair of operations:
-</span><span class="ci-zh">“构造”一个对象实际上是一对操作：</span></p>
+</span><span class="ci-zh">“构造”一个对象实际上是一对操作：</span><span class="ci-zh2">“构造”一个对象其实是两个操作：</span></p>
 <ol>
 <li>
 <p><span class="ci-en">The runtime <span name="allocate"><em>allocates</em></span> the memory required for
 a fresh instance. In most languages, this operation is at a fundamental
 level beneath what user code is able to access.
-</span><span class="ci-zh">运行时为一个新的实例<em>分配</em>所需的内存。在多数语言中，这个操作是在用户代码可以访问的层面之下的基础层完成的。</span></p>
+</span><span class="ci-zh">运行时为一个新的实例<em>分配</em>所需的内存。在多数语言中，这个操作是在用户代码可以访问的层面之下的基础层完成的。</span><span class="ci-zh2">运行时为一个全新的实例<em>分配</em>所需的内存。在大多数语言里，这个操作处在很底层的位置，用户代码是够不着的。</span></p>
 <aside name="allocate">
 <p><span class="ci-en">C++&rsquo;s &ldquo;<a href="https://en.wikipedia.org/wiki/Placement_syntax">placement new</a>&rdquo; is a rare example where the bowels of allocation
 are laid bare for the programmer to prod.
-</span><span class="ci-zh">C++中的 &ldquo;<a href="https://en.wikipedia.org/wiki/Placement_syntax">placement new</a>&rdquo; 是一个罕见的例子，在这种情况下，分配的内存被暴露出来供程序员使用。</span></p>
+</span><span class="ci-zh">C++中的 &ldquo;<a href="https://en.wikipedia.org/wiki/Placement_syntax">placement new</a>&rdquo; 是一个罕见的例子，在这种情况下，分配的内存被暴露出来供程序员使用。</span><span class="ci-zh2">C++ 的“<a href="https://en.wikipedia.org/wiki/Placement_syntax">placement new</a>”是个少见的例子，它把内存分配的五脏六腑都摊开在程序员面前，任其摆弄。</span></p>
 </aside></li>
 <li>
 <p><span class="ci-en">Then, a user-provided chunk of code is called which <em>initializes</em> the
 unformed object.
-</span><span class="ci-zh">然后，用户提供的一大块代码被调用，以初始化未成形的对象。</span></p>
+</span><span class="ci-zh">然后，用户提供的一大块代码被调用，以初始化未成形的对象。</span><span class="ci-zh2">然后，一段由用户提供的代码被调用，用来<em>初始化</em>这个尚未成形的对象。</span></p>
 </li>
 </ol>
 <p><span class="ci-en">The latter is what we tend to think of when we hear &ldquo;constructor&rdquo;, but the
 language itself has usually done some groundwork for us before we get to that
 point. In fact, our Lox interpreter already has that covered when it creates a
 new LoxInstance object.
-</span><span class="ci-zh">当我们听到“构造函数”时，我们往往会想到后者，但语言本身在此之前通常已经为我们做了一些基础工作。事实上，我们的Lox解释器在创建一个新的LoxInstance对象时已经涵盖了这一点。</span></p>
+</span><span class="ci-zh">当我们听到“构造函数”时，我们往往会想到后者，但语言本身在此之前通常已经为我们做了一些基础工作。事实上，我们的Lox解释器在创建一个新的LoxInstance对象时已经涵盖了这一点。</span><span class="ci-zh2">后者才是我们听到“构造器”时通常想到的东西，但在走到那一步之前，语言本身往往已经替我们打好了地基。事实上，我们的 Lox 解释器在创建新的 LoxInstance 对象时，已经把这部分做好了。</span></p>
 <p><span class="ci-en">We&rsquo;ll do the remaining part<span class="em">&mdash;</span>user-defined initialization<span class="em">&mdash;</span>now. Languages
 have a variety of notations for the chunk of code that sets up a new object for
 a class. C++, Java, and C# use a method whose name matches the class name. Ruby
 and Python call it <code>init()</code>. The latter is nice and short, so we&rsquo;ll do that.
-</span><span class="ci-zh">我们现在要做的是剩下的部分<span class="em">&mdash;</span>用户自定义的初始化。对于为类建立新对象的这块代码，不同的语言有不同的说法。C++、Java和C#使用一个名字与类名相匹配的方法。Ruby 和 Python 称之为 <code>init()</code>。后者又好又简短，所以我们采用它。</span></p>
+</span><span class="ci-zh">我们现在要做的是剩下的部分<span class="em">&mdash;</span>用户自定义的初始化。对于为类建立新对象的这块代码，不同的语言有不同的说法。C++、Java和C#使用一个名字与类名相匹配的方法。Ruby 和 Python 称之为 <code>init()</code>。后者又好又简短，所以我们采用它。</span><span class="ci-zh2">剩下的部分——用户自定义的初始化——我们现在来做。对于为某个类设置新对象的那段代码，各门语言有各种各样的记法。C++、Java 和 C# 用一个与类同名的方法。Ruby 和 Python 把它叫作 <code>init()</code>。后者又短又好，所以我们也这么做。</span></p>
 <p><span class="ci-en">In LoxClass&rsquo;s implementation of LoxCallable, we add a few more lines.
-</span><span class="ci-zh">在LoxClass的LoxCallable实现中，我们再增加几行。</span></p>
+</span><span class="ci-zh">在LoxClass的LoxCallable实现中，我们再增加几行。</span><span class="ci-zh2">在 LoxClass 对 LoxCallable 的实现里，我们再加几行。</span></p>
 <div class="codehilite"><pre class="insert-before">                     List&lt;Object&gt; arguments) {
     LoxInstance instance = new LoxInstance(this);
 </pre><div class="source-file"><em>lox/LoxClass.java</em><br>
@@ -1457,9 +1457,9 @@ in <em>call</em>()</div>
 <p><span class="ci-en">When a class is called, after the LoxInstance is created, we look for an &ldquo;init&rdquo;
 method. If we find one, we immediately bind and invoke it just like a normal
 method call. The argument list is forwarded along.
-</span><span class="ci-zh">当一个类被调用时，在LoxInstance被创建后，我们会寻找一个 &ldquo;init&rdquo; 方法。如果我们找到了，我们就会立即绑定并调用它，就像普通的方法调用一样。参数列表直接透传。</span></p>
+</span><span class="ci-zh">当一个类被调用时，在LoxInstance被创建后，我们会寻找一个 &ldquo;init&rdquo; 方法。如果我们找到了，我们就会立即绑定并调用它，就像普通的方法调用一样。参数列表直接透传。</span><span class="ci-zh2">类被调用时，在 LoxInstance 创建出来之后，我们去找一个叫“init”的方法。如果找到了，就立刻像普通方法调用那样把它绑定并调用。参数列表会原样转发过去。</span></p>
 <p><span class="ci-en">That argument list means we also need to tweak how a class declares its arity.
-</span><span class="ci-zh">这个参数列表意味着我们也需要调整类声明其元数的方式。</span></p>
+</span><span class="ci-zh">这个参数列表意味着我们也需要调整类声明其元数的方式。</span><span class="ci-zh2">既然要转发参数列表，我们还得微调类声明自己接受多少个参数的方式。</span></p>
 <div class="codehilite"><pre class="insert-before">  public int arity() {
 </pre><div class="source-file"><em>lox/LoxClass.java</em><br>
 in <em>arity</em>()<br>
@@ -1475,16 +1475,16 @@ replace 1 line</div>
 you must pass when you call the class itself. We don&rsquo;t <em>require</em> a class to
 define an initializer, though, as a convenience. If you don&rsquo;t have an
 initializer, the arity is still zero.
-</span><span class="ci-zh">如果有初始化方法，该方法的元数就决定了在调用类本身的时候需要传入多少个参数。但是，为了方便起见，我们并不要求类定义初始化方法。如果你没有初始化方法，元数仍然是0。</span></p>
+</span><span class="ci-zh">如果有初始化方法，该方法的元数就决定了在调用类本身的时候需要传入多少个参数。但是，为了方便起见，我们并不要求类定义初始化方法。如果你没有初始化方法，元数仍然是0。</span><span class="ci-zh2">如果有初始化器，调用类本身时必须传多少个参数，就由这个方法的参数个数决定。不过为了方便，我们并不<em>要求</em>类必须定义初始化器。如果没有初始化器，参数个数仍然是零。</span></p>
 <p><span class="ci-en">That&rsquo;s basically it. Since we bind the <code>init()</code> method before we call it, it has
 access to <code>this</code> inside its body. That, along with the arguments passed to the
 class, are all you need to be able to set up the new instance however you
 desire.
-</span><span class="ci-zh">基本上就是这样了。因为我们在调用<code>init()</code>方法之前已经将其绑定，所以它可以在方法体内访问<code>this</code>。这样，连同传递给类的参数，你就可以按照自己的意愿设置新实例了。</span></p>
+</span><span class="ci-zh">基本上就是这样了。因为我们在调用<code>init()</code>方法之前已经将其绑定，所以它可以在方法体内访问<code>this</code>。这样，连同传递给类的参数，你就可以按照自己的意愿设置新实例了。</span><span class="ci-zh2">基本上就是这样了。由于我们在调用 <code>init()</code> 方法之前先把它绑定了，它的主体内部就能访问到 <code>this</code>。有了这个，再加上传给类的那些参数，你想怎么设置这个新实例都够了。</span></p>
 <h3><a href="#直接执行init" id="直接执行init"><small>12&#8202;.&#8202;7&#8202;.&#8202;1</small>直接执行init()</a></h3>
 <p><span class="ci-en">As usual, exploring this new semantic territory rustles up a few weird
 creatures. Consider:
-</span><span class="ci-zh">像往常一样，探索这一新的语义领域会催生出一些奇怪的事物。考虑一下：</span></p>
+</span><span class="ci-zh">像往常一样，探索这一新的语义领域会催生出一些奇怪的事物。考虑一下：</span><span class="ci-zh2">和往常一样，探索这片新的语义领地时，总会惊动几只奇怪的生物。比如：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Foo</span> {
   <span class="i">init</span>() {
     <span class="k">print</span> <span class="k">this</span>;
@@ -1497,13 +1497,13 @@ creatures. Consider:
 <p><span class="ci-en">Can you &ldquo;re-initialize&rdquo; an object by directly calling its <code>init()</code> method? If
 you do, what does it return? A <span name="compromise">reasonable</span> answer
 would be <code>nil</code> since that&rsquo;s what it appears the body returns.
-</span><span class="ci-zh">你能否通过直接调用对象的<code>init()</code>方法对其进行“重新初始化”？如果可以，它的返回值是什么？一个合理的答案应该是<code>nil</code>，因为这是方法主体返回的内容。</span></p>
+</span><span class="ci-zh">你能否通过直接调用对象的<code>init()</code>方法对其进行“重新初始化”？如果可以，它的返回值是什么？一个合理的答案应该是<code>nil</code>，因为这是方法主体返回的内容。</span><span class="ci-zh2">你能不能通过直接调用对象的 <code>init()</code> 方法来“重新初始化”它？如果这么做，它返回什么？一个合理的答案是 <code>nil</code>，因为方法主体看上去返回的就是这个。</span></p>
 <p><span class="ci-en">However<span class="em">&mdash;</span>and I generally dislike compromising to satisfy the
 implementation<span class="em">&mdash;</span>it will make clox&rsquo;s implementation of constructors much
 easier if we say that <code>init()</code> methods always return <code>this</code>, even when
 directly called. In order to keep jlox compatible with that, we add a little
 special case code in LoxFunction.
-</span><span class="ci-zh">然而，我通常不喜欢为满足实现而妥协，如果我们让<code>init()</code>方法总是返回<code>this</code>（即使是被直接调用时），它会使clox中的构造函数实现更加简单。为了保持jlox与之兼容，我们在LoxFunction中添加了一些针对特殊情况的代码。</span></p>
+</span><span class="ci-zh">然而，我通常不喜欢为满足实现而妥协，如果我们让<code>init()</code>方法总是返回<code>this</code>（即使是被直接调用时），它会使clox中的构造函数实现更加简单。为了保持jlox与之兼容，我们在LoxFunction中添加了一些针对特殊情况的代码。</span><span class="ci-zh2">不过——我向来不喜欢为了迁就实现而妥协——如果我们规定 <code>init()</code> 方法永远返回 <code>this</code>，哪怕是被直接调用时也一样，那么 clox 里构造器的实现会容易得多。为了让 jlox 与之保持兼容，我们在 LoxFunction 里加一小段特例代码。</span></p>
 <aside name="compromise">
 <p><span class="ci-en">Maybe &ldquo;dislike&rdquo; is too strong a claim. It&rsquo;s reasonable to have the constraints
 and resources of your implementation affect the design of the language. There
@@ -1511,7 +1511,7 @@ are only so many hours in the day, and if a cut corner here or there lets you ge
 more features to users in less time, it may very well be a net win for their
 happiness and productivity. The trick is figuring out <em>which</em> corners to cut
 that won&rsquo;t cause your users and future self to curse your shortsightedness.
-</span><span class="ci-zh">也许“不喜欢”这个说法太过激了。让语言实现的约束和资源影响语言的设计是合理的。一天只有这么多时间，如果在这里或那里偷工减料可以让你在更短的时间内为用户提供更多的功能，这可能会大大提高用户的幸福感和工作效率。诀窍在于，要弄清楚哪些弯路不会导致你的用户和未来的自己不会咒骂你的短视行为。</span></p>
+</span><span class="ci-zh">也许“不喜欢”这个说法太过激了。让语言实现的约束和资源影响语言的设计是合理的。一天只有这么多时间，如果在这里或那里偷工减料可以让你在更短的时间内为用户提供更多的功能，这可能会大大提高用户的幸福感和工作效率。诀窍在于，要弄清楚哪些弯路不会导致你的用户和未来的自己不会咒骂你的短视行为。</span><span class="ci-zh2">也许说“不喜欢”太重了。让实现的约束和资源影响语言的设计，这是合理的。一天里的时间就那么多，如果在这里那里偷个懒能让你在更短的时间里把更多特性交给用户，那对他们的幸福感和生产率很可能是净赚。难的是想清楚<em>哪些</em>地方可以偷懒，而不会让用户和未来的你自己诅咒你的鼠目寸光。</span></p>
 </aside>
 <div class="codehilite"><pre class="insert-before">      return returnValue.value;
     }
@@ -1526,7 +1526,7 @@ in <em>call</em>()</div>
 
 <p><span class="ci-en">If the function is an initializer, we override the actual return value and
 forcibly return <code>this</code>. That relies on a new <code>isInitializer</code> field.
-</span><span class="ci-zh">如果该函数是一个初始化方法，我们会覆盖实际的返回值并强行返回<code>this</code>。这个操作依赖于一个新的<code>isInitializer</code>字段。</span></p>
+</span><span class="ci-zh">如果该函数是一个初始化方法，我们会覆盖实际的返回值并强行返回<code>this</code>。这个操作依赖于一个新的<code>isInitializer</code>字段。</span><span class="ci-zh2">如果这个函数是初始化器，我们就覆盖掉实际的返回值，强行返回 <code>this</code>。这需要一个新的 <code>isInitializer</code> 字段。</span></p>
 <div class="codehilite"><pre class="insert-before">  private final Environment closure;
 
 </pre><div class="source-file"><em>lox/LoxFunction.java</em><br>
@@ -1547,7 +1547,7 @@ could have defined a <em>function</em> with that name. In that case, there <em>i
 <code>this</code> to return. To avoid <em>that</em> weird edge case, we&rsquo;ll directly store whether
 the LoxFunction represents an initializer method. That means we need to go back
 and fix the few places where we create LoxFunctions.
-</span><span class="ci-zh">我们不能简单地检查LoxFunction的名字是否为“init”，因为用户可能已经定义了一个同名的<em>函数</em>。在这种情况下，是没有<code>this</code>可供返回的。为了避免这种奇怪的边缘情况，我们将直接存储LoxFunction是否表示一个初始化方法。这意味着我们需要回头修正我们创建LoxFunctions的几个地方。</span></p>
+</span><span class="ci-zh">我们不能简单地检查LoxFunction的名字是否为“init”，因为用户可能已经定义了一个同名的<em>函数</em>。在这种情况下，是没有<code>this</code>可供返回的。为了避免这种奇怪的边缘情况，我们将直接存储LoxFunction是否表示一个初始化方法。这意味着我们需要回头修正我们创建LoxFunctions的几个地方。</span><span class="ci-zh2">我们不能只看 LoxFunction 的名字是不是“init”，因为用户完全可能定义了一个叫这个名字的<em>函数</em>。那种情况下，可就没有 <code>this</code> 可返回了。为了避开<em>那个</em>古怪的边界情况，我们直接把“这个 LoxFunction 是否表示一个初始化器方法”存起来。这意味着我们得回头修改创建 LoxFunction 的那几处地方。</span></p>
 <div class="codehilite"><pre class="insert-before">  public Void visitFunctionStmt(Stmt.Function stmt) {
 </pre><div class="source-file"><em>lox/Interpreter.java</em><br>
 in <em>visitFunctionStmt</em>()<br>
@@ -1560,7 +1560,7 @@ replace 1 line</div>
 
 <p><span class="ci-en">For actual function declarations, <code>isInitializer</code> is always false. For methods,
 we check the name.
-</span><span class="ci-zh">对于实际的函数声明， <code>isInitializer</code>取值总是false。对于方法来说，我们检查其名称。</span></p>
+</span><span class="ci-zh">对于实际的函数声明， <code>isInitializer</code>取值总是false。对于方法来说，我们检查其名称。</span><span class="ci-zh2">对于真正的函数声明，<code>isInitializer</code> 永远是 false。对于方法，我们则检查名字。</span></p>
 <div class="codehilite"><pre class="insert-before">    for (Stmt.Function method : stmt.methods) {
 </pre><div class="source-file"><em>lox/Interpreter.java</em><br>
 in <em>visitClassStmt</em>()<br>
@@ -1573,7 +1573,7 @@ replace 1 line</div>
 
 <p><span class="ci-en">And then in <code>bind()</code> where we create the closure that binds <code>this</code> to a method,
 we pass along the original method&rsquo;s value.
-</span><span class="ci-zh">然后在<code>bind()</code>方法，在创建闭包并将<code>this</code>绑定到新方法时，我们将原始方法的值传递给新方法。</span></p>
+</span><span class="ci-zh">然后在<code>bind()</code>方法，在创建闭包并将<code>this</code>绑定到新方法时，我们将原始方法的值传递给新方法。</span><span class="ci-zh2">然后在 <code>bind()</code> 里，也就是我们创建把 <code>this</code> 绑定到方法上的那个闭包的地方，把原方法的这个值一并传下去。</span></p>
 <div class="codehilite"><pre class="insert-before">    environment.define(&quot;this&quot;, instance);
 </pre><div class="source-file"><em>lox/LoxFunction.java</em><br>
 in <em>bind</em>()<br>
@@ -1588,7 +1588,7 @@ replace 1 line</div>
 <p><span class="ci-en">We aren&rsquo;t out of the woods yet. We&rsquo;ve been assuming that a user-written
 initializer doesn&rsquo;t explicitly return a value because most constructors don&rsquo;t.
 What should happen if a user tries:
-</span><span class="ci-zh">我们还没有走出困境。我们一直假设用户编写的初始化方法不会显式地返回一个值，因为大多数构造函数都不会。如果用户尝试这样做会发生什么：</span></p>
+</span><span class="ci-zh">我们还没有走出困境。我们一直假设用户编写的初始化方法不会显式地返回一个值，因为大多数构造函数都不会。如果用户尝试这样做会发生什么：</span><span class="ci-zh2">我们还没走出树林呢。我们一直假设用户写的初始化器不会显式返回值，因为大多数构造器都不这么做。如果用户试着这么写，会怎样：</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Foo</span> {
   <span class="i">init</span>() {
     <span class="k">return</span> <span class="s">&quot;something else&quot;</span>;
@@ -1597,7 +1597,7 @@ What should happen if a user tries:
 </pre></div>
 <p><span class="ci-en">It&rsquo;s definitely not going to do what they want, so we may as well make it a
 static error. Back in the resolver, we add another case to FunctionType.
-</span><span class="ci-zh">这肯定不会按照用户的期望执行，所以我们不妨把它作为一种静态错误。回到分析器中，我们为FunctionType添加另一种情况。</span></p>
+</span><span class="ci-zh">这肯定不会按照用户的期望执行，所以我们不妨把它作为一种静态错误。回到分析器中，我们为FunctionType添加另一种情况。</span><span class="ci-zh2">这肯定不会是他们想要的结果，所以我们不妨把它做成一个静态错误。回到解析器（resolver）里，我们给 FunctionType 再加一个取值。</span></p>
 <div class="codehilite"><pre class="insert-before">    FUNCTION,
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
 in enum <em>FunctionType</em></div>
@@ -1608,7 +1608,7 @@ in enum <em>FunctionType</em></div>
 
 <p><span class="ci-en">We use the visited method&rsquo;s name to determine if we&rsquo;re resolving an initializer
 or not.
-</span><span class="ci-zh">我们通过被访问方法的名称来确定我们是否在分析一个初始化方法。</span></p>
+</span><span class="ci-zh">我们通过被访问方法的名称来确定我们是否在分析一个初始化方法。</span><span class="ci-zh2">我们用当前访问的方法的名字来判断正在解析的是不是初始化器。</span></p>
 <div class="codehilite"><pre class="insert-before">      FunctionType declaration = FunctionType.METHOD;
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
 in <em>visitClassStmt</em>()</div>
@@ -1622,7 +1622,7 @@ in <em>visitClassStmt</em>()</div>
 
 <p><span class="ci-en">When we later traverse into a <code>return</code> statement, we check that field and make
 it an error to return a value from inside an <code>init()</code> method.
-</span><span class="ci-zh">当我们稍后遍历<code>return</code>语句时，我们会检查该字段，如果从<code>init()</code>方法内部返回一个值时就抛出一个错误。</span></p>
+</span><span class="ci-zh">当我们稍后遍历<code>return</code>语句时，我们会检查该字段，如果从<code>init()</code>方法内部返回一个值时就抛出一个错误。</span><span class="ci-zh2">之后当我们遍历到一个 <code>return</code> 语句时，就检查这个字段，如果是从 <code>init()</code> 方法内部返回值，就判为错误。</span></p>
 <div class="codehilite"><pre class="insert-before">    if (stmt.value != null) {
 </pre><div class="source-file"><em>lox/Resolver.java</em><br>
 in <em>visitReturnStmt</em>()</div>
@@ -1637,7 +1637,7 @@ in <em>visitReturnStmt</em>()</div>
 
 <p><span class="ci-en">We&rsquo;re <em>still</em> not done. We statically disallow returning a <em>value</em> from an
 initializer, but you can still use an empty early <code>return</code>.
-</span><span class="ci-zh">我们<em>仍然</em>没有结束。我们静态地禁止了从初始化方法返回一个值，但是你仍然可用使用一个空的<code>return</code>。</span></p>
+</span><span class="ci-zh">我们<em>仍然</em>没有结束。我们静态地禁止了从初始化方法返回一个值，但是你仍然可用使用一个空的<code>return</code>。</span><span class="ci-zh2">我们<em>还是</em>没完。我们静态地禁止从初始化器里返回<em>值</em>，但你仍然可以使用一个不带值的提前 <code>return</code>。</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Foo</span> {
   <span class="i">init</span>() {
     <span class="k">return</span>;
@@ -1647,7 +1647,7 @@ initializer, but you can still use an empty early <code>return</code>.
 <p><span class="ci-en">That is actually kind of useful sometimes, so we don&rsquo;t want to disallow it
 entirely. Instead, it should return <code>this</code> instead of <code>nil</code>. That&rsquo;s an easy fix
 over in LoxFunction.
-</span><span class="ci-zh">有时候这实际上是有用的，所以我们不想完全禁止它。相对地，它应该返回<code>this</code>而不是<code>nil</code>。这在LoxFunction中很容易解决。</span></p>
+</span><span class="ci-zh">有时候这实际上是有用的，所以我们不想完全禁止它。相对地，它应该返回<code>this</code>而不是<code>nil</code>。这在LoxFunction中很容易解决。</span><span class="ci-zh2">这有时候其实还挺有用的，所以我们不想彻底禁止它。不过，它应该返回 <code>this</code> 而不是 <code>nil</code>。在 LoxFunction 里修起来很容易。</span></p>
 <div class="codehilite"><pre class="insert-before">    } catch (Return returnValue) {
 </pre><div class="source-file"><em>lox/LoxFunction.java</em><br>
 in <em>call</em>()</div>
@@ -1659,20 +1659,20 @@ in <em>call</em>()</div>
 
 <p><span class="ci-en">If we&rsquo;re in an initializer and execute a <code>return</code> statement, instead of
 returning the value (which will always be <code>nil</code>), we again return <code>this</code>.
-</span><span class="ci-zh">如果我们在一个初始化方法中执行<code>return</code>语句时，我们仍然返回<code>this</code>，而不是返回值（该值始终是<code>nil</code>）。</span></p>
+</span><span class="ci-zh">如果我们在一个初始化方法中执行<code>return</code>语句时，我们仍然返回<code>this</code>，而不是返回值（该值始终是<code>nil</code>）。</span><span class="ci-zh2">如果我们在初始化器里执行一个 <code>return</code> 语句，那么不返回那个值（它永远都是 <code>nil</code>），而是同样返回 <code>this</code>。</span></p>
 <p><span class="ci-en">Phew! That was a whole list of tasks but our reward is that our little
 interpreter has grown an entire programming paradigm. Classes, methods, fields,
 <code>this</code>, and constructors. Our baby language is looking awfully grown-up.
-</span><span class="ci-zh">吁！这是一大堆任务，但是我们的收获是，我们的小解释器已经成长为一个完整的编程范式。类、方法、字段、<code>this</code>以及构造函数，我们的语言看起来已经非常成熟了。</span></p>
+</span><span class="ci-zh">吁！这是一大堆任务，但是我们的收获是，我们的小解释器已经成长为一个完整的编程范式。类、方法、字段、<code>this</code>以及构造函数，我们的语言看起来已经非常成熟了。</span><span class="ci-zh2">呼！这一长串任务总算做完了，而我们的回报是：我们这个小小的解释器长出了整整一种编程范式。类、方法、字段、<code>this</code>，还有构造器。我们这门小宝宝语言看起来可真是长大了。</span></p>
 <div class="challenges">
-<h2><a href="#challenges" id="challenges">Challenges</a></h2>
+<h2 id="challenges"><span class="ci-en2"><a href="#challenges">Challenges</a></span><span class="ci-zh2"><a href="#challenges">挑战</a></span></h2>
 <ol>
 <li>
 <p><span class="ci-en">We have methods on instances, but there is no way to define &ldquo;static&rdquo; methods
 that can be called directly on the class object itself. Add support for
 them. Use a <code>class</code> keyword preceding the method to indicate a static method
 that hangs off the class object.
-</span><span class="ci-zh">我们有实例上的方法，但是没有办法定义可以直接在类对象上调用的“静态”方法。添加对它们的支持，在方法之前使用<code>class</code>关键字指示该方法是一个挂载在类对象上的静态方法。</span></p>
+</span><span class="ci-zh">我们有实例上的方法，但是没有办法定义可以直接在类对象上调用的“静态”方法。添加对它们的支持，在方法之前使用<code>class</code>关键字指示该方法是一个挂载在类对象上的静态方法。</span><span class="ci-zh2">我们已经有了实例上的方法，但还没法定义可以直接在类对象本身上调用的“静态”方法。请加上对它们的支持。在方法前面加一个 <code>class</code> 关键字，表示这是一个挂在类对象上的静态方法。</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Math</span> {
   <span class="k">class</span> <span class="i">square</span>(<span class="i">n</span>) {
     <span class="k">return</span> <span class="i">n</span> * <span class="i">n</span>;
@@ -1684,7 +1684,7 @@ that hangs off the class object.
 <p><span class="ci-en">You can solve this however you like, but the &ldquo;<a href="https://en.wikipedia.org/wiki/Metaclass">metaclasses</a>&rdquo; used by
 Smalltalk and Ruby are a particularly elegant approach. <em>Hint: Make LoxClass
 extend LoxInstance and go from there.</em>
-</span><span class="ci-zh">你可以用你喜欢的方式解决这问题，但是Smalltalk和Ruby使用的“<a href="https://en.wikipedia.org/wiki/Metaclass">metaclasses</a>” 是一种特别优雅的方法。<em>提示：让LoxClass继承LoxInstance，然后开始实现。</em></span></p>
+</span><span class="ci-zh">你可以用你喜欢的方式解决这问题，但是Smalltalk和Ruby使用的“<a href="https://en.wikipedia.org/wiki/Metaclass">metaclasses</a>” 是一种特别优雅的方法。<em>提示：让LoxClass继承LoxInstance，然后开始实现。</em></span><span class="ci-zh2">你可以用任何自己喜欢的办法来解决，不过 Smalltalk 和 Ruby 使用的“<a href="https://en.wikipedia.org/wiki/Metaclass">元类</a>”是一种格外优雅的做法。<em>提示：让 LoxClass 继承 LoxInstance，然后从那里入手。</em></span></p>
 </li>
 <li>
 <p><span class="ci-en">Most modern languages support &ldquo;getters&rdquo; and &ldquo;setters&rdquo;<span class="em">&mdash;</span>members on a class
@@ -1692,7 +1692,7 @@ that look like field reads and writes but that actually execute user-defined
 code. Extend Lox to support getter methods. These are declared without a
 parameter list. The body of the getter is executed when a property with that
 name is accessed.
-</span><span class="ci-zh">大多数现代语言都支持“getters”和“setters”<span class="em">&mdash;</span>类中的成员，看起来像是字段的读写，但实际上执行的用户自定义的代码。扩展Lox以支持getter方法。这些方法在声明时没有参数列表。当访问具有该名称的属性时，会执行getter的主体。</span></p>
+</span><span class="ci-zh">大多数现代语言都支持“getters”和“setters”<span class="em">&mdash;</span>类中的成员，看起来像是字段的读写，但实际上执行的用户自定义的代码。扩展Lox以支持getter方法。这些方法在声明时没有参数列表。当访问具有该名称的属性时，会执行getter的主体。</span><span class="ci-zh2">大多数现代语言都支持“getter”和“setter”——它们是类上的成员，看上去像字段的读写，实际上执行的却是用户定义的代码。请扩展 Lox，让它支持 getter 方法。它们在声明时不带参数列表。当访问同名的属性时，getter 的主体就会被执行。</span></p>
 <div class="codehilite"><pre><span class="k">class</span> <span class="t">Circle</span> {
   <span class="i">init</span>(<span class="i">radius</span>) {
     <span class="k">this</span>.<span class="i">radius</span> = <span class="i">radius</span>;
@@ -1714,89 +1714,89 @@ Only methods on the class can access the raw fields, and it is up to the
 class to decide which state is exposed. Most statically typed languages
 offer modifiers like <code>private</code> and <code>public</code> to control which parts of a
 class are externally accessible on a per-member basis.
-</span><span class="ci-zh">Python和JavaScript允许你从对象自身的方法之外的地方自由访问对象的字段。Ruby和Smalltalk封装了实例状态。只有类上的方法可以访问原始字段，并且由类来决定哪些状态被暴露。大多数静态类型的语言都提供了像<code>private</code>和<code>public</code>这样的修饰符，以便按成员维度控制类的哪些部分可以被外部访问。</span></p>
+</span><span class="ci-zh">Python和JavaScript允许你从对象自身的方法之外的地方自由访问对象的字段。Ruby和Smalltalk封装了实例状态。只有类上的方法可以访问原始字段，并且由类来决定哪些状态被暴露。大多数静态类型的语言都提供了像<code>private</code>和<code>public</code>这样的修饰符，以便按成员维度控制类的哪些部分可以被外部访问。</span><span class="ci-zh2">Python 和 JavaScript 允许你在对象自己的方法之外随意访问它的字段。Ruby 和 Smalltalk 则把实例状态封装起来。只有类上的方法才能访问原始字段，而暴露哪些状态由类自己决定。大多数静态类型语言都提供了 <code>private</code> 和 <code>public</code> 这样的修饰符，按成员逐个控制类的哪些部分可以从外部访问。</span></p>
 <p><span class="ci-en">What are the trade-offs between these approaches and why might a language
 prefer one or the other?
-</span><span class="ci-zh">这些方式之间的权衡是什么？为什么一门语言可能会更偏爱某一种方法？</span></p>
+</span><span class="ci-zh">这些方式之间的权衡是什么？为什么一门语言可能会更偏爱某一种方法？</span><span class="ci-zh2">这些做法之间各有什么取舍？一门语言为什么会更偏爱其中一种而不是另一种？</span></p>
 </li>
 </ol>
 </div>
 <div class="design-note">
 <h2><a href="#design-note" id="design-note">Design Note: 原型与功率(Prototypes and Power)</a></h2>
-<p>In this chapter, we introduced two new runtime entities, LoxClass and
+<p><span class="ci-en2">In this chapter, we introduced two new runtime entities, LoxClass and
 LoxInstance. The former is where behavior for objects lives, and the latter is
 for state. What if you could define methods right on a single object, inside
 LoxInstance? In that case, we wouldn&rsquo;t need LoxClass at all. LoxInstance would
-be a complete package for defining the behavior and state of an object.</p>
-<p>We&rsquo;d still want some way, without classes, to reuse behavior across multiple
+be a complete package for defining the behavior and state of an object.</span><span class="ci-zh2">在这一章里，我们引入了两个新的运行时实体：LoxClass 和 LoxInstance。前者是对象行为所在的地方，后者则负责状态。如果可以直接在单个对象上、在 LoxInstance 内部定义方法呢？那样的话，我们就根本不需要 LoxClass 了。LoxInstance 本身就是一个定义对象行为和状态的完整套餐。</span></p>
+<p><span class="ci-en2">We&rsquo;d still want some way, without classes, to reuse behavior across multiple
 instances. We could let a LoxInstance <a href="https://en.wikipedia.org/wiki/Prototype-based_programming#Delegation"><em>delegate</em></a> directly to another
-LoxInstance to reuse its fields and methods, sort of like inheritance.</p>
-<p>Users would model their program as a constellation of objects, some of which
+LoxInstance to reuse its fields and methods, sort of like inheritance.</span><span class="ci-zh2">即便没有类，我们还是想要某种在多个实例之间复用行为的办法。我们可以让一个 LoxInstance 直接<a href="https://en.wikipedia.org/wiki/Prototype-based_programming#Delegation">*委托*</a>给另一个 LoxInstance，从而复用它的字段和方法，这有点像继承。</span></p>
+<p><span class="ci-en2">Users would model their program as a constellation of objects, some of which
 delegate to each other to reflect commonality. Objects used as delegates
 represent &ldquo;canonical&rdquo; or &ldquo;prototypical&rdquo; objects that others refine. The result
-is a simpler runtime with only a single internal construct, LoxInstance.</p>
-<p>That&rsquo;s where the name <strong><a href="https://en.wikipedia.org/wiki/Prototype-based_programming">prototypes</a></strong> comes from for this paradigm. It
+is a simpler runtime with only a single internal construct, LoxInstance.</span><span class="ci-zh2">用户会把自己的程序建模成一组星罗棋布的对象，其中一些相互委托，以体现共性。被用作委托方的对象代表着“规范的”或“原型式的”对象，其它对象则在其基础上细化。最终得到的运行时更简单，内部只有一种构造：LoxInstance。</span></p>
+<p><span class="ci-en2">That&rsquo;s where the name <strong><a href="https://en.wikipedia.org/wiki/Prototype-based_programming">prototypes</a></strong> comes from for this paradigm. It
 was invented by David Ungar and Randall Smith in a language called <a href="http://www.selflanguage.org/">Self</a>.
 They came up with it by starting with Smalltalk and following the above mental
-exercise to see how much they could pare it down.</p>
-<p>Prototypes were an academic curiosity for a long time, a fascinating one that
+exercise to see how much they could pare it down.</span><span class="ci-zh2">这一范式的名字<strong>[原型](https://en.wikipedia.org/wiki/Prototype-based_programming)</strong>正是由此而来。它是 David Ungar 和 Randall Smith 在一门叫作 <a href="http://www.selflanguage.org/">Self</a> 的语言里发明的。他们的做法是从 Smalltalk 出发，沿着上面那个思想实验一路走下去，看看能把它削减到什么程度。</span></p>
+<p><span class="ci-en2">Prototypes were an academic curiosity for a long time, a fascinating one that
 generated interesting research but didn&rsquo;t make a dent in the larger world of
 programming. That is, until Brendan Eich crammed prototypes into JavaScript,
 which then promptly took over the world. Many (many) <span
 name="words">words</span> have been written about prototypes in JavaScript.
 Whether that shows that prototypes are brilliant or confusing<span class="em">&mdash;</span>or both!<span class="em">&mdash;</span>is
-an open question.</p>
+an open question.</span><span class="ci-zh2">很长一段时间里，原型都只是学术上的一个新鲜玩意儿：它很迷人，催生了不少有趣的研究，却没能在更广阔的编程世界里激起什么水花。直到 Brendan Eich 把原型硬塞进 JavaScript，而 JavaScript 随后迅速占领了世界。关于 JavaScript 里的原型，已经有（很多）很多文字被写出来了。这究竟说明原型是精妙的还是令人困惑的——还是两者兼有！——仍然是个开放的问题。</span></p>
 <aside name="words">
 <p><span class="ci-en">Including <a href="http://gameprogrammingpatterns.com/prototype.html">more than a handful</a> by yours truly.
-</span><span class="ci-zh">其中<a href="http://gameprogrammingpatterns.com/prototype.html">不乏</a>你们的作品。</span></p>
+</span><span class="ci-zh">其中<a href="http://gameprogrammingpatterns.com/prototype.html">不乏</a>你们的作品。</span><span class="ci-zh2">其中就包括<a href="http://gameprogrammingpatterns.com/prototype.html">鄙人写的不止一篇</a>。</span></p>
 </aside>
-<p>I won&rsquo;t get into whether or not I think prototypes are a good idea for a
+<p><span class="ci-en2">I won&rsquo;t get into whether or not I think prototypes are a good idea for a
 language. I&rsquo;ve made languages that are <a href="http://finch.stuffwithstuff.com/">prototypal</a> and
 <a href="http://wren.io/">class-based</a>, and my opinions of both are complex. What I want to discuss
-is the role of <em>simplicity</em> in a language.</p>
-<p>Prototypes are simpler than classes<span class="em">&mdash;</span>less code for the language implementer to
+is the role of <em>simplicity</em> in a language.</span><span class="ci-zh2">我不想在这里讨论我觉得原型对一门语言来说是不是个好主意。我做过<a href="http://finch.stuffwithstuff.com/">基于原型的</a>语言，也做过<a href="http://wren.io/">基于类的</a>语言，我对两者的看法都很复杂。我想讨论的是<em>简单性</em>在一门语言里所扮演的角色。</span></p>
+<p><span class="ci-en2">Prototypes are simpler than classes<span class="em">&mdash;</span>less code for the language implementer to
 write, and fewer concepts for the user to learn and understand. Does that make
 them better? We language nerds have a tendency to fetishize minimalism.
 Personally, I think simplicity is only part of the equation. What we really want
-to give the user is <em>power</em>, which I define as:</p>
+to give the user is <em>power</em>, which I define as:</span><span class="ci-zh2">原型比类更简单——语言实现者要写的代码更少，用户要学习和理解的概念也更少。这就让它们更好吗？我们这些语言 nerd 往往有把极简主义供上神坛的倾向。就我个人而言，我认为简单性只是等式的一部分。我们真正想给用户的是<em>能力</em>，我对它的定义是：</span></p>
 <div class="codehilite"><pre>power = breadth × ease ÷ complexity
 </pre></div>
-<p>None of these are precise numeric measures. I&rsquo;m using math as analogy here, not
-actual quantification.</p>
+<p><span class="ci-en2">None of these are precise numeric measures. I&rsquo;m using math as analogy here, not
+actual quantification.</span><span class="ci-zh2">这些都不是精确的数值度量。我在这里是拿数学打比方，并不是真的在做量化。</span></p>
 <ul>
 <li>
-<p><strong>Breadth</strong> is the range of different things the language lets you express.
+<p><span class="ci-en2"><strong>Breadth</strong> is the range of different things the language lets you express.
 C has a lot of breadth<span class="em">&mdash;</span>it&rsquo;s been used for everything from operating
 systems to user applications to games. Domain-specific languages like
-AppleScript and Matlab have less breadth.</p>
+AppleScript and Matlab have less breadth.</span><span class="ci-zh2"><strong>广度</strong>是这门语言能让你表达的不同事物的范围。C 的广度很大——从操作系统到用户应用再到游戏，什么都有人用它写过。AppleScript 和 Matlab 这类领域特定语言的广度就小一些。</span></p>
 </li>
 <li>
-<p><strong>Ease</strong> is how little effort it takes to make the language do what you
+<p><span class="ci-en2"><strong>Ease</strong> is how little effort it takes to make the language do what you
 want. &ldquo;Usability&rdquo; might be another term, though it carries more baggage than
 I want to bring in. &ldquo;Higher-level&rdquo; languages tend to have more ease than
 &ldquo;lower-level&rdquo; ones. Most languages have a &ldquo;grain&rdquo; to them where some things
-feel easier to express than others.</p>
+feel easier to express than others.</span><span class="ci-zh2"><strong>易用度</strong>是让这门语言照你的意思去做所需要花费的力气有多小。“可用性”也许是另一个说法，不过它带来的额外包袱比我想引入的要多。“高级”语言往往比“低级”语言更易用。大多数语言都有一种“纹理”，有些东西表达起来就是比另一些更顺手。</span></p>
 </li>
 <li>
-<p><strong>Complexity</strong> is how big the language (including its runtime, core libraries,
+<p><span class="ci-en2"><strong>Complexity</strong> is how big the language (including its runtime, core libraries,
 tools, ecosystem, etc.) is. People talk about how many pages are in a
 language&rsquo;s spec, or how many keywords it has. It&rsquo;s how much the user has to
 load into their wetware before they can be productive in the system. It is
-the antonym of simplicity.</p>
+the antonym of simplicity.</span><span class="ci-zh2"><strong>复杂度</strong>是这门语言（包括它的运行时、核心库、工具、生态系统等等）有多大。人们会谈论一门语言的规范有多少页，或者它有多少个关键字。它衡量的是用户要在这个系统里高效产出之前，得往自己脑子里装多少东西。它是简单性的反义词。</span></p>
 </li>
 </ul>
-<p>Reducing complexity <em>does</em> increase power. The smaller the denominator, the
+<p><span class="ci-en2">Reducing complexity <em>does</em> increase power. The smaller the denominator, the
 larger the resulting value, so our intuition that simplicity is good is valid.
 However, when reducing complexity, we must take care not to sacrifice breadth or
 ease in the process, or the total power may go down. Java would be a strictly
 <em>simpler</em> language if it removed strings, but it probably wouldn&rsquo;t handle text
-manipulation tasks well, nor would it be as easy to get things done.</p>
-<p>The art, then, is finding <em>accidental</em> complexity that can be omitted<span class="em">&mdash;</span>language features and interactions that don&rsquo;t carry their weight by increasing
-the breadth or ease of using the language.</p>
-<p>If users want to express their program in terms of categories of objects, then
+manipulation tasks well, nor would it be as easy to get things done.</span><span class="ci-zh2">降低复杂度<em>确实</em>会提升能力。分母越小，得出的值就越大，所以我们“简单就是好”的直觉是成立的。不过，在降低复杂度的时候，我们必须小心别在这个过程中牺牲了广度或易用度，否则总的能力反而可能下降。如果把字符串拿掉，Java 会是一门严格意义上<em>更简单</em>的语言，但它多半就处理不好文本操作类的任务，做起事来也不会那么顺手。</span></p>
+<p><span class="ci-en2">The art, then, is finding <em>accidental</em> complexity that can be omitted<span class="em">&mdash;</span>language features and interactions that don&rsquo;t carry their weight by increasing
+the breadth or ease of using the language.</span><span class="ci-zh2">所以，这门艺术在于找出那些可以省掉的<em>偶然</em>复杂度——也就是那些没能通过提升语言的广度或易用度来证明自己分量的语言特性和相互作用。</span></p>
+<p><span class="ci-en2">If users want to express their program in terms of categories of objects, then
 baking classes into the language increases the ease of doing that, hopefully by
 a large enough margin to pay for the added complexity. But if that isn&rsquo;t how
-users are using your language, then by all means leave classes out.</p>
+users are using your language, then by all means leave classes out.</span><span class="ci-zh2">如果用户想用对象的类别来表达自己的程序，那么把类直接做进语言里，会让这件事更容易——但愿提升的幅度足够大，足以抵得上由此增加的复杂度。但如果用户并不是这样用你的语言的，那就尽管把类排除在外吧。</span></p>
 </div>
 <div class="design-note">
 <p>在本章中，我们引入了两个新的运行时实体，LoxClass和LoxInstance。前者是对象的行为所在，后者则是状态所在。如果你可以在LoxInstance的单个对象中定义方法，会怎么样？这种情况下，我们根本就不需要LoxClass。LoxInstance将是一个用于定义对象行为和状态的完整包。</p>
