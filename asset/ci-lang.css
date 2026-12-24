@@ -1,33 +1,40 @@
 /* Language switch layered on top of the upstream site.
    split_lang.py marks the English half of every bilingual block with
-   .ci-en; the Chinese half with .ci-zh. "中英对照" shows both, "仅中文"
-   hides the English half. Untranslated English blocks carry no marker and
+   .ci-en; the Chinese half with .ci-zh. "仅中文" drops the English half.
+   "中英对照" shows the Chinese half and reveals the English above it when
+   the block is clicked. Untranslated English blocks carry no marker and
    stay visible in both modes. */
 
 .ci-zh-only .ci-en {
   display: none;
 }
 
-/* 中英对照: the Chinese half starts on its own line, a little closer to the
-   English it translates than two paragraphs are to each other (article p uses
-   24px, aside p 20px). The English half is set in a softer grey, so the
-   translation keeps the full contrast of the page and the original stays
-   readable without competing with it. Both rules are scoped to this mode:
-   "仅中文" is left exactly as it was. */
-.ci-en-zh .ci-zh {
-  display: block;
-  margin-top: 8px;
-}
-
-.ci-en-zh .ci-en {
+/* 中英对照: only the Chinese half shows. A click on the block reveals the
+   English above it (ci-lang.js puts .ci-open on the block), another click
+   hides it again. The English is set in a softer grey, so the translation
+   keeps the full contrast of the page and the original stays readable
+   without competing with it. */
+.ci-en-zh span.ci-en,
+.ci-en-zh p.ci-en {
+  display: none;
   color: #666;
 }
 
-/* Table-of-contents entries stay on one line: a second line there reads as a
-   separate entry rather than as the translation of the one above. */
-.ci-en-zh nav .ci-zh {
-  display: inline;
-  margin-top: 0;
+.ci-en-zh .ci-open > span.ci-en {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.ci-en-zh p.ci-en.ci-open {
+  display: block;
+}
+
+.ci-en-zh .ci-toggle {
+  cursor: pointer;
+}
+
+.ci-en-zh .ci-toggle:hover {
+  background-color: rgba(20, 129, 184, 0.05);
 }
 
 #ci-lang {
